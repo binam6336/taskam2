@@ -10,6 +10,10 @@ const cases = [
   ["POST", "/path-not-present"],
   ["POST", "/login"],
   ["OPTIONS", "/api/v1/tasks/list"],
+  ["OPTIONS", "/api/route-not-present"],
+  ["OPTIONS", "/tasks"],
+  ["OPTIONS", "/route-not-present"],
+  ["HEAD", "/login"],
   ["POST", "/api/v1/tasks/list"],
   ["GET", "/admin/analysis"],
 ];

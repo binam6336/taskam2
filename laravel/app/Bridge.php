@@ -28,7 +28,17 @@ final class Bridge
         $routes = require dirname(__DIR__) . '/routes/panel.php';
         $app = Application::configure(basePath: dirname(__DIR__))
             ->withRouting(using: static function () use ($routes): void {
-                Route::options('/{any?}', static function (): void {
+                Route::options('/{any?}', static function () use ($routes): void {
+                    // فقط API پیش‌درخواست CORS دارد؛ وب همان قرارداد ۴۰۴/۴۰۵ روتر مشترک را حفظ می‌کند.
+                    $path = Request::capture()->path();
+                    if (!str_starts_with($path, '/api/')) {
+                        foreach ($routes as $route) {
+                            if (preg_match($route['regex'], $path)) {
+                                throw new \App\Core\HttpException(405, 'متد درخواست مجاز نیست.', 'METHOD_NOT_ALLOWED');
+                            }
+                        }
+                        throw new \App\Core\HttpException(404, 'صفحه‌ی مورد نظر یافت نشد.', 'NOT_FOUND');
+                    }
                     ApiAuth::cors();
                     Response::noContent();
                 })->where('any', '.*');

@@ -62,6 +62,7 @@ Graphify فراخوانی شد ولی `no_authorized_repositories` برگردا�
 
 ```sh
 php bin/test-laravel-runtime.php
+php bin/test-laravel-compatibility.php
 php bin/test-recurrence.php --laravel
 php bin/test-project-isolation.php --laravel
 php bin/test-storage.php --laravel
@@ -75,3 +76,11 @@ node bin/test-laravel-browser.js
 ```
 
 تست مرورگر به Playwright و Chromium نیاز دارد (`CHROMIUM_PATH` و در نصب بیرونی `NODE_PATH`). آدرس سرورها با `LEGACY_TEST_URL` و `LARAVEL_TEST_URL` قابل انتخاب است. مقایسهٔ نشست نیازمند `KARLIX_TEST_MOBILE` و `KARLIX_TEST_PASSWORD` و بخش ادمین نیازمند متغیرهای هم‌نام با `ADMIN_` است. در HTML تحلیل ادمین، ردیف audit زنده و ترتیب ردیف‌های امتیاز مساوی نرمال می‌شوند؛ وضعیت، هدرها، آمار و بقیهٔ محتوا مقایسه می‌شوند.
+
+## اصلاح سازگاری 9.4.1
+
+در `KarlixLaravel\Database\DB::transaction` آغاز/commit/rollback با همان Connection لاراول و همان PDO مشترک انجام می‌شود؛ شمارندهٔ Laravel، savepoint مدل‌هایی مثل `saveOrFail` و callbackهای `afterCommit` با تراکنش سرویس هماهنگ‌اند. پیوستن سرویس به تراکنش موجود PDO یا Laravel، اتصال مستقل سهمیه و سیاست تلاش مجدد قفل حفظ شده‌اند. پس از rollback خودکار MySQL نیز شمارنده پاک می‌شود؛ خطای callback پس از commit، عملیات ثبت‌شده را دوباره اجرا نمی‌کند. شروع تراکنش بالادستیِ این لایه مستقیماً از PDO نباشد؛ این کار شمارندهٔ Laravel را دور می‌زند.
+
+خطاهای داخلی از `ErrorHandler::log` مشترک ثبت می‌شوند؛ زنجیرهٔ خطای PDO، حتی داخل `QueryException` لاراول، برای حذف نشانهٔ مهاجرتِ ستون/جدول ناموجود بررسی می‌شود. درخواست بعدی فقط با `SCHEMA_AUTO=true` دوباره ساختار را بررسی می‌کند؛ با خاموش‌بودن آن، همان اجرای دستی مهاجرت لازم است. این اصلاح ساختار یا داده‌ای را مستقیماً تغییر نمی‌دهد و جزئیات خطا به فرانت نمی‌رود.
+
+پیش‌درخواست OPTIONS فقط زیر `/api/` پاسخ CORS با ۲۰۴ می‌گیرد؛ مسیر وب موجود ۴۰۵ و مسیر وب ناموجود ۴۰۴ می‌دهد، مطابق روتر قبلی. HEAD، احراز هویت، فرم‌ها، هدرهای امنیتی، قراردادهای JSON و فایل‌های فرانت حفظ شده‌اند. شواهد در `docs/testing/laravel-compatibility-9.4.1.md` ثبت شده‌اند.

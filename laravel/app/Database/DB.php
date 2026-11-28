@@ -134,17 +134,22 @@ final class DB
         if ($pdo->inTransaction()) {
             return $fn();
         }
+        // شمارنده و savepointهای Laravel باید با همان PDO مشترک همگام بمانند.
+        $connection = \Illuminate\Support\Facades\DB::connection('karlix');
         for ($try = 0; ; $try++) {
-            $pdo->beginTransaction();
+            $connection->beginTransaction();
             try {
                 $r = $fn();
-                $pdo->commit();
+                $connection->commit();
                 return $r;
             } catch (\Throwable $e) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
+                $uncommitted = $connection->transactionLevel() > 0;
+                // MySQL در deadlock ممکن است خودش PDO را rollback کرده باشد؛ شمارندهٔ Laravel هم پاک شود.
+                if ($uncommitted) {
+                    $connection->rollBack(0);
                 }
-                if ($try < $retries && self::isLockError($e)) {
+                // خطای callback بعد از commit نباید ثبت موفق قبلی را دوباره اجرا کند.
+                if ($uncommitted && $try < $retries && self::isLockError($e)) {
                     usleep(random_int(30000, 120000) * ($try + 1));
                     continue;
                 }

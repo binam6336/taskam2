@@ -17,7 +17,7 @@ final class ExceptionRenderer
             && in_array($error->errorCode, ['MEETING_NOT_CONFIGURED','MEETING_SCHEMA_MISSING','MEETING_PROVIDER_ERROR'], true);
         $message=($status<500 || $meetingUnavailable)?$error->getMessage():'خطای داخلی سرور. لطفاً دوباره تلاش کنید.';
         $code=$error instanceof \App\Core\HttpException?$error->errorCode:'SERVER_ERROR';
-        if($status>=500)\App\Core\Log::error($error);
+        if($status>=500)\App\Core\ErrorHandler::log($error);
         $message=\App\Core\ErrorText::apply($message);
         $headers=Response::headers();
         if(\App\Core\Request::capture()->wantsJson()){
