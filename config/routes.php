@@ -160,6 +160,8 @@ $router->group(['panel'], function ($r) {
     $r->post('/projects', [ProjectController::class, 'store']);
     $r->post('/projects/history/clear', [ProjectController::class, 'clearHistory']);
     $r->post('/projects/requests/{projreq}/respond', [ProjectController::class, 'respondRequest']);
+    $r->get('/projects/{project}/workflow', [\App\Controllers\WorkflowController::class, 'show']);
+    $r->post('/projects/{project}/workflow', [\App\Controllers\WorkflowController::class, 'save']);
     $r->get('/projects/{project}/analytics', [ProjectController::class, 'analytics']);
     $r->get('/projects/{project}/analytics/speed', [ProjectController::class, 'speed']);
     $r->get('/projects/{project}/analytics/export', [ProjectController::class, 'analyticsExport']);
@@ -352,6 +354,8 @@ $router->group(['api'], function ($r) {
     $r->post('/board/move', [BoardApi::class, 'move']);
     $r->post('/board/archive-done', [BoardApi::class, 'archiveDone']);
 
+    $r->get('/projects/{project}/workflow', [\App\Controllers\WorkflowController::class, 'show']);
+    $r->post('/projects/{project}/workflow', [\App\Controllers\WorkflowController::class, 'save']);
     $r->get('/projects/list', [ProjectApi::class, 'list']);
     $r->get('/projects/show', [ProjectApi::class, 'show']);
     $r->get('/projects/members', [ProjectApi::class, 'membersList']);

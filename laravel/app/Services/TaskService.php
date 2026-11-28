@@ -343,6 +343,8 @@ final class TaskService
                 if (BlockService::isBlocked('project', $pid)) {
                     return self::err('این پروژه مسدود شده است و تسک جدید نمی‌گیرد.', 'PROJECT_BLOCKED', 403);
                 }
+                if (ProjectWorkflow::state($t) && in_array(BoardService::statusOf($t), ['review','rework'], true)) return self::err('تا پایان فرآیند بررسی، پروژهٔ تسک قابل تغییر نیست.', 'WORKFLOW_ACTIVE', 409);
+                $set['workflow_state'] = null;
                 $set['project_id'] = $pid;
                 $newProject = $pid;
                 // لیبل‌ها مال پروژه‌اند: لیبل پروژه‌ی قبلی با تسک به پروژه‌ی جدید نمی‌رود
@@ -505,6 +507,8 @@ final class TaskService
 
     public static function toggle(int $actor, int $id): array
     {
+        $workflowTask = TaskModel::raw($id);
+        if ($workflowTask && ProjectWorkflow::handles($workflowTask)) return ProjectWorkflow::act($actor, $id, 'toggle');
         $seriesId = (int) (TaskModel::raw($id)['recurrence_id'] ?? 0);
         if ($seriesId) {
             return DB::transaction(static function () use ($actor, $id, $seriesId): array {
@@ -833,6 +837,8 @@ final class TaskService
         // تیک ردیف: تسک بی‌پروژه‌ی قدیمی = تکمیل مستقیم؛ تسک پروژه = تحویل / پس گرفتن / بازکردن تسک انجام‌شده
         // دسترسی تأیید (v5.4): تیک این کاربر مستقیم «انجام‌شده» می‌کند (و روی تسک منتظر تأیید = تأیید)
         $out['approve_direct'] = $st !== null && Access::canApprove($task, $uid);
+        $wf = ProjectWorkflow::present($task, $uid);
+        if ($wf) { $out['approve'] = $wf['can_review']; $out['rework'] = $wf['can_review']; $out['withdraw'] = (bool) $wf['can_withdraw']; }
         $out['tick'] = ($st === null ? $out['complete'] : ($out['deliver'] || $out['withdraw'] || ($st === 'review' && $out['approve']) || (in_array($st, ['done', 'archived'], true) && $out['complete'])));
         $out['status'] = $st;
         return $out;

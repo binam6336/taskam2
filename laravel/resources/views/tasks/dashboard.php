@@ -147,6 +147,9 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
 
         <?php // صندوق بررسی سرپرست (v7.9): نوار خلاصه + ۳ موردِ بیشترین انتظار؛ بقیه با «نمایش همه» و کامل در مودال صندوق بررسی
         $rs = $w['review_sum']; $rsItems = $rs['items'];
+        $roleInboxes = $w['role_inboxes'] ?? []; ?>
+        <?php if ($roleInboxes): ?><div class="wf-inboxes"><?php foreach ($roleInboxes as $inbox): ?><button type="button" class="wf-inbox" data-ri-open data-ri-role="<?= e($inbox['role']) ?>"><span>صندوق بررسی <?= e($inbox['label']) ?></span><b><?= e(fa_num($inbox['count'])) ?></b><span>تسک منتظر اقدام ←</span></button><?php endforeach; ?></div><?php endif; ?>
+        <?php
         if ($w['review'] || $w['reviewer']): ?>
         <div class="dash-sec ri-sec" id="ri-sec">
             <div class="ri-sum">
@@ -166,7 +169,7 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
                 <div class="item dash-wait-item dash-review-item<?= $ri >= 3 ? ' ri-extra' : '' ?>"<?= $ri >= 3 ? ' hidden' : '' ?>>
                     <a class="flex items-center gap-2 grow min0" href="<?= e(url('/tasks?task=' . ($t['share_token'] ?: ''))) ?>" data-open-task="<?= e(pid('tasks', $t)) ?>">
                     <?php $this->partial('avatar', ['name' => full_name($t), 'src' => avatar_url($t['avatar'] ?? null), 'size' => 'sm']); ?>
-                    <div class="grow min0"><div class="small truncate"><b>«<?= e($t['title']) ?>»</b> منتظر تأیید شماست</div>
+                    <div class="grow min0"><div class="small truncate"><b>«<?= e($t['title']) ?>»</b> منتظر تأیید شماست</div><span class="wf-review-next">مقصد پس از تأیید: <?= e($rsItems[$ri]['workflow']['next_label'] ?? 'تکمیل‌شده') ?></span>
                         <div class="xs faint truncate">مسئول: <?= e(full_name($t)) ?> • <?= $t['project_title'] ? '<i class="fa-solid fa-diagram-project"></i> ' . e($t['project_title']) . ' • ' : '' ?>انتظار: <span class="ri-num<?= $rsItems[$ri]['over_sla'] ? ' ri-warn' : '' ?>"><?= e($rsItems[$ri]['wait_label']) ?></span></div>
                         <?php // پیش‌نمایش کار پیش از تأیید: آخرین یادداشت مسئول، پیوست‌ها و تحویل نسبت به سررسید (v5.4)
                         $dl = $t['delivered_at'] ? substr((string) $t['delivered_at'], 0, 10) : date('Y-m-d');
@@ -178,7 +181,7 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
                         </div></div></a>
                     <?php // تأیید یا برگرداندن بدون باز کردن تسک ?>
                     <div class="flex gap-1 dash-review-acts">
-                        <button type="button" class="btn btn-xs btn-primary" data-post="<?= e(url('/tasks/' . pid('tasks', $t) . '/status')) ?>" data-data='{"status":"done"}' title="تأیید و بستن"><i class="fa-solid fa-check-double"></i> تأیید</button>
+                        <button type="button" class="btn btn-xs btn-primary" data-post="<?= e(url('/tasks/' . pid('tasks', $t) . '/status')) ?>" data-data='{"status":"done"}' title="<?= e('تأیید ← ' . ($rsItems[$ri]['workflow']['next_label'] ?? 'تکمیل‌شده')) ?>"><i class="fa-solid fa-check-double"></i> تأیید</button>
                         <button type="button" class="btn btn-xs" data-dash-rework="<?= e(pid('tasks', $t)) ?>" title="برگرداندن برای اصلاح"><i class="fa-solid fa-rotate-left"></i> اصلاح</button>
                     </div></div>
             <?php endforeach; ?></div>

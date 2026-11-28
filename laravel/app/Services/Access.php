@@ -274,6 +274,7 @@ final class Access
      */
     public static function canApprove(array $task, int $uid): bool
     {
+        if (ProjectWorkflow::handles($task)) return BoardService::statusOf($task) === 'review' ? ProjectWorkflow::canReview($task, $uid) : (Access::canDeliver($task, $uid) && (ProjectWorkflow::present($task, $uid)['next'] ?? '') === 'done');
         return $task['project_id'] !== null && empty($task['blocked_at']) && self::canTask($task, $uid, 'complete');
     }
 
@@ -330,6 +331,7 @@ final class Access
      */
     public static function boardTargets(array $task, int $uid, string $from, array $statuses): array
     {
+        if (ProjectWorkflow::handles($task) && $from === 'review') return ProjectWorkflow::canReview($task, $uid) ? array_values(array_intersect($statuses, ['done', 'rework'])) : [];
         $move = in_array('change_status', self::boardPerms($task, $uid), true);
         $complete = null;
         $can = static function () use (&$complete, $task, $uid): bool {

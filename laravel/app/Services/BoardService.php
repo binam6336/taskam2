@@ -74,7 +74,7 @@ final class BoardService
      * سقف پر شده؟ تسک‌های مسئولِ این تسک (یا سازنده‌اش اگر مسئول ندارد) در همان ستون همان پروژه شمرده می‌شوند.
      * خروجی: پیام خطا یا null
      */
-    private static function limitError(array $t, string $status): ?string
+    public static function limitError(array $t, string $status): ?string
     {
         if (empty($t['project_id']) || !TaskModel::boardEligible($t)) {
             return null;
@@ -172,6 +172,7 @@ final class BoardService
     /** آماده‌سازی کارت برای نما: مقصدهای مجاز، لینک و برجستگی */
     private static function card(array $t, int $uid, string $st, int $focus): array
     {
+        $t['workflow'] = ProjectWorkflow::describe($t);
         $t['moves'] = self::targets($t, $uid, $st);
         $t['can_move'] = $t['moves'] !== [];
         $t['lock_reason'] = $t['can_move'] ? null : self::lockReason($t, $uid, $st);
@@ -323,6 +324,8 @@ final class BoardService
         $pid = isset($t['project_id']) ? (int) $t['project_id'] : null;
         $cols = self::cols($t);
         $info = BoardConfig::info($pid, $st);
+        $wf = ProjectWorkflow::present($t, $uid);
+        if ($st === 'review' && $wf) $info['label'] = 'بررسی ' . $wf['stage_label'];
         $next = BoardConfig::next($pid, $st);
         $can = $next !== null && in_array($next, Access::boardTargets($t, $uid, $st, array_keys($cols)), true)
             && ($next !== 'done' || Access::canTask($t, $uid, 'complete'));
@@ -331,7 +334,7 @@ final class BoardService
         if ($st !== 'archived') {
             foreach (Access::boardTargets($t, $uid, $st, array_keys($cols)) as $k) {
                 if ($k !== 'done' || Access::canTask($t, $uid, 'complete')) {
-                    $targets[] = ['key' => $k, 'label' => $cols[$k]['label'], 'icon' => $cols[$k]['icon'], 'tone' => $cols[$k]['tone']];
+                    $targets[] = ['key' => $k, 'label' => $k === 'done' && $wf ? 'تأیید ← ' . $wf['next_label'] : $cols[$k]['label'], 'icon' => $cols[$k]['icon'], 'tone' => $cols[$k]['tone']];
                 }
             }
         }
@@ -436,6 +439,7 @@ final class BoardService
      */
     public static function reviewers(array $t, int $except = 0): array
     {
+        if (ProjectWorkflow::state($t)) return ProjectWorkflow::reviewers($t, $except);
         $pid = (int) ($t['project_id'] ?? 0);
         if ($pid <= 0) {
             return [];
@@ -456,7 +460,7 @@ final class BoardService
      * rework = تسک‌هایی که مسئولشان کاربر است و سرپرست برای اصلاح به «بازبینی مسئول» برگردانده.
      */
     /** SELECT پیش‌نمایش تسک‌های «منتظر اقدام» (یادداشت مسئول، پیوست، تحویل‌دهنده) */
-    private const WAIT_SELECT = 'SELECT t.id, t.title, t.share_token, t.user_id, t.assignee_id, t.project_id, t.blocked_reason, t.board_moved_at, t.delivered_at, t.due_date, t.due_time, t.is_confidential, t.is_completed, t.board_status, t.archived_at, t.blocked_at, p.title AS project_title,
+    private const WAIT_SELECT = 'SELECT t.id, t.title, t.share_token, t.user_id, t.assignee_id, t.project_id, t.blocked_reason, t.board_moved_at, t.delivered_at, t.due_date, t.due_time, t.is_confidential, t.is_completed, t.board_status, t.archived_at, t.blocked_at, t.workflow_state, p.title AS project_title,
                 u.first_name, u.last_name, u.avatar,
                 (SELECT COUNT(*) FROM task_attachments a WHERE a.task_id = t.id) AS files_count,
                 (SELECT n.note FROM task_notes n WHERE n.task_id = t.id AND (n.user_id = t.assignee_id OR (t.assignee_id IS NULL AND n.user_id = t.user_id)) ORDER BY n.id DESC LIMIT 1) AS last_note,
@@ -472,9 +476,10 @@ final class BoardService
     {
         $out = [];
         foreach (DB::all(self::WAIT_SELECT . " WHERE t.board_status = 'review' AND t.archived_at IS NULL AND t.blocked_at IS NULL AND t.is_completed = 0
-                AND (p.user_id = ? OR t.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))
-                ORDER BY COALESCE(t.delivered_at, t.board_moved_at) ASC, t.id ASC LIMIT 1000", [$uid, $uid]) as $t) {
+                AND p.blocked_at IS NULL AND (p.user_id = ? OR t.project_id IN (SELECT project_id FROM project_members WHERE user_id = ?))
+                ORDER BY CASE WHEN t.workflow_state IS NOT NULL THEN t.board_moved_at ELSE COALESCE(t.delivered_at, t.board_moved_at) END ASC, t.id ASC", [$uid, $uid]) as $t) {
             if (in_array('done', Access::boardTargets($t, $uid, 'review', ['done']), true) && Access::canTask($t, $uid, 'complete')) {
+                $t['workflow'] = ProjectWorkflow::present($t, $uid);
                 $out[] = $t;
                 if (count($out) >= $limit) {
                     break;
@@ -507,6 +512,9 @@ final class BoardService
     public static function move(int $actor, int $id, string $status, string $reason = '', bool $fromTask = false, array $categories = []): array
     {
         $t = TaskModel::raw($id);
+        if ($t !== null && ProjectWorkflow::handles($t) && (in_array($status, ['review','done','rework'], true) || self::status($t) === 'review')) {
+            return ProjectWorkflow::act($actor, $id, 'move', $status, $reason, $categories);
+        }
         if ($t === null || (!$fromTask && !Access::canBoardView($t, $actor)) || !Access::canSeeConfidential($t, $actor)) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
         }
@@ -566,7 +574,7 @@ final class BoardService
         return array_values(array_intersect(array_keys(self::REWORK_CATEGORIES), array_map(static fn($x) => trim((string) $x), $list)));
     }
 
-    private static function apply(array $t, int $actor, string $from, string $status, string $reason = '', bool $withdraw = false, array $categories = []): void
+    public static function apply(array $t, int $actor, string $from, string $status, string $reason = '', bool $withdraw = false, array $categories = []): void
     {
         // تکمیل سری و ایجاد جانشین یک تراکنش‌اند؛ تسک معمولی مسیر قبلی را حفظ می‌کند.
         if (!empty($t['recurrence_id']) && !DB::pdo()->inTransaction()) {
@@ -604,6 +612,7 @@ final class BoardService
         if ($done && !empty($t['recurrence_id'])) {
             TaskRecurrence::generate($id);
         }
+        if ($review) $t = TaskModel::raw($id);
         if ($review && $from !== 'done') {
             Notifier::taskInReview($t, $actor, self::reviewers($t, $actor));
         } elseif ($status === 'rework') {
@@ -624,6 +633,7 @@ final class BoardService
     public static function deliver(int $actor, int $id): array
     {
         $t = TaskModel::raw($id);
+        if ($t !== null && ProjectWorkflow::handles($t)) return ProjectWorkflow::act($actor, $id, 'deliver');
         if ($t === null || !Access::canTask($t, $actor, 'view')) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
         }
@@ -662,6 +672,7 @@ final class BoardService
     public static function undoDone(int $actor, int $id): array
     {
         $t = TaskModel::raw($id);
+        if ($t !== null && ProjectWorkflow::state($t)) return ProjectWorkflow::act($actor, $id, 'undo');
         if ($t === null || !Access::canTask($t, $actor, 'view')) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
         }
@@ -682,6 +693,7 @@ final class BoardService
     public static function withdraw(int $actor, int $id): array
     {
         $t = TaskModel::raw($id);
+        if ($t !== null && ProjectWorkflow::state($t)) return ProjectWorkflow::act($actor, $id, 'withdraw');
         if ($t === null || !Access::canTask($t, $actor, 'view')) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
         }

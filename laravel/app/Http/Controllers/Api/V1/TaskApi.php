@@ -16,6 +16,7 @@ final class TaskApi extends ApiController
     public static function format(array $t): array
     {
         return [
+            'workflow' => \KarlixLaravel\Services\ProjectWorkflow::describe($t),
             'id' => pid('tasks', $t), 'title' => $t['title'], 'description' => $t['description'], 'priority' => $t['priority'], 'priority_percent' => isset($t['priority_percent']) ? (int) $t['priority_percent'] : null,
             'recurrence' => \KarlixLaravel\Services\TaskRecurrence::present($t),
             'is_completed' => (bool) $t['is_completed'], 'is_quick' => (bool) ($t['is_quick'] ?? false), 'is_confidential' => (bool) ($t['is_confidential'] ?? false), 'due_date' => $t['due_date'], 'due_time' => $t['due_time'] ? substr((string) $t['due_time'], 0, 5) : null,
@@ -74,7 +75,7 @@ final class TaskApi extends ApiController
 
     public function toggle()
     {
-        $this->fromService(TaskService::toggle($this->uid, $this->id()), static fn($d) => ['id' => pid('tasks', $d['id']), 'is_completed' => (bool) ($d['is_completed'] ?? false)]);
+        $this->fromService(TaskService::toggle($this->uid, $this->id()), static fn($d) => ['id' => pid('tasks', $d['id']), 'is_completed' => (bool) ($d['is_completed'] ?? false)] + (isset($d['status']) ? ['status'=>$d['status'],'workflow'=>$d['workflow'] ?? null] : []));
     }
 
     /** صندوق بررسی سرپرست (v7.9): تحویل‌های منتظر تأیید صاحب توکن (همان صف پیشخوان، بیشترین انتظار اول) */

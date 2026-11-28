@@ -113,7 +113,8 @@ final class Notifier
         }
         $actor = UserModel::find($actorId);
         $pt = !empty($task['project_id']) ? (string) \KarlixLaravel\Database\DB::value('SELECT title FROM projects WHERE id = ?', [(int) $task['project_id']]) : '';
-        $msg = '🔎 تسکی برای بررسی سرپرست آماده است' . "\n\nعنوان: " . $task['title'] . ($pt !== '' ? "\nپروژه: " . $pt : '')
+        $stage = ProjectWorkflow::state($task)['stage'] ?? null;
+        $msg = '🔎 تسکی برای بررسی ' . (ProjectWorkflow::LABELS[$stage ?? ''] ?? 'سرپرست') . ' آماده است' . "\n\nعنوان: " . $task['title'] . ($pt !== '' ? "\nپروژه: " . $pt : '')
             . "\nارسال‌کننده: " . ($actor ? full_name($actor) : 'کاربر') . "\n\nلطفاً بررسی کنید و تأیید (انجام‌شده) یا برای اصلاح به «بازبینی مسئول» برگردانید."
             . "\n\n[[task:" . self::token($task) . ']]';
         foreach (array_unique($toIds) as $uid) {

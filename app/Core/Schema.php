@@ -10,10 +10,12 @@ namespace App\Core;
  */
 final class Schema
 {
-    public const VERSION = '060';
+    public const VERSION = '061';
 
     /** [جدول، ستون، DDL افزودن، کوئری پس از افزودن (اختیاری)] */
     private const COLUMNS = [
+        ['projects', 'workflow_config', 'ADD COLUMN `workflow_config` TEXT NULL DEFAULT NULL', null],
+        ['tasks', 'workflow_state', 'ADD COLUMN `workflow_state` TEXT NULL DEFAULT NULL', null],
         ['tasks', 'reminder_every', 'ADD COLUMN `reminder_every` SMALLINT UNSIGNED NULL DEFAULT NULL AFTER `due_time`', null],
         ['tasks', 'reminder_unit', 'ADD COLUMN `reminder_unit` VARCHAR(8) NULL DEFAULT NULL AFTER `reminder_every`', null],
         ['projects', 'storage_limit_mb', 'ADD COLUMN `storage_limit_mb` INT UNSIGNED NULL DEFAULT NULL', null],

@@ -181,6 +181,7 @@ final class TaskController extends Controller
             'created_fa' => jdate($t['created_at']), 'completed_fa' => $t['completed_at'] ? jdate($t['completed_at']) : null,
             'share_token' => $t['share_token'], 'can' => $can, 'on_board' => BoardService::canSee($t, $uid), 'notes' => $notes, 'files' => $files,
             'board' => BoardService::taskState($t, $uid),
+            'workflow' => \KarlixLaravel\Services\ProjectWorkflow::present($t, $uid),
             'confidential' => TaskService::confidentialInfo($t, $uid),          // تسک محرمانه (v6.1)
             // مسدود کردن به‌جای حذف: تسک مسدود فقط‌خواندنی است و از پنجره‌ی «مسدودشده‌ها»ی صفحه‌ی تسک‌ها برمی‌گردد
             'is_blocked' => !empty($t['blocked_at']), 'blocked_fa' => !empty($t['blocked_at']) ? jdate((string) $t['blocked_at']) : null,

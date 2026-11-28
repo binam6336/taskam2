@@ -10,7 +10,7 @@ $cats = \App\Services\BoardService::REWORK_CATEGORIES;
 <div class="ri-overlay" id="ri-inbox" hidden data-ri-cats="<?= e(json_html($cats)) ?>">
     <div class="ri-box" role="dialog" aria-modal="true" aria-labelledby="ri-title" tabindex="-1">
         <header class="ri-head">
-            <h2 id="ri-title"><i class="fa-solid fa-inbox" aria-hidden="true"></i> صندوق بررسی</h2>
+            <h2 id="ri-title"><i class="fa-solid fa-inbox" aria-hidden="true"></i> <span data-ri-title>صندوق بررسی</span></h2>
             <span class="ri-stat" data-ri-stat-wait></span>
             <span class="ri-stat ri-warn" data-ri-stat-over hidden></span>
             <button type="button" class="ri-x" data-ri-close aria-label="بستن صندوق بررسی"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>

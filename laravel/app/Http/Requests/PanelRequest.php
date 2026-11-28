@@ -10,9 +10,10 @@ final class PanelRequest extends \Illuminate\Foundation\Http\FormRequest
     {
         $rules=[];
         foreach(['title','description','note','content','mobile','email','password','project_title','project_description','message','q','due_date','due_time','reminder_unit','refs','repeat_kind','body','mode','client_ref','action','ref'] as $name) { $rules[$name]=['sometimes','nullable','string']; }
+        if (str_ends_with($this->panel()->path(), '/workflow')) { $rules['routes'] = ['sometimes','array','size:4']; $rules['routes.*'] = ['string']; $rules['revision'] = ['sometimes','nullable','string','max:32']; }
         return $rules;
     }
-    public function messages(): array { return ['string'=>'فیلد «:attribute» باید متن باشد.']; }
+    public function messages(): array { return ['string'=>'فیلد «:attribute» باید متن باشد.', 'routes.array'=>'مسیر فرآیند باید چهار نقش داشته باشد.', 'routes.size'=>'مسیر فرآیند باید چهار نقش داشته باشد.', 'revision.max'=>'نسخهٔ فرآیند نامعتبر است.']; }
     protected function failedValidation(\Illuminate\Contracts\Validation\Validator $validator)
     {
         throw new \App\Core\HttpException($this->panel()->isApi()?400:422,$validator->errors()->first(),'INVALID_INPUT');

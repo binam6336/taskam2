@@ -490,24 +490,24 @@ document.addEventListener('tk:ready', () => {
   // «انتقال به مرحله‌ی بعد» در بورد (مرحله‌ی «انجام‌شده» همان دکمه‌ی «انجام شد» است)
   /* دکمه‌های انجام (v4.1): «انجام شد» = تحویل برای بررسی سرپرست (برای همه)؛ در بررسی: «تأیید و بستن» / «برگرداندن برای اصلاح» */
   const doneBtns = (t) => {
-    const c = t.can || {}, lock = (txt, why) => `<button class="btn btn-sm locked" data-lock-reason="${E(why)}" data-lock-title="انجام شد" aria-disabled="true"><i class="fa-solid fa-lock"></i> ${txt}</button>`;
+    const c = t.can || {}, wf = t.workflow, stage = E(wf?.stage_label || 'سرپرست'), next = E(wf?.next_label || 'تکمیل‌شده'), lock = (txt, why) => `<button class="btn btn-sm locked" data-lock-reason="${E(why)}" data-lock-title="انجام شد" aria-disabled="true"><i class="fa-solid fa-lock"></i> ${txt}</button>`;
     if (t.is_blocked) return '';
     if (c.status === 'review') {
       if (c.approve) {
-        return `<button class="btn btn-sm btn-primary" data-detail-approve><i class="fa-solid fa-check-double"></i> تأیید و بستن</button>`
+        return `<button class="btn btn-sm btn-primary" data-detail-approve><i class="fa-solid fa-check-double"></i> تأیید ← ${next}</button>`
           + (c.rework ? `<button class="btn btn-sm" data-detail-rework><i class="fa-solid fa-rotate-left"></i> برگرداندن برای اصلاح</button>` : '');
       }
-      return c.withdraw ? '<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-hourglass-half"></i> منتظر تأیید سرپرست — پس گرفتن تحویل</button>'
-        : '<span class="badge board-st tone-purple"><i class="fa-solid fa-hourglass-half"></i> منتظر تأیید سرپرست</span>';
+      return c.withdraw ? `<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-hourglass-half"></i> منتظر تأیید ${stage} — پس گرفتن تحویل</button>`
+        : `<span class="badge board-st tone-purple"><i class="fa-solid fa-hourglass-half"></i> منتظر تأیید ${stage}</span>`;
     }
-    if (t.is_completed) return c.complete ? '<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-rotate-left"></i> بازگشت به بررسی سرپرست</button>' : '';
+    if (t.is_completed) return c.complete ? `<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-rotate-left"></i> ${wf ? 'بازگشایی تسک' : 'بازگشت به بررسی سرپرست'}</button>` : '';
     if (c.status === null || c.status === undefined) return c.complete ? '<button class="btn btn-sm btn-primary" data-detail-toggle><i class="fa-solid fa-check"></i> انجام شد</button>' : lock('انجام شد', 'شما دسترسی لازم برای تکمیل تسک را ندارید.');
     // برگشت‌خورده برای اصلاح (v5.4): دکمه‌ی اصلی «اصلاح شد، ارسال دوباره»؛ انتقال به «برنامه‌ریزی‌نشده» فقط از منوی چیپ وضعیت
     if (c.status === 'rework') {
       return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${c.approve_direct ? 'تکمیل تسک' : 'ارسال دوباره برای بررسی سرپرست'}"><i class="fa-solid fa-paper-plane"></i> اصلاح شد، ارسال دوباره</button>`
         : lock('اصلاح شد، ارسال دوباره', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را دوباره برای بررسی بفرستد.');
     }
-    return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${c.approve_direct ? 'تکمیل تسک (شما دسترسی تأیید دارید)' : 'ارسال برای بررسی سرپرست'}"><i class="fa-solid fa-check"></i> انجام شد</button>`
+    return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${wf ? 'مقصد: ' + next : (c.approve_direct ? 'تکمیل تسک' : 'ارسال برای بررسی سرپرست')}"><i class="fa-solid fa-check"></i> انجام شد</button>`
       : lock('انجام شد', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را برای بررسی بفرستد.');
   };
   const nextBtn = (b) => {
@@ -772,6 +772,7 @@ document.addEventListener('tk:ready', () => {
     assignee: ['fa-user-pen', 'purple', (i) => `مسئول انجام تسک توسط ${who(i.actor)} از ${who(i.data.from_user)} به ${who(i.data.to_user)} تغییر کرد${wlSrc(i)}.`],
     completed: ['fa-circle-check', 'ok', (i) => (i.actor ? `${who(i.actor)} تسک را انجام‌شده ثبت کرد.` : 'تسک انجام‌شده ثبت شد.')],
     reopened: ['fa-rotate-left', 'warn', (i) => `${who(i.actor)} تسک را به حالت انجام‌نشده برگرداند.`],
+    workflow: ['fa-diagram-project', 'info', (i) => `${who(i.actor)} در فرآیند، کار را از ${q(i.data.from)} به ${q(i.data.to)} فرستاد.`, (i) => i.data.reason ? `<div class="hist-box">دلیل: ${E(i.data.reason)}</div>` : ''],
     board: ['fa-table-columns', 'info', (i) => `${who(i.actor)} وضعیت برد را از ${q(i.data.from)} به ${q(i.data.to)} برد.`, (i) => (i.data.reason ? `<div class="hist-box">علت: ${E(i.data.reason)}</div>` : '')],
     archived: ['fa-box-archive', 'muted', (i) => `${who(i.actor)} تسک را در برد به آرشیو برد.`],
     unarchived: ['fa-box-open', 'muted', (i) => `${who(i.actor)} تسک را از آرشیو برد برگرداند.`],

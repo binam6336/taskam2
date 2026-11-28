@@ -19,7 +19,8 @@ final class DashboardController extends Controller
         $uid = $this->uid();
         // صندوق بررسی (v7.9): کل صف «بررسی سرپرست» (بیشترین انتظار اول) برای نوار خلاصه، ۳ ردیف پیشخوان و شمارنده‌ها
         $wait = BoardService::waiting($uid);
-        $wait['review'] = BoardService::reviewQueue($uid, 500);
+        $wait['review'] = BoardService::reviewQueue($uid, PHP_INT_MAX);
+        $wait['role_inboxes'] = \App\Services\ProjectWorkflow::inboxes($uid, $wait['review']);
         $this->view('tasks/dashboard', [
             'd' => TaskModel::dashboard($uid),
             'me' => Auth::user() ?? [],

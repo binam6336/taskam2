@@ -44,19 +44,22 @@ final class ReviewService
     /** یک ردیف صف بررسی برای خروجی (وب و API؛ شناسه‌ها عمومی) */
     public static function item(array $t, int $now): array
     {
-        $at = (string) ($t['delivered_at'] ?: $t['board_moved_at']);
+        $delivered = (string) ($t['delivered_at'] ?: $t['board_moved_at']);
+        $at = (string) (!empty($t['workflow']) ? $t['board_moved_at'] : $delivered);
         $ts = $at !== '' ? (int) strtotime($at) : $now;
         $wait = max(0, $now - $ts);
-        $dl = substr($at !== '' ? $at : date('Y-m-d'), 0, 10);
+        $dl = substr($delivered !== '' ? $delivered : date('Y-m-d'), 0, 10);
         $late = $t['due_date'] && $dl > $t['due_date'] ? (int) round((strtotime($dl) - strtotime((string) $t['due_date'])) / 86400) : 0;
         $name = full_name($t);
         return [
             'id' => pid('tasks', $t),
             'title' => (string) $t['title'],
+            'workflow' => $t['workflow'] ?? null,
             'assignee' => ['name' => $name, 'initial' => initial($name), 'avatar_url' => avatar_url($t['avatar'] ?? null)],
             'project' => $t['project_id'] ? ['id' => pid('projects', (int) $t['project_id']), 'title' => (string) $t['project_title']] : null,
-            'delivered_at' => $at !== '' ? date('c', $ts) : null,
-            'delivered_ts' => $ts,
+            'delivered_at' => $delivered !== '' ? date('c', strtotime($delivered)) : null,
+            'delivered_ts' => $delivered !== '' ? strtotime($delivered) : $now,
+            'stage_entered_at' => $at !== '' ? date('c', $ts) : null,
             'wait_seconds' => $wait,
             'wait_label' => self::human($wait),
             'over_sla' => $wait > self::slaHours() * 3600,
@@ -72,7 +75,7 @@ final class ReviewService
      */
     public static function pending(int $uid): array
     {
-        return self::fromRows(BoardService::reviewQueue($uid, 500));
+        return self::fromRows(BoardService::reviewQueue($uid, PHP_INT_MAX));
     }
 
     /** خروجی صف از ردیف‌های BoardService::reviewQueue (پیشخوان همان ردیف‌ها را برای فهرست و خلاصه به کار می‌برد) */
@@ -122,7 +125,7 @@ final class ReviewService
                 : (BoardService::statusOf($t) !== 'review' ? ['ok' => false, 'message' => 'این تسک دیگر منتظر بررسی نیست.', 'code' => 'NOT_IN_REVIEW']
                 : BoardService::setStatus($uid, $id, 'done')));
             if ($r['ok']) {
-                $ok[] = ['id' => pid('tasks', $id), 'title' => (string) $t['title']];
+                $ok[] = ['id' => pid('tasks', $id), 'title' => (string) $t['title'], 'is_completed' => (bool) ($r['data']['is_completed'] ?? false), 'status' => $r['data']['status'] ?? null, 'workflow' => $r['data']['workflow'] ?? null];
             } else {
                 $fail[] = ['id' => pid('tasks', $id), 'title' => $t !== null && \App\Services\Access::canTask($t, $uid, 'view') ? (string) $t['title'] : null,
                     'message' => (string) $r['message'], 'code' => (string) ($r['code'] ?? 'FAILED')];

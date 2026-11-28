@@ -184,6 +184,11 @@ foreach (require BASE_PATH . '/laravel/routes/meetings.php' as $mr) {
     }];
 }
 $spec['groups'][] = ['id'=>'meetings','title'=>'جلسه‌های آنلاین پروژه','icon'=>'fa-video','desc'=>'دعوت در پیشخوان، پیام ربات و اعلان‌ها پیوند پیوستن دارد؛ LiveKit Cloud؛ عضویت و مجوز هر پروژه مستقل بررسی می‌شود. توکن read فقط GET دارد و اجازهٔ ورود رسانه ندارد. مدیریت فقط با میزبان؛ مجوز جدیدی به نقش‌های قبلی اضافه نشده است. جزئیات و تنظیمات در docs/LIVEKIT.md.','endpoints'=>$meetingEndpoints];
+$workflowRoutes = ['member'=>'supervisor','supervisor'=>'unit_manager','unit_manager'=>'admin','admin'=>'done'];
+$spec['groups'][] = ['id'=>'workflows','title'=>'فرآیند پروژه','icon'=>'fa-diagram-project','desc'=>'نقش‌ها فقط در همان پروژه محاسبه می‌شوند؛ unit_manager همان مدیر پروژه (نقش فعلی مدیر واحد) است. سازنده و نقش‌های admin/unit_manager ویرایش می‌کنند. تنظیمات تازه فقط در تحویل‌های تازه ثبت می‌شوند؛ تسک منتظر بررسی مسیر قبلی خود را ادامه می‌دهد. تسک‌های قدیمی بدون مسیر ثبت‌شده رفتار قبلی دارند. POST /tasks/toggle و /board/move با همین موتور کار می‌کنند؛ در صف بررسی، درخواست done یعنی تأیید مرحلهٔ فعلی و ممکن است هنوز تکمیل نهایی نباشد. همیشه status و is_completed پاسخ را بخوانید.','endpoints'=>[
+    ['method'=>'GET','path'=>'/projects/{project}/workflow','summary'=>'مشاهدهٔ مسیر، نسخه، اعضای هر نقش و امکان ویرایش','params'=>[], 'example'=>['project'=>['id'=>'k7m2p9x4q8rt','title'=>'تیم طراحی'],'routes'=>$workflowRoutes,'revision'=>'abc123def456abcd','enabled'=>true,'can_edit'=>true,'targets'=>['member'=>['supervisor','done'],'supervisor'=>['unit_manager','admin','done'],'unit_manager'=>['admin','done'],'admin'=>['done']]]],
+    ['method'=>'POST','path'=>'/projects/{project}/workflow','summary'=>'ذخیرهٔ مسیر معتبر با کنترل نسخه هم‌زمان','params'=>[$b('routes','object','چهار مقصد member، supervisor، unit_manager و admin؛ هر مسیر باید به done برسد.',true),$b('revision','string','نسخهٔ GET قبلی؛ اولین ذخیره رشتهٔ خالی. نسخهٔ کهنه ۴۰۹ می‌دهد.',true)],'example'=>['routes'=>$workflowRoutes,'revision'=>'abc123def456abcd']],
+]];
 $walk = static function ($v, string $ctx = '') use (&$walk, $fake, $isId, $kindOf) {
     if (!is_array($v)) {
         return $v;

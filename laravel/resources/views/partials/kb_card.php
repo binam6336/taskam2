@@ -14,6 +14,7 @@ $an = $t['assignee_id'] ? full_name($t, 'assignee_') : '';
                     <?php else: ?><button type="button" class="kb-handle kb-lock" data-lock-reason="<?= e((string) ($t['lock_reason'] ?? 'دسترسی جابه‌جایی این تسک در بورد را ندارید.')) ?>" title="چرا نمی‌توانم وضعیت را تغییر دهم؟" aria-label="دلیل قفل بودن تغییر وضعیت"><i class="fa-solid fa-lock" aria-hidden="true"></i></button><?php endif; ?>
                 </div>
                 <?php if ($key === 'rework' && $t['blocked_reason']): ?><div class="kb-reason rework"><i class="fa-solid fa-circle-exclamation"></i> <?= e($t['blocked_reason']) ?></div><?php endif; ?>
+                <?php if ($key === 'review' && !empty($t['workflow'])): ?><div class="wf-review-next">صندوق <?= e($t['workflow']['stage_label']) ?> • پس از تأیید: <?= e($t['workflow']['next_label'] ?? 'تکمیل‌شده') ?></div><?php endif; ?>
                 <div class="kb-meta">
                     <?= priority_badge($t) ?>
                     <?php if ($t['due_date']): ?><span class="kb-due<?= $overdue ? ' is-late' : '' ?>"<?= $overdue ? ' title="عقب‌افتاده"' : '' ?>><i class="fa-regular fa-calendar" aria-hidden="true"></i> <?= e(jdate($t['due_date'] . ' 00:00:00', false)) ?><?= $overdue ? '<span class="sr-only"> (عقب‌افتاده)</span>' : '' ?></span><?php endif; ?>
