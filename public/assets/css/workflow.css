@@ -31,3 +31,8 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 @media(max-width:600px) { .wf-fullscreen-head { padding:12px; gap:8px; flex-wrap:wrap; }.wf-fullscreen-head > div:first-child { flex:1 0 100%; }.wf-fullscreen-head b { font-size:.8rem; }.wf-fullscreen-actions { width:100%; justify-content:space-between; }.wf-fullscreen-actions .wf-save { min-width:0; font-size:.72rem; }.wf-fullscreen-body { padding:12px; }.wf-fullscreen .wf-viewport { height:calc(100vh - 310px); height:calc(100dvh - 310px); min-height:300px; }.wf-launch { padding:16px; }.wf-launch span { font-size:.68rem; } }
 
 .wf-fullscreen-head [data-wf-save-feedback].is-error { color:var(--danger); }
+
+/* دوربین بوم با حاشیهٔ آزاد برای حرکت در هر دو محور، مستقل از مختصات ذخیره‌شدهٔ کارت‌ها. */
+.wf-world { position:relative; direction:ltr; min-width:100%; min-height:100%; }.wf-origin { position:absolute; }
+.wf-viewport { touch-action:none; scroll-behavior:auto; }.wf-viewport.is-pan-ready,.wf-viewport.is-pan-ready * { cursor:grab!important; }.wf-viewport.is-panning,.wf-viewport.is-panning * { cursor:grabbing!important; user-select:none; }
+.wf-viewport { overflow-anchor:none; }

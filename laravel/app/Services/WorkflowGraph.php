@@ -68,6 +68,36 @@ final class WorkflowGraph
         return true;
     }
 
+    /** چیدمان لایه‌ای از تحویل تا تکمیل؛ ترتیب ورودی ثابت و ردیف‌ها وسط‌چین و بدون هم‌پوشانی‌اند. */
+    public static function arrange(array $nodes): array
+    {
+        if (!$nodes) return [];
+        $depths=[]; $groups=[];
+        foreach ($nodes as $id=>$n) {
+            $cursor=$id; $seen=[]; $depth=0;
+            while ($cursor!=='done' && isset($nodes[$cursor]) && !isset($seen[$cursor])) { $seen[$cursor]=true; $depth++; $cursor=$nodes[$cursor]['next'] ?? ''; }
+            $depths[$id]=$cursor==='done'?$depth:0;
+        }
+        $top=max(1,...array_values($depths));
+        foreach ($nodes as $id=>$n) $groups[$depths[$id] ?: $top][]=$id;
+        ksort($groups); $order=['done'=>0];
+        foreach ($groups as &$ids) {
+            // شاخه‌های مقصد مشترک کنار هم قرار می‌گیرند؛ ترتیب برابر همان ترتیب اعضای پروژه است.
+            usort($ids,static fn($a,$b)=>($order[$nodes[$a]['next'] ?? ''] ?? PHP_INT_MAX)<=>($order[$nodes[$b]['next'] ?? ''] ?? PHP_INT_MAX));
+            foreach ($ids as $i=>$id) $order[$id]=$i;
+        }
+        unset($ids); krsort($groups);
+        $columns=min(6,max(array_map('count',$groups))); $width=max(780,$columns*288-64+160); $y=80;
+        foreach ($groups as $ids) {
+            foreach (array_chunk($ids,6) as $row) {
+                $left=($width-(count($row)*288-64))/2;
+                foreach ($row as $i=>$id) { $nodes[$id]['x']=(int)round($left+$i*288); $nodes[$id]['y']=$y; }
+                $y+=220;
+            }
+        }
+        return $nodes;
+    }
+
     public static function editor(int $project, int $actor): array
     {
         $people = self::people($project, $actor); $cfg = ProjectWorkflow::config($project); $board = BoardConfig::project($project);
@@ -91,7 +121,7 @@ final class WorkflowGraph
         }
         $working = count(array_filter($board['columns'],static fn($c)=>!in_array($c['key'],BoardConfig::FIXED,true)));
         $recommended = count($people)<=1 || (count($people)<=3 && $working<=2) ? 'direct' : (count($people)>4 && $working>=3 && in_array('full',array_column($suggestions,'id'),true) ? 'full' : 'team');
-        foreach ($suggestions as &$suggestion) $suggestion['recommended']=$suggestion['id']===$recommended;
+        foreach ($suggestions as &$suggestion) { $suggestion['recommended']=$suggestion['id']===$recommended; $suggestion['nodes']=self::arrange($suggestion['nodes']); }
         unset($suggestion);
         $graph = $cfg['graph'] ?? null; $stale = false;
         if ($graph && self::valid($graph)) {
@@ -104,6 +134,7 @@ final class WorkflowGraph
         } elseif ($cfg) {
             // تبدیل دیداری مسیر نقش‌های قبلی؛ تا ذخیرهٔ صریح، موتور قدیمی تغییر نمی‌کند.
             foreach ($people as $p) { $target=$cfg['routes'][$p['route_role']] ?? 'done'; if ($p['role']==='none') continue; $match=array_values(array_filter($people,static fn($q)=>$q['route_role']===$target && $q['can_review'] && $q['id']!==$p['id'])); $nodes[$p['id']]['next']=$target==='done'?'done':($match[0]['id'] ?? null); }
+            $nodes=self::arrange($nodes);
         } else $nodes = $suggestions[array_search($recommended,array_column($suggestions,'id'))]['nodes'];
         return ['people'=>$people,'graph'=>['nodes'=>$nodes], 'roster'=>self::roster($people), 'suggestions'=>$suggestions,'graph_stale'=>$stale,
             'role_labels'=>self::LABELS, 'board'=>['columns'=>count($board['columns']),'custom'=>!empty($board['custom']),'working_columns'=>$working,'review'=>BoardConfig::label($project,'review'),'done'=>BoardConfig::label($project,'done')]];

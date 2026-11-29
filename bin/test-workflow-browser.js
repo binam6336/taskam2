@@ -25,10 +25,11 @@ const fixture = driver({action:'fixture'}), state = pid => driver({action:'task'
   await expand(owner);
   const bounds=await owner.locator('[data-wf-fullscreen]').boundingBox();assert.equal(bounds.x,0);assert.equal(bounds.y,0);assert.equal(bounds.width,1440);assert.equal(bounds.height,1080);
   const member=fixture.users.member.pid, supervisor=fixture.users.supervisor.pid;
+  const initialZoom=await owner.locator('[data-wf-canvas]').evaluate(el=>Number(el.style.zoom)||1);
   const card=owner.locator(`[data-wf-node="${member}"]`), before=await card.evaluate(el=>({x:el.offsetLeft,y:el.offsetTop}));
   await card.scrollIntoViewIfNeeded();let box=await card.boundingBox();await owner.mouse.move(box.x+90,box.y+80);await owner.mouse.down();await owner.mouse.move(box.x+140,box.y+110,{steps:8});await owner.mouse.up();
-  assert.equal(await card.evaluate(el=>el.offsetLeft),before.x+50);
-  await owner.locator('[data-wf-exit]').click();await owner.locator('[data-wf-fullscreen]').waitFor({state:'hidden'});assert(await owner.locator('.wf-viewport').evaluate(el=>el.inert));await expand(owner);assert.equal(await card.evaluate(el=>el.offsetLeft),before.x+50);
+  assert.equal(await card.evaluate(el=>el.offsetLeft),before.x+Math.round(50/initialZoom));
+  await owner.locator('[data-wf-exit]').click();await owner.locator('[data-wf-fullscreen]').waitFor({state:'hidden'});assert(await owner.locator('.wf-viewport').evaluate(el=>el.inert));await expand(owner);assert.equal(await card.evaluate(el=>el.offsetLeft),before.x+Math.round(50/initialZoom));
   await owner.keyboard.press('Escape');await owner.locator('[data-wf-fullscreen]').waitFor({state:'hidden'});await expand(owner);
   await card.click({button:'right'});await owner.locator('[data-wf-menu]:visible').waitFor();assert.equal(await owner.locator('[data-wf-role-select]').inputValue(),'member');await owner.keyboard.press('Escape');assert(await owner.locator('[data-wf-fullscreen]').evaluate(el=>el.open));
   await owner.locator('[data-wf-preset=direct]').click();
