@@ -22,7 +22,7 @@ const driver=d=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/workf
  await p.locator('[data-wf-zoom=fit]').click();
  for(const plan of api.data.suggestions){await p.locator(`[data-wf-preset="${plan.id}"]`).click();await checkLayout(plan.nodes);await p.locator('[data-wf-arrange]').click();await checkLayout(plan.nodes);}
  console.log('PASS initial and suggested layouts follow the flow, do not overlap, and match server/auto-arrange positions');
- await p.locator('[data-wf-reset]').click();const cdp=await c.newCDPSession(p);
+ await p.locator('[data-wf-reset]').first().click();const cdp=await c.newCDPSession(p);
  const touch=async(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map((q,i)=>({id:i+1,x:q.x,y:q.y}))});
  for(const size of [{width:1024,height:900},{width:390,height:844}]){
   await p.setViewportSize(size);await p.locator('[data-wf-zoom=fit]').click();await p.locator('.wf-viewport').scrollIntoViewIfNeeded();vb=await p.locator('.wf-viewport').boundingBox();let cy=Math.min(vb.y+vb.height*.45,size.height-130),cx=vb.x+vb.width*.5;

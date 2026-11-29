@@ -10,7 +10,7 @@ use KarlixLaravel\Database\DB;
  * - هر پروژه بورد خودش را دارد: projects.board_config (JSON)؛ NULL = «بورد پیش‌فرض» که مدیر سیستم در «محتوا ← بورد» می‌چیند
  *   (content_texts، کلید board.default) و اگر آن هم نباشد BUILTIN (همان چیدمان قدیمی).
  * - سه ستون ماهیت ثابت دارند و حذف نمی‌شوند؛ فقط نام، آیکون و رنگشان عوض می‌شود: rework (بازبینی مسئول)،
- *   review (بررسی سرپرست) و done (انجام‌شده). بقیه‌ی ستون‌ها (کلید c_… یا کلیدهای قدیمی backlog/todo/in_progress) آزادند.
+ *   review (منتظر بررسی) و done (انجام‌شده). بقیه‌ی ستون‌ها (کلید c_… یا کلیدهای قدیمی backlog/todo/in_progress) آزادند.
  * - «وضعیت اول بعد از ایجاد تسک» (start): ستونی که تسک تازه‌ی پروژه در آن قرار می‌گیرد (فقط ستون‌های آزاد).
  * - tasks.board_status = کلید ستون؛ تسکی که کلیدش در بورد پروژه نیست، در ستون شروع نمایش داده می‌شود.
  */
@@ -42,7 +42,7 @@ final class BoardConfig
             ['key' => 'backlog', 'label' => 'برنامه‌ریزی‌نشده', 'icon' => 'fa-inbox', 'tone' => 'muted', 'desc' => 'ثبت شده ولی هنوز برای انجام انتخاب نشده'],
             ['key' => 'todo', 'label' => 'آماده انجام', 'icon' => 'fa-list-ul', 'tone' => 'info', 'desc' => 'انتخاب شده، کار هنوز شروع نشده'],
             ['key' => 'in_progress', 'label' => 'در حال انجام', 'icon' => 'fa-person-running', 'tone' => 'warn', 'desc' => 'مسئول کار را شروع کرده'],
-            ['key' => 'review', 'label' => 'بررسی سرپرست', 'icon' => 'fa-magnifying-glass', 'tone' => 'purple', 'desc' => 'انجام شده و منتظر بررسی سرپرست'],
+            ['key' => 'review', 'label' => 'منتظر بررسی', 'icon' => 'fa-magnifying-glass', 'tone' => 'purple', 'desc' => 'تحویل شده و منتظر بررسی فرد تعیین‌شده در فرآیند پروژه'],
             ['key' => 'done', 'label' => 'انجام‌شده', 'icon' => 'fa-circle-check', 'tone' => 'ok', 'desc' => 'تکمیل شده و معیارهای اتمام برآورده شده'],
         ],
         'start' => 'backlog',
@@ -50,9 +50,9 @@ final class BoardConfig
 
     /** توضیح ماهیت ستون‌های ثابت (در تنظیمات بورد) */
     public const FIXED_ROLE = [
-        'rework' => 'تسکی که سرپرست برای اصلاح برگردانده اینجا می‌آید.',
-        'review' => 'تیک «انجام شد» تسک را اینجا می‌فرستد تا سرپرست تأیید کند.',
-        'done' => 'فقط با تأیید در «بررسی سرپرست»؛ تسک تکمیل‌شده.',
+        'rework' => 'تسکی که بررسی‌کننده برای اصلاح برگردانده اینجا می‌آید.',
+        'review' => 'تحویل‌های منتظر بررسی؛ شخص بررسی‌کننده و مقصد بعدی در فرآیند پروژه تعیین می‌شود.',
+        'done' => 'پایان فرآیند و تکمیل نهایی؛ قفل است و فقط نام، رنگ و آیکون قابل تغییرند.',
     ];
 
     private static array $cache = [];
@@ -223,6 +223,7 @@ final class BoardConfig
             $def = self::builtinCol($key);
             $label = trim((string) preg_replace('/\s+/u', ' ', (string) ($c['label'] ?? '')));
             $label = mb_substr($label !== '' ? $label : ($def['label'] ?? 'ستون'), 0, self::MAX_LABEL);
+            if ($key === 'review' && $label === 'بررسی سرپرست') $label = 'منتظر بررسی';
             $cols[] = [
                 'key' => $key, 'label' => $label,
                 'icon' => in_array($c['icon'] ?? '', self::ICONS, true) ? (string) $c['icon'] : ($def['icon'] ?? 'fa-list-ul'),
@@ -246,6 +247,12 @@ final class BoardConfig
             }
             $seen[$fk] = true;
         }
+        // انجام‌شده همیشه انتهای مسیر است؛ کلید و ماهیت آن از فرم یا API عوض نمی‌شود.
+        $done = array_values(array_filter($cols, static fn($c) => $c['key'] === 'done'))[0];
+        $done['desc'] = self::builtinCol('done')['desc'];
+        foreach ($cols as &$col) if ($col['key'] === 'review' && $col['desc'] === 'انجام شده و منتظر بررسی سرپرست') $col['desc'] = self::builtinCol('review')['desc'];
+        unset($col);
+        $cols = array_values(array_filter($cols, static fn($c) => $c['key'] !== 'done')); $cols[] = $done;
         $free = array_values(array_filter(array_column($cols, 'key'), static fn($k) => !in_array($k, self::FIXED, true)));
         if (!$free) {
             $b = self::builtinCol('backlog');

@@ -14,7 +14,7 @@ $editor = function () use ($isProject, $project, $custom) { ?>
         <?php else: ?>
         <p class="small muted bs-intro"><i class="fa-solid fa-circle-info"></i> بورد پیش‌فرض: کاربر یا پروژه‌ی جدید، پروژه‌ای که بوردش را تغییر نداده و پروژه‌ای که در تنظیمات بورد «بازگشت به پیش‌فرض» را بزند، همین چیدمان را می‌بیند.</p>
         <?php endif; ?>
-        <ol class="bs-cols" data-bs-cols aria-label="ستون‌های بورد"><li class="bs-loading"><span class="spin"></span></li></ol>
+        <div class="bs-guide"><div><b>مسیر کار تیم را بچینید</b><p>دستگیرهٔ کارت ستون را بکشید تا ترتیبش عوض شود؛ با دکمه‌های قبل و بعد هم می‌توانید جابه‌جا کنید.</p></div><span><i class="fa-solid fa-lock" aria-hidden="true"></i> انجام‌شده؛ پایان قفل‌شدهٔ مسیر</span></div><p class="sr-only" data-bs-announcement role="status" aria-live="polite"></p><ol class="bs-cols" data-bs-cols aria-label="ستون‌های بورد"><li class="bs-loading"><span class="spin"></span></li></ol>
         <button type="button" class="btn btn-sm bs-add" data-bs-add><i class="fa-solid fa-plus"></i> ستون جدید</button>
         <div class="field bs-start-field">
             <label for="bs-start-<?= $isProject ? 'p' : 't' ?>"><i class="fa-solid fa-flag-checkered"></i> وضعیت اول بعد از ایجاد تسک</label>

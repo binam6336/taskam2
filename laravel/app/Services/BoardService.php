@@ -23,7 +23,7 @@ final class BoardService
         'backlog'     => ['label' => 'برنامه‌ریزی‌نشده', 'en' => 'Backlog', 'icon' => 'fa-inbox', 'tone' => 'muted', 'desc' => 'ثبت شده ولی هنوز برای انجام انتخاب نشده'],
         'todo'        => ['label' => 'آماده انجام', 'en' => 'To Do', 'icon' => 'fa-list-ul', 'tone' => 'info', 'desc' => 'انتخاب شده، کار هنوز شروع نشده'],
         'in_progress' => ['label' => 'در حال انجام', 'en' => 'In Progress', 'icon' => 'fa-person-running', 'tone' => 'warn', 'desc' => 'مسئول کار را شروع کرده'],
-        'review'      => ['label' => 'بررسی سرپرست', 'en' => 'In Review', 'icon' => 'fa-magnifying-glass', 'tone' => 'purple', 'desc' => 'انجام شده و منتظر بررسی سرپرست'],
+        'review'      => ['label' => 'منتظر بررسی', 'en' => 'In Review', 'icon' => 'fa-magnifying-glass', 'tone' => 'purple', 'desc' => 'تحویل شده و منتظر بررسی طبق فرآیند پروژه'],
         'done'        => ['label' => 'انجام‌شده', 'en' => 'Done', 'icon' => 'fa-circle-check', 'tone' => 'ok', 'desc' => 'تکمیل شده و معیارهای اتمام برآورده شده'],
     ];
 
@@ -325,7 +325,7 @@ final class BoardService
         $cols = self::cols($t);
         $info = BoardConfig::info($pid, $st);
         $wf = ProjectWorkflow::present($t, $uid);
-        if ($st === 'review' && $wf) $info['label'] = 'بررسی ' . $wf['stage_label'];
+        if ($st === 'review' && $wf) $info['label'] = 'منتظر بررسی: ' . $wf['stage_label'];
         $next = BoardConfig::next($pid, $st);
         $can = $next !== null && in_array($next, Access::boardTargets($t, $uid, $st, array_keys($cols)), true)
             && ($next !== 'done' || Access::canTask($t, $uid, 'complete'));
@@ -545,7 +545,7 @@ final class BoardService
         }
         // تکمیل فقط با تأیید در «بررسی سرپرست» (v4.1): هیچ‌کس، حتی مدیر کل، مستقیم به «انجام‌شده» نمی‌برد
         if ($status === 'done' && $from !== 'review') {
-            return self::res(false, 'تسک اول باید با تیک «انجام شد» به «بررسی سرپرست» برود؛ تکمیل فقط با تأیید در همان مرحله است.', 'REVIEW_REQUIRED', 409);
+            return self::res(false, 'تسک اول باید با تیک «انجام شد» به «منتظر بررسی» برود؛ تکمیل فقط با تأیید در همان مرحله است.', 'REVIEW_REQUIRED', 409);
         }
         if (!in_array($status, Access::boardTargets($t, $actor, $from, array_keys(self::cols($t))), true)) {
             return self::res(false, 'اجازه‌ی انتقال این تسک از «' . self::lbl($t, $from) . '» به «' . self::lbl($t, $status) . '» را ندارید.', 'FORBIDDEN', 403);

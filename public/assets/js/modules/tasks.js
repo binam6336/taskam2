@@ -500,14 +500,14 @@ document.addEventListener('tk:ready', () => {
       return c.withdraw ? `<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-hourglass-half"></i> منتظر تأیید ${stage} — پس گرفتن تحویل</button>`
         : `<span class="badge board-st tone-purple"><i class="fa-solid fa-hourglass-half"></i> منتظر تأیید ${stage}</span>`;
     }
-    if (t.is_completed) return c.complete ? `<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-rotate-left"></i> ${wf ? 'بازگشایی تسک' : 'بازگشت به بررسی سرپرست'}</button>` : '';
+    if (t.is_completed) return c.complete ? `<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-rotate-left"></i> ${wf ? 'بازگشایی تسک' : 'بازگشت به منتظر بررسی'}</button>` : '';
     if (c.status === null || c.status === undefined) return c.complete ? '<button class="btn btn-sm btn-primary" data-detail-toggle><i class="fa-solid fa-check"></i> انجام شد</button>' : lock('انجام شد', 'شما دسترسی لازم برای تکمیل تسک را ندارید.');
     // برگشت‌خورده برای اصلاح (v5.4): دکمه‌ی اصلی «اصلاح شد، ارسال دوباره»؛ انتقال به «برنامه‌ریزی‌نشده» فقط از منوی چیپ وضعیت
     if (c.status === 'rework') {
-      return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${c.approve_direct ? 'تکمیل تسک' : 'ارسال دوباره برای بررسی سرپرست'}"><i class="fa-solid fa-paper-plane"></i> اصلاح شد، ارسال دوباره</button>`
+      return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${c.approve_direct ? 'تکمیل تسک' : 'ارسال دوباره برای بررسی'}"><i class="fa-solid fa-paper-plane"></i> اصلاح شد، ارسال دوباره</button>`
         : lock('اصلاح شد، ارسال دوباره', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را دوباره برای بررسی بفرستد.');
     }
-    return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${wf ? 'مقصد: ' + next : (c.approve_direct ? 'تکمیل تسک' : 'ارسال برای بررسی سرپرست')}"><i class="fa-solid fa-check"></i> انجام شد</button>`
+    return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${wf ? 'مقصد: ' + next : (c.approve_direct ? 'تکمیل تسک' : 'ارسال برای بررسی')}"><i class="fa-solid fa-check"></i> انجام شد</button>`
       : lock('انجام شد', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را برای بررسی بفرستد.');
   };
   const nextBtn = (b) => {

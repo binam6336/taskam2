@@ -36,3 +36,5 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 .wf-world { position:relative; direction:ltr; min-width:100%; min-height:100%; }.wf-origin { position:absolute; }
 .wf-viewport { touch-action:none; scroll-behavior:auto; }.wf-viewport.is-pan-ready,.wf-viewport.is-pan-ready * { cursor:grab!important; }.wf-viewport.is-panning,.wf-viewport.is-panning * { cursor:grabbing!important; user-select:none; }
 .wf-viewport { overflow-anchor:none; }
+
+.wf-node.is-swap-target { outline:3px dashed var(--main-ink); outline-offset:6px; background:var(--tint); }.wf-fullscreen-actions { flex-wrap:wrap; }.wf-fullscreen-actions [data-wf-undo],.wf-fullscreen-actions [data-wf-reset] { min-height:40px; }

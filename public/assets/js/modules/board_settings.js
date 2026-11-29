@@ -11,6 +11,8 @@ document.addEventListener('tk:ready', () => {
     let st = null;             // {columns, start, icons, tones, max, max_label}
     let removed = [];          // ستون‌های حذف‌شده: {col, to}
     let seq = 0, dirty = false;
+    const loadingControls=()=>TK.qsa('[data-bs-add],[data-bs-save],[data-bs-reset]',ed).forEach(btn=>btn.disabled=true);
+    loadingControls();
 
     const freeCols = () => st.columns.filter((c) => !c.fixed);
     const touch = () => { dirty = true; };
@@ -18,19 +20,11 @@ document.addEventListener('tk:ready', () => {
 
     const draw = () => {
       list.innerHTML = st.columns.map((c, i) => `
-        <li class="bs-row tone-${E(c.tone)}${c.fixed ? ' fixed' : ''}" data-i="${i}" draggable="false">
-          <button type="button" class="bs-grip" draggable="true" title="برای جابه‌جایی بکشید" aria-label="جابه‌جایی ستون «${E(c.label)}»"><i class="fa-solid fa-grip-vertical"></i></button>
-          <div class="bs-pick-wrap"><button type="button" class="bs-icon-btn" data-bs-icon="${i}" aria-haspopup="true" aria-expanded="false" title="آیکون و رنگ" aria-label="آیکون و رنگ ستون «${E(c.label)}»"><i class="fa-solid ${E(c.icon)}"></i></button></div>
-          <div class="grow min0">
-            <input class="input bs-label" value="${E(c.label)}" maxlength="${st.max_label}" data-bs-label="${i}" aria-label="نام ستون" required>
-            ${c.fixed ? `<div class="bs-role"><i class="fa-solid fa-lock"></i> ثابت — ${E(c.role)}</div>` : ''}
-          </div>
-          ${c.count ? `<span class="badge bs-count" title="تسک‌های فعلی این ستون">${TK.fa(c.count)} تسک</span>` : ''}
-          <div class="bs-move">
-            <button type="button" class="btn btn-ghost btn-icon btn-xs" data-bs-up="${i}" ${i === 0 ? 'disabled' : ''} title="بالاتر (قبل)" aria-label="انتقال به قبل"><i class="fa-solid fa-arrow-up"></i></button>
-            <button type="button" class="btn btn-ghost btn-icon btn-xs" data-bs-down="${i}" ${i === st.columns.length - 1 ? 'disabled' : ''} title="پایین‌تر (بعد)" aria-label="انتقال به بعد"><i class="fa-solid fa-arrow-down"></i></button>
-          </div>
-          ${c.fixed ? '<span class="bs-del-ph"></span>' : `<button type="button" class="btn btn-ghost btn-icon btn-xs bs-del" data-bs-del="${i}" title="حذف ستون" aria-label="حذف ستون «${E(c.label)}»"><i class="fa-solid fa-trash"></i></button>`}
+        <li class="bs-row bs-column tone-${E(c.tone)}${c.fixed ? ' fixed' : ''}${c.key==='done'?' bs-terminal':''}" data-i="${i}" data-key="${E(c.key)}">
+          <div class="bs-column-top"><button type="button" class="bs-grip" draggable="false" ${c.key==='done'?'disabled':''} title="برای جابه‌جایی بکشید" aria-label="جابه‌جایی ستون «${E(c.label)}»"><i class="fa-solid ${c.key==='done'?'fa-lock':'fa-grip-vertical'}"></i></button><span class="bs-number">${TK.fa(i+1)}</span><span class="bs-kind">${c.key==='done'?'پایان قفل‌شده':c.fixed?'مرحلهٔ فرآیند':'ستون کاری'}</span>${!c.fixed?`<button type="button" class="btn btn-ghost btn-icon btn-xs bs-del" data-bs-del="${i}" title="حذف ستون" aria-label="حذف ستون «${E(c.label)}»"><i class="fa-solid fa-trash"></i></button>`:''}</div>
+          <div class="bs-column-name"><div class="bs-pick-wrap"><button type="button" class="bs-icon-btn" data-bs-icon="${i}" aria-haspopup="true" aria-expanded="false" title="آیکون و رنگ" aria-label="آیکون و رنگ ستون «${E(c.label)}»"><i class="fa-solid ${E(c.icon)}"></i></button></div><input class="input bs-label" value="${E(c.label)}" maxlength="${st.max_label}" data-bs-label="${i}" aria-label="نام ستون" required></div>
+          <div class="bs-role">${E(c.fixed?c.role:'یک مرحلهٔ کاری پروژه؛ ترتیب را با کشیدن تغییر دهید.')}</div>
+          <div class="bs-column-foot"><span class="badge bs-count">${TK.fa(c.count||0)} تسک</span><div class="bs-move"><button type="button" class="btn btn-ghost btn-sm" data-bs-up="${i}" ${i===0||c.key==='done'?'disabled':''} aria-label="انتقال به قبل">قبل <i class="fa-solid fa-arrow-up"></i></button><button type="button" class="btn btn-ghost btn-sm" data-bs-down="${i}" ${c.key==='done'||i>=st.columns.length-2?'disabled':''} aria-label="انتقال به بعد">بعد <i class="fa-solid fa-arrow-down"></i></button></div></div>
         </li>`).join('') + removed.map((r, j) => `
         <li class="bs-row removed">
           <i class="fa-solid fa-trash bs-rm-ic" aria-hidden="true"></i>
@@ -41,11 +35,12 @@ document.addEventListener('tk:ready', () => {
       const cur = st.start;
       startSel.innerHTML = freeCols().map((c) => `<option value="${E(c.key)}" ${c.key === cur ? 'selected' : ''}>${E(c.label)}</option>`).join('');
       if (!freeCols().some((c) => c.key === cur)) st.start = freeCols()[0]?.key || '';
+      TK.qs('[data-bs-save]',ed).disabled=false;TK.qs('[data-bs-reset]',ed).disabled=false;
       TK.qs('[data-bs-add]', ed).disabled = st.columns.length >= st.max;
     };
 
     const load = async () => {
-      const my = ++seq;
+      const my = ++seq;loadingControls();
       list.innerHTML = '<li class="bs-loading"><span class="spin"></span></li>';
       const r = await TK.get(ed.dataset.load, isProject ? { project: ed.dataset.project } : {});
       if (my !== seq) return;
@@ -79,13 +74,13 @@ document.addEventListener('tk:ready', () => {
       const up = e.target.closest('[data-bs-up]'), down = e.target.closest('[data-bs-down]');
       if (up || down) {
         const i = +(up || down).dataset[up ? 'bsUp' : 'bsDown'], j = up ? i - 1 : i + 1;
-        if (j < 0 || j >= st.columns.length) return;
+        if (j < 0 || j >= st.columns.length || st.columns[i].key==='done' || st.columns[j].key==='done') return;
         [st.columns[i], st.columns[j]] = [st.columns[j], st.columns[i]]; touch(); draw();
         TK.qs(`[data-bs-${up ? 'up' : 'down'}="${j}"]:not([disabled])`, ed)?.focus(); return;
       }
       const del = e.target.closest('[data-bs-del]');
       if (del) {
-        const i = +del.dataset.bsDel, [col] = st.columns.splice(i, 1);
+        const i = +del.dataset.bsDel;if(st.columns[i].fixed)return;const [col] = st.columns.splice(i, 1);
         if (!col.key.startsWith('new')) removed.push({ col, to: col.count ? (st.start !== col.key ? st.start : freeCols()[0]?.key) : '' });
         if (st.start === col.key) st.start = freeCols()[0]?.key || '';
         touch(); draw(); return;
@@ -116,16 +111,14 @@ document.addEventListener('tk:ready', () => {
       const inp = TK.qs(`[data-bs-label="${st.columns.indexOf(col)}"]`, ed); inp?.focus(); inp?.select();
     });
 
-    /* جابه‌جایی با کشیدن دستگیره‌ی ردیف */
-    let dragI = null;
-    list.addEventListener('dragstart', (e) => { const g = e.target.closest('.bs-grip'); if (!g) return; dragI = +g.closest('.bs-row').dataset.i; g.closest('.bs-row').classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragI)); });
-    list.addEventListener('dragover', (e) => { if (dragI === null) return; const row = e.target.closest('.bs-row:not(.removed)'); if (!row) return; e.preventDefault(); TK.qsa('.bs-row.over', list).forEach((x) => x.classList.remove('over')); row.classList.add('over'); });
-    list.addEventListener('drop', (e) => {
-      if (dragI === null) return; e.preventDefault();
-      const row = e.target.closest('.bs-row:not(.removed)'); if (!row) return;
-      const to = +row.dataset.i, [c] = st.columns.splice(dragI, 1); st.columns.splice(to, 0, c); dragI = null; touch(); draw();
-    });
-    list.addEventListener('dragend', () => { dragI = null; TK.qsa('.bs-row.dragging, .bs-row.over', list).forEach((x) => x.classList.remove('dragging', 'over')); });
+    /* کشیدن دستگیره با موس یا لمس؛ نام/رنگ و فوکوس فرم حین جابه‌جایی حفظ می‌شوند. */
+    let drag=null;
+    const clearDrag=()=>{drag=null;list.querySelectorAll('.dragging,.over').forEach(el=>el.classList.remove('dragging','over'));};
+    list.addEventListener('pointerdown',e=>{const grip=e.target.closest('.bs-grip:not(:disabled)');if(!grip||e.button!==0)return;const row=grip.closest('[data-i]');drag={from:+row.dataset.i,to:+row.dataset.i,x:e.clientX,y:e.clientY,moved:false};grip.setPointerCapture(e.pointerId);e.preventDefault();});
+    list.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;if(!drag.moved)return;e.preventDefault();list.querySelector(`[data-i="${drag.from}"]`)?.classList.add('dragging');list.querySelectorAll('.over').forEach(el=>el.classList.remove('over'));const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]');if(row&&list.contains(row)){drag.to=Math.min(+row.dataset.i,st.columns.length-2);list.querySelector(`[data-i="${drag.to}"]`)?.classList.add('over');}const body=ed.closest('.modal-body');if(body){const r=body.getBoundingClientRect();if(e.clientY>r.bottom-45)body.scrollTop+=18;if(e.clientY<r.top+45)body.scrollTop-=18;}});
+    list.addEventListener('pointerup',e=>{if(!drag)return;const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]'),d=drag;clearDrag();if(!row||!list.contains(row))return;if(!d.moved||d.from===d.to)return;const [col]=st.columns.splice(d.from,1);st.columns.splice(d.to,0,col);touch();draw();TK.qs('[data-bs-announcement]',ed).textContent='ستون «'+col.label+'» به جایگاه '+TK.fa(d.to+1)+' منتقل شد.';list.querySelector(`[data-i="${d.to}"] .bs-grip`)?.focus();});
+    list.addEventListener('pointercancel',clearDrag);
+    list.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.preventDefault();e.stopPropagation();clearDrag();}});
 
     const send = async (data) => {
       const btn = TK.qs('[data-bs-save]', ed); TK.busy(btn, true);
@@ -159,4 +152,5 @@ document.addEventListener('tk:ready', () => {
     const ed = TK.qs('#m-board-settings [data-board-editor]'); if (!ed) return;
     setup(ed); ed.reload(); TK.modal.open('m-board-settings');
   });
+  const trigger=TK.qs('#kb-settings');if(trigger)trigger.disabled=false;
 });
