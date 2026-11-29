@@ -9,26 +9,42 @@ const fixture = driver({action:'fixture'}), state = pid => driver({action:'task'
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
 
   for (const role of Object.keys(fixture.users)) {
-   const c=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:1080}}),p=await c.newPage(),u=fixture.users[role]; pages[role]=p;
+   const c=await browser.newContext({serviceWorkers:'block',hasTouch:true,viewport:{width:1440,height:1080}}),p=await c.newPage(),u=fixture.users[role]; pages[role]=p;
    p.on('pageerror',e=>errors.push(role+': '+e.message));
+   p.on('console',m=>{if(m.type()==='error'&&/Content Security Policy|violates.*directive/i.test(m.text()))errors.push(role+': '+m.text());});
    await p.goto(base+'/login'); await p.locator('[name=mobile]').first().fill(u.mobile); await p.locator('[name=password]').first().fill(u.password); await p.locator('form[action$="/login"] button[type=submit]').click(); await p.waitForURL(url=>!url.pathname.endsWith('/login'));
   }
   const owner=pages.creator;
   await owner.goto(base+'/projects'); const count=owner.context().pages().length;
   await owner.locator('#proj-'+fixture.project+' [data-project-workflow]').click(); await owner.waitForURL('**/workflow');
-  await owner.locator('[data-wf-preview] .wf-path').first().waitFor(); assert.equal(owner.context().pages().length,count);
-  assert.equal(await owner.locator('.wf-hero h1').textContent(),'هر تیم، یک مسیر مخصوص خودش.');
-  assert.equal(await owner.locator('.wf-lanes').evaluate(el=>getComputedStyle(el).display),'grid');
-  await owner.locator('[data-wf-drag=done]').dragTo(owner.locator('[data-wf-drop=member]'));
-  assert.equal(await owner.locator('[data-wf-next=member]').inputValue(),'done');
+  await owner.locator('[data-wf-canvas] .wf-node').first().waitFor(); assert.equal(owner.context().pages().length,count);
+  assert((await owner.locator('.wf-hero h1').textContent()).includes('چه کسی'));
+  assert.equal(await owner.locator('.wf-canvas-shell').evaluate(el=>getComputedStyle(el).overflow),'hidden');
+  const member=fixture.users.member.pid, supervisor=fixture.users.supervisor.pid;
+  const card=owner.locator(`[data-wf-node="${member}"]`), before=await card.evaluate(el=>({x:el.offsetLeft,y:el.offsetTop}));
+  await card.scrollIntoViewIfNeeded();let box=await card.boundingBox();await owner.mouse.move(box.x+90,box.y+80);await owner.mouse.down();await owner.mouse.move(box.x+140,box.y+110,{steps:8});await owner.mouse.up();
+  assert.equal(await card.evaluate(el=>el.offsetLeft),before.x+50);
+  await card.click({button:'right'});await owner.locator('[data-wf-menu]:visible').waitFor();assert.equal(await owner.locator('[data-wf-role-select]').inputValue(),'member');await owner.locator('[data-wf-close]').click();
+  await owner.locator('[data-wf-preset=direct]').click();
+  const connect=async(from,to)=>{await owner.locator(`[data-wf-options="${from}"]`).click();await owner.locator('[data-wf-destination]').selectOption(to);await owner.locator('[data-wf-close]').click();};
+  // اتصال واقعی با اشاره‌گر از پورت خروجی به کارت مقصد؛ مقصد در بالای مبدأ هم درست است.
+  const port=owner.locator(`[data-wf-port="${member}"]`),target=owner.locator(`[data-wf-node="${supervisor}"]`);await port.scrollIntoViewIfNeeded();let pbox=await port.boundingBox(),tbox=await target.boundingBox();
+  await owner.mouse.move(pbox.x+pbox.width/2,pbox.y+pbox.height/2);await owner.mouse.down();await owner.mouse.move(tbox.x+tbox.width/2,tbox.y+tbox.height/2,{steps:12});await owner.mouse.up();
+  await owner.locator(`[data-wf-options="${member}"]`).click();assert.equal(await owner.locator('[data-wf-destination]').inputValue(),supervisor);await owner.locator('[data-wf-close]').click();
+  const arrow=owner.locator(`[data-wf-edge="${member}"]`);assert(await arrow.getAttribute('d'));await arrow.focus();await owner.keyboard.press('Enter');await owner.locator('[data-wf-unlink]').click();assert(await owner.locator('[data-wf-save]').isDisabled());await owner.locator('[data-wf-destination]').selectOption('done');await owner.locator('[data-wf-close]').click();
   const save=async()=>{const r=owner.waitForResponse(r=>r.url().endsWith('/workflow')&&r.request().method()==='POST'); await owner.locator('[data-wf-save]').click(); const res=await r; assert.equal(res.status(),200,await res.text());};
-  await save(); await owner.reload(); assert.equal(await owner.locator('[data-wf-next=member]').inputValue(),'done');
-  console.log('PASS same-tab project entry, real drag/drop, save and refresh persistence');
+  const layout=await card.evaluate(el=>({x:el.offsetLeft,y:el.offsetTop}));await save();await owner.reload();assert.deepEqual(await owner.locator(`[data-wf-node="${member}"]`).evaluate(el=>({x:el.offsetLeft,y:el.offsetTop})),layout);await owner.locator(`[data-wf-options="${member}"]`).click();assert.equal(await owner.locator('[data-wf-destination]').inputValue(),'done');await owner.locator('[data-wf-close]').click();
+  console.log('PASS same-tab project entry, pointer card drag, pointer edge connection, keyboard edge removal, save and refresh');
+  await owner.locator(`[data-wf-options="${member}"]`).click();await owner.locator('[data-wf-role-select]').selectOption('supervisor');await owner.locator('[data-wf-close]').click();await save();
+  let actual=await (await owner.request.get(base+'/api/v1/projects/'+fixture.project+'/workflow')).json();assert.equal(actual.data.people.find(p=>p.id===member).role,'supervisor');
+  await owner.locator(`[data-wf-options="${member}"]`).click();await owner.locator('[data-wf-role-select]').selectOption('member');await owner.locator('[data-wf-close]').click();await save();
+  console.log('PASS context-menu role editing changes actual project permissions atomically');
+
   const detail=async(role,key)=>{const p=pages[role];await p.goto(base+'/tasks?task='+fixture.shares[key]);await p.locator('#detail-body .td-title').waitFor(); return p;};
   const action=async(p,selector)=>{const wait=p.waitForResponse(r=>/\/tasks\/[^/]+\/(toggle|status)$/.test(r.url())&&r.request().method()==='POST');await p.locator(selector).click();const r=await wait;const data=await r.json();assert.equal(data.status,'success',JSON.stringify(data));return data;};
   await action(await detail('member','direct'),'[data-detail-toggle]'); assert.equal(state(fixture.tasks.direct).is_completed,1);
   console.log('PASS member completes directly through the actual task button');
-  await owner.locator('[data-wf-preset=full]').click(); await save();
+  await owner.locator('[data-wf-preset=full]').click(); await connect(member,supervisor);await connect(supervisor,fixture.users.unit_manager.pid);await connect(fixture.users.unit_manager.pid,fixture.users.admin.pid);await connect(fixture.users.admin.pid,'done');await save();
   await action(await detail('member','multi'),'[data-detail-toggle]'); assert.equal(state(fixture.tasks.multi).workflow_state.stage,'supervisor');
   for (const [role,next] of [['supervisor','unit_manager'],['unit_manager','admin'],['admin','done']]) {
    const p=pages[role];await p.goto(base+'/dashboard'); const inbox=p.locator('[data-ri-role='+role+']');assert((await inbox.textContent()).includes('۱'));await p.screenshot({path:'/tmp/kx-workflow-inbox-'+role+'.png',fullPage:true});
@@ -49,9 +65,9 @@ const fixture = driver({action:'fixture'}), state = pid => driver({action:'task'
   const hist=await detail('member','rework');await hist.locator('[data-detail-history]').click();await hist.locator('#history-body .hist-item').first().waitFor();assert((await hist.locator('#history-body').innerText()).includes('مستندات کامل شود'));assert((await hist.locator('#history-body').innerText()).includes('فرآیند'));
   console.log('PASS return with reason, resubmission and the actual history window');
   const outsider=pages.outsider;const response=await outsider.request.get(base+'/projects/'+fixture.project+'/workflow');assert.equal(response.status(),404);
-  await pages.member.goto(base+'/projects/'+fixture.project+'/workflow');assert.equal(await pages.member.locator('[data-wf-save]').count(),0);assert(await pages.member.locator('[data-wf-next=member]').isDisabled());
+  await pages.member.goto(base+'/projects/'+fixture.project+'/workflow');assert.equal(await pages.member.locator('[data-wf-save]').count(),0);await pages.member.locator(`[data-wf-options="${member}"]`).click();assert(await pages.member.locator('[data-wf-destination]').isDisabled());
   console.log('PASS foreign project is denied and project member gets read-only editor');
-  const api=await (await owner.request.get(base+'/api/v1/projects/'+fixture.project+'/workflow')).json();assert(api.success);assert.equal(api.data.routes.member,'supervisor');
+  const api=await (await owner.request.get(base+'/api/v1/projects/'+fixture.project+'/workflow')).json();assert(api.success);assert.equal(api.data.graph.nodes[member].next,supervisor);assert(api.data.people.every(p=>typeof p.id==='string'&&p.id.length===12));
   const taskApi=await (await pages.supervisor.request.get(base+'/api/v1/tasks/show?id='+fixture.tasks.concurrent)).json();assert.equal(taskApi.data.workflow.stage,'unit_manager');
   const noCsrf=await owner.request.post(base+'/projects/'+fixture.project+'/workflow',{form:{revision:''}});assert([403,419].includes(noCsrf.status()));
   const denied=await pages.member.evaluate(async project=>await TK.post('/api/v1/projects/'+project+'/workflow',{'routes[member]':'done','routes[supervisor]':'done','routes[unit_manager]':'done','routes[admin]':'done',revision:''}),fixture.project);assert(!denied.success);
@@ -59,7 +75,9 @@ const fixture = driver({action:'fixture'}), state = pid => driver({action:'task'
   console.log('PASS API shares project authorization and rejects invalid paths');
   for(const theme of ['violet-dark','violet-light','green-dark','green-light']){await owner.context().addCookies([{name:'kx_theme',value:theme,url:base}]);await owner.goto(base+'/projects/'+fixture.project+'/workflow');await owner.screenshot({path:'/tmp/kx-workflow-'+theme+'.png',fullPage:true});}
   await owner.setViewportSize({width:390,height:844});assert(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await owner.locator('[data-wf-next=member]').selectOption('done');assert((await owner.locator('[data-wf-preview]').textContent()).includes('تکمیل‌شده'));await owner.locator('[data-wf-reset]').click();await owner.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});await owner.screenshot({path:'/tmp/kx-workflow-mobile.png',fullPage:true});
-  assert.deepEqual(errors,[]);console.log('PASS mobile native select, four theme layouts and no JavaScript errors');
+  await owner.locator(`[data-wf-options="${member}"]`).click();await owner.locator('[data-wf-destination]').selectOption('done');await owner.locator('[data-wf-close]').click();await owner.locator('[data-wf-start]').selectOption(member);assert((await owner.locator('[data-wf-preview]').textContent()).includes('تکمیل‌شده'));await owner.locator('[data-wf-reset]').click();await owner.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0);});await owner.screenshot({path:'/tmp/kx-workflow-mobile.png',fullPage:true});
+  await owner.locator('[data-wf-zoom=fit]').click();const scale=await owner.locator('[data-wf-scale]').textContent();assert(scale!=='۱۰۰٪');await owner.locator('[data-wf-zoom=in]').click();
+  const mobileCard=owner.locator(`[data-wf-node="${member}"]`);await mobileCard.scrollIntoViewIfNeeded();const mb=await mobileCard.boundingBox(),cdp=await owner.context().newCDPSession(owner);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:mb.x+mb.width/2,y:mb.y+mb.height/2}]});await owner.waitForTimeout(650);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await owner.locator('[data-wf-menu]:visible').waitFor();assert.equal(await owner.locator('[data-wf-role-select]').inputValue(),'member');await owner.screenshot({path:'/tmp/kx-workflow-mobile-menu.png',fullPage:true});await owner.locator('[data-wf-close]').click();
+  assert.deepEqual(errors,[]);console.log('PASS mobile native select and long-press, zoom/overview, four themes and no JavaScript or CSP errors');
  } catch(error) { console.error('Browser errors:',errors); if(pages.creator){ console.error('Owner URL:',pages.creator.url()); console.error((await pages.creator.locator('body').innerText()).slice(0,1600)); await pages.creator.screenshot({path:'/tmp/kx-workflow-failure.png',fullPage:true}); } throw error; } finally {await browser?.close();driver({action:'cleanup',users:fixture.users});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

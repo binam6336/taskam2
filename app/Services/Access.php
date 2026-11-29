@@ -151,18 +151,22 @@ final class Access
     }
 
     /** [سازنده‌ی پروژه، دسترسی تسک عضو یا null اگر عضو نیست، دسترسی برد عضو، اعضایی که تسک‌هایشان را در برد می‌بیند] — با کش درون درخواست */
+    private static array $projectRoleCache = [];
+
+    /** پس از تغییر اتمی نقش، تصمیم‌های همان درخواست نیز تازه می‌شوند. */
+    public static function forgetProjectRoles(): void { self::$projectRoleCache = []; }
+
     private static function projectRole(int $projectId, int $uid): array
     {
-        static $cache = [];
         $k = $projectId . ':' . $uid;
-        if (!isset($cache[$k])) {
+        if (!isset(self::$projectRoleCache[$k])) {
             $creator = (int) DB::value('SELECT user_id FROM projects WHERE id = ?', [$projectId]);
             $row = DB::one('SELECT task_permissions, board_permissions, board_view_users FROM project_members WHERE project_id = ? AND user_id = ? LIMIT 1', [$projectId, $uid]);
-            $cache[$k] = [$creator, $row === null ? null : self::decode($row['task_permissions'], array_keys(self::TASK_PERMS)),
+            self::$projectRoleCache[$k] = [$creator, $row === null ? null : self::decode($row['task_permissions'], array_keys(self::TASK_PERMS)),
                 $row === null ? [] : self::decode($row['board_permissions'], array_keys(self::BOARD_PERMS)),
                 $row === null ? [] : (self::viewAll($row['board_view_users']) ? null : self::ids($row['board_view_users']))];
         }
-        return $cache[$k];
+        return self::$projectRoleCache[$k];
     }
 
     /** دسترسی تسک یک عضو در پروژه (سازنده‌ی پروژه = همه). */
