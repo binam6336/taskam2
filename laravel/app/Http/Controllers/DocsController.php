@@ -80,7 +80,7 @@ final class DocsController extends Controller
             if (\KarlixLaravel\Auth\Captcha::enabled() && !\KarlixLaravel\Auth\Captcha::verify($this->request->str('captcha', 20))) {
                 $this->fail('کد امنیتی اشتباه است؛ کد جدید را وارد کنید.');
             }
-            $mobile = \App\Core\Validate::mobile($this->request->str('mobile', 30));
+            $mobile = \App\Core\Creator::loginName($this->request->str('mobile', 100));
             $pass = (string) $this->request->input('password', '');
             if ($mobile === null || $pass === '' || strlen($pass) > 200) {
                 $this->fail('شماره موبایل یا رمز عبور اشتباه است.');

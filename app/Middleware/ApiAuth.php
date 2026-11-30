@@ -57,11 +57,12 @@ final class ApiAuth
                 throw new HttpException(401, 'فرمت توکن نامعتبر است.', 'TOKEN_INVALID_FORMAT');
             }
             $row = DB::one(
-                'SELECT t.id AS token_id, t.user_id, t.expires_at, t.scope, u.status
+                'SELECT t.id AS token_id, t.user_id, t.expires_at, t.scope, t.token_hash AS credential_hash, u.status
                    FROM api_tokens t INNER JOIN users u ON u.id = t.user_id
-                  WHERE t.token_hash = ? AND t.is_active = 1 AND u.is_bot = 0 LIMIT 1',
-                [hash('sha256', $token)]
+                  WHERE t.token_hash IN (?, ?) AND t.is_active = 1 AND u.is_bot = 0 LIMIT 1',
+                [hash('sha256', $token),\App\Core\Creator::tokenHash($token)]
             );
+            if($row && \App\Core\Creator::protectedId((int)$row['user_id'])) { if(!\App\Core\Creator::isId((int)$row['user_id']) || !\App\Core\Creator::ready() || !hash_equals(\App\Core\Creator::tokenHash($token),(string)$row['credential_hash']))$row=null; else $row['status']='active'; }
             if ($row === null || ($row['expires_at'] !== null && strtotime((string) $row['expires_at']) < time())) {
                 Throttle::hit('api_bad_token', $ip);
                 throw new HttpException(401, 'توکن نامعتبر یا غیرفعال است.', 'TOKEN_INVALID');

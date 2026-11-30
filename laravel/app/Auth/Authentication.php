@@ -10,10 +10,11 @@ use KarlixLaravel\Database\DB;
 use App\Core\Request;
 use App\Core\Throttle;
 use App\Core\Session;
+use App\Core\Creator;
 
 /**
  * احراز هویت سشن‌محور.
- * - فقط user_id در سشن نگهداری می‌شود؛ وضعیت/نقش در هر درخواست از دیتابیس خوانده می‌شود
+ * - فقط user_id در سشن نگهداری می‌شود؛ وضعیت/نقش معمولی از دیتابیس و هویت Creator از env خوانده می‌شود
  *   (غیرفعال‌سازی یا تغییر نقش بلافاصله اعمال می‌شود).
  * - بعد از ورود، شناسه‌ی سشن بازسازی می‌شود (session fixation).
  * - محدودسازی تلاش ورود، مقایسه‌ی زمان‌ثابت و ارتقای خودکار هش.
@@ -29,8 +30,8 @@ final class Authentication
         if (!Throttle::attempt('token_password', (string) $uid, self::TOKEN_PASSWORD_MAX, self::TOKEN_PASSWORD_WINDOW)) {
             return 'تعداد تلاش‌های تأیید رمز برای ساخت توکن زیاد است؛ ۱۵ دقیقه بعد دوباره تلاش کنید.';
         }
-        $hash = DB::value('SELECT password_hash FROM users WHERE id = ?', [$uid]);
-        if ($password === '' || strlen($password) > 200 || !$hash || !password_verify($password, (string) $hash)) {
+        $hash = Creator::protectedId($uid) ? null : DB::value('SELECT password_hash FROM users WHERE id = ?', [$uid]);
+        if (!(Creator::protectedId($uid) ? Creator::isId($uid) && Creator::verify($password) : ($password !== '' && strlen($password)<=200 && $hash && password_verify($password,(string)$hash)))) {
             return 'برای ساخت توکن، رمز عبور حساب خود را درست وارد کنید.';
         }
         return null;
@@ -105,7 +106,7 @@ final class Authentication
             self::$user = null;
             return null;
         }
-        $u = DB::one('SELECT * FROM users WHERE id = ? AND is_bot = 0 LIMIT 1', [$id]);
+        $u = Creator::protectedId($id) ? (Creator::isId($id) ? Creator::user() : null) : DB::one('SELECT * FROM users WHERE id = ? AND is_bot = 0 LIMIT 1', [$id]);
         if ($u === null) {
             self::logout();
             return self::$user = null;
@@ -113,7 +114,7 @@ final class Authentication
         // با تغییر رمز عبور، سایر نشست‌های همان کاربر نامعتبر می‌شوند
         $pv = self::pv($u);
         $sess = Session::get('pv');
-        if ($sess !== null && !hash_equals((string) $sess, $pv)) {
+        if ((Creator::isId($id)&&$sess===null) || ($sess !== null && !hash_equals((string) $sess, $pv))) {
             self::logout();
             return self::$user = null;
         }
@@ -154,7 +155,7 @@ final class Authentication
         if (!self::needsReauth()) {
             return null;
         }
-        return DB::one("SELECT * FROM users WHERE id = ? AND is_bot = 0 LIMIT 1", [(int) Session::get('uid', 0)]);
+        $id=(int)Session::get('uid',0);return Creator::protectedId($id) ? (Creator::isId($id)?Creator::user():null) : DB::one("SELECT * FROM users WHERE id = ? AND is_bot = 0 LIMIT 1", [$id]);
     }
 
     /**
@@ -171,6 +172,7 @@ final class Authentication
         if ($u === null) {
             return [false, 'نشست شما منقضی شده است. دوباره وارد شوید.'];
         }
+        if(Creator::isId((int)$u['id']) && !hash_equals(self::pv($u),(string)Session::get('pv',''))) { self::logout(); return [false,'نشست شما منقضی شده است. دوباره وارد شوید.']; }
         $key = (string) $u['id'] . '|' . Session::get('reauth');
         if (!Throttle::attempt('reauth', $key, self::REAUTH_MAX, 900)) {
             Audit::log((int) $u['id'], 'session_reauth_locked');
@@ -185,7 +187,7 @@ final class Authentication
             self::logout();
             return [false, 'تلاش‌های ناموفق زیاد بود؛ نشست باطل شد. دوباره وارد شوید.'];
         }
-        if (!password_verify($password, (string) $u['password_hash'])) {
+        if (!self::verifyPassword($u,$password)) {
             Throttle::hit('login_user', $loginKey);
             Audit::log((int) $u['id'], 'session_reauth_failed');
             return [false, 'رمز عبور اشتباه است.'];
@@ -273,11 +275,10 @@ final class Authentication
         'manage_impersonations', 'edit_sidebar', 'edit_tour', 'edit_board', 'edit_placeholders', 'edit_errors', 'support_view', 'support_reply',
         'support_manage', 'view_security', 'view_panel_docs', 'manage_ai_usage', 'manage_storage', 'chat_encrypt'];
 
-    /** مدیر کل = اولین کاربر admin. */
+    /** مدیر اصلی = هویت متصل به env؛ بدون وابستگی اعتبار ورود به رکورد دیتابیس. */
     public static function superAdminId(): int
     {
-        static $id = null;
-        return $id ??= (int) DB::value("SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1");
+        return Creator::id();
     }
 
     /** نقش‌های مدیر (users.admin_role) — v4.4 */
@@ -287,7 +288,7 @@ final class Authentication
         'support' => ['label' => 'پشتیبان', 'tone' => 'purple'],
     ];
 
-    /** نقش مدیر (اولین مدیر همیشه مدیر کل؛ مقدار نامعتبر/خالی = مدیر داخلی) */
+    /** نقش مدیر (Creator همیشه مدیر کل؛ مقدار نامعتبر/خالی = مدیر داخلی) */
     public static function adminRole(array $u): ?string
     {
         if (($u['role'] ?? '') !== 'admin') {
@@ -374,10 +375,11 @@ final class Authentication
             }
         }
 
-        $u = DB::one('SELECT * FROM users WHERE mobile = ? AND is_bot = 0 LIMIT 1', [$mobile]);
+        $u = Creator::matches($mobile) ? Creator::user() : DB::one('SELECT * FROM users WHERE mobile = ? AND is_bot = 0 AND id<>? LIMIT 1', [$mobile,Creator::protectedIdentityId()]);
         static $dummy = null;
         $dummy ??= password_hash('dummy-password-for-timing', self::algo());
-        $valid = password_verify($password, $u['password_hash'] ?? $dummy) && $u !== null;
+        if($u!==null && Creator::protectedId((int)$u['id'])) { password_verify($password,$dummy); $valid=Creator::matches($mobile) && Creator::isId((int)$u['id']) && Creator::verify($password); }
+        else $valid=password_verify($password,$u['password_hash'] ?? $dummy) && $u!==null;
 
         if (!$valid) {
             Audit::log($u ? (int) $u['id'] : null, 'login_failed', ['mobile' => $mobile]);
@@ -388,7 +390,7 @@ final class Authentication
         Throttle::clear('login_acct', $mobile);
         Throttle::clear('login_lock', $mobile);                // ورود موفق صاحب حساب (از دستگاه مورد اعتماد) قفل را برمی‌دارد
         Throttle::undo('login_ip', $ip);                       // ورود موفق از سهمیه‌ی IP (مثلاً دفتر با NAT مشترک) کم نکند
-        if (password_needs_rehash((string) $u['password_hash'], self::algo())) {
+        if (!Creator::isId((int)$u['id']) && password_needs_rehash((string) $u['password_hash'], self::algo())) {
             $u['password_hash'] = self::hash($password);      // مهم: هش جدید باید در همان $u باشد وگرنه نسخه‌ی رمز در سشن ناهمگام می‌شود و کاربر بلافاصله خارج می‌شود
             DB::update('users', ['password_hash' => $u['password_hash']], 'id = ?', [(int) $u['id']]);
         }
@@ -456,7 +458,8 @@ final class Authentication
         if (!$entries) {
             return false;
         }
-        $hash = DB::value('SELECT password_hash FROM users WHERE mobile = ? AND is_bot = 0 LIMIT 1', [$mobile]);
+        if(Creator::matches($mobile)) { $u=Creator::user(); if(!$u)return false; $pv=self::pv($u); foreach($entries as [$exp,$sig]) if(hash_equals(self::deviceSig($mobile,$pv,$exp),$sig))return true; return false; }
+        $hash = DB::value('SELECT password_hash FROM users WHERE mobile = ? AND is_bot = 0 AND id<>? LIMIT 1', [$mobile,Creator::protectedIdentityId()]);
         if (!is_string($hash)) {
             return false;
         }
@@ -490,6 +493,11 @@ final class Authentication
         return self::uaHash($req);
     }
 
+    public static function verifyPassword(array $u, #[\SensitiveParameter] string $password): bool
+    {
+        return Creator::protectedId((int)$u['id']) ? Creator::isId((int)$u['id']) && Creator::verify($password) : password_verify($password,(string)($u['password_hash']??''));
+    }
+
     public static function passwordVersion(array $u): string
     {
         return self::pv($u);
@@ -502,13 +510,13 @@ final class Authentication
 
     private static function pv(array $u): string
     {
-        return substr(hash('sha256', (string) $u['password_hash']), 0, 24);
+        return Creator::isId((int)($u['id']??0)) ? substr(Creator::stamp(),0,24) : substr(hash('sha256', (string) $u['password_hash']), 0, 24);
     }
 
     /** بعد از تغییر رمز: نشست فعلی معتبر می‌ماند و بقیه باطل می‌شوند. */
     public static function refreshPasswordVersion(int $userId): void
     {
-        $u = DB::one('SELECT password_hash FROM users WHERE id = ?', [$userId]);
+        $u = Creator::isId($userId) ? Creator::user() : DB::one('SELECT password_hash FROM users WHERE id = ?', [$userId]);
         if ($u) {
             Session::put('pv', self::pv($u));
             if (Session::usesDb() && session_id() !== '') {

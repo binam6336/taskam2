@@ -55,6 +55,7 @@ final class ProfileController extends Controller
 
     public function updateInfo()
     {
+        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
         $this->denyImpersonation('/profile');
         $u = $this->user();
         $r = $this->request;
@@ -76,6 +77,7 @@ final class ProfileController extends Controller
 
     public function updatePassword()
     {
+        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
         $this->denyImpersonation('/profile');
         $u = $this->user();
         $r = $this->request;
@@ -85,7 +87,7 @@ final class ProfileController extends Controller
         if (!Throttle::attempt('pwd_change', (string) $u['id'], 5, 900)) {
             $this->respond(false, 'تلاش‌های زیاد؛ چند دقیقه بعد دوباره امتحان کنید.', '/profile');
         }
-        if (!password_verify($cur, (string) $u['password_hash'])) {
+        if (!Auth::verifyPassword($u,$cur)) {
             $this->respond(false, 'رمز عبور فعلی صحیح نیست.', '/profile');
         }
         if ($err = Validate::passwordError($new)) {
@@ -129,6 +131,7 @@ final class ProfileController extends Controller
 
     public function avatar()
     {
+        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         $f = $this->request->file('avatar');
         if ($f === null) {
@@ -145,6 +148,7 @@ final class ProfileController extends Controller
 
     public function removeAvatar()
     {
+        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         Uploader::delete('avatars', $u['avatar']);
         DB::update('users', ['avatar' => null], 'id = ?', [(int) $u['id']]);
@@ -153,6 +157,7 @@ final class ProfileController extends Controller
 
     public function privacy()
     {
+        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         $r = $this->request;
         DB::update('users', [
@@ -177,6 +182,7 @@ final class ProfileController extends Controller
     /** «امنیت تسک‌ها»: چه کسانی تسک‌های من را با لینک اشتراکی ببینند. */
     public function taskSecurity()
     {
+        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         $v = $this->request->str('task_link_access', 20);
         if (!array_key_exists($v, TaskService::LINK_ACCESS)) {

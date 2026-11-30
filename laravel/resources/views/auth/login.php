@@ -10,8 +10,8 @@
     <?= csrf_field() ?>
     <h1 class="auth-h">خوش برگشتید</h1>
     <p class="auth-p">برای ورود، شماره موبایل و رمز عبور را وارد کنید.</p>
-    <div class="field"><label for="l-mobile">شماره موبایل</label>
-        <input class="input ltr" id="l-mobile" name="mobile" data-mobile inputmode="numeric" autocomplete="username" placeholder="<?= e(ph('login_mobile')) ?>" value="<?= e($regMobile ?? (old('_form') !== 'register' ? old('mobile') : '')) ?>" required <?= $regMobile ? '' : 'autofocus' ?>></div>
+    <div class="field"><label for="l-mobile">شماره موبایل یا نام کاربری</label>
+        <input class="input ltr" id="l-mobile" name="mobile" maxlength="100" autocomplete="username" placeholder="<?= e(ph('login_mobile')) ?>" value="<?= e($regMobile ?? (old('_form') !== 'register' ? old('mobile') : '')) ?>" required <?= $regMobile ? '' : 'autofocus' ?>></div>
     <div class="field"><label for="l-pass">رمز عبور</label>
         <input class="input ltr" id="l-pass" type="password" name="password" autocomplete="current-password" required <?= $regMobile ? 'autofocus' : '' ?>></div>
     <?php if ($cap): ?>

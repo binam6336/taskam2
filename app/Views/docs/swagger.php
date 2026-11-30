@@ -36,7 +36,7 @@
         <?php else: ?>
             <p>با موبایل و رمز پنل یک توکن تست یک‌روزه بگیرید (همان محدودیت‌های صفحه‌ی ورود).</p>
             <form id="sw-gen" class="sw-row sw-wrap">
-                <input name="mobile" dir="ltr" inputmode="numeric" placeholder="09xxxxxxxxx" autocomplete="username" aria-label="موبایل" required>
+                <input name="mobile" dir="ltr" maxlength="100" placeholder="<?= e(ph('login_mobile')) ?>" autocomplete="username" aria-label="موبایل یا نام کاربری" required>
                 <div class="sw-field"><label for="sw-password">رمز عبور</label><input id="sw-password" name="password" type="password" dir="ltr" autocomplete="current-password" required></div>
                 <?php if ($captcha): ?><span class="sw-cap"><img id="sw-cap-img" alt="کد امنیتی" width="120" height="40"><button type="button" id="sw-cap-new" title="کد جدید" aria-label="کد امنیتی جدید">↻</button><input name="captcha" dir="ltr" placeholder="کد امنیتی" autocomplete="off" aria-label="کد امنیتی" required></span><?php endif; ?>
                 <button type="submit">دریافت توکن</button>

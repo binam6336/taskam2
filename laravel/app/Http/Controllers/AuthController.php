@@ -37,9 +37,9 @@ final class AuthController extends Controller
 
     public function login()
     {
-        $mobile = Validate::mobile($this->request->str('mobile', 30));
+        $mobile = \App\Core\Creator::loginName($this->request->str('mobile', 100));
         $pass = (string) $this->request->input('password', '');
-        Session::put('_old', ['mobile' => $this->request->str('mobile', 30), '_form' => 'login']);   // UI-009: مقدار فقط به فرم ورود برگردد
+        Session::put('_old', ['mobile' => $this->request->str('mobile', 100), '_form' => 'login']);   // UI-009: مقدار فقط به فرم ورود برگردد
         // کپچا قبل از هر بررسی دیگر (و بدون ثبت در شمارنده‌های ورود): فقط حروف بزرگ
         if (Captcha::enabled() && !Captcha::verify($this->request->str('captcha', 20))) {
             Session::flash('کد امنیتی اشتباه است؛ کد جدید را وارد کنید.', 'error');

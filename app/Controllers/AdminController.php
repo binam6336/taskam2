@@ -132,6 +132,7 @@ final class AdminController extends Controller
     public function updateUser(string $id)
     {
         $this->need('edit_user');
+        if(\App\Core\Creator::protectedId((int)$id))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/admin');
         $target = UserModel::find((int) $id);
         if ($target === null || (int) $target['is_bot'] === 1) {
             $this->respond(false, 'کاربر یافت نشد.', '/admin');
@@ -156,7 +157,7 @@ final class AdminController extends Controller
             $this->denyImpersonation('/admin');
             $me = UserModel::find($this->uid());
             $cur = (string) $this->request->input('admin_password', '');
-            if ($cur === '' || $me === null || !password_verify($cur, (string) $me['password_hash'])) {
+            if ($cur === '' || $me === null || !Auth::verifyPassword($me,$cur)) {
                 Audit::log($this->uid(), 'admin_reauth_failed', ['id' => (int) $id]);
                 $this->respond(false, 'برای تغییر رمز یا موبایل کاربر، رمز عبور فعلی خودتان را درست وارد کنید.', '/admin');
             }

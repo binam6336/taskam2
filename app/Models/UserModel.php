@@ -11,7 +11,7 @@ final class UserModel
 
     public static function find(int $id): ?array
     {
-        return DB::one('SELECT * FROM users WHERE id = ? LIMIT 1', [$id]);
+        return \App\Core\Creator::isId($id) ? \App\Core\Creator::user() : DB::one('SELECT * FROM users WHERE id = ? LIMIT 1', [$id]);
     }
 
     public static function findByMobile(string $mobile): ?array
@@ -73,7 +73,7 @@ final class UserModel
         $total = (int) DB::value("SELECT COUNT(*) FROM users WHERE $w", $p);
         $rows = DB::all("SELECT id, mobile, first_name, last_name, email, avatar, role, status, admin_permissions, admin_role, last_seen, last_login_at, created_at
                           FROM users WHERE $w ORDER BY (role = 'admin') DESC, created_at DESC, id DESC LIMIT ? OFFSET ?", array_merge($p, [$limit, $offset]));
-        return ['rows' => $rows, 'total' => $total];
+        return ['rows' => array_map([\App\Core\Creator::class,'overlay'],$rows), 'total' => $total];
     }
 
     public static function touchSeen(int $id): void

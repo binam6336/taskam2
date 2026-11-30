@@ -55,7 +55,7 @@ $me = (int) $currentUser['id'];
             <div class="u-menu"><button type="button" class="btn btn-xs btn-icon" data-umenu aria-haspopup="menu" aria-expanded="false" title="گزینه‌های بیشتر" aria-label="گزینه‌های بیشتر «<?= e(full_name($u)) ?>»"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                 <div class="dropdown-menu u-menu-list" role="menu">
                     <button type="button" role="menuitem" data-user-details="<?= e(pid('users', $u)) ?>"><i class="fa-solid fa-circle-info"></i> جزئیات</button>
-                    <?php if ($can('edit_user') && (!$isAdmin || $isSuper || $self)): ?><button type="button" role="menuitem" data-edit-user='<?= e(json_html($editData)) ?>' data-uid="<?= e(pid('users', $u)) ?>"><i class="fa-solid fa-pen"></i> ویرایش</button><?php endif; ?>
+                    <?php if ($can('edit_user') && !$isSuperRow && (!$isAdmin || $isSuper || $self)): ?><button type="button" role="menuitem" data-edit-user='<?= e(json_html($editData)) ?>' data-uid="<?= e(pid('users', $u)) ?>"><i class="fa-solid fa-pen"></i> ویرایش</button><?php endif; ?>
                     <?php if ($can('delete_user') && !$protected): ?><button type="button" role="menuitem" class="text-danger" data-post="<?= e(url('/admin/users/' . pid('users', $u) . '/delete')) ?>" data-confirm="کاربر «<?= e(full_name($u)) ?>» و تمام داده‌هایش برای همیشه حذف شود؟"><i class="fa-solid fa-trash"></i> حذف</button><?php endif; ?>
                 </div></div>
         </div></td></tr>

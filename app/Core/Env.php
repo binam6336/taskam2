@@ -32,6 +32,13 @@ final class Env
         }
     }
 
+    /** مقدار تحت‌اللفظی؛ رمزهایی مثل true/null به نوع دیگری تبدیل نمی‌شوند. */
+    public static function raw(string $key, $default = null)
+    {
+        $value=self::$vars[$key] ?? ($_ENV[$key] ?? getenv($key));
+        return $value===false||$value===null ? $default : $value;
+    }
+
     public static function get(string $key, $default = null)
     {
         $v = self::$vars[$key] ?? ($_ENV[$key] ?? getenv($key));

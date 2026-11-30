@@ -1,0 +1,22 @@
+/* اعتبارسنجی واقعی اعتبار env؛ رمزها فقط در حافظهٔ تست می‌مانند و چاپ نمی‌شوند. */
+const {chromium}=require('playwright'),{execFileSync}=require('child_process'),assert=require('assert'),path=require('path');const base=process.env.LARAVEL_TEST_URL||'http://127.0.0.1:8082',php=process.env.PHP_BIN||'php',driver=d=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/creator/local-driver.php'),JSON.stringify(d)]).toString());
+const secrets=new Set();
+const started=new Date().toISOString().slice(0,19).replace('T',' '),f=driver({action:'fixture'});secrets.add(f.creator.password);secrets.add(f.other.password);secrets.add(f.old.token);secrets.add(f.other.token);
+(async()=>{let b;const errors=[];try{
+ b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const contexts=[];
+ const page=async()=>{const c=await b.newContext({serviceWorkers:'block'});contexts.push(c);const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));return p;};
+ const login=async(p,username,password)=>{await p.goto(base+'/login');await p.locator('input[name=mobile]').first().fill(username);await p.locator('input[name=password]').first().fill(password);await p.locator('form[action$="/login"] button[type=submit]').click();await p.waitForURL(u=>!u.pathname.endsWith('/login'));assert(p.url().includes('/admin'));};
+ const p=await page(),second=await page(),other=await page();await login(p,f.creator.username,f.creator.password);await login(second,f.creator.username,f.creator.password);await login(other,f.other.mobile,f.other.password);assert((await p.locator('body').innerText()).includes(f.creator.name));
+ await other.goto(base+'/profile');assert(await other.locator('form[action$="/profile/password"] input[name=current_password]').isEnabled());console.log('PASS Creator env username/password login, persistent admin session and ordinary admin login');
+ await p.goto(base+'/profile');assert.equal((await p.request.get(base+'/profile')).status(),200);assert(await p.locator('form[action$="/profile/password"] input[name=current_password]').isDisabled());
+ const edit=await p.evaluate(async()=>await TK.post('/profile/info',{first_name:'No change',last_name:'',email:''}));assert(edit.status==='error');
+ const edited=await other.evaluate(async pid=>await TK.post('/admin/users/'+pid+'/update',{first_name:'No change',last_name:'',mobile:'09912345678',email:''}),f.creator.pid);assert(edited.status==='error');
+ const csrf=await p.locator('meta[name="csrf-token"]').getAttribute('content');const tokenRes=await p.request.post(base+'/docs/swagger/token',{headers:{'X-CSRF-Token':csrf,'X-Requested-With':'XMLHttpRequest'},form:{password:f.creator.password}});assert.equal(tokenRes.status(),200);const tokenData=await tokenRes.json();const raw=tokenData.token||tokenData.data?.token;assert(raw);secrets.add(raw);
+ const old=await p.request.get(base+'/api/v1/me',{headers:{Authorization:'Bearer '+f.old.token}});assert.equal(old.status(),401);
+ let me=await p.request.get(base+'/api/v1/me',{headers:{Authorization:'Bearer '+raw}});assert.equal(me.status(),200);assert.equal((await me.json()).data.first_name,f.creator.name);
+ console.log('PASS env-only profile enforcement and Creator tokens; legacy database-backed token rejected');
+ const next=driver({action:'rotate'}).password;secrets.add(next);assert.equal((await p.request.get(base+'/api/v1/me',{headers:{Authorization:'Bearer '+raw}})).status(),401);await second.goto(base+'/admin');assert(second.url().endsWith('/login'));await other.goto(base+'/admin');assert(other.url().includes('/admin'));assert.equal((await other.request.get(base+'/api/v1/me',{headers:{Authorization:'Bearer '+f.other.token}})).status(),200);
+ await login(p,f.creator.username,next);console.log('PASS env password rotation invalidates prior Creator sessions/tokens and preserves other admins');
+ await p.goto(base+'/profile');const confirm=await p.evaluate(async password=>await TK.post('/profile/password',{current_password:password,new_password:'Should-not-write-123',confirm_password:'Should-not-write-123'}),next);assert.equal(confirm.status,'error');assert.deepEqual(errors,[]);
+ console.log('PASS web cannot overwrite Creator credentials and no JavaScript errors');
+ }finally{await b?.close();driver({action:'cleanup',backup:f.backup,other:f.other.id,old:f.old.id,started});}})().catch(e=>{let message=e.message;for(const secret of secrets)if(secret)message=message.split(secret).join('[REDACTED]');console.error(message);process.exitCode=1;});

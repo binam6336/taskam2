@@ -1,6 +1,7 @@
 <?php
 /** @var array $u @var array $stats @var array|null $sessions */
 $name = full_name($u);
+$creatorEnv = \App\Core\Creator::isId((int)$u['id']);
 $this->scripts[] = 'profile';
 ?>
 <?php
@@ -21,7 +22,7 @@ $this->boot['aiUsage'] = $ai;
         <?php if ($k === 'personal'): ?><span class="pf-sep" aria-hidden="true"></span><?php endif; ?>
         <?php endforeach; ?>
     </nav>
-    <div class="pf-panes">
+    <div class="pf-panes"><?php if ($creatorEnv): ?><p class="hint card"><?= e(\App\Core\Creator::ENV_MESSAGE) ?></p><?php endif; ?>
         <section class="pf-pane" id="pf-profile" data-pf-pane="profile" aria-labelledby="pf-h-profile">
             <h2 class="pf-h" id="pf-h-profile"><i class="fa-solid fa-user"></i> پروفایل</h2>
 <div class="card mb-2"><div class="profile-head">
@@ -29,26 +30,26 @@ $this->boot['aiUsage'] = $ai;
     <div class="grow"><h2 class="dc-1386d5"><?= e($name) ?></h2><div class="dc-f6e3d7 muted ltr"><?= e(fa_num((string) $u['mobile'])) ?></div>
         <div class="flex gap-1 mt-1 wrap"><span class="badge green"><?= $u['role'] === 'admin' ? 'مدیر' : 'کاربر' ?></span><span class="chip"><i class="fa-solid fa-list-check"></i> <?= e(fa_num($stats['tasks'])) ?> تسک</span><span class="chip"><i class="fa-solid fa-users"></i> <?= e(fa_num($stats['colleagues'])) ?> همکار</span><span class="chip"><i class="fa-solid fa-diagram-project"></i> <?= e(fa_num($stats['projects'])) ?> پروژه</span></div></div>
     <?php // انتخاب تصویر با آیکون (یا کلیک روی خود آواتار)؛ بعد از انتخاب، خودکار بارگذاری می‌شود ?>
-    <form method="post" action="<?= e(url('/profile/avatar')) ?>" enctype="multipart/form-data" data-ajax class="flex gap-1 wrap items-center" id="f-avatar"><?= csrf_field() ?>
+    <form method="post" action="<?= e(url('/profile/avatar')) ?>" enctype="multipart/form-data" data-ajax class="flex gap-1 wrap items-center" id="f-avatar"><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
         <label class="btn btn-sm file-pick av-pick-btn" title="انتخاب تصویر پروفایل" aria-label="انتخاب تصویر پروفایل"><i class="fa-solid fa-camera"></i> تصویر پروفایل<input type="file" name="avatar" accept="image/*" id="av-file" hidden></label>
-        <?php if ($u['avatar']): ?><button type="button" class="btn btn-sm btn-danger" data-post="<?= e(url('/profile/avatar/delete')) ?>" data-confirm="تصویر حذف شود؟">حذف</button><?php endif; ?></form>
+        <?php if ($u['avatar']): ?><button type="button" class="btn btn-sm btn-danger" data-post="<?= e(url('/profile/avatar/delete')) ?>" data-confirm="تصویر حذف شود؟">حذف</button><?php endif; ?></fieldset></form>
 </div></div>
         </section>
         <section class="pf-pane" id="pf-personal" data-pf-pane="personal" aria-labelledby="pf-h-personal" hidden>
             <h2 class="pf-h" id="pf-h-personal"><i class="fa-solid fa-id-card"></i> اطلاعات شخصی</h2>
 <div class="grid grid-2">
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-id-card"></i> اطلاعات حساب</h3><span class="dirty-tag" hidden>تغییرات ذخیره نشده</span></div>
-        <form method="post" action="<?= e(url('/profile/info')) ?>" data-ajax data-keep-open data-dirty><?= csrf_field() ?>
+        <form method="post" action="<?= e(url('/profile/info')) ?>" data-ajax data-keep-open data-dirty><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
             <div class="row"><div class="field"><label>نام</label><input class="input" name="first_name" value="<?= e($u['first_name']) ?>" maxlength="100" required></div><div class="field"><label>نام خانوادگی</label><input class="input" name="last_name" value="<?= e($u['last_name']) ?>" maxlength="100"></div></div>
-            <div class="field"><label for="pf-mobile">شماره موبایل <i class="fa-solid fa-lock faint xs" title="غیرقابل ویرایش" aria-hidden="true"></i></label><input class="input ltr" id="pf-mobile" value="<?= e($u['mobile']) ?>" disabled aria-describedby="pf-mobile-hint"><div class="hint" id="pf-mobile-hint">برای تغییر شماره با مدیر تماس بگیرید.</div></div>
+            <div class="field"><label for="pf-mobile"><?= $creatorEnv ? 'نام کاربری' : 'شماره موبایل' ?> <i class="fa-solid fa-lock faint xs" title="غیرقابل ویرایش" aria-hidden="true"></i></label><input class="input ltr" id="pf-mobile" value="<?= e($u['mobile']) ?>" disabled aria-describedby="pf-mobile-hint"><div class="hint" id="pf-mobile-hint">برای تغییر شماره با مدیر تماس بگیرید.</div></div>
             <div class="field"><label>ایمیل</label><input class="input ltr" type="email" name="email" value="<?= e($u['email'] ?? '') ?>" maxlength="150"></div>
-            <button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button></form></div>
+            <button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button></fieldset></form></div>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-lock"></i> تغییر رمز عبور</h3><span class="dirty-tag" hidden>تغییرات ذخیره نشده</span></div>
-        <form method="post" action="<?= e(url('/profile/password')) ?>" data-ajax data-dirty><?= csrf_field() ?>
+        <form method="post" action="<?= e(url('/profile/password')) ?>" data-ajax data-dirty><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
             <div class="field"><label>رمز فعلی</label><input class="input ltr" type="password" name="current_password" autocomplete="current-password" required></div>
             <div class="field"><label>رمز جدید</label><input class="input ltr" type="password" name="new_password" autocomplete="new-password" minlength="8" data-pw-meter required><div class="hint">حداقل ۸ نویسه شامل حرف و عدد. بعد از تغییر، سایر دستگاه‌ها خارج می‌شوند.</div></div>
             <div class="field"><label>تکرار رمز جدید</label><input class="input ltr" type="password" name="confirm_password" autocomplete="new-password" data-pw-match="new_password" required></div>
-            <button class="btn btn-primary"><i class="fa-solid fa-key"></i> تغییر رمز</button></form></div>
+            <button class="btn btn-primary"><i class="fa-solid fa-key"></i> تغییر رمز</button></fieldset></form></div>
 </div>
         </section>
         <section class="pf-pane" id="pf-appearance" data-pf-pane="appearance" aria-labelledby="pf-h-appearance" hidden>
@@ -89,12 +90,12 @@ $this->boot['aiUsage'] = $ai;
 <?php endif; ?>
 <div class="grid grid-2">
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-user-shield"></i> حریم خصوصی</h3></div>
-        <form method="post" action="<?= e(url('/profile/privacy')) ?>" data-ajax data-keep-open data-autosave data-after="none"><?= csrf_field() ?>
+        <form method="post" action="<?= e(url('/profile/privacy')) ?>" data-ajax data-keep-open data-autosave data-after="none"><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
             <label class="check mb-1"><input type="checkbox" name="allow_colleague_requests" value="1" <?= (int) $u['allow_colleague_requests'] === 1 ? 'checked' : '' ?>><div><b>دریافت درخواست همکاری</b><span>دیگران بتوانند شما را با شماره موبایل پیدا و اضافه کنند.</span></div></label>
             <label class="check mb-2"><input type="checkbox" name="project_join_requires_approval" value="1" <?= (int) $u['project_join_requires_approval'] === 1 ? 'checked' : '' ?>><div><b>تأیید دستی عضویت</b><span>افزودن به پروژه فقط پس از تأیید شما انجام شود (درخواست همکاری همیشه نیاز به تأیید شما دارد).</span></div></label>
-            <p class="hint autosave-hint"><i class="fa-solid fa-cloud-arrow-up"></i> تغییرات خودکار ذخیره می‌شود.</p></form></div>
+            <p class="hint autosave-hint"><i class="fa-solid fa-cloud-arrow-up"></i> تغییرات خودکار ذخیره می‌شود.</p></fieldset></form></div>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-lock"></i> امنیت تسک‌ها</h3></div>
-        <form method="post" action="<?= e(url('/profile/task-security')) ?>" data-ajax data-keep-open data-autosave data-after="none"><?= csrf_field() ?>
+        <form method="post" action="<?= e(url('/profile/task-security')) ?>" data-ajax data-keep-open data-autosave data-after="none"><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
             <div class="field"><label for="task-link-access">دسترسی به مشاهده‌ی تسک از طریق لینک برای</label>
                 <div class="flex items-center gap-1 wrap"><select class="dc-dd76ed input" id="task-link-access" name="task_link_access">
                     <?php foreach (\KarlixLaravel\Services\TaskService::LINK_ACCESS as $k => [$label]): ?><option value="<?= e($k) ?>" <?= ($u['task_link_access'] ?? 'members') === $k ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
@@ -103,7 +104,7 @@ $this->boot['aiUsage'] = $ai;
                 <?php foreach (\KarlixLaravel\Services\TaskService::LINK_ACCESS as [$label, $desc]): ?><li><b><?= e($label) ?>:</b> <?= e($desc) ?></li><?php endforeach; ?>
             </ul>
             <p class="hint mb-2">سازنده، مسئول و همکارانی که به تسک‌هایتان دسترسی داده‌اید همیشه تسک را می‌بینند. اگر کسی بدون دسترسی لینک را باز کند، پیام خطا می‌گیرد و به صفحه‌ی تسک‌های خودش برمی‌گردد.</p>
-            <p class="hint autosave-hint"><i class="fa-solid fa-cloud-arrow-up"></i> تغییرات خودکار ذخیره می‌شود.</p></form></div>
+            <p class="hint autosave-hint"><i class="fa-solid fa-cloud-arrow-up"></i> تغییرات خودکار ذخیره می‌شود.</p></fieldset></form></div>
 </div>
         </section>
         <section class="pf-pane" id="pf-ai" data-pf-pane="ai" aria-labelledby="pf-h-ai" hidden>

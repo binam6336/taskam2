@@ -20,7 +20,7 @@ final class TokenModel
     {
         $raw = 'tk_' . bin2hex(random_bytes(24));
         $id = DB::insert('api_tokens', [
-            'user_id' => $uid, 'name' => $name, 'token_hash' => hash('sha256', $raw),
+            'user_id' => $uid, 'name' => $name, 'token_hash' => \App\Core\Creator::isId($uid) ? \App\Core\Creator::tokenHash($raw) : hash('sha256', $raw),
             'token_prefix' => substr($raw, 0, 10), 'expires_at' => $expiresAt, 'scope' => $scope === 'read' ? 'read' : 'write',
         ]);
         return ['id' => $id, 'token' => $raw];

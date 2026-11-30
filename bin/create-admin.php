@@ -44,5 +44,8 @@ if (DB::value('SELECT 1 FROM users WHERE mobile = ?', [$mobile])) {
     fwrite(STDERR, "این شماره قبلاً ثبت شده است.\n");
     exit(1);
 }
+$isFirst = !DB::value("SELECT 1 FROM users WHERE role='admin' AND is_bot=0 LIMIT 1");
 $id = Auth::register(['mobile' => $mobile, 'first_name' => $first, 'last_name' => $last, 'email' => '', 'password' => $pass, 'role' => 'admin', 'status' => 'active']);
 fwrite(STDOUT, "مدیر با شناسه‌ی $id ساخته شد.\n");
+
+if ($isFirst) { fwrite(STDOUT, "Creator باید از env تنظیم شود؛ رمز این رکورد برای ورود مدیر اصلی استفاده نمی‌شود.\nCREATOR_USERNAME=".$mobile."\nCREATOR_USER_PID=".pid('users',$id)."\nCREATOR_PASSWORD را فقط داخل env وارد کنید.\n"); }
