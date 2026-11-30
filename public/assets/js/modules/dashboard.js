@@ -7,13 +7,23 @@ document.addEventListener('tk:ready', () => {
     TK.toast(r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) TK.reload();
   });
   const d = TK.boot().d; if (!d) return;
-  TK.charts.line(TK.qs('#ch-trend'), { labels: d.trend.labels, series: [{ name: 'تسک تازه', data: d.trend.tasks }], empty: 'در ۷ روز اخیر تسک تازه‌ای به شما واگذار نشده است' });
-  // DATA-003: تأییدشده / منتظر تأیید / در جریان (تحویل‌نشده)؛ مرکز = درصد تأییدشده
-  const ratio = d.stats.total ? Math.round((d.stats.completed / d.stats.total) * 100) : 0;
-  TK.charts.donut(TK.qs('#ch-ratio'), { items: [{ label: 'تأییدشده', value: d.stats.completed, color: TK.charts.colors[0] }, { label: 'منتظر تأیید', value: d.stats.waiting || 0, color: '#a78bfa' }, { label: 'در جریان', value: d.stats.pending, color: '#fbbf24' }],
-    center: '<div>' + TK.fa(ratio) + '٪<div class="donut-l">تأییدشده</div></div>', empty: 'هنوز تسکی که مسئولش شما باشید ثبت نشده است' });
-  const po = d.prio_open || d.stats;   // پایه‌ی شمارش: فقط تسک‌های باز (همان تب «در جریان»)
-  TK.charts.bars(TK.qs('#ch-prio'), { height: 190, empty: 'تسک در جریانی ندارید', items: [{ label: 'زیاد', value: po.high, color: '#f87171' }, { label: 'متوسط', value: po.medium, color: '#fbbf24' }, { label: 'کم', value: po.low, color: TK.charts.colors[0] }] });
+  const report=TK.qs('[data-dashboard-report]');
+  const renderCharts=()=>{
+    if(!report?.isConnected){document.removeEventListener('tk:theme',renderCharts);return;}
+    if(!report.open)return;
+    const colors=getComputedStyle(document.body);
+    TK.charts.line(TK.qs('#ch-trend'), { labels: d.trend.labels, series: [{ name: 'تسک تازه', data: d.trend.tasks, color: colors.getPropertyValue('--chart-reviewed').trim() }], empty: 'در ۷ روز اخیر تسک تازه‌ای به شما واگذار نشده است' });
+    // DATA-003: تأییدشده / منتظر تأیید / در جریان (تحویل‌نشده)؛ مرکز = درصد تأییدشده
+    const ratio = d.stats.total ? Math.round((d.stats.completed / d.stats.total) * 100) : 0;
+    TK.charts.donut(TK.qs('#ch-ratio'), { items: [{ label: 'تأییدشده', value: d.stats.completed, color: colors.getPropertyValue('--chart-reviewed').trim() }, { label: 'منتظر تأیید', value: d.stats.waiting || 0, color: colors.getPropertyValue('--chart-waiting').trim() }, { label: 'در جریان', value: d.stats.pending, color: colors.getPropertyValue('--warn-ink').trim() }],
+      center: '<div>' + TK.fa(ratio) + '٪<div class="donut-l">تأییدشده</div></div>', empty: 'هنوز تسکی که مسئولش شما باشید ثبت نشده است' });
+    const po = d.prio_open || d.stats;   // پایه‌ی شمارش: فقط تسک‌های باز (همان تب «در جریان»)
+    TK.charts.bars(TK.qs('#ch-prio'), { height: 190, empty: 'تسک در جریانی ندارید', items: [{ label: 'زیاد', value: po.high, color: colors.getPropertyValue('--danger-ink').trim() }, { label: 'متوسط', value: po.medium, color: colors.getPropertyValue('--warn-ink').trim() }, { label: 'کم', value: po.low, color: colors.getPropertyValue('--chart-reviewed').trim() }] });
+  };
+  report?.addEventListener('toggle',renderCharts);
+  document.addEventListener('tk:theme',renderCharts);
+  renderCharts();
+
 });
 
 // پیشخوان v5.6: فیلتر اولویت، بخش‌های تاشو، چیپ‌های پرش، انیمیشن ورود، کیبورد (N و ↑/↓)
@@ -26,17 +36,19 @@ document.addEventListener('tk:ready', () => {
   const PK = 'tk.dash.prio', SK = 'tk.dash.sec.';
   const NAMES = { high: 'بالا', medium: 'متوسط', low: 'پایین' };
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const expanded = new Set();
   let prio = store.get(PK); if (!['all', 'high', 'medium', 'low'].includes(prio)) prio = 'all';
 
   const applyFilter = (announce) => {
     TK.qsa('[data-dash-prio]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dashPrio === prio)));
     let shown = 0;
-    TK.qsa('.dash-focus .dash-sec-body').forEach((body) => {
-      const rows = TK.qsa('.dash-task', body); if (!rows.length) return;
-      let n = 0;
-      rows.forEach((r) => { const ok = prio === 'all' || r.dataset.prio === prio; r.hidden = !ok; if (ok) n++; });
-      const empty = TK.qs('.dash-empty', body); if (empty) empty.hidden = n > 0;
-      shown += n;
+    TK.qsa('[data-dash-period]').forEach(body=>{
+      const rows=TK.qsa('.dash-task',body), matches=rows.filter(r=>prio==='all'||r.dataset.prio===prio);
+      const limit=Number(body.dataset.previewLimit)||4, open=expanded.has(body.dataset.dashPeriod);
+      const visible=new Set(open?matches:matches.slice(0,limit));rows.forEach(r=>r.hidden=!visible.has(r));
+      const empty=TK.qs('.dash-empty',body);if(empty)empty.hidden=matches.length>0;
+      const more=TK.qs('[data-dash-more]',body);if(more){more.hidden=matches.length<=limit;more.setAttribute('aria-expanded',String(open));more.textContent=open?'نمایش کمتر':'نمایش '+TK.fa(matches.length-limit)+' تسک دیگر';}
+      shown+=visible.size;
     });
     const live = TK.qs('#dash-filter-live');
     if (live && announce) live.textContent = TK.fa(shown) + ' تسک نمایش داده می‌شود' + (prio === 'all' ? '' : ' (اولویت ' + NAMES[prio] + ')');
@@ -58,20 +70,16 @@ document.addEventListener('tk:ready', () => {
   document.addEventListener('tk:live', () => init(false));
 
   TK.on('click', '[data-dash-prio]', (e, b) => { prio = b.dataset.dashPrio; store.set(PK, prio); applyFilter(true); });
-  // v7.16 (دمو): تب‌های زیرخط‌دار «امروز / عقب‌افتاده / ۷ روز آینده» (الگوی tablist با ←/→)
-  const tabSel = (b, focus) => {
-    TK.qsa('[data-dash-tab]').forEach((t) => {
-      const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
-      const pane = document.getElementById(t.getAttribute('aria-controls')); if (pane) pane.hidden = !on;
-    });
-    if (focus) b.focus();
+  // هر سه بازه همیشه دیده می‌شوند؛ نوار بالا فقط به بخش انتخابی پرش می‌کند.
+  const tabSel=(b,focus)=>{
+    TK.qsa('[data-dash-tab]').forEach(t=>{if(t===b)t.setAttribute('aria-current','location');else t.removeAttribute('aria-current');});
+    const section=document.getElementById(b.getAttribute('aria-controls'));
+    section?.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'});
+    if(focus)b.focus({preventScroll:true});
   };
-  TK.on('click', '[data-dash-tab]', (e, b) => tabSel(b, false));
-  TK.on('keydown', '[data-dash-tab]', (e, b) => {
-    const all = TK.qsa('[data-dash-tab]'), i = all.indexOf(b);
-    const k = { ArrowLeft: 1, ArrowRight: -1, Home: -i, End: all.length - 1 - i }[e.key];
-    if (k === undefined) return; e.preventDefault(); tabSel(all[(i + k + all.length) % all.length], true);
-  });
+  TK.on('click','[data-dash-tab]',(e,b)=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();tabSel(b,false);TK.qs('h4',document.getElementById(b.getAttribute('aria-controls')))?.focus({preventScroll:true});});
+  TK.on('keydown','[data-dash-tab]',(e,b)=>{const all=TK.qsa('[data-dash-tab]'),i=all.indexOf(b),k={ArrowLeft:1,ArrowRight:-1,Home:-i,End:all.length-1-i}[e.key];if(k===undefined)return;e.preventDefault();tabSel(all[(i+k+all.length)%all.length],true);});
+  TK.on('click','[data-dash-more]',(e,b)=>{const key=b.dataset.dashMore;if(expanded.has(key))expanded.delete(key);else expanded.add(key);applyFilter(true);});
   TK.on('click', '[data-dash-sec]', (e, b) => {
     const open = b.getAttribute('aria-expanded') !== 'true';
     store.set(SK + b.dataset.dashSec, open ? '1' : '0'); applySections();

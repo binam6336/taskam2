@@ -1286,6 +1286,7 @@
     html.dataset.theme = next; html.dataset.mode = dark ? 'dark' : 'light';
     setTimeout(() => html.classList.remove('theme-switching'), 60);
     themeSync(); tbMenuClose(false);
+    document.dispatchEvent(new CustomEvent('tk:theme'));
     const mc = TK.qs('meta[name=theme-color]'); if (mc) mc.content = getComputedStyle(document.body).backgroundColor;
     TK.qsa('input[name=theme]').forEach((x) => { x.checked = x.value === next; });
   });

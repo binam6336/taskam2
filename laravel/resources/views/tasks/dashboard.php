@@ -1,5 +1,6 @@
 <?php
 /** @var array $d @var array $me @var array $focus @var array $waiting @var array $subjects @var array $projects @var array $assignees */
+$this->bodyClass = trim($this->bodyClass . ' page-dashboard');
 $s = $d['stats'];
 $this->boot['d'] = ['stats' => $s, 'trend' => $d['trend'], 'prio_open' => $d['prio_open']];
 $this->scripts[] = 'dashboard';
@@ -55,9 +56,8 @@ $nSoon = $focus['upcoming_count'];
 $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز تسکی ندارید.', '/tasks?when=today'],
     ['late', 'عقب‌افتاده', $nLate, $focus['overdue'], 'تسک عقب‌افتاده‌ای ندارید.', '/tasks?when=overdue'],
     ['soon', '۷ روز آینده', $nSoon, $focus['upcoming'], 'در هفت روز آینده سررسیدی ندارید.', '/tasks?status=open']];
-$tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
 ?>
-<?php /* v7.16 (دموی UI): سربرگ سلام، چهار کارت آمار، «کارهای من» با تب امروز/عقب‌افتاده/۷ روز آینده، ستون کناری پیشنهاد/منتظر اقدام/ترکیب/تیم/آمار */ ?>
+<?php /* v7.16 (دموی UI): سربرگ سلام، چهار کارت آمار، «کارهای من» با سه بازهٔ هم‌زمان امروز/عقب‌افتاده/۷ روز آینده، ستون کناری پیشنهاد/منتظر اقدام/ترکیب/تیم/آمار */ ?>
 <div class="page-head dash-head">
     <div class="ph-text">
         <time class="dash-date" datetime="<?= e($nowTeh->format('Y-m-d')) ?>"><?= e(jdate($nowTeh->format('Y-m-d H:i:s'), false, true)) ?></time>
@@ -91,18 +91,20 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
             </div>
             <span class="sr-only" aria-live="polite" id="dash-filter-live"></span>
         </div>
-        <div class="utabs" role="tablist" aria-label="بازه‌ی زمانی">
-            <?php foreach ($tabs as [$k, $lbl, $n]): ?><button type="button" role="tab" class="utab" id="dash-tab-<?= $k ?>" aria-controls="dash-sec-<?= $k ?>" aria-selected="<?= $k === $tabOn ? 'true' : 'false' ?>" data-dash-tab="<?= $k ?>"<?= $k === $tabOn ? '' : ' tabindex="-1"' ?>><?= e($lbl) ?> <span class="cnt"><?= e(fa_num($n)) ?></span></button><?php endforeach; ?>
-        </div>
+        <nav class="utabs dash-periods" aria-label="پرش به برنامهٔ کاری">
+            <?php foreach ($tabs as [$k, $lbl, $n]): ?><a class="utab" href="#dash-sec-<?= $k ?>" aria-controls="dash-sec-<?= $k ?>" data-dash-tab="<?= $k ?>"<?= $k === 'today' ? ' aria-current="location"' : '' ?>><?= e($lbl) ?> <span class="cnt"><?= e(fa_num($n)) ?></span></a><?php endforeach; ?>
+        </nav>
         <?php foreach ($tabs as [$k, $lbl, $n, $rows, $none, $more]): ?>
-        <div class="dash-sec-body" id="dash-sec-<?= $k ?>" role="tabpanel" aria-labelledby="dash-tab-<?= $k ?>"<?= $k === $tabOn ? '' : ' hidden' ?>>
-            <?php if ($rows): ?><div class="dash-tasks"><?php foreach ($rows as $t) { echo $taskRow($t, $k); } ?></div><div class="empty sm dash-empty" hidden>موردی با این اولویت نیست.</div>
-                <?php if ($n > count($rows)): ?><a class="dash-more" href="<?= e(url($more)) ?>">مشاهده‌ی همه (<?= e(fa_num($n)) ?>)</a><?php endif; ?>
+        <section class="dash-sec-body dash-period" id="dash-sec-<?= $k ?>" aria-labelledby="dash-period-<?= $k ?>" data-dash-period="<?= $k ?>" data-preview-limit="<?= $k === 'today' ? 4 : 3 ?>">
+            <div class="dash-period-head"><h4 id="dash-period-<?= $k ?>" tabindex="-1"><?= $k === 'today' ? 'کارهای امروز' : ($k === 'late' ? 'تسک‌های عقب‌افتاده' : 'تسک‌های ۷ روز آینده') ?> <span class="cnt"><?= e(fa_num($n)) ?></span></h4><a href="<?= e(url($more)) ?>" class="dash-period-all" aria-label="<?= e($k === 'soon' ? 'همهٔ کارهای باز' : 'فهرست کامل ' . $lbl) ?>"><?= $k === 'soon' ? 'همهٔ کارهای باز' : 'فهرست کامل' ?> <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a></div>
+            <?php if ($rows): ?><div class="dash-tasks" id="dash-list-<?= $k ?>"><?php foreach ($rows as $t) { echo $taskRow($t, $k); } ?></div><div class="empty sm dash-empty" hidden>موردی با این اولویت نیست.</div>
+                <button type="button" class="dash-more" data-dash-more="<?= $k ?>" aria-controls="dash-list-<?= $k ?>" aria-expanded="false" hidden>نمایش بیشتر</button>
             <?php else: ?><div class="empty sm"><i class="fa-regular fa-circle-check" aria-hidden="true"></i><b><?= e($none) ?></b></div><?php endif; ?>
-        </div>
+        </section>
         <?php endforeach; ?>
     </section>
 
+<details class="dash-secondary" data-dashboard-report><summary><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> گزارش‌ها و روند کار</span><small>نمودارها، گردش کار و زمان انجام</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="dash-secondary-body">
 <div class="grid dash-charts">
     <?php // DATA-017: عنوان/زیرعنوان دقیق هر نمودار ?>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> تسک‌های تازه‌ی واگذارشده به من</h3><span class="xs faint">۷ روز اخیر، بر اساس روز ثبت</span></div><div class="chart" id="ch-trend"></div>
@@ -131,6 +133,7 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
         <p class="hint">فقط تسک‌هایی که مسئولشان من هستم و تحویل داده‌ام (منتظر تأیید یا تأییدشده)؛ زمان انتظار تأیید سرپرست حساب نمی‌شود.</p></div>
 </div>
 
+</div></details>
 
 </div>
 <div class="dash-side" data-live="dash-side">
@@ -191,7 +194,7 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
         <?php endif; ?>
 
         <?php if ($w['rework']): ?>
-        <div class="dash-sec"><div class="dash-sec-head"><b><i class="dc-483f44 fa-solid fa-rotate-left"></i> برگشته برای اصلاح (بازبینی مسئول)</b></div>
+        <div class="dash-sec"><div class="dash-sec-head"><b><i class="dc-483f44 fa-solid fa-rotate-left"></i> برگشته برای اصلاح</b></div>
             <div class="list"><?php foreach ($w['rework'] as $t): ?>
                 <a class="item dash-wait-item" href="<?= e(url('/tasks?task=' . ($t['share_token'] ?: ''))) ?>" data-open-task="<?= e(pid('tasks', $t)) ?>">
                     <span class="avatar sm sq dash-rework-ico"><i class="fa-solid fa-rotate-left"></i></span>
@@ -239,6 +242,7 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
             <?php endforeach; ?></div></div>
         <?php endif; ?>
     </div>
+    <details class="dash-secondary"><summary><span><i class="fa-solid fa-people-group" aria-hidden="true"></i> تیم و آمار بیشتر</span><small>ترکیب اولویت‌ها و آمار کلی</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="dash-secondary-body">
     <?php $mixLabel = fa_num($mix['high']) . ' تسک اولویت بالا، ' . fa_num($mix['medium']) . ' تسک اولویت متوسط، ' . fa_num($mix['low']) . ' تسک اولویت پایین'; ?>
     <section class="card dash-mix" aria-labelledby="dash-mix-h">
         <div class="card-head"><h3 id="dash-mix-h"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> ترکیب اولویت‌ها</h3><span class="xs faint">امروز + عقب‌افتاده</span></div>
@@ -283,6 +287,7 @@ $tabOn = $nToday ? 'today' : ($nLate ? 'late' : 'today');
             <dt><a href="<?= e(url('/notes')) ?>">یادداشت‌ها</a></dt><dd><?= e(fa_num($d['texts'])) ?></dd>
         </dl>
     </section>
+    </div></details>
 </div>
 </div>
 
