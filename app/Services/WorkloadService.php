@@ -13,6 +13,8 @@ namespace App\Services;
  */
 final class WorkloadService
 {
+    public static function enabled(): bool { return filter_var(env('WORKLOAD_ENABLED',false),FILTER_VALIDATE_BOOL); }
+
     public const DEFAULTS = [
         'capacity' => 12, 'window_days' => 7, 'weights' => ['high' => 3, 'medium' => 2, 'low' => 1],
         'free_below' => 70, 'over_above' => 100, 'target_max' => 85, 'daily_share' => 5, 'max_suggestions' => 5,
@@ -306,7 +308,7 @@ final class WorkloadService
     /** مشاهده: سازنده‌ی پروژه یا عضو با دسترسی پروژه‌ی «مشاهده‌ی تحلیل‌ها» */
     public static function canView(int $projectId, int $uid): bool
     {
-        return Access::isProjectMember($projectId, $uid) && Access::projectCan($projectId, $uid, 'view_analytics');
+        return self::enabled() && Access::isProjectMember($projectId, $uid) && Access::projectCan($projectId, $uid, 'view_analytics');
     }
 
     /** مدیریت: سازنده یا عضو با دسترسی تسک «تغییر مسئول» در همین پروژه */
@@ -449,6 +451,7 @@ final class WorkloadService
      */
     public static function reassign(int $projectId, int $actor, int $taskId, int $assigneeId, ?string $due, bool $hasDue, string $source): array
     {
+        if(!self::enabled())return self::res(false,'بخش بار کاری موقتاً غیرفعال است.','FEATURE_DISABLED',404);
         if (!in_array($source, ['suggestion', 'drag', 'undo'], true)) {
             return self::res(false, 'منبع جابه‌جایی نامعتبر است.', 'SOURCE_INVALID', 422);
         }
@@ -491,6 +494,7 @@ final class WorkloadService
     /** ذخیره‌ی ظرفیت پیش‌فرض پروژه (فقط can_manage) */
     public static function setCapacity(int $projectId, int $actor, $capacity): array
     {
+        if(!self::enabled())return self::res(false,'بخش بار کاری موقتاً غیرفعال است.','FEATURE_DISABLED',404);
         if (!self::canManage($projectId, $actor)) {
             return self::res(false, 'اجازه‌ی تغییر ظرفیت این پروژه را ندارید.', 'FORBIDDEN', 403);
         }

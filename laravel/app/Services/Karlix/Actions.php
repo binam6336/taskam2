@@ -11,6 +11,8 @@ use KarlixLaravel\Services\BoardConfig;
 use KarlixLaravel\Services\BoardService;
 use KarlixLaravel\Services\Priority;
 use KarlixLaravel\Services\TaskService;
+use KarlixLaravel\Services\BlockService;
+use KarlixLaravel\Services\Access;
 
 /**
  * فهرست سفید عملیات کارلیکس (فاز اول: فقط اطلاعات همین تسک).
@@ -22,6 +24,7 @@ final class Actions
 {
     /** نوع ⇐ عنوان فارسی (ترتیب = ترتیب اجرا: وضعیت آخر از همه) */
     public const TYPES = [
+        'task_participants' => 'مشارکت‌کنندگان',
         'update_title'       => 'عنوان',
         'update_description' => 'توضیحات',
         'update_priority'    => 'اولویت',
@@ -33,9 +36,11 @@ final class Actions
         'clear_overdue_reminder'  => 'خاموش‌کردن تکرار یادآوری',
         'assign_user'        => 'مسئول',
         'change_status'      => 'وضعیت',
+        'set_confidential'   => 'محرمانگی',
+        'block_task'         => 'مسدودکردن',
     ];
 
-    public const MAX = 11;
+    public const MAX = 14;
 
     private const PRIO = ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'];
 
@@ -139,6 +144,14 @@ final class Actions
                     $hit = $ctx['members'][$ref] ?? self::byName($ctx['members'], $ref);
                     $hit === null ? $err('کاربر «' . self::text($ref, 60) . '» در اعضای قابل واگذاری این تسک پیدا نشد.') : $ok[$type] = ['type' => $type, 'id' => $hit[0], 'name' => $hit[1]];
                     break;
+                case 'task_participants':
+                case 'block_task':
+                    $ok[$type]=['type'=>$type];
+                    break;
+                case 'set_confidential':
+                    if(!is_bool($a['enabled']??null)){$err('مقدار محرمانگی باید بله یا خیر باشد.');break;}
+                    $ok[$type]=['type'=>$type,'enabled'=>$a['enabled']];
+                    break;
                 case 'change_status':
                     $st = is_string($a['status'] ?? null) ? trim($a['status']) : '';
                     if ($st === 'complete') {
@@ -177,6 +190,17 @@ final class Actions
         }
         $upd = static fn(array $in) => TaskService::update($actor, $taskId, $in, 'karlix');
         switch ($a['type']) {
+            case 'task_participants':
+                $r=TaskParticipants::describe($t,$actor);
+                return $r['ok']?self::done($r['text'],null):self::fail($r['text']);
+            case 'set_confidential':
+                // تغییر حالت، بیننده‌های قبلی را بی‌اجازه حذف یا اضافه نمی‌کند.
+                $viewers=array_map('intval',DB::column('SELECT user_id FROM task_viewers WHERE task_id=?',[$taskId]));
+                $r=TaskService::setConfidential($actor,$taskId,$a['enabled'],$viewers);
+                return $r['ok']?self::done($r['message'],['is_confidential'=>(int)$a['enabled']]):self::fail($r['message']);
+            case 'block_task':
+                $r=BlockService::block('task',$actor,$taskId);
+                return $r['ok']?self::done($r['message'],['blocked_at'=>$r['data']['blocked_at']]):self::fail($r['message']);
             case 'update_title':
                 $r = $upd(['title' => $a['value']]);
                 return $r['ok'] ? self::done('عنوان به «' . $a['value'] . '» تغییر کرد.', ['title' => $a['value']]) : self::fail($r['message']);

@@ -88,7 +88,7 @@ $this->scripts[] = 'projects';
         <div class="pc-acts">
             <a class="btn btn-sm" href="<?= e(url('/board?project=' . pid('projects', $p))) ?>" title="بورد پروژه"><i class="fa-solid fa-table-columns"></i> بورد</a>
             <?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a>
-                <a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?>
+                <?php if (\App\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?><?php endif; ?>
             <a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project"></i> فرآیند</a>
         </div>
     </div>
@@ -127,37 +127,3 @@ $this->scripts[] = 'projects';
     <div class="modal-body"><div id="mem-body"></div></div></div></div>
 <div class="modal" id="m-mdetail"><div class="modal-box"><div class="modal-head"><h3><i class="fa-solid fa-id-badge"></i> دسترسی‌های <span id="md-name"></span></h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="modal-body" id="md-body"></div></div></div>
-<div class="modal" id="m-mperm"><div class="modal-box"><form id="f-mperm"><div class="modal-head"><h3><i class="fa-solid fa-key"></i> دسترسی‌های <span id="mp-name"></span></h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="modal-body">
-        <div class="tabs perm-tabs" role="tablist" hidden>
-            <button type="button" class="tab active" role="tab" data-ptab="role" aria-selected="true"><i class="fa-solid fa-id-badge"></i> نقش کاربر</button>
-            <button type="button" class="tab" role="tab" data-ptab="task" aria-selected="false"><i class="fa-solid fa-list-check"></i> دسترسی‌های تسک</button>
-            <button type="button" class="tab" role="tab" data-ptab="project" aria-selected="false"><i class="fa-solid fa-diagram-project"></i> دسترسی‌های پروژه</button>
-            <button type="button" class="tab" role="tab" data-ptab="board" aria-selected="false"><i class="fa-solid fa-table-columns"></i> دسترسی بورد پروژه</button>
-        </div>
-        <div data-ppanel="role"><p class="xs muted mb-1">نقش‌ها پکیج‌های آماده‌ی دسترسی‌اند و برای هر پروژه جدا تعیین می‌شوند. با انتخاب نقش، تب‌های تسک، پروژه و برد پر می‌شوند؛ هر تغییر دستی بعدی نقش را «سفارشی» می‌کند.</p><div id="mp-role-list" class="list"></div>
-            <button type="button" class="more-toggle mt-1" id="mp-customize" aria-expanded="false"><i class="fa-solid fa-chevron-down"></i> شخصی‌سازی دسترسی‌ها (تسک، پروژه، بورد)</button></div>
-        <div data-ppanel="task" hidden><p class="xs muted mb-1">کارهایی که این عضو روی تسک‌های <b id="mp-project"></b> می‌تواند انجام دهد (پیش‌فرض: هیچ). تسک‌هایی که خودش ساخته همیشه در اختیار خودش است.</p><div id="mp-task-list" class="list"></div></div>
-        <div data-ppanel="project" hidden><p class="xs muted mb-1">مدیریت خود پروژه: ویرایش، اعضا، اعطای دسترسی و تحلیل‌ها.</p><div id="mp-list" class="list"></div></div>
-        <div data-ppanel="board" hidden><p class="xs muted mb-1">کارهایی که این عضو در بورد پروژه این پروژه می‌تواند انجام دهد (پیش‌فرض: هیچ؛ جدا از دسترسی تسک). هر جابه‌جایی فقط از یک مرحله به مرحله‌ی بعد است، مگر «جابه‌جایی آزاد».</p>
-            <div class="bv-picker mb-1">
-                <button type="button" class="check bv-toggle" id="bv-toggle" aria-expanded="false" aria-controls="bv-list"><i class="fa-solid fa-eye bv-ic"></i><div><b>مشاهده‌ی تسک‌های:</b><span id="bv-summary"></span></div><i class="fa-solid fa-chevron-down bv-chev"></i></button>
-                <div class="bv-list" id="bv-list" hidden></div>
-            </div>
-            <button type="button" class="check bv-toggle mb-1" id="bl-open"><i class="fa-solid fa-gauge-high bv-ic"></i><div><b>سقف تعداد تسک</b><span id="bl-summary"></span></div><i class="fa-solid fa-chevron-left bv-chev"></i></button>
-            <?php // v7.10: ظرفیت هفتگی «بار کاری»؛ خالی = ظرفیت پیش‌فرض پروژه ?>
-            <div class="field mb-1 wc-row"><label for="mp-wcap"><i class="fa-solid fa-gauge-high"></i> ظرفیت هفتگی (امتیاز)</label>
-                <input class="input ltr" type="number" id="mp-wcap" name="weekly_capacity" min="<?= \App\Services\WorkloadService::CAP_MIN ?>" max="<?= \App\Services\WorkloadService::CAP_MAX ?>" step="1" inputmode="numeric">
-                <span class="xs muted">امتیاز کاری این عضو در هفته برای صفحه‌ی «بار کاری» (زیاد ۳، متوسط ۲، کم ۱). خالی = پیش‌فرض پروژه.</span></div>
-            <div id="mp-board-list" class="list"></div></div>
-    </div>
-    <div class="modal-foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn btn-primary">ذخیره</button></div></form></div></div>
-<!-- سقف تعداد تسک عضو در ستون‌های برد -->
-<div class="modal" id="m-blimit"><div class="modal-box sm"><form id="f-blimit"><div class="modal-head"><h3><i class="fa-solid fa-gauge-high"></i> سقف تعداد تسک</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
-    <div class="modal-body">
-        <p class="xs muted mb-1">حداکثر تسک‌هایی که <b id="bl-name"></b> (به‌عنوان مسئول) هم‌زمان در هر ستون برد این پروژه می‌تواند داشته باشد. اگر ستون پر باشد، کارت جدیدی به آن منتقل نمی‌شود.</p>
-        <div class="tip mb-1"><i class="fa-solid fa-lightbulb"></i> اگر فیلد خالی باشد، برای آن وضعیت محدودیتی وجود ندارد.</div>
-        <div id="bl-fields"></div>
-        <p class="xs faint mt-1">برای «برنامه‌ریزی‌نشده»، «انجام‌شده» و «آرشیو» سقف تعیین نمی‌شود.</p>
-    </div>
-    <div class="modal-foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn btn-primary">تأیید</button></div></form></div></div>

@@ -271,6 +271,57 @@ final class BoardOps
     }
 
     /** ابزار preview_bulk_update */
+    private static function scheduleError(string $message): array
+    {
+        $result=self::err($message);
+        $result['blocks']=[['type'=>'notes','title'=>'زمان‌بندی تسک‌ها','items'=>[$message]]];
+        return $result;
+    }
+
+    /** پخش تاریخ‌ها در سرور: مدل فقط پارامترها را می‌دهد، محاسبات و ترتیب از دادهٔ واقعی است. */
+    public static function previewSchedule(BoardContext $c,array $a): array
+    {
+        $target=$a['target']??null;
+        if(!is_array($target)||count(array_intersect(array_keys($target),['column','set','selected','tasks']))!==1)
+            return self::scheduleError('یک محدودهٔ مشخص برای زمان‌بندی انتخاب کنید.');
+        $per=$a['per_day']??null;
+        if(!is_int($per)||$per<1||$per>TaskService::BULK_MAX)return self::scheduleError('تعداد تسک در هر روز باید عدد صحیح و در محدودهٔ عملیات گروهی باشد.');
+        $today=Common::today();$date=null;
+        if(array_key_exists('start_date',$a)&&array_key_exists('start_after_days',$a))return self::scheduleError('تاریخ شروع و فاصلهٔ شروع را هم‌زمان تعیین نکنید.');
+        if(isset($a['start_after_days'])){
+            $offset=$a['start_after_days'];if(!is_int($offset)||$offset<0||$offset>3650)return self::scheduleError('فاصلهٔ شروع باید عدد صحیح بین صفر و ۳۶۵۰ روز باشد.');
+            $date=$today->modify('+'.$offset.' days')->format('Y-m-d');
+        }elseif(is_string($a['start_date']??null)&&preg_match('/^\d{4}-\d{2}-\d{2}$/',$a['start_date']))$date=Validate::date($a['start_date']);
+        if($date===null)return self::scheduleError('تاریخ شروع زمان‌بندی مشخص یا معتبر نیست.');
+        $start=new \DateTimeImmutable($date,new \DateTimeZone('Asia/Tehran'));
+        $days=(int)$today->diff($start)->format('%r%a');
+        if($days<0||$days>3650)return self::scheduleError('تاریخ شروع باید از امروز تا ۳۶۵۰ روز آینده باشد.');
+        $order=$a['priority_order']??'desc';if(!in_array($order,['desc','asc'],true))return self::scheduleError('ترتیب اولویت نامعتبر است.');
+        $u=$c->universe();$ids=[];
+        if(isset($target['column'])){
+            $col=$target['column'];if(!is_string($col)||!isset($c->columns()[$col])||in_array($col,['done','review','archived'],true))return self::scheduleError('ستون کاری معتبر همین پروژه را انتخاب کنید.');
+            foreach($u as $id=>$t)if($t['status']===$col)$ids[]=$id;
+        }elseif(isset($target['set'])){
+            $set=BoardTools::set($c,$target['set']);if(!$set)return self::scheduleError('لیست انتخاب‌شده پیدا نشد.');$ids=BoardTools::setIds($c,$set);
+        }elseif(($target['selected']??null)===true)$ids=$c->selection['tasks'];
+        elseif(is_array($target['tasks']??null))foreach($target['tasks'] as $ref){$id=$c->idOf('t',$ref);if(!$id||!isset($u[$id]))return self::scheduleError('یکی از تسک‌ها خارج از دسترس است.');$ids[]=$id;}
+        $filter=$c->boardFilterIds();$ids=array_values(array_unique($ids));
+        if($filter!==null)$ids=array_values(array_intersect($ids,$filter));
+        if(!$ids)return self::scheduleError('تسکی در محدوده و فیلترهای فعلی برای زمان‌بندی وجود ندارد.');
+        if(count($ids)>TaskService::BULK_MAX)return self::scheduleError('تعداد تسک‌ها بیشتر از سقف عملیات گروهی است؛ محدوده را کوچک‌تر کنید.');
+        foreach($ids as $id)if(!isset($u[$id])||$u[$id]['done']||$u[$id]['status']==='review')return self::scheduleError('زمان‌بندی فقط برای تسک‌های کاری باز مجاز است.');
+        $percent=Priority::projectType($c->projectId)==='percent';
+        $score=static fn($t)=>$percent&&$t['priority_percent']!==null?(int)$t['priority_percent']:(Priority::PERCENT[$t['priority']]??50);
+        usort($ids,static function($x,$y)use($u,$score,$order){$priority=$score($u[$x])<=>$score($u[$y]);return ($order==='desc'?-$priority:$priority)?:([$u[$x]['created_at'],$x]<=>[$u[$y]['created_at'],$y]);});
+        $items=[];
+        foreach($ids as $i=>$id){$due=$start->modify('+'.intdiv($i,$per).' days');if((int)$today->diff($due)->format('%r%a')>3660)return self::scheduleError('پایان زمان‌بندی خارج از بازهٔ مجاز است.');
+            $items[]=['task'=>$c->ref('t',$id),'changes'=>['due_date'=>$due->format('Y-m-d')]];
+        }
+        $result=self::previewBulk($c,['items'=>$items]);
+        $result['data']['schedule']=['start_date'=>$date,'per_day'=>$per,'priority_order'=>$order,'tasks'=>count($ids),'timezone'=>'Asia/Tehran','due_times'=>'preserved'];
+        return $result;
+    }
+
     public static function previewBulk(BoardContext $c, array $a): array
     {
         $u = $c->universe();

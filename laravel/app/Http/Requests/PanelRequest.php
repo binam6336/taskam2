@@ -18,6 +18,6 @@ final class PanelRequest extends \Illuminate\Foundation\Http\FormRequest
     {
         throw new \App\Core\HttpException($this->panel()->isApi()?400:422,$validator->errors()->first(),'INVALID_INPUT');
     }
-    protected function prepareForValidation(): void { $this->attributes->set('panel', \App\Core\Request::capture()); }
+    protected function prepareForValidation(): void { $this->attributes->set('panel', \App\Core\Request::capture());if(str_ends_with($this->panel()->path(),'/workflow') && is_string($this->input('graph')) && strlen($this->input('graph'))<=512000){$value=json_decode($this->input('graph'),true);if(is_array($value))$this->merge(['graph'=>$value]);} }
     public function panel(): \App\Core\Request { return \App\Core\Request::capture(); }
 }

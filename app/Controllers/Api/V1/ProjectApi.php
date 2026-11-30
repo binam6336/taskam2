@@ -114,6 +114,7 @@ final class ProjectApi extends ApiController
     /** «بار کاری» پروژه (v7.10): داده + loads/suggestions/unresolved محاسبه‌شده در سرور */
     public function workload()
     {
+        if(!\App\Services\WorkloadService::enabled())$this->err('بخش بار کاری موقتاً غیرفعال است.',404,'FEATURE_DISABLED');
         $id = $this->pid();
         $this->member($id);
         if (!\App\Core\Throttle::attempt('heavy_analytics', (string) $this->uid, 30, 60)) {
@@ -127,6 +128,7 @@ final class ProjectApi extends ApiController
 
     public function workloadReassign()
     {
+        if(!\App\Services\WorkloadService::enabled())$this->err('بخش بار کاری موقتاً غیرفعال است.',404,'FEATURE_DISABLED');
         $id = $this->pid();
         $this->member($id);
         if (!\App\Core\Throttle::attempt('workload_write', (string) $this->uid, 60, 60)) {
@@ -139,6 +141,7 @@ final class ProjectApi extends ApiController
 
     public function workloadCapacity()
     {
+        if(!\App\Services\WorkloadService::enabled())$this->err('بخش بار کاری موقتاً غیرفعال است.',404,'FEATURE_DISABLED');
         $id = $this->pid();
         $this->member($id);
         if (!\App\Core\Throttle::attempt('workload_write', (string) $this->uid, 60, 60)) {

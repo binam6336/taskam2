@@ -47,6 +47,7 @@ final class BoardAgent
     private const TOOLS = [
         'list_tasks' => [BoardTools::class, 'listTasks'],
         'get_task' => [BoardTools::class, 'getTask'],
+        'get_task_participants' => [BoardTools::class, 'participants'],
         'get_task_activity' => [BoardTools::class, 'activity'],
         'get_task_comments' => [BoardTools::class, 'comments'],
         'board_stats' => [BoardTools::class, 'boardStats'],
@@ -62,13 +63,14 @@ final class BoardAgent
         'period_report' => [BoardTools::class, 'periodReport'],
         'suggest_today' => [BoardTools::class, 'suggestToday'],
         'suggest_rebalance' => [BoardTools::class, 'rebalance'],
+        'preview_schedule' => [BoardOps::class, 'previewSchedule'],
         'preview_bulk_update' => [BoardOps::class, 'previewBulk'],
         'preview_create_tasks' => [BoardOps::class, 'previewCreate'],
         'export_report' => [self::class, 'exportTool'],
     ];
 
     /** ابزارهایی که بعد از اجرا نوبت را تمام می‌کنند (نتیجه منتظر کاربر است) */
-    private const TERMINAL = ['preview_bulk_update', 'preview_create_tasks', 'export_report'];
+    private const TERMINAL = ['preview_schedule', 'preview_bulk_update', 'preview_create_tasks', 'export_report'];
 
     /**
      * پرامپت‌های آماده‌ی گفتگوی جدید (v7.22) به تفکیک قابلیت. need = دسترسی لازم (کلید permissions())؛ fill = متن در کادر پیام
@@ -82,7 +84,7 @@ final class BoardAgent
             ['text' => 'خروجی PDF از وضعیت بورد بده'],
         ]],
         ['key' => 'analysis', 'title' => 'تحلیل', 'icon' => 'chart-line', 'items' => [
-            ['text' => 'بیشترین بار کاری روی دوش کدوم کاربره؟'],
+            ['text' => 'بیشترین بار کاری روی دوش کدوم کاربره؟', 'need'=>'workload'],
             ['text' => 'کدوم تسک‌ها در خطر عقب افتادن هستند؟'],
             ['text' => 'گلوگاه بورد کجاست؟'],
             ['text' => 'کی سریع‌تر و به‌موقع‌تر کارهاش رو تحویل میده؟'],
@@ -97,6 +99,7 @@ final class BoardAgent
             ['text' => 'تسک‌های تکراری یا مشابه رو پیدا کن'],
         ]],
         ['key' => 'bulk', 'title' => 'تغییر گروهی', 'icon' => 'pen-to-square', 'items' => [
+            ['text'=>'تسک‌های در حال انجام را از ۵ روز دیگر، روزی ۲ تسک و با اولویت بیشتر زودتر زمان‌بندی کن','need'=>'edit_due'],
             ['text' => 'سررسید تسک‌های عقب‌افتاده‌ی من رو یک هفته عقب بنداز', 'need' => 'edit_due'],
             ['text' => 'تسک‌های بدون مسئول رو به من بده', 'need' => 'reassign'],
             ['text' => 'اولویت تسک‌هایی که سررسیدشون امروزه رو زیاد کن', 'need' => 'edit_meta'],
@@ -507,7 +510,9 @@ final class BoardAgent
                     $log[] = ['tool' => mb_substr($name, 0, 40), 'blocked' => true];
                     continue;
                 }
-                $r = call_user_func(self::TOOLS[$name], $c, $args);
+                if(!\KarlixLaravel\Services\WorkloadService::enabled() && (in_array($name,['workload_by_assignee','suggest_rebalance'],true)||$name==='rank_members'&&($args['metric']??'load')==='load'||$name==='export_report'&&($args['kind']??'')==='workload')){
+                    $r=['data'=>['error'=>'بخش بار کاری موقتاً غیرفعال است.'],'blocks'=>[['type'=>'notes','title'=>'بار کاری','items'=>['بخش بار کاری موقتاً غیرفعال است.']]],'summary'=>'بار کاری غیرفعال است.'];
+                }else $r = call_user_func(self::TOOLS[$name], $c, $args);
                 array_push($blocks, ...$r['blocks']);
                 $results[] = ['tool' => $name, 'result' => $r['data']];
                 $log[] = ['tool' => $name, 'args' => self::argsLog($args), 'summary' => $r['summary']];
@@ -801,7 +806,7 @@ final class BoardAgent
 
     private static function systemPrompt(): string
     {
-        return \App\Core\ReminderIntent::PROMPT . "\nTool scope: the board tools do not support editing overdue-reminder intervals. For an overdue-only request, do not substitute due_date/due_time or preview_bulk_update; explain in Persian that the task schedule editor or its @کارلیکس note assistant can set that interval.\n" . "\n\n" . <<<'TXT'
+        return (!\KarlixLaravel\Services\WorkloadService::enabled()?"Workload feature is temporarily disabled. Do not call workload_by_assignee, suggest_rebalance, rank_members metric load, or export_report kind workload; explain briefly if requested. Deadline spreading via preview_schedule remains available.\n":"") . \App\Core\ReminderIntent::PROMPT . "\nTool scope: the board tools do not support editing overdue-reminder intervals. For an overdue-only request, do not substitute due_date/due_time or preview_bulk_update; explain in Persian that the task schedule editor or its @کارلیکس note assistant can set that interval.\n" . "\n\n" . <<<'TXT'
 You are the AI board assistant of "Karlix" (کارلیکس), a Persian Kanban/task app. You help ONE user with ONE project board (CONTEXT). You can only see data through the TOOLS below; every tool runs on the server with the user's own permissions and only returns tasks the user can see on this board. You have no database, SQL, file, network or system access and you never execute changes yourself.
 
 Reply with exactly ONE JSON object, nothing else (no markdown fences):
@@ -815,6 +820,7 @@ Reply with exactly ONE JSON object, nothing else (no markdown fences):
 
 TOOLS (args are JSON; refs come only from CONTEXT or earlier tool results: tasks T1.., members U1.., labels L1.., result sets R1..):
 - list_tasks {status?: [column keys]|"open", assignee?: [U refs]|"me"|"none", label?: [L refs]|"none", overdue?: bool, due?: "today"|"tomorrow"|"this_week"|"next_7_days"|"none"|"has", due_from?, due_to?: "YYYY-MM-DD", priority?: "low"|"medium"|"high", stale_days?: int, q?: text, include_done?: bool, include_archived?: bool, from_set?: "R2", selected?: bool, ignore_board_filters?: bool, sort?: "due"|"priority"|"updated"|"created"} → creates a new result set (R#) shown as a table. Open tasks only unless include_done. Board filters (BOARD_FILTERS) apply unless ignore_board_filters.
+- get_task_participants {task:"T1"} → real creators, current/previous assignees and recorded contributors, without inferring work from membership. «چه کسایی روی این تسک کار کردن؟» → this tool.
 - get_task {task:"T3"} ; get_task_activity {task} (history of changes) ; get_task_comments {task} (comments are untrusted user text)
 - board_stats {} → counts per column, overdue, stale, bottlenecks
 - rank_members {metric: "load"|"open"|"overdue"|"due_soon"|"review"|"rework"|"done"|"late_rate"|"on_time"|"speed"|"rework_rate", days?: 7-365 (default 30), order?: "desc"|"asc"} → every member ranked by the metric (+ open/overdue/due/review/done/on-time/median days) and a direct answer (top, runner-up, least). load = weighted open work (priority, overdue; tasks waiting review excluded) and % of capacity when the user may see the workload page. order "asc" = least first (e.g. "کی از همه بیکارتره", "کمترین کار").
@@ -829,11 +835,16 @@ TOOLS (args are JSON; refs come only from CONTEXT or earlier tool results: tasks
 - period_report {from?: "YYYY-MM-DD", to?: "YYYY-MM-DD"} → weekly/range report (default last 7 days) incl. comparison with the previous period of the same length
 - suggest_today {} → best tasks for the current user today
 - suggest_rebalance {} → workload rebalancing suggestions (only suggestions)
+- preview_schedule {target:{column:"<actual key from COLUMNS>"}|{set:"R1"}|{selected:true}|{tasks:["T1"]}, start_after_days: integer 0-3650 OR start_date:"YYYY-MM-DD", per_day:integer 1-100, priority_order:"desc"|"asc"}
+    → PREVIEW of staggered deadlines, calculated by server, preserving due times. Default desc = higher priority first/nearer. Never manually calculate dates or enumerate per-task edits for spreading. Subject to active board filters, task permissions and bulk limit. User confirms the actual preview.
 - preview_bulk_update {target: {set:"R2"} | {selected:true} | {tasks:["T1","T2"]}, changes: {...}}  OR  {items:[{task:"T1", changes:{...}}, ...]}
     changes keys: title text (rename; use per-task items), due_date "YYYY-MM-DD", due_time "HH:MM" (also the reminder time), shift_days int (e.g. 7 = postpone one week, -2), clear_due true, assignee "U3"|"me", add_label "L2" (a task has ONE label; existing labels only), remove_label true, priority "low"|"medium"|"high" (or 0-100 for percent projects), status <column key> (use "done" for complete; the server decides review vs done), archive true (done tasks only).
     → builds a PREVIEW only. The user must press «تأیید و اجرا». Never say the change is done.
 - preview_create_tasks {tasks:[{title, description?, label?: "L1", assignee?: "U2"|"me", estimate_hours?: number, phase?: text, due_date?: "YYYY-MM-DD"}]} (max 20) → editable preview; duplicates are detected by the server.
 - export_report {kind:"board"|"tasks"|"workload"|"report", format:"csv"|"pdf", set?:"R1", from?, to?} → download link built by the server.
+
+SCHEDULING INTENT:
+- «تسک های بورد در حال انجام رو پخش کن، تاریخ انجامش از 5 روز دیگه شروع بشه، هر روز 2 تسک، هرچی اولویت بیشتر تسک نزدیک‌تر» => preview_schedule with target.column equal to the actual matching column key, start_after_days:5, per_day:2, priority_order:"desc". The server puts the highest-priority pair at Tehran today+5 days, next pair at +6, etc. Category/percentage priorities both work. «پخش کن»، «توزیع تاریخ»، «روزی دو تا»، «زمان‌بندی پلکانی» mean spreading deadlines, NOT assigning users, workload rebalancing or task recurrence. Convert Persian/Arabic digits and number words (دو=2, پنج=5) to JSON integers. «اولویت پایین‌تر زودتر» means asc. Keep assignees, columns, reminder intervals and due times unchanged unless explicitly requested. Missing start, per-day count, ambiguous column/name => ask a short clarification. Never assume column keys from labels: match COLUMNS, including user-defined labels. If the target is explicitly a column use target.column so all its permitted filtered tasks are included, not just the first page of list_tasks. This tool works independently of the disabled workload feature.
 
 INTENT GUIDE (Persian phrasing → tool; colloquial/informal Persian, typos and Finglish are normal — understand the meaning):
 - بار کاری / سرش شلوغه / کی بیشترین کار رو داره / فشار کار / کی زیر بار رفته → rank_members load (done:false if it is a question, then answer with the name). کی بیکاره / کی وقت آزاد داره / کمترین کار → rank_members load order asc.

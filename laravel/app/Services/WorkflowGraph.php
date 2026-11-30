@@ -22,8 +22,8 @@ final class WorkflowGraph
             foreach (array_keys(Access::ROLES) as $candidate) if (self::mayAssign($project, $actor, $id, $candidate)) $roles[] = $candidate;
             $out[] = ['id' => pid('users', $u), 'name' => full_name($u), 'avatar' => avatar_url($u['avatar']), 'initial' => initial(full_name($u)),
                 'role' => $role, 'route_role' => ProjectWorkflow::role($project, $id), 'can_review' => in_array('complete', Access::projectTaskPerms($project, $id), true),
-                'access_revision' => hash('sha256',json_encode([$row['task_permissions'] ?? null,$row['permissions'] ?? null,$row['board_permissions'] ?? null,$row['board_view_users'] ?? null])),
-                'creator' => $id === $creator, 'roles' => array_values(array_unique($roles))];
+                'access_revision' => hash('sha256',json_encode([$row['task_permissions'] ?? null,$row['permissions'] ?? null,$row['board_permissions'] ?? null,$row['board_view_users'] ?? null,$row['board_limits']??null,BoardConfig::project($project)])),
+                'default_limit'=>Access::roleLimit($project,$id),'access'=>MemberAccess::data($project,$id,$row),'can_customize'=>MemberAccess::canEdit($project,$actor,$id), 'creator' => $id === $creator, 'roles' => array_values(array_unique($roles))];
         }
         return $out;
     }
@@ -31,7 +31,7 @@ final class WorkflowGraph
     private static function mayAssign(int $project, int $actor, int $target, string $role): bool
     {
         $creator = (int) DB::value('SELECT user_id FROM projects WHERE id=?', [$project]);
-        if ($target === $creator || !ProjectWorkflow::canManage($project, $actor) || !Access::projectCan($project, $actor, 'manage_permissions') || !ProjectService::canManageMember($project, $actor, $target)) return false;
+        if ($target === $creator || !Access::projectCan($project, $actor, 'manage_permissions') || !ProjectService::canManageMember($project, $actor, $target)) return false;
         $pkg = Access::rolePackage($role);
         if (!$pkg) return false;
         if ($actor === $creator) return true;
@@ -137,7 +137,7 @@ final class WorkflowGraph
             $nodes=self::arrange($nodes);
         } else $nodes = $suggestions[array_search($recommended,array_column($suggestions,'id'))]['nodes'];
         return ['people'=>$people,'graph'=>['nodes'=>$nodes], 'roster'=>self::roster($people), 'suggestions'=>$suggestions,'graph_stale'=>$stale,
-            'role_labels'=>self::LABELS, 'board'=>['columns'=>count($board['columns']),'custom'=>!empty($board['custom']),'working_columns'=>$working,'review'=>BoardConfig::label($project,'review'),'done'=>BoardConfig::label($project,'done')]];
+            'access_catalogue'=>MemberAccess::catalogue($project,$actor), 'can_edit_access'=>Access::projectCan($project,$actor,'manage_permissions'), 'role_labels'=>self::LABELS, 'board'=>['columns'=>count($board['columns']),'custom'=>!empty($board['custom']),'working_columns'=>$working,'review'=>BoardConfig::label($project,'review'),'done'=>BoardConfig::label($project,'done')]];
     }
 
     /** همهٔ نقش‌ها و مسیرها پیش از اولین UPDATE اعتبارسنجی می‌شوند. */
@@ -145,25 +145,31 @@ final class WorkflowGraph
     {
         if (is_array($graph['nodes'] ?? null)) foreach ($graph['nodes'] as &$node) { if (is_array($node) && ($node['next'] ?? null) === '') $node['next'] = null; }
         unset($node);
-        if (!self::valid($graph)) throw new \DomainException('اتصال‌ها باید معتبر، بدون حلقه و برای همهٔ کاربران فعال منتهی به تکمیل‌شده باشند.');
+        if(!is_array($graph)||!is_array($graph['nodes']??null)||strlen(json_encode($graph))>512000)throw new \DomainException('ساختار دسترسی‌های عضو معتبر نیست.');
+        $structure=['nodes'=>[]];foreach($graph['nodes'] as $pid=>$entry)$structure['nodes'][$pid]=is_array($entry)?array_intersect_key($entry,array_flip(['role','next','x','y'])):$entry;
+        if (!self::valid($structure)) throw new \DomainException('اتصال‌ها باید معتبر، بدون حلقه و برای همهٔ کاربران فعال منتهی به تکمیل‌شده باشند.');
         $people = self::people($project, $actor);
-        if (!hash_equals(self::roster($people), $roster)) throw new \DomainException('اعضا یا نقش‌های پروژه تغییر کرده‌اند؛ صفحه را تازه کنید.');
+        if (!hash_equals(self::roster($people), $roster)) throw new \DomainException('اعضا، ستون‌ها یا دسترسی‌های پروژه تغییر کرده‌اند؛ صفحه را تازه کنید.');
         $nodes = $graph['nodes']; $a = array_keys($nodes); $b = array_column($people,'id'); sort($a); sort($b);
         if ($a !== $b) throw new \DomainException('کارت‌ها باید دقیقاً اعضای فعال همین پروژه باشند.');
         $changes = [];
         foreach ($people as $p) {
             $n = $nodes[$p['id']]; $uid = Pid::id('users',$p['id']);
-            if ($p['role'] !== $n['role']) {
-                if (!in_array($n['role'],$p['roles'],true) || !self::mayAssign($project,$actor,$uid,$n['role'])) throw new \DomainException('اجازهٔ واگذاری این نقش را ندارید.');
-                $changes[$uid] = Access::rolePackage($n['role']);
-            }
+            $value=$n['access']??null;
+            if($p['role']!==$n['role'] && $n['role']!=='custom' && (!in_array($n['role'],$p['roles'],true)||!self::mayAssign($project,$actor,$uid,$n['role'])))throw new \DomainException('اجازهٔ واگذاری این نقش را ندارید.');
+            if($value===null && $p['role']!==$n['role'])$value=MemberAccess::fromRole($project,$actor,$uid,$n['role']);
+            if($value!==null){$updates=MemberAccess::prepare($project,$actor,$uid,$value);if($updates)$changes[$uid]=$updates;}
+            $effective=$changes[$uid]??[];
+            $n['role']=$effective?Access::memberRole($effective):$p['role'];
+            if($n['role']==='none')$n['next']=null;
             $nodes[$p['id']] = ['role'=>$n['role'],'next'=>$n['next'] ?? null,'x'=>round((float)$n['x']),'y'=>round((float)$n['y'])];
         }
         foreach ($nodes as $n) {
             $target = $n['next']; if (!$target || $target==='done') continue;
-            $person = $people[array_search($target,array_column($people,'id'))]; $pkg = Access::rolePackage($nodes[$target]['role']);
-            if (!($pkg ? in_array('complete',$pkg[0],true) : $person['can_review'])) throw new \DomainException('مقصد پیکان باید کاربری با دسترسی بررسی و تکمیل باشد.');
+            $person = $people[array_search($target,array_column($people,'id'))];$targetId=Pid::id('users',$target);$can=isset($changes[$targetId])?in_array('complete',Access::decode($changes[$targetId]['task_permissions'],array_keys(Access::TASK_PERMS)),true):$person['can_review'];
+            if (!$can) throw new \DomainException('مقصد پیکان باید کاربری با دسترسی بررسی و تکمیل باشد.');
         }
+        if(!self::valid(['nodes'=>$nodes]))throw new \DomainException('اتصال‌ها باید معتبر، بدون حلقه و برای همهٔ کاربران فعال منتهی به تکمیل‌شده باشند.');
         return [['nodes'=>$nodes],$changes];
     }
 
@@ -193,7 +199,7 @@ final class WorkflowGraph
         // این متد ممکن است در تراکنش فراخواننده باشد؛ شکست هیچ تغییر نقشی باقی نمی‌گذارد.
         DB::run('SAVEPOINT kx_workflow_roles');
         try {
-            foreach ($changes as $uid => [$t,$p,$b,$all]) DB::update('project_members',['task_permissions'=>json_encode($t),'permissions'=>json_encode($p),'board_permissions'=>json_encode($b),'board_view_users'=>json_encode($all?'all':[])],'project_id=? AND user_id=?',[$project,$uid]);
+            foreach ($changes as $uid => $fields) {if(array_is_list($fields)){[$t,$p,$b,$all]=$fields;$fields=['task_permissions'=>json_encode($t),'permissions'=>json_encode($p),'board_permissions'=>json_encode($b),'board_view_users'=>json_encode($all?'all':[])];}DB::update('project_members',$fields,'project_id=? AND user_id=?',[$project,$uid]);}
             Access::forgetProjectRoles();
             foreach ($probes as $i=>$t) {
                 if (!isset($had[$i])) continue;

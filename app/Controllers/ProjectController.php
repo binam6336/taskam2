@@ -172,6 +172,7 @@ final class ProjectController extends Controller
      */
     public function workload(string $id)
     {
+        if(!\App\Services\WorkloadService::enabled())$this->abort(404,'بخش بار کاری موقتاً غیرفعال است.','FEATURE_DISABLED');
         $this->rateLimit('heavy_analytics', 30);
         $uid = $this->uid();
         $p = ProjectModel::find((int) $id);
@@ -202,6 +203,7 @@ final class ProjectController extends Controller
     /** POST /projects/{project}/workload/reassign — {task_id, assignee_id, due_date?, source} */
     public function workloadReassign(string $id)
     {
+        if(!\App\Services\WorkloadService::enabled())$this->abort(404,'بخش بار کاری موقتاً غیرفعال است.','FEATURE_DISABLED');
         $this->rateLimit('workload_write', 60);
         $uid = $this->uid();
         if (ProjectModel::find((int) $id) === null || !Access::isProjectMember((int) $id, $uid)) {
@@ -215,6 +217,7 @@ final class ProjectController extends Controller
     /** POST /projects/{project}/workload/capacity — {capacity: 4..30} */
     public function workloadCapacity(string $id)
     {
+        if(!\App\Services\WorkloadService::enabled())$this->abort(404,'بخش بار کاری موقتاً غیرفعال است.','FEATURE_DISABLED');
         $this->rateLimit('workload_write', 60);
         $uid = $this->uid();
         if (ProjectModel::find((int) $id) === null || !Access::isProjectMember((int) $id, $uid)) {

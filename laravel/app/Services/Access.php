@@ -110,6 +110,7 @@ final class Access
     /** نقش یک ردیف project_members (ستون‌های permissions, task_permissions, board_permissions, board_view_users). */
     public static function memberRole(array $row): string
     {
+        if(BoardTransitions::raw($row['board_permissions']??null)!==null)return 'custom';
         return self::roleOf(self::decode($row['task_permissions'] ?? null, array_keys(self::TASK_PERMS)), self::decode($row['permissions'] ?? null, array_keys(self::PROJECT_PERMS)),
             self::decode($row['board_permissions'] ?? null, array_keys(self::BOARD_PERMS)), self::viewAll($row['board_view_users'] ?? null), self::ids($row['board_view_users'] ?? null));
     }
@@ -126,6 +127,8 @@ final class Access
         if (!is_array($d)) {
             return [];
         }
+        if(in_array('change_status',$allowed,true) && !array_is_list($d))$d=($d['version']??null)===2 && is_array($d['permissions']??null)?$d['permissions']:[];
+        $d=array_values(array_filter($d,'is_string'));
         // دسترسی‌های مرحله‌ای قدیمی بورد (تا v6.0) = change_status
         if (in_array('change_status', $allowed, true) && array_intersect(self::LEGACY_BOARD, $d)) {
             $d[] = 'change_status';
@@ -141,6 +144,7 @@ final class Access
         if ($row === null || (int) $row['creator'] === $uid || $row['task_permissions'] === null && $row['board_permissions'] === null && $row['permissions'] === null) {
             return null;
         }
+        $row['board_permissions']=json_encode(self::decode($row['board_permissions']??null,array_keys(self::BOARD_PERMS)));
         return self::ROLES[self::memberRole($row)]['limit'] ?? null;
     }
 
@@ -154,7 +158,7 @@ final class Access
     private static array $projectRoleCache = [];
 
     /** پس از تغییر اتمی نقش، تصمیم‌های همان درخواست نیز تازه می‌شوند. */
-    public static function forgetProjectRoles(): void { self::$projectRoleCache = []; }
+    public static function forgetProjectRoles(): void { self::$projectRoleCache = []; BoardTransitions::forget(); }
 
     private static function projectRole(int $projectId, int $uid): array
     {
@@ -279,7 +283,7 @@ final class Access
     public static function canApprove(array $task, int $uid): bool
     {
         if (ProjectWorkflow::handles($task)) return BoardService::statusOf($task) === 'review' ? ProjectWorkflow::canReview($task, $uid) : (Access::canDeliver($task, $uid) && (ProjectWorkflow::present($task, $uid)['next'] ?? '') === 'done');
-        return $task['project_id'] !== null && empty($task['blocked_at']) && self::canTask($task, $uid, 'complete');
+        return $task['project_id'] !== null && empty($task['blocked_at']) && self::canTask($task, $uid, 'complete') && BoardTransitions::allowed((int)$task['project_id'],$uid,'review','done');
     }
 
     public static function canTask(array $task, int $uid, string $action): bool
@@ -335,6 +339,7 @@ final class Access
      */
     public static function boardTargets(array $task, int $uid, string $from, array $statuses): array
     {
+        $statuses=array_values(array_filter($statuses,static fn($to)=>BoardTransitions::allowed((int)($task['project_id']??0),$uid,$from,$to)));
         if (ProjectWorkflow::handles($task) && $from === 'review') return ProjectWorkflow::canReview($task, $uid) ? array_values(array_diff($statuses, ['review','archived','rework'])) : [];
         $move = in_array('change_status', self::boardPerms($task, $uid), true);
         $complete = null;

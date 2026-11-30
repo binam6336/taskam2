@@ -589,6 +589,7 @@ final class BoardService
             });
             return;
         }
+        if(!BoardTransitions::allowed((int)($t['project_id']??0),$actor,$from,$status))throw new \App\Core\HttpException(403,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
         $id = (int) $t['id'];
         // علت: ایرادی که بررسی‌کننده برای برگشت به ستون کاری ثبت کرده (ستون blocked_reason؛ نامش از ستون «مسدودشده»ی قدیمی بورد مانده)
         $reason = trim(mb_substr($reason, 0, 255));
@@ -654,6 +655,8 @@ final class BoardService
         if ($from === 'done' || $from === 'archived') {
             return self::res(false, 'این تسک انجام‌شده است.', 'ALREADY_COMPLETED', 409);
         }
+        $target=Access::canApprove($t,$actor)?'done':'review';
+        if(!BoardTransitions::allowed((int)$t['project_id'],$actor,$from,$target))return self::res(false,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.','BOARD_TRANSITION_DENIED',403);
         // دارنده‌ی دسترسی تأیید (سرپرست، سازنده‌ی پروژه، …): تیک مستقیم «انجام‌شده» (v5.4)؛ زمان تحویل و تأیید هر دو همین لحظه
         if (Access::canApprove($t, $actor)) {
             self::apply($t, $actor, $from, 'done');
@@ -689,6 +692,7 @@ final class BoardService
         if (!isset(self::cols($t)[$prev]) || in_array($prev, ['done', 'archived'], true)) {
             $prev = 'review';
         }
+        if(!BoardTransitions::allowed((int)$t['project_id'],$actor,'done',$prev))return self::res(false,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.','BOARD_TRANSITION_DENIED',403);
         self::apply($t, $actor, 'done', $prev);
         return self::res(true, 'تکمیل تسک برگشت؛ تسک به «' . self::lbl($t, $prev) . '» برگشت.', '', 200, ['id' => $id, 'status' => $prev, 'is_completed' => false]);
     }
@@ -709,6 +713,7 @@ final class BoardService
         if (!isset(self::cols($t)[$prev]) || in_array($prev, ['review', 'done'], true)) {
             $prev = BoardConfig::start(isset($t['project_id']) ? (int) $t['project_id'] : null);
         }
+        if(!BoardTransitions::allowed((int)$t['project_id'],$actor,'review',$prev))return self::res(false,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.','BOARD_TRANSITION_DENIED',403);
         self::apply($t, $actor, 'review', $prev, '', true);
         return self::res(true, 'تحویل پس گرفته شد؛ تسک به «' . self::lbl($t, $prev) . '» برگشت.', '', 200, ['id' => $id, 'status' => $prev, 'is_completed' => false]);
     }

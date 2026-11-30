@@ -159,7 +159,7 @@ CREATE TABLE `project_members` (
   `user_id`     INT UNSIGNED NOT NULL,
   `permissions` TEXT NULL DEFAULT NULL               COMMENT 'JSON: edit_project, add_member, remove_member, manage_permissions, view_analytics',
   `task_permissions` TEXT NULL DEFAULT NULL          COMMENT 'JSON: edit_info, edit_due, reassign, notes, complete, block — دسترسی روی تسک‌های همین پروژه',
-  `board_permissions` TEXT NULL DEFAULT NULL         COMMENT 'JSON: دسترسی عضو در برد تیمی همین پروژه (to_todo, to_progress, to_review, to_done, block, unblock, move_back, move_any)',
+  `board_permissions` TEXT NULL DEFAULT NULL         COMMENT 'JSON: فهرست مجوز بورد یا v2 {permissions,transitions}؛ کلید change_status و مسیرهای مجاز هر مبدأ',
   `board_view_users`  TEXT NULL DEFAULT NULL         COMMENT 'JSON: شناسه‌ی اعضایی که تسک‌هایشان در برد این عضو دیده می‌شود (پیش‌فرض فقط خودش)',
   `board_limits`      TEXT NULL DEFAULT NULL         COMMENT 'JSON: سقف تسک‌های این عضو در هر ستون برد ({"todo":5,...})؛ نبودن = بدون محدودیت',
   `weekly_capacity`   INT NULL DEFAULT NULL          COMMENT 'ظرفیت هفتگی اختصاصی عضو در «بار کاری» (امتیاز)؛ NULL = ظرفیت پروژه',

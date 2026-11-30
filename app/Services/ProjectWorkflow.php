@@ -27,7 +27,7 @@ final class ProjectWorkflow
 
     public static function canManage(int $project, int $uid): bool
     {
-        return in_array(self::role($project, $uid), ['unit_manager', 'admin'], true);
+        return in_array(self::role($project, $uid), ['unit_manager', 'admin'], true) || Access::projectCan($project,$uid,'manage_board');
     }
 
     public static function config(int $project): ?array
@@ -72,7 +72,8 @@ final class ProjectWorkflow
         $rolesChanged = false;
         try { $result = DB::transaction(static function () use ($project, $actor, $routes, $revision, $graph, $roster, &$rolesChanged): array {
             DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE', [$project]);
-            if (!self::canManage($project, $actor)) return self::result(false, 'اجازهٔ ویرایش فرآیند این پروژه را ندارید.', 403);
+            $editFlow=self::canManage($project,$actor);
+            if (!$editFlow && !Access::projectCan($project,$actor,'manage_permissions')) return self::result(false, 'اجازهٔ ویرایش فرآیند این پروژه را ندارید.', 403);
             if ($graph !== null) $routes = array_fill_keys(array_keys(self::TARGETS), 'done');
             if (!self::valid($routes)) return self::result(false, 'مسیر فرآیند باید معتبر، بدون حلقه و منتهی به تکمیل‌شده باشد.', 422);
             $old = self::config($project);
@@ -82,6 +83,13 @@ final class ProjectWorkflow
             foreach (array_unique(array_values($routes)) as $target) {
                 if ($target !== 'done' && !$members[$target]) return self::result(false, 'برای مقصد «' . self::LABELS[$target] . '» بررسی‌کنندهٔ فعال در پروژه وجود ندارد.', 422);
             }
+            if(!$editFlow && $graph===null)return self::result(false,'اجازهٔ تغییر مسیر یا چیدمان فرآیند را ندارید.',403);
+            if(!$editFlow){
+                if(!is_array($graph)||!is_array($graph['nodes']??null))throw new \DomainException('ساختار دسترسی‌های عضو معتبر نیست.');
+                foreach($graph['nodes'] as $n)if(!is_array($n)||!isset($n['x'],$n['y'],$n['role']))throw new \DomainException('ساختار دسترسی‌های عضو معتبر نیست.');
+                $expected=WorkflowGraph::editor($project,$actor)['graph']['nodes'];
+                foreach($graph['nodes']??[] as $pid=>$n){$e=$expected[$pid]??null;if(!$e || $n['x']!=$e['x'] || $n['y']!=$e['y'] || (($n['next']??null)!==($e['next']??null) && !($n['role']==='none' && empty($n['next'])) && !($e['role']==='none' && ($n['next']??null)==='done')))return self::result(false,'اجازهٔ تغییر مسیر یا چیدمان فرآیند را ندارید.',403);}
+            }
             $config = ['routes' => $routes, 'revision' => bin2hex(random_bytes(8))];
             if ($graph !== null) {
                 [$clean, $changes] = WorkflowGraph::prepare($project, $actor, $graph, $roster);
@@ -89,7 +97,12 @@ final class ProjectWorkflow
                 $rolesChanged = (bool)$changes;
                 $config['graph'] = $clean;
             }
-            DB::update('projects', ['workflow_config' => json_encode($config)], 'id=?', [$project]);
+            if(!$editFlow){
+                $responseGraph=$config['graph']??null;
+                if($old){$config=$old;if(isset($old['graph'])){$config['graph']=$responseGraph;$config['revision']=bin2hex(random_bytes(8));}DB::update('projects',['workflow_config'=>json_encode($config)],'id=?',[$project]);$config['graph']=$responseGraph;}
+                else $config=['routes'=>self::DEFAULTS,'revision'=>'','graph'=>$responseGraph];
+                $config['enabled']=$old!==null;
+            }else{DB::update('projects', ['workflow_config' => json_encode($config)], 'id=?', [$project]);$config['enabled']=true;}
             return self::result(true, 'فرآیند ذخیره شد؛ مسیر تسک‌های در حال بررسی حفظ شد.', 200, $config);
         });
         } catch (\DomainException $e) { Access::forgetProjectRoles(); return self::result(false, $e->getMessage(), 422); }
@@ -118,6 +131,7 @@ final class ProjectWorkflow
     public static function canReview(array $t, int $uid): bool
     {
         $s = self::state($t);
+        if($s){$next=isset($s['graph'])?($s['graph']['nodes'][$s['target_user']??'']['next']??null):($s['routes'][$s['stage']??'']??null);if($next==='done'&&!BoardTransitions::allowed((int)$t['project_id'],$uid,'review','done'))return false;}
         return $s !== null && BoardService::statusOf($t) === 'review' && empty($t['blocked_at']) && empty($t['archived_at'])
             && (isset($s['graph']) ? (($s['target_user'] ?? '') === pid('users', $uid) && self::role((int)$t['project_id'], $uid) !== null && in_array('complete',Access::projectTaskPerms((int)$t['project_id'],$uid),true)) : ($s['stage'] ?? '') === self::role((int) $t['project_id'], $uid))
             && Access::canBoardView($t, $uid) && Access::canTask($t, $uid, 'view') && Access::canTask($t, $uid, 'complete');
@@ -222,6 +236,7 @@ final class ProjectWorkflow
                 $s = null; // برگشت، پایان بررسی فعلی است؛ تسک دوباره یک کار عادی کانبان می‌شود.
             }
             $status = !in_array($action,['rework','reopen_rework'],true) && isset(self::TARGETS[$to]) ? 'review' : $to;
+            if(!BoardTransitions::allowed($project,$actor,$from,$status))return self::result(false,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.',403);
             if ($s && $status === 'review') {
                 $probe = $t; $probe['workflow_state'] = json_encode($s); $probe['board_status'] = 'review'; $probe['is_completed'] = 0;
                 $reviewers = self::reviewers($probe);

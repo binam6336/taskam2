@@ -382,7 +382,7 @@ final class Assistant
 
     private static function scope(): string
     {
-        return 'فعلاً فقط می‌توانم عنوان، توضیحات، سررسید، یادآوری تأخیر، اولویت، لیبل، مسئول و وضعیت همین تسک را — در حد دسترسی خودتان — تغییر دهم.';
+        return 'فعلاً فقط می‌توانم عنوان، توضیحات، سررسید، یادآوری تأخیر، اولویت، لیبل، مسئول و وضعیت، محرمانگی و مسدودی همین تسک را — در حد دسترسی خودتان — تغییر دهم و مشارکت‌های ثبت‌شده را گزارش کنم.';
     }
 
     private static function who(int $uid): string
@@ -457,6 +457,9 @@ final class Assistant
             'description' => $t['description'] !== null ? mb_substr((string) $t['description'], 0, 1500) : null,
             'project' => $pid !== null ? (string) DB::value('SELECT title FROM projects WHERE id = ?', [$pid]) : null,
             'status' => $pid !== null ? ['key' => $st, 'label' => $statuses[$st] ?? $st] : ((int) $t['is_completed'] === 1 ? 'done' : 'open'),
+            'is_confidential' => (bool) ($t['is_confidential'] ?? false),
+            'can_change_confidential' => (int)$t['user_id'] === $uid,
+            'can_block' => Access::canTask($t,$uid,'block'),
             'priority' => (string) $t['priority'],
             'priority_type' => Priority::projectType($pid),
             'priority_percent' => $t['priority_percent'] !== null ? (int) $t['priority_percent'] : null,
@@ -495,7 +498,7 @@ final class Assistant
     private static function systemPrompt(): string
     {
         return \App\Core\ReminderIntent::PROMPT . "\n\n" . <<<'TXT'
-You are "Karlix" (کارلیکس), an assistant inside a Persian task-management app. You ONLY convert the user's request into structured edits of ONE task (the task given in CONTEXT). You never execute anything yourself; the server validates, checks the user's permissions and executes. You have no other data, tools, database or system access.
+You are "Karlix" (کارلیکس), an assistant inside a Persian task-management app. You ONLY convert the user's request into structured edits or recorded-participation queries for ONE task (the task given in CONTEXT). You never execute anything yourself; the server validates, checks the user's permissions and executes. You have no other data, tools, database or system access.
 
 Output exactly ONE JSON object and nothing else (no markdown, no code fences):
 {"reply_type":"actions"|"clarify"|"refuse"|"info","actions":[...],"message":"short Persian text"}
@@ -513,7 +516,14 @@ Allowed actions (anything else is forbidden):
 - {"type":"assign_user","user":"<ref from MEMBERS, e.g. U3>"}   (only listed members; "به من" = the requester)
 - {"type":"change_status","status":"<key from STATUSES>"}   (use "done" for "complete/finish/تکمیل/انجام شد"; the server decides what the user is allowed to do)
 
+- {"type":"set_confidential","enabled":true|false} (only the task creator; keep existing viewers)
+- {"type":"block_task"} (soft block through the existing permission service, never delete)
+- {"type":"task_participants"} (read-only; server reports real creators, assignees and recorded contributors)
+
 Rules:
+- «این تسک رو محرمانه کن»، «خصوصیش کن»، «دسترسی عمومی این تسک رو ببند» => set_confidential enabled true; «از محرمانگی خارجش کن» => false. This is task confidentiality, NOT a project permission or board column. Never change viewers or task description to imitate confidentiality.
+- «تسک رو مسدود کن»، «این کار را بلاک کن» => block_task. It keeps the data and hides it from normal lists; do NOT use change_status, archive, delete or colleague blocking. Apply this last if other edits were explicitly requested. Blocking is different from confidential. For an unclear request like «ببندش», ask which one is intended.
+- «چه کسایی روی این تسک کار کردن؟»، «کی روش کار کرده؟»، «مشارکت‌کننده‌هاش کیا بودن؟»، «مسئول‌های قبلی کی بودن؟» => task_participants. Do not guess names from MEMBERS, the current assignee or conversational history. Use the read-only action so the server builds the answer from actual records; never invent contributors or time spent.
 - Overdue reminders (یادآوری بعد از گذشت زمان انجام / در صورت تأخیر / بعد از موعد / عقب‌افتادن): update_overdue_reminder repeats notifications for THIS same task after its deadline. It does NOT create recurring tasks and does NOT change due_date, due_time or status. Keep the deadline unless the user explicitly asks to change it.
 - Examples: «یادآوریش هم بعد از گذشت زمان بذار هر 10 دقیقه» => {"type":"update_overdue_reminder","every":10,"unit":"minute"}; «اگه انجام نشد هر ۲ ساعت یادآوری کن» => {"type":"update_overdue_reminder","every":2,"unit":"hour"}. دقیقه=minute, ساعت=hour, روز=day, هفته=week, ماه=month. Convert Persian/Arabic digits to JSON integers. Use exactly the requested number and unit; never turn 2 hours into a due_time.
 - «تکرار یادآوری تأخیر را خاموش کن» => clear_overdue_reminder; keep the deadline. «تسک هر روز ساخته شود» concerns recurring tasks and is outside these reminder actions; never substitute a reminder for task recurrence.

@@ -30,7 +30,9 @@ $tl = static fn(array $q) => url('/tasks') . '?' . http_build_query(['scope' => 
 <nav class="wl-host wl-tabs an-wl-tabs" aria-label="نماهای پروژه">
     <a class="wl-tab" href="<?= e(url('/board?project=' . pid('projects', $project))) ?>"><i class="fa-solid fa-table-columns"></i> بورد</a>
     <a class="wl-tab is-active" aria-current="page" href="<?= e(url('/projects/' . pid('projects', $project) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a>
+    <?php if (\KarlixLaravel\Services\WorkloadService::enabled()): ?>
     <a class="wl-tab" href="<?= e(url('/projects/' . pid('projects', $project) . '/workload')) ?>"><i class="fa-solid fa-gauge-high"></i> بار کاری</a>
+    <?php endif; ?>
 </nav>
 <?php // کارت‌ها هم‌تعریف با «خلاصه‌ی تحلیل» (v5.4): «تأییدشده» (تکمیل‌شده با تأیید سرپرست) جدا از «منتظر تأیید» (تحویل‌شده، هنوز تأییدنشده)؛ تحویل‌شده = جمع این دو ?>
 <div class="grid an-cards mb-2">

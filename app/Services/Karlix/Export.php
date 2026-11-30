@@ -93,6 +93,7 @@ final class Export
         if (!isset(self::KINDS[$kind]) || !in_array($format, ['csv', 'pdf'], true)) {
             return ['ok' => false, 'message' => 'نوع خروجی نامعتبر است.'];
         }
+        if($kind==='workload'&&!\App\Services\WorkloadService::enabled())return ['ok'=>false,'message'=>'بخش بار کاری موقتاً غیرفعال است.'];
         self::cleanup();
         [$title, $kpis, $tables] = self::content($c, $kind, $opt);
         if ($title === null) {

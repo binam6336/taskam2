@@ -278,6 +278,15 @@ final class BoardTools
         return self::out($data, [], 'get_task ' . $data['ref']);
     }
 
+    public static function participants(BoardContext $c,array $a): array
+    {
+        $t=self::taskOf($c,$a['task']??null);
+        if(!$t)return self::out(['error'=>'unknown task ref'],[],'مشارکت‌کنندگان: تسک در دسترس نیست.');
+        $r=TaskParticipants::describe($t,$c->uid);
+        if(!$r['ok'])return self::out(['error'=>$r['text']],[],'مشارکت‌کنندگان: بدون دسترسی');
+        return self::out(['people'=>$r['people'],'answer'=>[$r['text']]],[], 'مشارکت‌های ثبت‌شدهٔ تسک');
+    }
+
     public static function activity(BoardContext $c, array $a): array
     {
         $t = self::taskOf($c, $a['task'] ?? null);

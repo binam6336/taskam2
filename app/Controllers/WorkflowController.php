@@ -36,7 +36,8 @@ final class WorkflowController extends Controller
     {
         $this->rateLimit('project_workflow', 30);
         $this->project($id);
-        $r = ProjectWorkflow::save((int) $id, $this->uid(), $this->request->input('routes'), $this->request->str('revision', 32), $this->request->input('graph'), $this->request->str('roster', 64));
+        $graph=$this->request->input('graph');if(is_string($graph)){if(strlen($graph)>512000)$this->fail('ساختار دسترسی‌های عضو معتبر نیست.',422);$graph=json_decode($graph,true);if(!is_array($graph))$this->fail('ساختار دسترسی‌های عضو معتبر نیست.',422);}
+        $r = ProjectWorkflow::save((int) $id, $this->uid(), $this->request->input('routes'), $this->request->str('revision', 32), $graph, $this->request->str('roster', 64));
         if ($this->request->isApi()) $this->json(['success'=>$r['ok'],'status'=>$r['ok']?'success':'error','message'=>$r['message'],'data'=>$r['data'],'error_code'=>$r['code']], $r['http']);
         $r['ok'] ? $this->ok($r['message'], $r['data']) : $this->fail($r['message'], $r['http'], ['error_code' => $r['code']]);
     }

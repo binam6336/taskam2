@@ -203,7 +203,10 @@ final class ProjectService
         $sets = [[Access::projectPerms($projectId, $actorId), Access::projectPerms($projectId, $memberId)],
                  [Access::projectTaskPerms($projectId, $actorId), Access::projectTaskPerms($projectId, $memberId)],
                  [Access::projectBoardPerms($projectId, $actorId), Access::projectBoardPerms($projectId, $memberId)]];
-        $strict = false;
+        $ownScope=Access::boardViewScope($projectId,$actorId);$targetScope=Access::boardViewScope($projectId,$memberId);
+        if($ownScope!==null&&($targetScope===null||array_diff($targetScope,$ownScope)))return false;
+        if(!BoardTransitions::dominates($projectId,$actorId,$memberId))return false;
+        $strict = ($ownScope===null&&$targetScope!==null) || ($ownScope!==null&&$targetScope!==null&&array_diff($ownScope,$targetScope)) || (BoardTransitions::map($projectId,$actorId)===null && BoardTransitions::map($projectId,$memberId)!==null);
         foreach ($sets as [$mine, $theirs]) {
             if (array_diff($theirs, $mine)) {
                 return false;                                  // عضو دسترسی‌ای دارد که بازیگر ندارد
@@ -260,7 +263,7 @@ final class ProjectService
             $grantable = $mine;
             $clean = array_values(array_unique(array_merge(array_diff($old, $grantable), array_intersect($clean, $grantable))));
         }
-        DB::run('UPDATE project_members SET permissions = ? WHERE project_id = ? AND user_id = ?', [json_encode($clean), $projectId, $memberId]);
+        $guard=self::guardMemberUpdate($projectId,$memberId,['permissions'=>json_encode($clean)]);if(!$guard[0])return $guard;
         return [true, 'مجوزها ذخیره شد.'];
     }
 
@@ -281,6 +284,16 @@ final class ProjectService
      */
     public static function setBoardPermissions(int $projectId, int $actorId, int $memberId, array $perms, $viewUsers = null): array
     {
+        try { return self::atomicMemberChange(static function () use ($projectId,$actorId,$memberId,$perms,$viewUsers) {
+            DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE',[$projectId]);
+            $r=self::setBoardPermissionsAtomic($projectId,$actorId,$memberId,$perms,$viewUsers);
+            if(!$r[0])throw new \DomainException($r[1]);
+            return $r;
+        }); } catch(\DomainException $e) { return [false,$e->getMessage()]; }
+    }
+
+    private static function setBoardPermissionsAtomic(int $projectId, int $actorId, int $memberId, array $perms, $viewUsers = null): array
+    {
         $res = self::setMemberPerms('board_permissions', Access::BOARD_PERMS, [Access::class, 'projectBoardPerms'], $projectId, $actorId, $memberId, $perms, 'دسترسی بورد پروژه ذخیره شد.');
         if (!$res[0] || $viewUsers === null) {
             return $res;
@@ -289,7 +302,7 @@ final class ProjectService
         $oldRaw = (string) DB::value('SELECT board_view_users FROM project_members WHERE project_id = ? AND user_id = ?', [$projectId, $memberId]);
         if ($viewUsers === 'all') {
             if ($scope === null) {
-                DB::run('UPDATE project_members SET board_view_users = ? WHERE project_id = ? AND user_id = ?', ['"all"', $projectId, $memberId]);
+                $guard=self::guardMemberUpdate($projectId,$memberId,['board_view_users'=>'"all"']);if(!$guard[0])return $guard;
                 return $res;
             }
             if (Access::viewAll($oldRaw)) {
@@ -309,7 +322,7 @@ final class ProjectService
         }
         $clean = array_values(array_diff(array_unique($clean), [$memberId]));      // خودش همیشه هست
         sort($clean);
-        DB::run('UPDATE project_members SET board_view_users = ? WHERE project_id = ? AND user_id = ?', [json_encode($clean), $projectId, $memberId]);
+        $guard=self::guardMemberUpdate($projectId,$memberId,['board_view_users'=>json_encode($clean)]);if(!$guard[0])return $guard;
         return $res;
     }
 
@@ -374,6 +387,7 @@ final class ProjectService
 
     public static function setWeeklyCapacity(int $projectId, int $actorId, int $memberId, $value): array
     {
+        if(!WorkloadService::enabled())return [false,'بخش بار کاری موقتاً غیرفعال است.'];
         $creator = (int) DB::value('SELECT user_id FROM projects WHERE id = ?', [$projectId]);
         if ($creator === 0) {
             return [false, 'پروژه یافت نشد.'];
@@ -401,13 +415,24 @@ final class ProjectService
      */
     public static function applyRole(int $projectId, int $actorId, int $memberId, string $role): array
     {
+        try { return self::atomicMemberChange(static function () use ($projectId,$actorId,$memberId,$role) {
+            DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE',[$projectId]);
+            $r=self::applyRoleAtomic($projectId,$actorId,$memberId,$role);
+            if(!$r[0])throw new \DomainException($r[1]);
+            return $r;
+        }); } catch(\DomainException $e) { return [false,$e->getMessage()]; }
+    }
+
+    private static function applyRoleAtomic(int $projectId, int $actorId, int $memberId, string $role): array
+    {
         $pkg = Access::rolePackage($role);
         if ($pkg === null) {
             return [false, 'نقش نامعتبر است.'];
         }
         [$task, $project, $board, $viewAll] = $pkg;
-        foreach ([self::setTaskPermissions($projectId, $actorId, $memberId, $task), self::setPermissions($projectId, $actorId, $memberId, $project),
-                  self::setBoardPermissions($projectId, $actorId, $memberId, $board, $viewAll ? 'all' : [])] as $r) {
+        foreach ([static fn()=>self::setTaskPermissions($projectId, $actorId, $memberId, $task), static fn()=>self::setPermissions($projectId, $actorId, $memberId, $project),
+                  static fn()=>self::setBoardPermissions($projectId, $actorId, $memberId, $board, $viewAll ? 'all' : [])] as $op) {
+            $r=$op();
             if (!$r[0]) {
                 return $r;
             }
@@ -447,8 +472,25 @@ final class ProjectService
         }
         // ترتیب ثابت مثل تعریف‌ها
         $clean = array_values(array_intersect($keys, $clean));
-        DB::run('UPDATE project_members SET `' . $column . '` = ? WHERE project_id = ? AND user_id = ?', [json_encode($clean), $projectId, $memberId]);
+        $guard=self::guardMemberUpdate($projectId,$memberId,[$column=>$column==='board_permissions'?BoardTransitions::withPermissions($row['v'],$clean):json_encode($clean)]);if(!$guard[0])return $guard;
         return [true, $okMsg];
+    }
+
+    /** حتی اگر فراخوان در تراکنش بزرگ‌تری باشد، شکست مرحلهٔ دوم تغییر مرحلهٔ اول را برمی‌گرداند. */
+    private static function atomicMemberChange(callable $fn): array
+    {
+        return DB::transaction(static function()use($fn):array{
+            $savepoint='member_access_'.bin2hex(random_bytes(6));
+            DB::run('SAVEPOINT '.$savepoint);
+            try{$result=$fn();DB::run('RELEASE SAVEPOINT '.$savepoint);return $result;}
+            catch(\Throwable $e){DB::run('ROLLBACK TO SAVEPOINT '.$savepoint);DB::run('RELEASE SAVEPOINT '.$savepoint);throw $e;}
+        });
+    }
+
+    private static function guardMemberUpdate(int $project,int $uid,array $fields): array
+    {
+        try{DB::transaction(static function()use($project,$uid,$fields):void{DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE',[$project]);WorkflowGraph::applyRoles($project,[$uid=>$fields]);});return [true,''];}
+        catch(\DomainException $e){return [false,$e->getMessage()];}
     }
 
     public static function leave(int $projectId, int $uid): array
