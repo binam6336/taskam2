@@ -9,14 +9,14 @@ use App\Core\DB;
  * ستون‌های بورد هر پروژه (v6.1).
  * - هر پروژه بورد خودش را دارد: projects.board_config (JSON)؛ NULL = «بورد پیش‌فرض» که مدیر سیستم در «محتوا ← بورد» می‌چیند
  *   (content_texts، کلید board.default) و اگر آن هم نباشد BUILTIN (همان چیدمان قدیمی).
- * - سه ستون ماهیت ثابت دارند و حذف نمی‌شوند؛ فقط نام، آیکون و رنگشان عوض می‌شود: rework (بازبینی مسئول)،
+ * - دو ستون ماهیت ثابت دارند و حذف نمی‌شوند؛ فقط نام، آیکون و رنگشان عوض می‌شود:
  *   review (منتظر بررسی) و done (انجام‌شده). بقیه‌ی ستون‌ها (کلید c_… یا کلیدهای قدیمی backlog/todo/in_progress) آزادند.
  * - «وضعیت اول بعد از ایجاد تسک» (start): ستونی که تسک تازه‌ی پروژه در آن قرار می‌گیرد (فقط ستون‌های آزاد).
  * - tasks.board_status = کلید ستون؛ تسکی که کلیدش در بورد پروژه نیست، در ستون شروع نمایش داده می‌شود.
  */
 final class BoardConfig
 {
-    public const FIXED = ['rework', 'review', 'done'];
+    public const FIXED = ['review', 'done'];
     public const CONTENT_KEY = 'board.default';
     public const MAX_COLUMNS = 12;
     public const MAX_LABEL = 30;
@@ -27,18 +27,66 @@ final class BoardConfig
         'fa-inbox', 'fa-list-ul', 'fa-person-running', 'fa-magnifying-glass', 'fa-circle-check', 'fa-rotate-left',
         'fa-hourglass-half', 'fa-flag', 'fa-bug', 'fa-code', 'fa-palette', 'fa-truck', 'fa-rocket', 'fa-lightbulb',
         'fa-pause', 'fa-star', 'fa-comments', 'fa-clipboard-check', 'fa-box', 'fa-bolt', 'fa-calendar-check', 'fa-flask',
+        'fa-users', 'fa-user-check', 'fa-shield-halved', 'fa-gear', 'fa-bell', 'fa-circle-info', 'fa-clock', 'fa-paper-plane', 'fa-folder', 'fa-chart-line', 'fa-file-lines', 'fa-lock', 'fa-link', 'fa-desktop', 'fa-image', 'fa-phone', 'fa-headset', 'fa-book-open', 'fa-graduation-cap', 'fa-laptop', 'fa-bullseye', 'fa-user',
+    ];
+
+    public const ICON_LABELS = [
+        'fa-inbox' => 'صندوق',
+        'fa-list-ul' => 'فهرست',
+        'fa-person-running' => 'شروع حرکت',
+        'fa-magnifying-glass' => 'جستجو',
+        'fa-circle-check' => 'تأیید نهایی',
+        'fa-rotate-left' => 'بازگشت',
+        'fa-hourglass-half' => 'انتظار',
+        'fa-flag' => 'پرچم',
+        'fa-bug' => 'رفع اشکال',
+        'fa-code' => 'کدنویسی',
+        'fa-palette' => 'طراحی',
+        'fa-truck' => 'ارسال',
+        'fa-rocket' => 'راه‌اندازی',
+        'fa-lightbulb' => 'ایده',
+        'fa-pause' => 'توقف',
+        'fa-star' => 'ستاره',
+        'fa-comments' => 'گفتگو',
+        'fa-clipboard-check' => 'کنترل کار',
+        'fa-box' => 'بسته',
+        'fa-bolt' => 'اقدام سریع',
+        'fa-calendar-check' => 'تقویم',
+        'fa-flask' => 'آزمایش',
+        'fa-users' => 'تیم',
+        'fa-user-check' => 'تأیید عضو',
+        'fa-shield-halved' => 'امنیت',
+        'fa-gear' => 'تنظیمات',
+        'fa-bell' => 'اعلان',
+        'fa-circle-info' => 'راهنما',
+        'fa-clock' => 'زمان',
+        'fa-paper-plane' => 'تحویل',
+        'fa-folder' => 'پروژه',
+        'fa-chart-line' => 'نمودار',
+        'fa-file-lines' => 'مستندات',
+        'fa-lock' => 'قفل',
+        'fa-link' => 'پیوند',
+        'fa-desktop' => 'دسکتاپ',
+        'fa-image' => 'تصویر',
+        'fa-phone' => 'تماس',
+        'fa-headset' => 'پشتیبانی',
+        'fa-book-open' => 'آموزش',
+        'fa-graduation-cap' => 'یادگیری',
+        'fa-laptop' => 'لپ‌تاپ',
+        'fa-bullseye' => 'هدف',
+        'fa-user' => 'عضو',
     ];
 
     /** رنگ‌های مجاز (کلید = کلاس tone-* در app.css) */
     public const TONES = [
         'muted' => 'خاکستری', 'info' => 'آبی', 'teal' => 'فیروزه‌ای', 'ok' => 'سبز', 'warn' => 'زرد',
         'orange' => 'نارنجی', 'red' => 'قرمز', 'pink' => 'صورتی', 'purple' => 'بنفش',
+        'sky'=>'آسمانی','cyan'=>'آبی‌فیروزه‌ای','indigo'=>'نیلی','violet'=>'یاسی','fuchsia'=>'ارغوانی','rose'=>'رز','lime'=>'لیمویی','emerald'=>'زمردی','amber'=>'کهربایی',
     ];
 
     /** چیدمان کارخانه (همان بورد پیش از v6.1) */
     public const BUILTIN = [
         'columns' => [
-            ['key' => 'rework', 'label' => 'بازبینی مسئول', 'icon' => 'fa-rotate-left', 'tone' => 'orange', 'desc' => 'سرپرست ایرادی دیده و تسک برای اصلاح به مسئول برگشته'],
             ['key' => 'backlog', 'label' => 'برنامه‌ریزی‌نشده', 'icon' => 'fa-inbox', 'tone' => 'muted', 'desc' => 'ثبت شده ولی هنوز برای انجام انتخاب نشده'],
             ['key' => 'todo', 'label' => 'آماده انجام', 'icon' => 'fa-list-ul', 'tone' => 'info', 'desc' => 'انتخاب شده، کار هنوز شروع نشده'],
             ['key' => 'in_progress', 'label' => 'در حال انجام', 'icon' => 'fa-person-running', 'tone' => 'warn', 'desc' => 'مسئول کار را شروع کرده'],
@@ -50,7 +98,6 @@ final class BoardConfig
 
     /** توضیح ماهیت ستون‌های ثابت (در تنظیمات بورد) */
     public const FIXED_ROLE = [
-        'rework' => 'تسکی که بررسی‌کننده برای اصلاح برگردانده اینجا می‌آید.',
         'review' => 'تحویل‌های منتظر بررسی؛ شخص بررسی‌کننده و مقصد بعدی در فرآیند پروژه تعیین می‌شود.',
         'done' => 'پایان فرآیند و تکمیل نهایی؛ قفل است و فقط نام، رنگ و آیکون قابل تغییرند.',
     ];
@@ -144,6 +191,7 @@ final class BoardConfig
     /** نام ستون (برای تاریخچه و پیام‌ها): بورد پروژه، بعد پیش‌فرض، بعد BUILTIN، وگرنه خود کلید */
     public static function label(?int $projectId, string $key): string
     {
+        if ($key === 'rework') return 'برگشت برای اصلاح (قدیمی)';
         if ($key === 'archived') {
             return 'آرشیو';
         }
@@ -160,6 +208,7 @@ final class BoardConfig
     /** اطلاعات نمایشی یک ستون (برچسب، آیکون، رنگ) با همان ترتیب جستجوی label() */
     public static function info(?int $projectId, string $key): array
     {
+        if ($key === 'rework') return ['key'=>'rework','label'=>'برگشت برای اصلاح (قدیمی)','icon'=>'fa-rotate-left','tone'=>'orange','desc'=>'','en'=>'','fixed'=>false];
         if ($key === 'archived') {
             return ['key' => 'archived', 'label' => 'آرشیو', 'icon' => 'fa-box-archive', 'tone' => 'muted', 'desc' => '', 'en' => 'Archived', 'fixed' => true];
         }
@@ -196,6 +245,12 @@ final class BoardConfig
         return $keys[$i + 1] === 'done' ? 'review' : $keys[$i + 1];
     }
 
+    /** مقصدهای کاری برگشت؛ بررسی و تکمیل مقصد اصلاح نیستند. */
+    public static function returnTargets(?int $projectId): array
+    {
+        return array_values(array_map(static fn($c) => array_intersect_key($c, array_flip(['key','label','icon','tone'])), array_filter(self::project($projectId)['columns'], static fn($c) => !in_array($c['key'], ['review','done','rework'], true))));
+    }
+
     /** ستون‌هایی که برای هر نفر سقف تعداد تسک دارند: همه جز انجام‌شده و ستون شروع */
     public static function limited(?int $projectId): array
     {
@@ -216,7 +271,7 @@ final class BoardConfig
                 continue;
             }
             $key = (string) ($c['key'] ?? '');
-            if (!preg_match('/^[a-z][a-z0-9_]{1,23}$/', $key) || isset($seen[$key])) {
+            if ($key === 'rework' || !preg_match('/^[a-z][a-z0-9_]{1,23}$/', $key) || isset($seen[$key])) {
                 continue;
             }
             $seen[$key] = true;
@@ -237,9 +292,7 @@ final class BoardConfig
                 continue;
             }
             $col = self::builtinCol($fk);
-            if ($fk === 'rework') {
-                array_unshift($cols, $col);
-            } elseif ($fk === 'review') {
+            if ($fk === 'review') {
                 $di = array_search('done', array_column($cols, 'key'), true);
                 array_splice($cols, $di === false ? count($cols) : (int) $di, 0, [$col]);
             } else {
@@ -256,7 +309,7 @@ final class BoardConfig
         $free = array_values(array_filter(array_column($cols, 'key'), static fn($k) => !in_array($k, self::FIXED, true)));
         if (!$free) {
             $b = self::builtinCol('backlog');
-            array_splice($cols, 1, 0, [$b]);
+            array_unshift($cols, $b);
             $free = ['backlog'];
         }
         $start = (string) ($in['start'] ?? '');
@@ -285,7 +338,9 @@ final class BoardConfig
     /** تعداد تسک‌های هر ستون پروژه (برای هشدار حذف ستون) */
     public static function counts(int $projectId): array
     {
-        return array_map('intval', array_column(DB::all('SELECT board_status k, COUNT(*) n FROM tasks WHERE project_id = ? AND archived_at IS NULL AND blocked_at IS NULL GROUP BY board_status', [$projectId]), 'n', 'k'));
+        $counts = array_map('intval', array_column(DB::all('SELECT board_status k, COUNT(*) n FROM tasks WHERE project_id = ? AND archived_at IS NULL AND blocked_at IS NULL GROUP BY board_status', [$projectId]), 'n', 'k'));
+        if (isset($counts['rework'])) { $start=self::start($projectId); $counts[$start]=($counts[$start]??0)+$counts['rework']; unset($counts['rework']); }
+        return $counts;
     }
 
     /**
@@ -309,6 +364,7 @@ final class BoardConfig
             }
             $plan[$k] = $to;
         }
+        if (isset($plan[$old['start']])) $plan['rework']=$plan[$old['start']];
         $moved = [];
         foreach ($plan as $from => $to) {
             foreach (DB::column('SELECT id FROM tasks WHERE project_id = ? AND board_status = ? AND archived_at IS NULL', [$projectId, $from]) as $tid) {
@@ -388,7 +444,7 @@ final class BoardConfig
     {
         return [
             'columns' => array_map(static fn($c) => $c + ['fixed' => in_array($c['key'], self::FIXED, true), 'role' => self::FIXED_ROLE[$c['key']] ?? '', 'count' => $counts[$c['key']] ?? 0], $cfg['columns']),
-            'start' => $cfg['start'], 'icons' => self::ICONS, 'tones' => self::TONES, 'max' => self::MAX_COLUMNS, 'max_label' => self::MAX_LABEL,
+            'start' => $cfg['start'], 'icons' => self::ICONS, 'icon_labels' => self::ICON_LABELS, 'tones' => self::TONES, 'max' => self::MAX_COLUMNS, 'max_label' => self::MAX_LABEL,
         ];
     }
 }

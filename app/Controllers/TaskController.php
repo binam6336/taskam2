@@ -260,7 +260,7 @@ final class TaskController extends Controller
     {
         // v7.9: دسته‌های علت برگشت (reason_category: آرایه یا رشته‌ی جداشده با کاما)
         $cats = $this->request->input('reason_category');
-        $res = BoardService::setStatus($this->uid(), (int) $id, $this->request->str('status', 20), $this->request->str('reason', 255), BoardService::reworkCategories(is_array($cats) ? $cats : (string) $cats));
+        $res = BoardService::setStatus($this->uid(), (int) $id, $this->request->str('status', 20), $this->request->str('reason', 255), BoardService::reworkCategories(is_array($cats) ? $cats : (string) $cats), (string)$this->request->input('return_to', ''));
         $d = $res['ok'] ? Pid::tag((array) $res['data'], 'tasks') : [];
         // «تأیید و بستن» (جزئیات / پیشخوان): پیام با دکمه‌ی «بازگردانی» چند دقیقه‌ای (v5.4)
         if ($res['ok'] && ($d['status'] ?? '') === 'done') {

@@ -73,23 +73,17 @@ document.addEventListener('tk:ready', () => {
     if (nc) { nc.scrollIntoView({ block: 'nearest', inline: 'nearest' }); nc.classList.add('kb-flash'); setTimeout(() => nc.classList.remove('kb-flash'), 1600); }
   };
 
-  /* مقصدهای مجاز هر کارت (طبق دسترسی بورد پروژه) از سرور می‌آید؛ «بازبینی مسئول» علت برگشت را می‌پرسد */
-  const allowed = (card, status) => (card.dataset.moves || '').split(' ').includes(status);
-  let pending = null;
-  const request = (card, status) => {
-    if (card.dataset.status === status) return;
-    if (!allowed(card, status)) { TK.toast(`اجازه‌ی انتقال این تسک به «${statuses[status]?.label || status}» را ندارید.`, 'error'); return; }
-    const f = forms[status];
-    if (!f) return move(card, status);
-    pending = card; f.reset(); TK.modal.open('m-kb-rework');
+  /* برگشت از بررسی به هر ستون کاری، با ثبت علت انجام می‌شود. */
+  const allowed = (card,status) => (card.dataset.moves||'').split(' ').includes(status);
+  const request = async (card,status) => {
+    if(card.dataset.status===status)return;
+    if(!allowed(card,status)){TK.toast(`اجازه‌ی انتقال این تسک به «${statuses[status]?.label||status}» را ندارید.`,'error');return;}
+    if(['review','done'].includes(card.dataset.status)&&!['review','done','archived'].includes(status)){
+      const payload=await TK.returnTaskPrompt(card.dataset.id,status);if(!payload)return;
+      return move(card,payload.return_to,payload.reason);
+    }
+    return move(card,status);
   };
-  // «بازبینی مسئول» علت برگشت را می‌پرسد (اختیاری)
-  const forms = { rework: TK.qs('#f-kb-rework') };
-  Object.entries(forms).forEach(([status, f]) => f?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const card = pending; pending = null; TK.modal.close(f.closest('.modal').id);
-    if (card) move(card, status, f.reason.value.trim());
-  }));
 
   /* کشیدن و رها کردن (دسکتاپ) */
   let dragged = null;

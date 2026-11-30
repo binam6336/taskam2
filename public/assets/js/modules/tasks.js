@@ -502,11 +502,6 @@ document.addEventListener('tk:ready', () => {
     }
     if (t.is_completed) return c.complete ? `<button class="btn btn-sm" data-detail-toggle><i class="fa-solid fa-rotate-left"></i> ${wf ? 'بازگشایی تسک' : 'بازگشت به منتظر بررسی'}</button>` : '';
     if (c.status === null || c.status === undefined) return c.complete ? '<button class="btn btn-sm btn-primary" data-detail-toggle><i class="fa-solid fa-check"></i> انجام شد</button>' : lock('انجام شد', 'شما دسترسی لازم برای تکمیل تسک را ندارید.');
-    // برگشت‌خورده برای اصلاح (v5.4): دکمه‌ی اصلی «اصلاح شد، ارسال دوباره»؛ انتقال به «برنامه‌ریزی‌نشده» فقط از منوی چیپ وضعیت
-    if (c.status === 'rework') {
-      return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${c.approve_direct ? 'تکمیل تسک' : 'ارسال دوباره برای بررسی'}"><i class="fa-solid fa-paper-plane"></i> اصلاح شد، ارسال دوباره</button>`
-        : lock('اصلاح شد، ارسال دوباره', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را دوباره برای بررسی بفرستد.');
-    }
     return c.deliver ? `<button class="btn btn-sm btn-primary" data-detail-toggle title="${wf ? 'مقصد: ' + next : (c.approve_direct ? 'تکمیل تسک' : 'ارسال برای بررسی')}"><i class="fa-solid fa-check"></i> انجام شد</button>`
       : lock('انجام شد', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را برای بررسی بفرستد.');
   };
@@ -617,7 +612,7 @@ document.addEventListener('tk:ready', () => {
       qePop.addEventListener('task:saved', async () => { await refreshSummary(t.id); TK.live?.refresh(); }); paint();
     }
   };
-  TK.qs('#m-detail').addEventListener('click', (e) => {
+  TK.qs('#m-detail').addEventListener('click', async (e) => {
     const chip = e.target.closest('[data-qe]');
     if (chip) { e.stopPropagation(); return qeOpen(chip); }
     const p = e.target.closest('.qe-pop'); if (!p) return;
@@ -627,10 +622,7 @@ document.addEventListener('tk:ready', () => {
     if (b.dataset.qeLabel !== undefined) return qeUpdate({ subject_id: b.dataset.qeLabel }, b);
     if (b.dataset.qeProject) return qeUpdate({ project_id: b.dataset.qeProject }, b);
     if (b.dataset.qeStatus) {
-      if (b.dataset.qeStatus === 'rework') {
-        const r = TK.qs('.qe-reason', p); r.hidden = false; r.dataset.st = b.dataset.qeStatus;
-        const inp = TK.qs('[data-qe-reason]', r); inp.placeholder = 'چه ایرادی باید اصلاح شود؟ (اختیاری)'; inp.focus(); return;
-      }
+      if (['review','done'].includes(current?.board?.status) && !['review','done'].includes(b.dataset.qeStatus)) { const payload=await TK.returnTaskPrompt(current,b.dataset.qeStatus);if(payload)qeSave('/tasks/'+currentId+'/status',{status:'rework',...payload},b);return; }
       return qeSave('/tasks/' + currentId + '/status', { status: b.dataset.qeStatus }, b);
     }
     if (b.hasAttribute('data-qe-block')) return qeSave('/tasks/' + currentId + '/status', { status: TK.qs('.qe-reason', p).dataset.st || 'rework', reason: TK.qs('[data-qe-reason]', p).value }, b);
@@ -1039,7 +1031,7 @@ document.addEventListener('tk:ready', () => {
       TK.toast(r.message, TK.ok(r) ? 'success' : 'error', undo ? 5000 : 4200, { action: undo }); if (TK.ok(r)) { Promise.all([refresh(), TK.reload()]); }
     }
     if (b.hasAttribute('data-detail-approve')) { TK.busy(b, true); const r = await TK.post('/tasks/' + currentId + '/status', { status: 'done' }); TK.busy(b, false); TK.toast(TK.ok(r) ? 'تسک تأیید و بسته شد.' : r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) { Promise.all([refresh(), TK.reload()]); } }
-    if (b.hasAttribute('data-detail-rework')) { const why = await TK.prompt('چه چیزی باید اصلاح شود؟ (اختیاری؛ به‌صورت یادداشت روی تسک ثبت و برای مسئول فرستاده می‌شود)', { title: 'برگرداندن برای اصلاح', okText: 'برگرداندن', multiline: true }); if (why === null) return; const r = await TK.post('/tasks/' + currentId + '/status', { status: 'rework', reason: why }); TK.toast(r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) { Promise.all([refresh(), TK.reload()]); } }
+    if (b.hasAttribute('data-detail-rework')) { const payload=await TK.returnTaskPrompt(current);if(!payload)return;const r=await TK.post('/tasks/'+currentId+'/status',{status:'rework',...payload});TK.toast(r.message,TK.ok(r)?'success':'error');if(TK.ok(r))Promise.all([refresh(),TK.reload()]); }
     if (b.hasAttribute('data-detail-share')) { const r = await TK.get('/tasks/' + currentId + '/share'); if (TK.ok(r)) TK.copy(r.url); else TK.toast(r.message, 'error'); }
     if (b.hasAttribute('data-detail-more')) { e.stopPropagation(); b.parentElement.classList.toggle('open'); return; }
     if (b.hasAttribute('data-detail-secret')) {

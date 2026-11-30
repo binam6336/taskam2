@@ -2,9 +2,8 @@ document.addEventListener('tk:ready', () => {
   // «منتظر اقدام» ← برگرداندن تسک «بررسی سرپرست» برای اصلاح، بدون باز کردن تسک
   TK.on('click', '[data-dash-rework]', async (e, b) => {
     e.preventDefault();
-    const why = await TK.prompt('چه چیزی باید اصلاح شود؟ (اختیاری؛ به‌صورت یادداشت روی تسک ثبت و برای مسئول فرستاده می‌شود)', { title: 'برگرداندن برای اصلاح', okText: 'برگرداندن', multiline: true });
-    if (why === null) return;
-    const r = await TK.post('/tasks/' + b.dataset.dashRework + '/status', { status: 'rework', reason: why });
+    const payload=await TK.returnTaskPrompt(b.dataset.dashRework);if(!payload)return;
+    const r=await TK.post('/tasks/'+b.dataset.dashRework+'/status',{status:'rework',...payload});
     TK.toast(r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) TK.reload();
   });
   const d = TK.boot().d; if (!d) return;

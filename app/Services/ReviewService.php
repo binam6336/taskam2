@@ -54,6 +54,7 @@ final class ReviewService
         return [
             'id' => pid('tasks', $t),
             'title' => (string) $t['title'],
+            'return_targets' => BoardConfig::returnTargets($t['project_id'] ? (int)$t['project_id'] : null),
             'workflow' => $t['workflow'] ?? null,
             'assignee' => ['name' => $name, 'initial' => initial($name), 'avatar_url' => avatar_url($t['avatar'] ?? null)],
             'project' => $t['project_id'] ? ['id' => pid('projects', (int) $t['project_id']), 'title' => (string) $t['project_title']] : null,
@@ -125,7 +126,8 @@ final class ReviewService
                 : (BoardService::statusOf($t) !== 'review' ? ['ok' => false, 'message' => 'این تسک دیگر منتظر بررسی نیست.', 'code' => 'NOT_IN_REVIEW']
                 : BoardService::setStatus($uid, $id, 'done')));
             if ($r['ok']) {
-                $ok[] = ['id' => pid('tasks', $id), 'title' => (string) $t['title'], 'is_completed' => (bool) ($r['data']['is_completed'] ?? false), 'status' => $r['data']['status'] ?? null, 'workflow' => $r['data']['workflow'] ?? null];
+                $ok[] = ['id' => pid('tasks', $id), 'title' => (string) $t['title'],
+            'return_targets' => BoardConfig::returnTargets($t['project_id'] ? (int)$t['project_id'] : null), 'is_completed' => (bool) ($r['data']['is_completed'] ?? false), 'status' => $r['data']['status'] ?? null, 'workflow' => $r['data']['workflow'] ?? null];
             } else {
                 $fail[] = ['id' => pid('tasks', $id), 'title' => $t !== null && \App\Services\Access::canTask($t, $uid, 'view') ? (string) $t['title'] : null,
                     'message' => (string) $r['message'], 'code' => (string) ($r['code'] ?? 'FAILED')];

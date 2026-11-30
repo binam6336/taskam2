@@ -58,6 +58,7 @@ $badges['notifs'] = $tbNotifs;
             <div class="tb-acts">
                 <button type="button" class="tb-ib tb-hide-sm" data-theme-toggle aria-pressed="<?= $tbDark ? 'true' : 'false' ?>" aria-label="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $tbDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>
                 <button type="button" class="tb-ib" id="nt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nt-panel" aria-label="اعلان‌ها<?= $tbNotifs ? '، ' . e(fa_num($tbNotifs)) . ' خوانده‌نشده' : '' ?>" title="اعلان‌ها"><i class="fa-regular fa-bell" aria-hidden="true"></i><span class="tb-ind badge-count<?= $tbNotifs ? '' : ' zero' ?>" data-badge="notifs" aria-hidden="true"><?= e(fa_num($tbNotifs)) ?></span></button>
+                <a class="tb-ib tb-chat" href="<?= e(url('/chat')) ?>" aria-label="ورود به گفتگو" title="گفتگو"><i class="fa-solid fa-comments" aria-hidden="true"></i></a>
                 <div class="tb-create">
                     <button type="button" class="btn btn-primary tb-create-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="tb-create-menu"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="tb-hide-sm">ایجاد</span></button>
                     <div class="tb-menu" id="tb-create-menu" role="menu" aria-label="ایجاد" hidden>

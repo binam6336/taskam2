@@ -221,6 +221,7 @@ document.addEventListener('tk:ready', () => {
   TK.on('click', '[data-ri-rework-open]', () => {
     const slot = TK.qs('.ri-rw-slot', detail); if (!slot || TK.qs('[data-ri-rework]', slot)) return;
     slot.appendChild(TK.qs('#ri-rework-tpl').content.cloneNode(true));
+    const select=TK.qs('[data-ri-return-to]',slot);select.innerHTML=(cur()?.return_targets||[]).map(c=>`<option value="${E(c.key)}">${E(c.label)}</option>`).join('');
     TK.qs('[data-ri-cat]', slot)?.focus();
   });
   TK.on('click', '[data-ri-cat]', (e, b) => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
@@ -230,7 +231,8 @@ document.addEventListener('tk:ready', () => {
     const cats = TK.qsa('[data-ri-cat][aria-pressed="true"]', rw).map((b) => b.dataset.riCat);
     const reason = TK.qs('textarea', rw).value.trim();
     const why = reason || cats.map((c) => CATS[c]).join('، ');
-    schedule('rework', [i.id], { status: 'rework', reason: why, reason_category: cats.join(',') }, `«${i.title}» برای اصلاح برگشت`);
+    if(!why){TK.qs('textarea',rw)?.reportValidity();return;}
+    schedule('rework', [i.id], { status: 'rework', return_to: TK.qs('[data-ri-return-to]',rw).value, reason: why, reason_category: cats.join(',') }, `«${i.title}» برای اصلاح برگشت`);
   });
 
   /* ── به‌روزرسانی کارت «منتظر اقدام» پیشخوان بدون رفرش ── */

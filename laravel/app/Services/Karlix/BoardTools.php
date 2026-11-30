@@ -346,7 +346,7 @@ final class BoardTools
             'open' => count($open), 'overdue' => count($overdue),
             'due_today' => count(array_filter($open, static fn($t) => $t['due_date'] === $today)),
             'due_next_7_days' => count(array_filter($open, static fn($t) => $t['due_date'] !== null && $t['due_date'] > $today && $t['due_date'] <= $in7)),
-            'waiting_review' => $byCol['review'] ?? 0, 'rework' => $byCol['rework'] ?? 0, 'no_assignee' => count(array_filter($open, static fn($t) => $t['assignee_id'] === null)),
+            'waiting_review' => $byCol['review'] ?? 0, 'rework' => count(array_filter($open, static fn($t) => !empty($t['returned']))), 'no_assignee' => count(array_filter($open, static fn($t) => $t['assignee_id'] === null)),
             'no_due_date' => count(array_filter($open, static fn($t) => $t['due_date'] === null)), 'stale_7_days' => count($stale),
             'done' => $byCol['done'] ?? 0, 'archived' => $archived,
         ];
@@ -437,7 +437,7 @@ final class BoardTools
                 $r['overdue'] += $t['overdue'] ? 1 : 0;
                 $r['due_7'] += $t['due_date'] !== null && $t['due_date'] >= $today && $t['due_date'] <= $in7 ? 1 : 0;
                 $r['review'] += $t['status'] === 'review' ? 1 : 0;
-                $r['rework'] += $t['status'] === 'rework' ? 1 : 0;
+                $r['rework'] += !empty($t['returned']) ? 1 : 0;
             } else {
                 $fin = TaskAnalytics::finishedAt($t);
                 if ($fin !== null) {
@@ -748,7 +748,7 @@ final class BoardTools
         $mine = array_filter($c->universe(), fn($t) => !$t['done'] && (int) $t['assignee_id'] === $c->uid && $t['status'] !== 'review');
         $scored = [];
         foreach ($mine as $t) {
-            $s = ($t['overdue'] ? 40 : 0) + ($t['status'] === 'rework' ? 30 : 0) + ($t['due_date'] === $today ? 25 : 0)
+            $s = ($t['overdue'] ? 40 : 0) + (!empty($t['returned']) ? 30 : 0) + ($t['due_date'] === $today ? 25 : 0)
                 + ($t['due_date'] !== null && $t['due_date'] > $today && $t['due_date'] <= $in2 ? 10 : 0) + ($t['priority'] === 'high' ? 15 : ($t['priority'] === 'medium' ? 5 : 0));
             $scored[] = [$s, $t];
         }

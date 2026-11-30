@@ -178,7 +178,7 @@
   });
 
   // پنجره‌ی پرسیدن یک متن کوتاه (مثلاً علت برگرداندن تسک برای اصلاح)؛ انصراف = null
-  TK.prompt = (message, { title = 'توضیح', okText = 'تأیید', multiline = false, value = '', password = false } = {}) => new Promise((resolve) => {
+  TK.prompt = (message, { title = 'توضیح', okText = 'تأیید', multiline = false, value = '', password = false, choices = null, selected = '', required = false } = {}) => new Promise((resolve) => {
     let m = document.getElementById('tk-prompt');
     if (!m) {
       m = document.createElement('div'); m.className = 'modal'; m.id = 'tk-prompt';
@@ -190,15 +190,26 @@
     m.querySelector('[data-title]').textContent = title; m.querySelector('[data-msg]').textContent = message; m.querySelector('[data-ok]').textContent = okText;
     m.querySelector('[data-in]').innerHTML = multiline ? '<textarea class="input" rows="3" maxlength="255"></textarea>'
       : password ? '<input class="input ltr" type="password" maxlength="255" autocomplete="current-password" required>' : '<input class="input" maxlength="255">';
-    const inp = m.querySelector('[data-in] .input'); inp.value = value;
+    const inp = m.querySelector('[data-in] .input'); inp.value = value; inp.required = required || password;if(choices){inp.setAttribute('aria-label','علت برگشت');inp.placeholder=TK.ph('board_rework','مثلاً: خروجی با طرح نهایی یکی نیست / تست‌ها کامل نشده');}
+    if(choices){const label=document.createElement('label');label.textContent='ستون مقصد در کانبان';label.htmlFor='tk-prompt-target';const select=document.createElement('select');select.className='input';select.id='tk-prompt-target';select.required=true;for(const c of choices){const o=document.createElement('option');o.value=c.key;o.textContent=c.label;select.appendChild(o);}if(choices.some(c=>c.key===selected))select.value=selected;m.querySelector('[data-in]').prepend(label,select);}
+
     const form = m.querySelector('form');
     let settled = false;
     const done = (v) => { if (settled) return; settled = true; form.onsubmit = null; TK.modal.close(m); resolve(v); };
-    form.onsubmit = (e) => { e.preventDefault(); done(password ? inp.value : inp.value.trim()); };
+    form.onsubmit = (e) => { e.preventDefault(); done(choices ? {reason:inp.value.trim(),return_to:m.querySelector('select').value} : password ? inp.value : inp.value.trim()); };
     m.querySelectorAll('[data-cancel]').forEach((b) => { b.onclick = () => done(null); });
     m.addEventListener('tk:close', () => done(null), { once: true });
     TK.modal.open(m); setTimeout(() => inp.focus(), 50);
   });
+
+  // همهٔ نقاط برگشت از یک انتخاب‌گر مقصد و علت استفاده می‌کنند.
+  TK.returnTaskPrompt = async (taskOrId, selected = '') => {
+    let task=taskOrId;
+    if(typeof taskOrId==='string'){const r=await TK.get('/tasks/'+encodeURIComponent(taskOrId));if(!TK.ok(r)){TK.toast(r?.message||'خطا','error');return null;}task=r.task;}
+    const choices=task?.board?.return_targets||[];
+    if(!choices.length)return null;
+    return TK.prompt('دلیل برگشت برای اصلاح را بنویسید؛ تسک به ستون انتخابی برمی‌گردد.',{title:'برگشت به کانبان',okText:'برگرداندن تسک',multiline:true,required:true,choices,selected});
+  };
 
   /**
    * ورود مدیر به پنل کاربر در تب جدید (v5.1): نشست و تب پنل مدیر دست نمی‌خورد.

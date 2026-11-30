@@ -36,12 +36,12 @@ $cats = \App\Services\BoardService::REWORK_CATEGORIES;
         <div class="ri-empty" data-ri-empty hidden><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p>صندوق بررسی خالی است</p></div>
         <template id="ri-rework-tpl">
             <div class="ri-rework" data-ri-rework>
-                <b class="ri-rw-t">علت برگشت</b>
+                <b class="ri-rw-t">برگشت به کانبان</b><label for="ri-return-to">ستون مقصد</label><select class="input" id="ri-return-to" data-ri-return-to required></select>
                 <div class="ri-rw-chips" role="group" aria-label="علت برگشت (چند انتخابی)">
                     <?php foreach ($cats as $k => $label): ?><button type="button" class="ri-chip" data-ri-cat="<?= e($k) ?>" aria-pressed="false"><?= e($label) ?></button><?php endforeach; ?>
                 </div>
                 <label class="sr-only" for="ri-rw-text">توضیح برای مسئول</label>
-                <textarea class="input" id="ri-rw-text" rows="3" maxlength="255" placeholder="توضیح برای مسئول (اختیاری)"></textarea>
+                <textarea class="input" id="ri-rw-text" required rows="3" maxlength="255" placeholder="<?= e(ph('board_rework')) ?>"></textarea>
                 <div class="ri-rw-acts"><button type="button" class="btn btn-sm btn-primary" data-ri-rw-send><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> ارسال</button><button type="button" class="btn btn-sm btn-ghost" data-ri-rw-cancel>انصراف</button></div>
             </div>
         </template>

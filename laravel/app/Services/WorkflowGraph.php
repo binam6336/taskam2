@@ -170,7 +170,7 @@ final class WorkflowGraph
     public static function applyRoles(int $project, array $changes): void
     {
         if (!$changes) return;
-        $waiting = DB::all("SELECT * FROM tasks WHERE project_id=? AND board_status IN ('review','rework') AND is_completed=0 AND archived_at IS NULL AND blocked_at IS NULL FOR UPDATE",[$project]);
+        $waiting = DB::all("SELECT * FROM tasks WHERE project_id=? AND board_status = 'review' AND is_completed=0 AND archived_at IS NULL AND blocked_at IS NULL FOR UPDATE",[$project]);
         $members = DB::column('SELECT user_id FROM project_members WHERE project_id=? UNION SELECT user_id FROM projects WHERE id=?',[$project,$project]);
         $probes = [];
         foreach ($waiting as $t) {
@@ -178,13 +178,13 @@ final class WorkflowGraph
             if (!$state) { if ($t['board_status']==='review') $probes[]=$t; continue; }
             $t['board_status']='review';
             if (isset($state['graph'])) {
-                $target = $state['stage']==='rework' ? $state['graph']['nodes'][$state['source_user']]['next'] : $state['target_user'];
+                $target = $state['target_user'];
                 while ($target !== 'done') {
                     $probe=$t; $copy=$state; $copy['target_user']=$target; $copy['stage']=self::stage($copy,$target); $probe['workflow_state']=json_encode($copy); $probes[]=$probe;
                     $target=$state['graph']['nodes'][$target]['next'];
                 }
             } else {
-                $stage=$state['stage']==='rework'?$state['routes'][$state['start_role']]:$state['stage'];
+                $stage=$state['stage'];
                 while ($stage!=='done') { $probe=$t; $copy=$state; $copy['stage']=$stage; $probe['workflow_state']=json_encode($copy); $probes[]=$probe; $stage=$state['routes'][$stage]; }
             }
         }

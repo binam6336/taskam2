@@ -80,7 +80,7 @@ final class BoardInsights
                 $r['overdue'] += $t['overdue'] ? 1 : 0;
                 $r['due_soon'] += $t['due_date'] !== null && $t['due_date'] >= $today && $t['due_date'] <= $in7 ? 1 : 0;
                 $r['review'] += $t['status'] === 'review' ? 1 : 0;
-                $r['rework'] += $t['status'] === 'rework' ? 1 : 0;
+                $r['rework'] += !empty($t['returned']) ? 1 : 0;
                 $r['high'] += $t['priority'] === 'high' ? 1 : 0;
                 if ($t['status'] !== 'review') {        // تسک منتظر بررسی دیگر کار مسئول نیست
                     $r['load'] += (self::WEIGHT[$t['priority']] ?? 2) * ($t['overdue'] ? self::LATE_FACTOR : 1);
@@ -422,7 +422,7 @@ final class BoardInsights
         if ((int) $t['rework_count'] >= 2) {
             $s += 10;
             $why[] = fa_num((int) $t['rework_count']) . ' بار برگشت برای اصلاح';
-        } elseif ($t['status'] === 'rework') {
+        } elseif (!empty($t['returned'])) {
             $s += 8;
             $why[] = 'برگشتی برای اصلاح';
         }

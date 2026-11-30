@@ -833,7 +833,7 @@ final class TaskService
         $out['withdraw'] = $st === 'review' && (int) ($task['delivered_by'] ?? 0) === $uid && empty($task['blocked_at']);
         $out['approve'] = $st === 'review' && empty($task['blocked_at']) && Access::canTask($task, $uid, 'complete')
             && in_array('done', Access::boardTargets($task, $uid, 'review', ['done']), true);
-        $out['rework'] = $out['approve'] && in_array('rework', Access::boardTargets($task, $uid, 'review', ['rework']), true);
+        $out['rework'] = $out['approve'];
         // تیک ردیف: تسک بی‌پروژه‌ی قدیمی = تکمیل مستقیم؛ تسک پروژه = تحویل / پس گرفتن / بازکردن تسک انجام‌شده
         // دسترسی تأیید (v5.4): تیک این کاربر مستقیم «انجام‌شده» می‌کند (و روی تسک منتظر تأیید = تأیید)
         $out['approve_direct'] = $st !== null && Access::canApprove($task, $uid);

@@ -335,7 +335,7 @@ final class Access
      */
     public static function boardTargets(array $task, int $uid, string $from, array $statuses): array
     {
-        if (ProjectWorkflow::handles($task) && $from === 'review') return ProjectWorkflow::canReview($task, $uid) ? array_values(array_intersect($statuses, ['done', 'rework'])) : [];
+        if (ProjectWorkflow::handles($task) && $from === 'review') return ProjectWorkflow::canReview($task, $uid) ? array_values(array_diff($statuses, ['review','archived','rework'])) : [];
         $move = in_array('change_status', self::boardPerms($task, $uid), true);
         $complete = null;
         $can = static function () use (&$complete, $task, $uid): bool {
@@ -350,7 +350,7 @@ final class Access
                 $ok = $from === 'review' && $can();
             } elseif ($to === 'rework') {
                 $ok = in_array($from, ['review', 'done'], true) && $can();
-            } elseif ($from === 'done') {
+            } elseif ($from === 'done' || $from === 'review') {
                 $ok = $can();
             } else {
                 $ok = $move;

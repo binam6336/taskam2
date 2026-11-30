@@ -103,6 +103,7 @@ final class ProjectWorkflow
     public static function state(array $t): ?array
     {
         $v = json_decode((string) ($t['workflow_state'] ?? ''), true);
+        if (is_array($v) && ($v['stage'] ?? '') === 'rework') return null; // وضعیت قدیمی اصلاح دیگر مرحلهٔ فرآیند نیست.
         return is_array($v) && self::valid($v['routes'] ?? null) && (!isset($v['graph']) || WorkflowGraph::valid($v['graph'])) ? $v : null;
     }
 
@@ -131,11 +132,11 @@ final class ProjectWorkflow
         $next = $cfg['routes'][isset(self::TARGETS[$stage ?? '']) ? $stage : ($s['start_role'] ?? $role)];
         $extra = [];
         if (isset($cfg['graph'])) {
-            $cursor = in_array($stage, ['rework', 'done', null], true) ? ($s['source_user'] ?? pid('users', $uid)) : ($s['target_user'] ?? '');
+            $cursor = in_array($stage, ['done', null], true) ? ($s['source_user'] ?? pid('users', $uid)) : ($s['target_user'] ?? '');
             $next = $cfg['graph']['nodes'][$cursor]['next'] ?? null;
-            $extra = ['target_user' => $s['target_user'] ?? null, 'stage_label' => !empty($s['target_user']) && !in_array($stage,['done','rework'],true) ? WorkflowGraph::name($s['target_user']) . ' · ' . (self::LABELS[$stage] ?? '') : (self::LABELS[$stage ?? ''] ?? 'اصلاح توسط مسئول'), 'next_label' => $next === 'done' ? self::LABELS['done'] : ($next ? WorkflowGraph::name($next) : 'مسیر تعریف نشده')];
+            $extra = ['target_user' => $s['target_user'] ?? null, 'stage_label' => !empty($s['target_user']) && !in_array($stage,['done'],true) ? WorkflowGraph::name($s['target_user']) . ' · ' . (self::LABELS[$stage] ?? '') : (self::LABELS[$stage ?? ''] ?? ''), 'next_label' => $next === 'done' ? self::LABELS['done'] : ($next ? WorkflowGraph::name($next) : 'مسیر تعریف نشده')];
         }
-        return $extra + ['stage' => $stage, 'stage_label' => self::LABELS[$stage ?? ''] ?? ($stage === 'rework' ? 'اصلاح توسط مسئول' : ''), 'next' => $next, 'next_label' => self::LABELS[$next ?? ''] ?? '',
+        return $extra + ['stage' => $stage, 'stage_label' => self::LABELS[$stage ?? ''] ?? '', 'next' => $next, 'next_label' => self::LABELS[$next ?? ''] ?? '',
             'can_review' => self::canReview($t, $uid), 'can_withdraw' => $s && empty($s['approved_count']) && BoardService::statusOf($t) === 'review' && (int) ($t['delivered_by'] ?? 0) === $uid,
             'revision' => $cfg['revision'], 'routes' => $cfg['routes']];
     }
@@ -147,8 +148,8 @@ final class ProjectWorkflow
         if (!$s) return null;
         if (isset($s['graph'])) { $v = self::present($t, (int)($t['assignee_id'] ?? $t['user_id'])); return array_intersect_key($v, array_flip(['revision','stage','stage_label','next','next_label','target_user'])); }
         $stage = $s['stage'];
-        $next = isset(self::TARGETS[$stage]) ? $s['routes'][$stage] : ($stage === 'rework' ? $s['routes'][$s['start_role']] : null);
-        return ['revision' => $s['revision'], 'stage' => $stage, 'stage_label' => self::LABELS[$stage] ?? 'اصلاح توسط مسئول', 'next' => $next, 'next_label' => self::LABELS[$next ?? ''] ?? null];
+        $next = isset(self::TARGETS[$stage]) ? $s['routes'][$stage] : null;
+        return ['revision' => $s['revision'], 'stage' => $stage, 'stage_label' => self::LABELS[$stage] ?? '', 'next' => $next, 'next_label' => self::LABELS[$next ?? ''] ?? null];
     }
 
     private static function result(bool $ok, string $message, int $http = 200, array $data = []): array
@@ -171,8 +172,8 @@ final class ProjectWorkflow
             $from = BoardService::statusOf($t); $s = self::state($t); $to = ''; $eventFrom = $s['stage'] ?? 'member';
             if ($action === 'toggle') $action = $from === 'review' ? (self::canReview($t, $actor) ? 'approve' : 'withdraw') : ($from === 'done' ? 'reopen' : 'deliver');
             if ($action === 'move') {
-                $action = $from === 'review' ? ($target === 'done' ? 'approve' : ($target === 'rework' ? 'rework' : 'invalid'))
-                    : ($from === 'done' && $target === 'rework' ? 'reopen_rework' : ($from === 'done' && $target === 'review' ? 'reopen' : ($target === 'review' ? 'deliver' : 'invalid')));
+                $action = $from === 'review' ? ($target === 'done' ? 'approve' : (in_array($target, array_column(BoardConfig::returnTargets($project),'key'), true) ? 'rework' : 'invalid'))
+                    : ($from === 'done' && in_array($target, array_column(BoardConfig::returnTargets($project),'key'), true) ? 'reopen_rework' : ($from === 'done' && $target === 'review' ? 'reopen' : ($target === 'review' ? 'deliver' : 'invalid')));
             }
             if ($action === 'deliver') {
                 if (in_array($from, ['review', 'done'], true) || !Access::canDeliver($t, $actor)) return self::result(false, 'تحویل این تسک در مرحلهٔ فعلی مجاز نیست.', 409);
@@ -188,7 +189,7 @@ final class ProjectWorkflow
                 if (!self::canReview($t, $actor)) return self::result(false, 'این تسک در صندوق بررسی نقش شما نیست.', 403);
                 $eventFrom = $s['stage'];
                 if ($action === 'rework' && trim($reason) === '') return self::result(false, 'دلیل برگشت برای اصلاح را بنویسید.', 422);
-                $to = $action === 'rework' ? 'rework' : $s['routes'][$s['stage']];
+                $to = $action === 'rework' ? $target : $s['routes'][$s['stage']];
                 if (isset($s['graph'])) {
                     $s['undo_user'] = $s['target_user'];
                     if ($action === 'approve') { $s['target_user'] = $s['graph']['nodes'][$s['target_user']]['next']; $to = WorkflowGraph::stage($s,$s['target_user']); }
@@ -199,7 +200,7 @@ final class ProjectWorkflow
                 if ($from !== 'done' || !Access::canTask($t, $actor, 'complete')) return self::result(false, 'بازگرداندن این تکمیل مجاز نیست.', 403);
                 if (trim($reason) === '') return self::result(false, 'دلیل برگشت برای اصلاح را بنویسید.', 422);
                 if (!$s) $s = self::config($project) + ['start_role' => 'member', 'approved_count' => 0, 'before' => BoardConfig::start($project)];
-                $to = 'rework'; $s['stage'] = $to;
+                $to = $target; $s['stage'] = $to;
             } elseif ($action === 'withdraw') {
                 if (!$s || $from !== 'review' || !empty($s['approved_count']) || (int) $t['delivered_by'] !== $actor) return self::result(false, 'این تحویل پس از بررسی قابل پس‌گرفتن نیست.', 409);
                 $to = $s['before']; $s = null;
@@ -214,7 +215,13 @@ final class ProjectWorkflow
                 if (isset($s['graph']) && isset($s['undo_user']) && isset(self::TARGETS[$to])) $s['target_user'] = $s['undo_user'];
             } else return self::result(false, 'این انتقال با مسیر تأیید پروژه سازگار نیست.', 409);
 
-            $status = isset(self::TARGETS[$to]) ? 'review' : $to;
+            $revision = $s['revision'] ?? '';
+            if (in_array($action, ['rework','reopen_rework'], true)) {
+                if (!in_array($to, array_column(BoardConfig::returnTargets($project),'key'), true)) return self::result(false, 'ستون مقصد برگشت معتبر نیست.', 422);
+                if ($error = BoardService::limitError($t, $to)) return self::result(false, $error, 409);
+                $s = null; // برگشت، پایان بررسی فعلی است؛ تسک دوباره یک کار عادی کانبان می‌شود.
+            }
+            $status = !in_array($action,['rework','reopen_rework'],true) && isset(self::TARGETS[$to]) ? 'review' : $to;
             if ($s && $status === 'review') {
                 $probe = $t; $probe['workflow_state'] = json_encode($s); $probe['board_status'] = 'review'; $probe['is_completed'] = 0;
                 $reviewers = self::reviewers($probe);
@@ -226,10 +233,10 @@ final class ProjectWorkflow
             if ($from === 'review' && $status === 'review') {
                 DB::run('UPDATE tasks SET board_moved_at=NOW() WHERE id=?', [$id]);
                 Notifier::taskInReview($t, $actor, self::reviewers($t, $actor));
-            } else BoardService::apply($t, $actor, $from, $status, $reason, $action === 'withdraw', $categories);
+            } else BoardService::apply($t, $actor, $from, $status, $reason, $action === 'withdraw', $categories, in_array($action,['rework','reopen_rework'],true));
             // ثبت اجباری؛ شکست درج، کل اقدام را برمی‌گرداند تا تأیید بی‌تاریخچه باقی نماند.
             $eventTarget = $s && isset($s['graph']) && $status === 'review' ? WorkflowGraph::name($s['target_user']) . ' · ' . self::LABELS[$to] : (self::LABELS[$to] ?? BoardConfig::label($project,$to));
-            DB::insert('task_events', ['task_id' => $id, 'user_id' => $actor, 'type' => 'workflow', 'data' => json_encode(['action' => $action, 'from' => self::LABELS[$eventFrom] ?? $eventFrom, 'to' => $eventTarget, 'reason' => mb_substr(trim($reason), 0, 255), 'revision' => $s['revision'] ?? ''], JSON_UNESCAPED_UNICODE)]);
+            DB::insert('task_events', ['task_id' => $id, 'user_id' => $actor, 'type' => 'workflow', 'data' => json_encode(['action' => $action, 'from' => self::LABELS[$eventFrom] ?? $eventFrom, 'to' => $eventTarget, 'reason' => mb_substr(trim($reason), 0, 255), 'revision' => $revision], JSON_UNESCAPED_UNICODE)]);
             return self::result(true, $status === 'done' ? 'تسک تکمیل شد.' : ($status === 'rework' ? 'تسک برای اصلاح برگشت.' : 'تسک به «' . (self::LABELS[$to] ?? BoardConfig::label($project, $to)) . '» منتقل شد.'), 200, ['id' => $id, 'status' => $status, 'from' => $from, 'is_completed' => $status === 'done', 'workflow' => self::present(TaskModel::raw($id), $actor)]);
         });
     }

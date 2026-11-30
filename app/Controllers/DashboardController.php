@@ -59,7 +59,7 @@ final class DashboardController extends Controller
             // v7.7 (DATA-001): «عقب‌افتاده» = تعریف واحد TaskModel::OVERDUE (منتظر تأیید سرپرست شمرده نمی‌شود)
             $c = DB::one("SELECT COALESCE(SUM(t.is_completed = 0 AND t.blocked_at IS NULL AND " . \App\Models\TaskModel::OVERDUE . "),0) overdue,
                     COALESCE(SUM(t.is_completed = 0 AND t.blocked_at IS NULL AND t.archived_at IS NULL AND t.board_status = 'review'),0) review,
-                    COALESCE(SUM(t.is_completed = 0 AND t.blocked_at IS NULL AND t.archived_at IS NULL AND t.board_status = 'rework'),0) rework,
+                    COALESCE(SUM(t.is_completed = 0 AND t.blocked_at IS NULL AND t.archived_at IS NULL AND (t.board_status = 'rework' OR (t.board_status NOT IN ('review','done') AND t.rework_count > 0 AND t.blocked_reason IS NOT NULL))),0) rework,
                     COALESCE(SUM(t.blocked_at IS NOT NULL),0) blocked,
                     COALESCE(SUM(t.is_completed = 0 AND t.blocked_at IS NULL),0) open
                 FROM tasks t WHERE t.project_id = ?", [$pid]) ?? [];

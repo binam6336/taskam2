@@ -151,6 +151,7 @@ final class BoardContext
             }
             $st = BoardService::statusOf($t);
             $t['status'] = $st;
+            $t['returned'] = TaskModel::groupOf($t) === 0;
             $t['done'] = $st === 'done' || $st === 'archived';
             $t['overdue'] = !$t['done'] && $st !== 'review' && $t['due_date'] !== null && $t['due_date'] < $today;
             $step = BoardService::stepOf($this->projectId, $st);

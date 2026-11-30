@@ -331,7 +331,7 @@ final class TaskModel
      * مرتب‌سازی هوشمند (v5.4): نیاز به اصلاح (برگشت‌خورده) ← عقب‌افتاده ← امروز ← بدون زمان ← پیش رو ← منتظر تأیید سرپرست (جمع‌شده) ← انجام‌شده.
      * همان ترتیب در PHP: groupOf() و نام‌ها GROUP_NAMES (سرتیتر گروه‌ها در لیست).
      */
-    public const GROUP_SQL = "CASE WHEN t.is_completed = 1 THEN 6 WHEN t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status = 'rework' THEN 0 WHEN t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status = 'review' THEN 5 WHEN t.due_date IS NOT NULL AND t.due_date < CURDATE() THEN 1 WHEN t.due_date = CURDATE() THEN 2 WHEN t.due_date IS NULL THEN 3 ELSE 4 END";
+    public const GROUP_SQL = "CASE WHEN t.is_completed = 1 THEN 6 WHEN t.project_id IS NOT NULL AND t.archived_at IS NULL AND (t.board_status = 'rework' OR (t.board_status NOT IN ('review','done') AND t.rework_count > 0 AND t.blocked_reason IS NOT NULL)) THEN 0 WHEN t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status = 'review' THEN 5 WHEN t.due_date IS NOT NULL AND t.due_date < CURDATE() THEN 1 WHEN t.due_date = CURDATE() THEN 2 WHEN t.due_date IS NULL THEN 3 ELSE 4 END";
     public const GROUP_NAMES = ['نیاز به اصلاح', 'عقب‌افتاده', 'امروز', 'بدون زمان', 'پیش رو', 'منتظر تأیید سرپرست', 'انجام‌شده'];
 
     /** مرتب‌سازی هوشمند (سازگاری با فراخوانی قدیمی) */
@@ -346,7 +346,7 @@ final class TaskModel
             return 6;
         }
         $onBoard = $t['project_id'] !== null && empty($t['archived_at']);
-        if ($onBoard && ($t['board_status'] ?? '') === 'rework') {
+        if ($onBoard && (($t['board_status'] ?? '') === 'rework' || (!in_array($t['board_status'] ?? '', ['review','done'], true) && !empty($t['blocked_reason']) && !empty($t['rework_count'])))) {
             return 0;
         }
         if ($onBoard && ($t['board_status'] ?? '') === 'review') {

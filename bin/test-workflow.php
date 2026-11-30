@@ -28,7 +28,7 @@ try {
     wfCheck($r['ok'] && $r['data']['is_completed'] && TaskModel::raw($id)['is_completed']==1,'انجام شدِ عضو با مسیر مستقیم واقعاً تکمیل می‌کند');
     wfCheck(B::undoDone($u['member'],$id)['ok'] && TaskModel::raw($id)['board_status']==='todo','عضو می‌تواند تکمیل مستقیم خودش را در مهلت مجاز بازگرداند');
     T::toggle($u['member'],$id);
-    wfCheck(B::setStatus($u['creator'],$id,'rework','اصلاح نهایی لازم است')['ok'] && TaskModel::raw($id)['board_status']==='rework','برگشت تسک تکمیل‌شده با مجوز قبلی و دلیل همچنان کار می‌کند');
+    wfCheck(B::setStatus($u['creator'],$id,'rework','اصلاح نهایی لازم است')['ok'] && TaskModel::raw($id)['board_status']===\KarlixLaravel\Services\BoardConfig::start($p),'برگشت تسک تکمیل‌شده با مجوز قبلی و دلیل همچنان کار می‌کند');
     wfCheck(!W::handles(TaskModel::raw($old)) && B::setStatus($u['supervisor'],$old,'done')['ok'],'صف بررسی قدیمی پس از فعال‌سازی همان رفتار قبلی را دارد');
     $revision = W::config($p)['revision'];
     wfCheck(!W::save($p,$u['creator'],$full,'')['ok'],'ذخیره با نسخه کهنه رد می‌شود');
@@ -37,7 +37,13 @@ try {
     wfCheck(in_array($id,array_column(B::reviewQueue($u['supervisor']),'id')) && !in_array($id,array_column(B::reviewQueue($u['admin']),'id')),'صندوق هر نقش فقط مرحله خودش را نشان می‌دهد');
     wfCheck(!B::setStatus($u['admin'],$id,'done')['ok'] && !B::setStatus($u['member'],$id,'done')['ok'],'مدیر کل و عضو نمی‌توانند مرحله سرپرست را دور بزنند');
     wfCheck(!B::setStatus($u['supervisor'],$id,'rework')['ok'],'برگشت بدون دلیل رد می‌شود');
-    wfCheck(B::setStatus($u['supervisor'],$id,'rework','پیوست کامل شود')['ok'] && TaskModel::raw($id)['board_status']==='rework','برگشت با دلیل در دیتابیس ثبت می‌شود');
+    wfCheck(!B::setStatus($u['supervisor'],$id,'rework','علت',[],'review')['ok'] && !B::setStatus($u['supervisor'],$id,'rework','علت',[],'c_foreign')['ok'],'مقصد بررسی، تکمیل یا ستون ناموجود برای برگشت پذیرفته نیست');
+    wfCheck(!B::setStatus($u['member'],$id,'rework','علت',[],'todo')['ok'] && !B::setStatus($u['admin'],$id,'rework','علت',[],'todo')['ok'],'فقط بررسی‌کنندهٔ همین مرحله می‌تواند کار را برگرداند');
+    wfCheck(B::setStatus($u['supervisor'],$id,'rework','پیوست کامل شود',['incomplete'],'in_progress')['ok'] && TaskModel::raw($id)['board_status']==='in_progress','برگشت با دلیل به ستون انتخابی کانبان ثبت می‌شود');
+    $returned=TaskModel::raw($id);
+    wfCheck($returned['workflow_state']===null && (int)$returned['rework_count']===1 && $returned['blocked_reason']==='پیوست کامل شود' && $returned['rework_category']==='incomplete','برگشت مرحلهٔ جدا ندارد؛ علت، دسته و KPI حفظ می‌شوند');
+    wfCheck(!in_array($id,array_column(B::reviewQueue($u['supervisor']),'id')) && !B::setStatus($u['supervisor'],$id,'done')['ok'],'تسک برگشتی از صندوق بررسی خارج است و تأیید کهنه رد می‌شود');
+
     wfCheck(T::toggle($u['member'],$id)['ok'] && W::state(TaskModel::raw($id))['stage']==='supervisor','اصلاح و تحویل دوباره به ابتدای مسیر ثبت‌شده برمی‌گردد');
     wfCheck(W::save($p,$u['admin'],$simple,W::config($p)['revision'])['ok'],'مدیر کل همان پروژه تنظیم تازه را ذخیره می‌کند');
     wfCheck(W::state(TaskModel::raw($id))['routes']===$full && W::state(TaskModel::raw($id))['stage']==='supervisor','تغییر تنظیم، مرحله و مسیر تسک منتظر را تغییر نمی‌دهد');

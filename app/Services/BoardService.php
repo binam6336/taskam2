@@ -8,7 +8,7 @@ use App\Models\TaskModel;
 
 /**
  * بورد پروژه (کانبان).
- * از v6.1 هر پروژه بورد خودش را دارد (ستون‌ها، نام، آیکون، رنگ و ستون شروع در BoardConfig)؛ ستون‌های rework / review / done
+ * از v6.1 هر پروژه بورد خودش را دارد (ستون‌ها، نام، آیکون، رنگ و ستون شروع در BoardConfig)؛ ستون‌های review / done
  * ماهیت ثابت دارند. «done» با is_completed همگام است.
  * دیدن کارت‌ها: Access::canBoardView (پیش‌فرض نقش‌ها: همه‌ی تسک‌های پروژه)؛ جستجو در بورد روی همه‌ی تسک‌های پروژه است.
  * جابه‌جایی: مجوز یک‌گزینه‌ای «تغییر وضعیت» (آزاد بین ستون‌ها) + «تکمیل تسک» برای تأیید/برگشت/بازکردن (Access::boardTargets).
@@ -19,7 +19,6 @@ final class BoardService
 {
     /** چیدمان کارخانه (سازگاری؛ نام ستون‌های واقعی هر پروژه از BoardConfig::statuses) */
     public const STATUSES = [
-        'rework'      => ['label' => 'بازبینی مسئول', 'en' => 'Rework', 'icon' => 'fa-rotate-left', 'tone' => 'orange', 'desc' => 'سرپرست ایرادی دیده و تسک برای اصلاح به مسئول برگشته'],
         'backlog'     => ['label' => 'برنامه‌ریزی‌نشده', 'en' => 'Backlog', 'icon' => 'fa-inbox', 'tone' => 'muted', 'desc' => 'ثبت شده ولی هنوز برای انجام انتخاب نشده'],
         'todo'        => ['label' => 'آماده انجام', 'en' => 'To Do', 'icon' => 'fa-list-ul', 'tone' => 'info', 'desc' => 'انتخاب شده، کار هنوز شروع نشده'],
         'in_progress' => ['label' => 'در حال انجام', 'en' => 'In Progress', 'icon' => 'fa-person-running', 'tone' => 'warn', 'desc' => 'مسئول کار را شروع کرده'],
@@ -338,7 +337,7 @@ final class BoardService
             }
         }
         return [
-            'targets' => $targets, 'lock' => $targets ? null : self::lockReason($t, $uid, $st),
+            'return_targets' => BoardConfig::returnTargets($pid), 'targets' => $targets, 'lock' => $targets ? null : self::lockReason($t, $uid, $st),
             'status' => $st, 'label' => $info['label'], 'icon' => $info['icon'], 'tone' => $info['tone'],
             'next' => $next, 'next_label' => $next !== null ? BoardConfig::label($pid, $next) : null,
             'can_next' => $can, 'lock_reason' => $next !== null && !$can ? self::lockReason($t, $uid, $st, $next) : null,
@@ -396,7 +395,7 @@ final class BoardService
     }
 
     /** تغییر وضعیت بورد از جزئیات تسک (پنجره‌ی کوچک روی نشان وضعیت)؛ همان قواعد بورد، بدون نیاز به دیدن کارت در بورد */
-    public static function setStatus(int $actor, int $id, string $status, string $reason = '', array $categories = []): array
+    public static function setStatus(int $actor, int $id, string $status, string $reason = '', array $categories = [], string $returnTo = ''): array
     {
         $t = TaskModel::raw($id);
         if ($t === null || !Access::canTask($t, $actor, 'view') || !Access::canBoardView($t, $actor)) {
@@ -405,7 +404,7 @@ final class BoardService
         if ($status === 'archived' || !empty($t['archived_at'])) {
             return self::res(false, 'وضعیت نامعتبر است.', 'STATUS_INVALID', 422);
         }
-        return self::move($actor, $id, $status, $reason, true, $categories);
+        return self::move($actor, $id, $status, $reason, true, $categories, $returnTo);
     }
 
     /** انتقال تسک به مرحله‌ی بعد از جزئیات تسک ($from = وضعیتی که کاربر دیده بود، تا دو کلیک پشت‌سرهم دو مرحله جلو نبرد) */
@@ -500,7 +499,7 @@ final class BoardService
                 LEFT JOIN users dv ON dv.id = t.delivered_by';
         $review = self::reviewQueue($uid, $limit);
         // برگشت‌خورده: مسئولش منم، یا بی‌مسئول و سازنده‌اش منم
-        $rework = DB::all($sel . " WHERE t.board_status = 'rework' AND t.archived_at IS NULL AND t.blocked_at IS NULL
+        $rework = DB::all($sel . " WHERE (t.board_status = 'rework' OR (t.board_status NOT IN ('review','done') AND t.rework_count > 0 AND t.blocked_reason IS NOT NULL)) AND t.is_completed=0 AND t.archived_at IS NULL AND t.blocked_at IS NULL
                 AND (t.assignee_id = ? OR (t.assignee_id IS NULL AND t.user_id = ?))
                 ORDER BY t.board_moved_at DESC, t.id DESC LIMIT " . max(1, $limit), [$uid, $uid]);
         return ['review' => $review, 'rework' => $rework];
@@ -508,14 +507,20 @@ final class BoardService
 
     /** انتقال کارت به ستون دیگر. */
     /** $fromTask: از تیک «انجام شد» در لیست تسک‌ها (دیدن تسک قبلاً با مجوز view بررسی شده؛ دیدن کارت در برد لازم نیست) */
-    public static function move(int $actor, int $id, string $status, string $reason = '', bool $fromTask = false, array $categories = []): array
+    public static function move(int $actor, int $id, string $status, string $reason = '', bool $fromTask = false, array $categories = [], string $returnTo = ''): array
     {
         $t = TaskModel::raw($id);
-        if ($t !== null && ProjectWorkflow::handles($t) && (in_array($status, ['review','done','rework'], true) || self::status($t) === 'review')) {
-            return ProjectWorkflow::act($actor, $id, 'move', $status, $reason, $categories);
-        }
         if ($t === null || (!$fromTask && !Access::canBoardView($t, $actor)) || !Access::canSeeConfidential($t, $actor)) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
+        }
+        // rework فقط نام اقدامِ سازگار با کلاینت قدیمی است؛ هرگز ستون مقصد نیست.
+        if ($t !== null && $status === 'rework') {
+            if (!in_array(self::status($t), ['review','done'], true)) return self::res(false, 'وضعیت نامعتبر است.', 'STATUS_INVALID', 422);
+            $status = $returnTo !== '' ? $returnTo : BoardConfig::start((int) $t['project_id']);
+            if (!in_array($status, array_column(BoardConfig::returnTargets((int) $t['project_id']), 'key'), true)) return self::res(false, 'ستون مقصد برگشت معتبر نیست.', 'RETURN_TARGET_INVALID', 422);
+        }
+        if ($t !== null && ProjectWorkflow::handles($t) && (in_array($status, ['review','done'], true) || self::status($t)==='review' || (self::status($t)==='done' && $status!=='archived'))) {
+            return ProjectWorkflow::act($actor, $id, 'move', $status, $reason, $categories);
         }
         if (!isset(self::cols($t)[$status]) && $status !== 'archived') {
             return self::res(false, 'وضعیت نامعتبر است.', 'STATUS_INVALID', 422);
@@ -552,7 +557,7 @@ final class BoardService
         if ($err = self::limitError($t, $status)) {
             return self::res(false, $err, 'BOARD_LIMIT', 409);
         }
-        self::apply($t, $actor, $from, $status, $reason, false, $categories);
+        self::apply($t, $actor, $from, $status, $reason, false, $categories, in_array($from,['review','done'],true) && !in_array($status,['review','done','archived'],true));
         return self::res(true, 'تسک به «' . self::lbl($t, $status) . '» منتقل شد.', '', 200, ['id' => $id, 'status' => $status, 'is_completed' => $status === 'done']);
     }
 
@@ -573,22 +578,22 @@ final class BoardService
         return array_values(array_intersect(array_keys(self::REWORK_CATEGORIES), array_map(static fn($x) => trim((string) $x), $list)));
     }
 
-    public static function apply(array $t, int $actor, string $from, string $status, string $reason = '', bool $withdraw = false, array $categories = []): void
+    public static function apply(array $t, int $actor, string $from, string $status, string $reason = '', bool $withdraw = false, array $categories = [], bool $returning = false): void
     {
         // تکمیل سری و ایجاد جانشین یک تراکنش‌اند؛ تسک معمولی مسیر قبلی را حفظ می‌کند.
         if (!empty($t['recurrence_id']) && !DB::pdo()->inTransaction()) {
-            DB::transaction(static function () use ($t, $actor, $from, $status, $reason, $withdraw, $categories): void {
+            DB::transaction(static function () use ($t, $actor, $from, $status, $reason, $withdraw, $categories, $returning): void {
                 DB::one('SELECT id FROM task_recurrences WHERE id = ? FOR UPDATE', [(int) $t['recurrence_id']]);
                 DB::one('SELECT id FROM tasks WHERE id = ? FOR UPDATE', [(int) $t['id']]);
-                self::apply($t, $actor, $from, $status, $reason, $withdraw, $categories);
+                self::apply($t, $actor, $from, $status, $reason, $withdraw, $categories, $returning);
             });
             return;
         }
         $id = (int) $t['id'];
-        // علت: برای «بازبینی مسئول» ایرادی که سرپرست دیده (ستون blocked_reason؛ نامش از ستون «مسدودشده»ی قدیمی بورد مانده)
+        // علت: ایرادی که بررسی‌کننده برای برگشت به ستون کاری ثبت کرده (ستون blocked_reason؛ نامش از ستون «مسدودشده»ی قدیمی بورد مانده)
         $reason = trim(mb_substr($reason, 0, 255));
-        $reason = $status === 'rework' && $reason !== '' ? $reason : null;
-        $cats = $status === 'rework' ? self::reworkCategories($categories) : [];
+        $reason = $returning && $reason !== '' ? $reason : null;
+        $cats = $returning ? self::reworkCategories($categories) : [];
         $done = $status === 'done';
         $review = $status === 'review';
         // is_quick = 0: اولین تغییر وضعیت در بورد علامت «ثبت سریع» را برمی‌دارد
@@ -596,7 +601,7 @@ final class BoardService
         // برگرداندن کار امتیاز مسئول را بهتر نمی‌کند. فقط «پس گرفتن تحویل» توسط خود تحویل‌دهنده (پیش از هر برگشت) اولین تحویل را پاک می‌کند.
         DB::run('UPDATE tasks SET first_delivered_at = CASE WHEN ? = 1 THEN COALESCE(first_delivered_at, NOW()) WHEN ? = 1 AND rework_count = 0 THEN NULL ELSE first_delivered_at END,
                    rework_count = rework_count + ?
-                   WHERE id = ?', [$done || $review ? 1 : 0, $withdraw ? 1 : 0, $status === 'rework' && in_array($from, ['review', 'done'], true) ? 1 : 0, $id]);
+                   WHERE id = ?', [$done || $review ? 1 : 0, $withdraw ? 1 : 0, $returning ? 1 : 0, $id]);
         DB::run('UPDATE tasks SET board_status = ?, blocked_reason = ?, board_moved_at = NOW(), archived_at = NULL, is_completed = ?, is_quick = 0,
                    completed_at = CASE WHEN ? = 1 THEN COALESCE(completed_at, NOW()) ELSE NULL END,
                    delivered_at = CASE WHEN ? = 1 THEN NOW() WHEN ? = 1 THEN COALESCE(delivered_at, NOW()) ELSE NULL END,
@@ -604,7 +609,7 @@ final class BoardService
                    approved_by = CASE WHEN ? = 1 THEN ? ELSE NULL END WHERE id = ?',
             [$status, $reason, $done ? 1 : 0, $done ? 1 : 0, $review ? 1 : 0, $done ? 1 : 0, $review ? 1 : 0, $actor, $done ? 1 : 0, $actor, $done ? 1 : 0, $actor, $id]);
         // دسته‌ی علت برگشت (v7.9): آخرین برگشت روی خود تسک + در تاریخچه
-        if ($status === 'rework') {
+        if ($returning) {
             DB::run('UPDATE tasks SET rework_category = ? WHERE id = ?', [$cats ? implode(',', $cats) : null, $id]);
         }
         TaskHistory::log($id, $actor, 'board', ['from' => $from, 'to' => $status, 'reason' => $reason] + ($cats ? ['categories' => $cats] : []));
@@ -614,10 +619,10 @@ final class BoardService
         if ($review) $t = TaskModel::raw($id);
         if ($review && $from !== 'done') {
             Notifier::taskInReview($t, $actor, self::reviewers($t, $actor));
-        } elseif ($status === 'rework') {
+        } elseif ($returning) {
             // یادداشت خودکار روی تسک با علت برگشت؛ نویسنده = کسی که تسک را برگردانده
             DB::insert('task_notes', ['task_id' => $id, 'user_id' => $actor,
-                'note' => '↩️ برگشت به «' . self::lbl($t, 'rework') . '» برای اصلاح' . "\n"
+                'note' => '↩️ برگشت به «' . self::lbl($t, $status) . '» برای اصلاح' . "\n"
                     . ($cats ? 'دسته: ' . implode('، ', array_map(static fn($c) => self::REWORK_CATEGORIES[$c], $cats)) . "\n" : '')
                     . 'علت: ' . ($reason ?? 'ذکر نشده')]);
             Notifier::taskReturned($t, $actor, $reason);
