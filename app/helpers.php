@@ -282,8 +282,8 @@ function logo_svg(string $uid = '', ?string $theme = null, bool $bleed = false):
         $raw = (string) file_get_contents(BASE_PATH . '/public/assets/img/brand/karlix-favicon.svg');
         $body = preg_replace('~^.*?<svg\b[^>]*>|</svg>\s*$~s', '', $raw);
     }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true" focusable="false">'
-        . ($bleed ? '<rect width="32" height="32" fill="#120E1E"/><g transform="translate(3.2 3.2) scale(.8)">' : '')
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">'
+        . ($bleed ? '<rect width="64" height="64" fill="#120E1E"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
         . $body . ($bleed ? '</g>' : '') . '</svg>';
 }
 
