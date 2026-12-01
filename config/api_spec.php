@@ -189,6 +189,23 @@ $spec['groups'][] = ['id'=>'workflows','title'=>'فرآیند پروژه','icon'
     ['method'=>'GET','path'=>'/projects/{project}/workflow','summary'=>'مشاهدهٔ مسیر، گراف، اعضای واقعی، پیشنهادهای بورد و امکان ویرایش','params'=>[], 'example'=>['project'=>['id'=>'k7m2p9x4q8rt','title'=>'تیم طراحی'],'routes'=>$workflowRoutes,'revision'=>'abc123def456abcd','enabled'=>true,'can_edit'=>true,'targets'=>['member'=>['supervisor','done'],'supervisor'=>['unit_manager','admin','done'],'unit_manager'=>['admin','done'],'admin'=>['done']]]],
     ['method'=>'POST','path'=>'/projects/{project}/workflow','summary'=>'ذخیرهٔ مسیر معتبر با کنترل نسخه هم‌زمان','params'=>[$b('routes','object','روش سازگار قبلی: چهار مقصد نقش. در نبود graph لازم است؛ همه مسیرها به done برسند.'),$b('revision','string','نسخهٔ GET قبلی؛ اولین ذخیره رشتهٔ خالی. نسخهٔ کهنه ۴۰۹ می‌دهد.',true),$b('graph','object','روش جدید: شیء یا رشته JSON شامل nodes با کلید PID کاربر؛ access اختیاری شامل task/project/board (فهرست مجوز)، view_all بولین، view_users فهرست PID، limits نگاشت کلید ستون به عدد، transitions تهی (بدون محدودیت اضافه) یا نگاشت مبدأ به فهرست مقصد. ستون‌ها و اعضا باید متعلق به همین پروژه و مجوزها زیرمجموعه مجوز ویرایشگر باشند؛  role از role_labels و نقش‌های مجاز people.roles، next برابر PID بررسی‌کننده یا done؛ برای none مقدار null. x/y مختصات ۰ تا ۲۴۰۰۰. همه اعضای فعال دقیقاً یک کارت؛ حلقه و مسیر ناقص رد می‌شود.'),$b('roster','string','برای ذخیره graph لازم است؛ مقدار ۶۴ نویسه‌ای GET قبلی برای تشخیص تغییر اعضا و دسترسی‌ها.')],'example'=>['routes'=>$workflowRoutes,'revision'=>'abc123def456abcd']],
 ]];
+$spec['groups'][array_key_last($spec['groups'])]['endpoints'][] = [
+    'method' => 'POST', 'path' => '/projects/{project}/workflow/preview',
+    'summary' => 'اعتبارسنجی پیش‌نویس نقش‌محور و پیش‌نمایش اثر بر تسک‌های پروژه',
+    'params' => [$b('draft', 'object', 'پیش‌نویس شامل start، statuses و transitions. بدون draft، الگوی پیشنهادی کارلیکس بررسی می‌شود.')],
+    'example' => ['affected_tasks' => 2, 'mapping_required' => ['backlog' => 2]],
+];
+$spec['groups'][array_key_last($spec['groups'])]['endpoints'][] = [
+    'method' => 'POST', 'path' => '/projects/{project}/workflow/publish',
+    'summary' => 'انتشار نسخهٔ نقش‌محور یا بازگشت به نسخهٔ قبلی با بررسی وضعیت تسک‌های موجود',
+    'params' => [$b('revision', 'string', 'نسخهٔ دریافتی از پیش‌نمایش؛ نخستین انتشار مقدار خالی دارد.'), $b('draft', 'object', 'پیش‌نویس هنگام انتشار، به‌صورت شیء یا رشتهٔ JSON. وضعیت کاری با independent=true اتصال ورودی نمی‌پذیرد.'), $b('action', 'string', 'برای بازگشت، rollback ارسال شود.'), $b('mapping', 'object', 'نگاشت شناسهٔ وضعیت حذف‌شده به مقصد کاری معتبر؛ در انتشار و بازگشت قابل ارسال است.')],
+    'example' => ['revision' => 'abc123def456abcd'],
+];
+$spec['groups'][array_key_last($spec['groups'])]['endpoints'][] = [
+    'method' => 'POST', 'path' => '/projects/{project}/workflow/status-key',
+    'summary' => 'ساخت شناسهٔ وضعیت برای پیش‌نویس همین پروژه؛ وضعیت با ذخیرهٔ فرآیند ثبت می‌شود.',
+    'params' => [], 'example' => ['key' => 's_a783b4d21f010ec83ee0'],
+];
 $walk = static function ($v, string $ctx = '') use (&$walk, $fake, $isId, $kindOf) {
     if (!is_array($v)) {
         return $v;

@@ -622,6 +622,13 @@ document.addEventListener('tk:ready', () => {
     if (b.dataset.qeLabel !== undefined) return qeUpdate({ subject_id: b.dataset.qeLabel }, b);
     if (b.dataset.qeProject) return qeUpdate({ project_id: b.dataset.qeProject }, b);
     if (b.dataset.qeStatus) {
+      if (current?.board?.role_workflow) {
+        const status = b.dataset.qeStatus;
+        const rule = current.board.targets.find(target => target.key === status);
+        const reason = rule?.reason_required ? await TK.prompt('دلیل انتقال را بنویسید.', { required: true, multiline: true }) : '';
+        if (reason === null) return;
+        return qeSave('/tasks/' + currentId + '/status', { status, reason, expected_from: current.board.status }, b);
+      }
       if (['review','done'].includes(current?.board?.status) && !['review','done'].includes(b.dataset.qeStatus)) { const payload=await TK.returnTaskPrompt(current,b.dataset.qeStatus);if(payload)qeSave('/tasks/'+currentId+'/status',{status:'rework',...payload},b);return; }
       return qeSave('/tasks/' + currentId + '/status', { status: b.dataset.qeStatus }, b);
     }
@@ -1030,7 +1037,17 @@ document.addEventListener('tk:ready', () => {
       const undo = TK.ok(r) && r.undo ? { label: 'بازگردانی', onClick: async () => { const u = await TK.post(r.undo); TK.toast(u.message, TK.ok(u) ? 'info' : 'error'); if (TK.ok(u)) { Promise.all([refresh(), TK.reload()]); } } } : null;
       TK.toast(r.message, TK.ok(r) ? 'success' : 'error', undo ? 5000 : 4200, { action: undo }); if (TK.ok(r)) { Promise.all([refresh(), TK.reload()]); }
     }
-    if (b.hasAttribute('data-detail-approve')) { TK.busy(b, true); const r = await TK.post('/tasks/' + currentId + '/status', { status: 'done' }); TK.busy(b, false); TK.toast(TK.ok(r) ? 'تسک تأیید و بسته شد.' : r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) { Promise.all([refresh(), TK.reload()]); } }
+    if (b.hasAttribute('data-detail-approve')) {
+      const board = current?.board;
+      const rule = board?.role_workflow && board.targets.find(target => target.key === 'done');
+      const reason = rule?.reason_required ? await TK.prompt('دلیل انتقال را بنویسید.', { required: true, multiline: true }) : '';
+      if (reason === null) return;
+      TK.busy(b, true);
+      const r = await TK.post('/tasks/' + currentId + '/status', { status: 'done', reason, expected_from: board?.status });
+      TK.busy(b, false);
+      TK.toast(TK.ok(r) ? 'تسک تأیید و بسته شد.' : r.message, TK.ok(r) ? 'success' : 'error');
+      if (TK.ok(r)) Promise.all([refresh(), TK.reload()]);
+    }
     if (b.hasAttribute('data-detail-rework')) { const payload=await TK.returnTaskPrompt(current);if(!payload)return;const r=await TK.post('/tasks/'+currentId+'/status',{status:'rework',...payload});TK.toast(r.message,TK.ok(r)?'success':'error');if(TK.ok(r))Promise.all([refresh(),TK.reload()]); }
     if (b.hasAttribute('data-detail-share')) { const r = await TK.get('/tasks/' + currentId + '/share'); if (TK.ok(r)) TK.copy(r.url); else TK.toast(r.message, 'error'); }
     if (b.hasAttribute('data-detail-more')) { e.stopPropagation(); b.parentElement.classList.toggle('open'); return; }

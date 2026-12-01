@@ -43,6 +43,10 @@ final class BoardApi extends ApiController
         $out = [];
         foreach (\KarlixLaravel\Services\BoardConfig::statuses($projectId) as $k => $s) {
             $out[] = ['key' => $k, 'label' => $s['label'], 'en' => $s['en'], 'icon' => $s['icon'], 'color' => $s['tone'], 'fixed' => $s['fixed']];
+            if (isset($s['column'])) {
+                $out[array_key_last($out)]['column'] = $s['column'];
+                if (isset($s['color'])) $out[array_key_last($out)]['status_color'] = $s['color'];
+            }
         }
         $out[] = ['key' => 'archived', 'label' => 'آرشیو', 'en' => 'Archived'];
         return $out;
@@ -74,7 +78,7 @@ final class BoardApi extends ApiController
     {
         $id = $this->id();
         $cats = $this->request->input('reason_category');   // v7.9: دسته‌های علت برگشت (فقط با rework)
-        $res = BoardService::move($this->uid, $id, trim((string) $this->request->input('status', '')), (string) $this->request->input('reason', ''), false, BoardService::reworkCategories(is_array($cats) ? $cats : (string) $cats), (string)$this->request->input('return_to', ''));
+        $res = BoardService::move($this->uid, $id, trim((string) $this->request->input('status', '')), (string) $this->request->input('reason', ''), false, BoardService::reworkCategories(is_array($cats) ? $cats : (string) $cats), (string)$this->request->input('return_to', ''), $this->request->str('expected_from', 24));
         $this->fromService($res, function () use ($id) {
             $t = TaskModel::find($id, $this->uid);
             return $t ? self::card($t) : ['id' => pid('tasks', $id)];

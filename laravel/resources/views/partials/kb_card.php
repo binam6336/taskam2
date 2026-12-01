@@ -3,7 +3,7 @@
  * کارت بورد پروژه (v6.1؛ چیدمان v7.18 مثل کانبان دمو: عنوان + دستگیره، نشان‌ها، پای کارت با مسئول و شمارنده‌ها).
  * جابه‌جایی فقط با دکمه‌ی «جابه‌جایی» (کشیدن یا کلیک ← منوی انتقال)؛ کشیدن بقیه‌ی کارت = اسکرول افقی بورد. @var array $t @var string $key @var array $filters
  */
-$overdue = !in_array($key, ['done', 'archived', 'review'], true) && $t['due_date'] && $t['due_date'] < date('Y-m-d');   // عقب‌افتاده = روزهای قبل و هنوز تحویل نشده (v7.7)
+$overdue = !in_array($key, ['done', 'archived', 'review', 'cancelled'], true) && $t['due_date'] && $t['due_date'] < date('Y-m-d');   // عقب‌افتاده = روزهای قبل و هنوز تحویل نشده (v7.7)
 $an = $t['assignee_id'] ? full_name($t, 'assignee_') : '';
 ?>
             <article class="kb-card p-<?= e($t['priority']) ?><?= $t['is_focus'] ? ' kb-focus' : '' ?><?= !empty($t['is_confidential']) ? ' kb-secret' : '' ?>" id="kb-task-<?= e(pid('tasks', $t)) ?>" data-id="<?= e(pid('tasks', $t)) ?>" data-status="<?= e($key) ?>" data-moves="<?= e(implode(' ', $t['moves'])) ?>">

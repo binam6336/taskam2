@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Repositories;
 
 use KarlixLaravel\Database\DB;
+use KarlixLaravel\Services\RoleWorkflowRelease;
 
 final class TaskModel
 {
@@ -65,7 +66,8 @@ final class TaskModel
     {
         $u = (int) $uid;
         return "($t.is_confidential = 0 OR $t.user_id = $u OR $t.assignee_id = $u"
-            . " OR EXISTS (SELECT 1 FROM task_viewers tv WHERE tv.task_id = $t.id AND tv.user_id = $u))";
+            . " OR EXISTS (SELECT 1 FROM task_viewers tv WHERE tv.task_id = $t.id AND tv.user_id = $u)) AND "
+            . RoleWorkflowRelease::taskViewSql($u, $t);
     }
 
     /**
@@ -223,7 +225,10 @@ final class TaskModel
     public static function create(array $d): int
     {
         // تسک جدید در «وضعیت اول بعد از ایجاد تسک» بورد همان پروژه (v6.1؛ پیش‌فرض «برنامه‌ریزی‌نشده»)
-        $d += ['board_status' => \KarlixLaravel\Services\BoardConfig::start(isset($d['project_id']) ? (int) $d['project_id'] : null), 'board_moved_at' => date('Y-m-d H:i:s')];
+        $project = (int) ($d['project_id'] ?? 0);
+        $start = \KarlixLaravel\Services\BoardConfig::start($project);
+        if (RoleWorkflowRelease::active($project) !== null) $d['board_status'] = $start;
+        $d += ['board_status' => $start, 'board_moved_at' => date('Y-m-d H:i:s')];
         $id = DB::insert('tasks', $d);
         self::ensureShareToken($id);
         return $id;
@@ -319,11 +324,11 @@ final class TaskModel
      * «عقب‌افتاده» فقط روزهای قبل (v4.1، تعریف واحد در پیشخوان، تقویم، فهرست و تحلیل): تسکی که سررسیدش امروز است
      * در «امروز» می‌ماند و اگر ساعتش گذشته باشد فقط برچسب «ساعت گذشته» می‌گیرد.
      */
-    public const OVERDUE = "t.due_date IS NOT NULL AND t.due_date < CURDATE() AND NOT (t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status = 'review')";
+    public const OVERDUE = "t.due_date IS NOT NULL AND t.due_date < CURDATE() AND NOT (t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status IN ('review','cancelled'))";
     // v7.7 (DATA-001): تسکی که مسئول تحویل داده و منتظر تأیید سرپرست است عقب‌افتاده نیست (کار مسئول تمام است؛ تأخیرش با روز تحویل
     // در KPI سنجیده می‌شود). همین تعریف در پیشخوان، «تیم من»، تقویم، فهرست تسک‌ها، تحلیل پروژه و پنل مدیر به کار می‌رود.
     /** «باز و تحویل‌نشده» (در جریان نزد مسئول): نه انجام‌شده، نه منتظر تأیید سرپرست */
-    public const UNDELIVERED = "t.is_completed = 0 AND NOT (t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status = 'review')";
+    public const UNDELIVERED = "t.is_completed = 0 AND NOT (t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status IN ('review','cancelled'))";
     /** منتظر تأیید سرپرست (تحویل‌شده، هنوز تأییدنشده) */
     public const WAITING = "t.is_completed = 0 AND t.project_id IS NOT NULL AND t.archived_at IS NULL AND t.board_status = 'review'";
     /** گروه مرتب‌سازی هوشمند (v4.1.1): ۰ بدون زمان، ۱ امروز، ۲ فردا، ۳ بعدها (پیش رو)، ۴ عقب‌افتاده، ۵ انجام‌شده */

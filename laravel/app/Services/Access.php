@@ -158,7 +158,7 @@ final class Access
     private static array $projectRoleCache = [];
 
     /** پس از تغییر اتمی نقش، تصمیم‌های همان درخواست نیز تازه می‌شوند. */
-    public static function forgetProjectRoles(): void { self::$projectRoleCache = []; BoardTransitions::forget(); }
+    public static function forgetProjectRoles(): void { self::$projectRoleCache = []; BoardTransitions::forget(); RoleWorkflowRelease::forgetRoles(); }
 
     private static function projectRole(int $projectId, int $uid): array
     {
@@ -282,12 +282,21 @@ final class Access
      */
     public static function canApprove(array $task, int $uid): bool
     {
+        if (RoleWorkflowRelease::active((int) ($task['project_id'] ?? 0)) !== null) {
+            return in_array('done', self::boardTargets($task, $uid, BoardService::statusOf($task), ['done']), true);
+        }
         if (ProjectWorkflow::handles($task)) return BoardService::statusOf($task) === 'review' ? ProjectWorkflow::canReview($task, $uid) : (Access::canDeliver($task, $uid) && (ProjectWorkflow::present($task, $uid)['next'] ?? '') === 'done');
         return $task['project_id'] !== null && empty($task['blocked_at']) && self::canTask($task, $uid, 'complete') && BoardTransitions::allowed((int)$task['project_id'],$uid,'review','done');
     }
 
     public static function canTask(array $task, int $uid, string $action): bool
     {
+        $project = (int) ($task['project_id'] ?? 0);
+        if (RoleWorkflowRelease::active($project) !== null) {
+            if (RoleWorkflowRelease::role($project, $uid) === 'guest' && !self::isAssignee($task, $uid)) return false;
+            if ($action === 'block') return !empty($task['blocked_at']) && in_array('block', self::taskPerms($task, $uid), true);
+        }
+        if (!RoleWorkflowRelease::allowsOperation($project, $uid, $action, $task)) return false;
         // تسک مسدودشده فقط دیده می‌شود (و دارنده‌ی مجوز «مسدود کردن» می‌تواند مسدودی‌اش را بردارد)
         if (!empty($task['blocked_at']) && !in_array($action, ['view', 'block'], true)) {
             return false;
@@ -339,6 +348,15 @@ final class Access
      */
     public static function boardTargets(array $task, int $uid, string $from, array $statuses): array
     {
+        $graph = RoleWorkflowRelease::active((int) ($task['project_id'] ?? 0));
+        if ($graph !== null) {
+            if (!self::canBoardView($task, $uid) || !empty($task['blocked_at'])) return [];
+            $project = (int) $task['project_id'];
+            $edges = RoleWorkflowRelease::targets($graph, $task, $uid, $from);
+            return array_values(array_filter($statuses, static fn(string $to): bool =>
+                isset($edges[$to]) && BoardTransitions::allowed($project, $uid, $from, $to)
+            ));
+        }
         $statuses=array_values(array_filter($statuses,static fn($to)=>BoardTransitions::allowed((int)($task['project_id']??0),$uid,$from,$to)));
         if (ProjectWorkflow::handles($task) && $from === 'review') return ProjectWorkflow::canReview($task, $uid) ? array_values(array_diff($statuses, ['review','archived','rework'])) : [];
         $move = in_array('change_status', self::boardPerms($task, $uid), true);
@@ -373,6 +391,9 @@ final class Access
      */
     public static function canBoardView(array $task, int $uid): bool
     {
+        $project = (int) ($task['project_id'] ?? 0);
+        if (RoleWorkflowRelease::active($project) !== null && RoleWorkflowRelease::role($project, $uid) === 'guest' && !self::isAssignee($task, $uid)) return false;
+        if (!RoleWorkflowRelease::allowsOperation($project, $uid, 'view', $task)) return false;
         if (!self::canSeeConfidential($task, $uid)) {
             return false;
         }
@@ -473,7 +494,8 @@ final class Access
 
     public static function projectCan(int $projectId, int $uid, string $perm): bool
     {
-        return in_array($perm, self::projectPerms($projectId, $uid), true);
+        return RoleWorkflowRelease::allowsOperation($projectId, $uid, $perm)
+            && in_array($perm, self::projectPerms($projectId, $uid), true);
     }
 
     /** ساخت، ویرایش و حذف لیبل‌های پروژه (v7.12): سازنده‌ی پروژه یا عضو با «دسترسی ایجاد لیبل»؛ پروژه‌ی مسدود = هیچ‌کس */

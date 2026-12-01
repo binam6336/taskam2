@@ -1,6 +1,8 @@
 document.addEventListener('tk:ready', () => {
   if (!TK.qs('#kb-board') && !TK.qs('[data-live="board-body"]')) return;
-  const statuses = (() => { try { return JSON.parse(TK.qs('#kb-data').textContent).statuses; } catch { return {}; } })();
+  const boardData = (() => { try { return JSON.parse(TK.qs('#kb-data').textContent); } catch { return {}; } })();
+  const statuses = boardData.statuses || {};
+  const columnOf = status => statuses[status]?.column || status;
   const E = TK.esc;
 
   /* اسکرول افقی برد با کشیدن موس روی هر جای برد (v6.1) — حتی روی کارت‌ها و متن‌ها؛ فقط دکمه‌ی «جابه‌جایی» کارت،
@@ -39,7 +41,25 @@ document.addEventListener('tk:ready', () => {
   document.addEventListener('dragstart', (e) => { if (e.target.closest?.('#kb-board') && !e.target.closest('.kb-handle')) e.preventDefault(); });
 
   /* پروژه: جابه‌جایی بین بورد پروژه‌ها */
-  TK.qs('[data-kb-project]')?.addEventListener('change', (e) => TK.visit(TK.url('/board') + '?project=' + encodeURIComponent(e.target.value)));
+  const picker = TK.qs('[data-kb-project-picker]');
+  if (picker) {
+    document.addEventListener('pointerdown', (e) => {
+      if (picker.open && !picker.contains(e.target)) picker.open = false;
+    });
+    picker.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !picker.open) return;
+      e.preventDefault();
+      e.stopPropagation();
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    });
+    picker.addEventListener('focusout', (e) => {
+      if (!picker.contains(e.relatedTarget)) picker.open = false;
+    });
+    picker.addEventListener('click', (e) => {
+      if (e.target.closest('a')) picker.open = false;
+    });
+  }
 
   /* شمارنده‌ی ستون‌ها بعد از هر جابه‌جایی */
   const recount = () => TK.qsa('.kb-col:not([data-col="archived"])').forEach((c) => {
@@ -52,13 +72,20 @@ document.addEventListener('tk:ready', () => {
   const move = async (card, status, reason = '') => {
     const from = card?.dataset.status;
     if (!card || from === status) return;
-    const list = TK.qs(`[data-drop="${status}"]`), back = card.parentElement, next = card.nextElementSibling;
+    const column = columnOf(status);
+    const list = TK.qs(`[data-drop="${CSS.escape(column)}"]`), back = card.parentElement, next = card.nextElementSibling;
+    if (!list) return;
     list.prepend(card); card.dataset.status = status; recount();
     card.classList.add('kb-saving');
-    const r = await TK.post('/board/tasks/' + card.dataset.id + '/move', { status, reason });
+    const r = await TK.post('/board/tasks/' + card.dataset.id + '/move', { status, reason, expected_from: from });
     card.classList.remove('kb-saving');
     if (!TK.ok(r)) {
       back.insertBefore(card, next); card.dataset.status = from; recount();
+      if (r?.error_code === 'TRANSITION_REASON_REQUIRED' || r?.code === 'TRANSITION_REASON_REQUIRED') {
+        const explanation = await TK.prompt(r.message, { title: 'دلیل انتقال', multiline: true, required: true });
+        if (typeof explanation === 'string' && explanation.trim()) return move(card, status, explanation);
+        return;
+      }
       TK.toast(r?.message || 'خطا در جابه‌جایی', 'error');
       return;
     }
@@ -68,17 +95,20 @@ document.addEventListener('tk:ready', () => {
     if (dest) setPref(dest, false);
     list.scrollTop = 0;
     await TK.reload();                         // علت توقف، مرتب‌سازی و شمارنده‌ها از سرور
-    const nl = TK.qs(`[data-drop="${status}"]`), nc = TK.qs('#kb-task-' + CSS.escape(card.dataset.id));
+    const nl = TK.qs(`[data-drop="${CSS.escape(column)}"]`), nc = TK.qs('#kb-task-' + CSS.escape(card.dataset.id));
     if (nl) nl.scrollTop = 0;
     if (nc) { nc.scrollIntoView({ block: 'nearest', inline: 'nearest' }); nc.classList.add('kb-flash'); setTimeout(() => nc.classList.remove('kb-flash'), 1600); }
   };
 
   /* برگشت از بررسی به هر ستون کاری، با ثبت علت انجام می‌شود. */
   const allowed = (card,status) => (card.dataset.moves||'').split(' ').includes(status);
+  const destinations = (card, column) => Object.keys(statuses).filter(status =>
+    status !== card.dataset.status && columnOf(status) === column && allowed(card, status)
+  );
   const request = async (card,status) => {
     if(card.dataset.status===status)return;
     if(!allowed(card,status)){TK.toast(`اجازه‌ی انتقال این تسک به «${statuses[status]?.label||status}» را ندارید.`,'error');return;}
-    if(['review','done'].includes(card.dataset.status)&&!['review','done','archived'].includes(status)){
+    if(!boardData.role_workflow&&['review','done'].includes(card.dataset.status)&&!['review','done','archived'].includes(status)){
       const payload=await TK.returnTaskPrompt(card.dataset.id,status);if(!payload)return;
       return move(card,payload.return_to,payload.reason);
     }
@@ -92,7 +122,7 @@ document.addEventListener('tk:ready', () => {
     const c = h.closest('.kb-card');
     dragged = c; c.classList.add('kb-dragging');
     try { const r = c.getBoundingClientRect(); e.dataTransfer.setDragImage(c, e.clientX - r.left, e.clientY - r.top); } catch { /* */ }
-    TK.qsa('.kb-col').forEach((col) => col.classList.toggle('kb-deny', col.dataset.col !== c.dataset.status && !allowed(c, col.dataset.col)));
+    TK.qsa('.kb-col').forEach((col) => col.classList.toggle('kb-deny', !destinations(c, col.dataset.col).length));
     e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.id);
   });
   document.addEventListener('dragend', () => { dragged?.classList.remove('kb-dragging'); dragged = null; TK.qsa('.kb-col.kb-over, .kb-col.kb-deny').forEach((c) => c.classList.remove('kb-over', 'kb-deny')); });
@@ -105,7 +135,9 @@ document.addEventListener('tk:ready', () => {
   document.addEventListener('drop', (e) => {
     const col = e.target.closest?.('.kb-col'); if (!col || !dragged) return;
     e.preventDefault(); col.classList.remove('kb-over');
-    request(dragged, col.dataset.col);
+    const choices = destinations(dragged, col.dataset.col);
+    if (choices.length === 1) request(dragged, choices[0]);
+    else if (choices.length > 1) showMoveMenu(dragged, choices);
   });
 
   /* ───── ستون‌ها (v7.18، مثل کانبان دمو): جمع/باز کردن هر ستون با دکمه‌ی سربرگ، به تفکیک پروژه در localStorage
@@ -154,12 +186,20 @@ document.addEventListener('tk:ready', () => {
 
   /* منوی «انتقال به…» (لمسی و صفحه‌کلید) */
   const closeMenu = () => { TK.qsa('.kb-menu').forEach((m) => m.remove()); TK.qsa('.kb-handle[aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
-  TK.on('click', '[data-kb-menu]', (e, b) => {
-    const card = b.closest('.kb-card'), open = card.querySelector('.kb-menu'); closeMenu();
-    if (open) return;
+  const showMoveMenu = (card, choices = Object.keys(statuses)) => {
+    closeMenu();
     const m = document.createElement('div'); m.className = 'kb-menu'; m.setAttribute('role', 'menu');
-    m.innerHTML = '<div class="kb-menu-h">انتقال به</div>' + Object.entries(statuses).map(([k, s]) => `<button type="button" role="menuitem" data-kb-to="${E(k)}" ${k === card.dataset.status || !allowed(card, k) ? 'disabled' : ''}><i class="fa-solid ${E(s.icon)}"></i> ${E(s.label)}${k !== card.dataset.status && !allowed(card, k) ? ' <i class="fa-solid fa-lock kb-menu-lock"></i>' : ''}</button>`).join('');
-    card.appendChild(m); b.setAttribute('aria-expanded', 'true'); m.querySelector('button:not([disabled])')?.focus();
+    m.innerHTML = '<div class="kb-menu-h">انتقال به</div>' + choices.map(k => {
+      const s = statuses[k];
+      return `<button type="button" role="menuitem" data-kb-to="${E(k)}" ${k === card.dataset.status || !allowed(card, k) ? 'disabled' : ''}><i class="fa-solid ${E(s.icon)}"></i> ${E(s.label)}${k !== card.dataset.status && !allowed(card, k) ? ' <i class="fa-solid fa-lock kb-menu-lock"></i>' : ''}</button>`;
+    }).join('');
+    card.appendChild(m); card.querySelector('[data-kb-menu]')?.setAttribute('aria-expanded', 'true');
+    m.querySelector('button:not([disabled])')?.focus();
+  };
+  TK.on('click', '[data-kb-menu]', (e, b) => {
+    const card = b.closest('.kb-card');
+    if (card.querySelector('.kb-menu')) closeMenu();
+    else showMoveMenu(card);
   });
   TK.on('click', '[data-kb-to]', (e, b) => { const card = b.closest('.kb-card'); closeMenu(); request(card, b.dataset.kbTo); });
   document.addEventListener('click', (e) => { if (!e.target.closest('.kb-menu, [data-kb-menu]')) closeMenu(); });

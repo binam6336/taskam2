@@ -47,7 +47,8 @@ $tl = static fn(array $q) => url('/tasks') . '?' . http_build_query(['scope' => 
     <div class="card-head"><h3><i class="fa-solid fa-clipboard-check"></i> خلاصه‌ی تحلیل پروژه</h3>
         <?php if ($sum['rating']['score'] !== null): ?><span class="badge <?= e($sum['rating']['tone']) ?>" title="بر اساس <?= e(fa_num($sum['rating']['n'])) ?> تسک تحویل‌شده">عملکرد کلی: <?= e($sum['rating']['label']) ?> (<?= e(fa_num($sum['rating']['score'])) ?> از ۱۰۰ · <?= e(fa_num($sum['rating']['n'])) ?> تسک)</span><?php endif; ?></div>
     <p class="an-summary-text"><?= e($sum['text']) ?></p>
-    <?php $sp = $sum['split']; $cn = $sum['counts']; $segs = [['done_ontime', 'به‌موقع تحویل‌شده', 'ok'], ['done_late', 'با تأخیر تحویل‌شده', 'warn'], ['open_ontime', 'باز (در مهلت)', 'info'], ['open_late', 'باز و عقب‌افتاده', 'danger']]; ?>
+    <?php $sp = $sum['split']; $cn = $sum['counts']; $segs = [['done_ontime', 'به‌موقع تحویل‌شده', 'ok'], ['done_late', 'با تأخیر تحویل‌شده', 'warn'], ['open_ontime', 'باز (در مهلت)', 'info'], ['open_late', 'باز و عقب‌افتاده', 'danger']];
+    if (!empty($cn['cancelled'])) $segs[] = ['cancelled', 'کنسل شده', 'cancelled']; ?>
     <?php // یک نوار انباشته با جمع ۱۰۰٪ (بخش‌ها هم‌پوشانی ندارند) ?>
     <div class="an-stack" role="img" aria-label="<?= e(implode('، ', array_map(static fn($g) => $g[1] . ' ' . fa_num($sp[$g[0]]) . '٪', $segs))) ?>">
         <?php foreach ($segs as [$sk, $l, $tone]): if ($sp[$sk] > 0): ?><div class="an-stack-seg <?= $tone ?>" data-css="width:<?= (int) $sp[$sk] ?>%" title="<?= e($l) ?>: <?= e(fa_num($sp[$sk])) ?>٪ (<?= e(fa_num($cn[$sk])) ?> تسک)"></div><?php endif; endforeach; ?>

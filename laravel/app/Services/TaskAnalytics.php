@@ -202,20 +202,32 @@ final class TaskAnalytics
     public static function project(int $projectId): array
     {
         $tasks = self::tasks($projectId);
-        $blank = ['total' => 0, 'done' => 0, 'waiting' => 0, 'open' => 0, 'overdue' => 0, 'late' => 0, 'rework' => 0, 'delivered' => 0, 'hours' => [], 'scores' => []];
+        $blank = ['total' => 0, 'done' => 0, 'waiting' => 0, 'open' => 0, 'cancelled' => 0, 'overdue' => 0, 'late' => 0, 'rework' => 0, 'delivered' => 0, 'hours' => [], 'scores' => []];
         $members = [];
         foreach (self::people($projectId) as $u) {
             $members[(int) $u['id']] = $u + $blank;
         }
         // DATA-007: تسک‌های بی‌مسئول یا با مسئولی که دیگر عضو پروژه نیست در یک ردیف جدا (جمع ردیف‌ها = کل تسک‌ها)
         $orphan = ['id' => null, 'first_name' => 'اعضای سابق / بدون مسئول', 'last_name' => '', 'mobile' => '', 'avatar' => null, 'is_orphan' => true] + $blank;
-        $sum = ['total' => 0, 'done' => 0, 'waiting' => 0, 'open' => 0, 'delayed' => 0, 'done_late' => 0, 'open_late' => 0];
+        $sum = ['total' => 0, 'done' => 0, 'waiting' => 0, 'open' => 0, 'cancelled' => 0, 'delayed' => 0, 'done_late' => 0, 'open_late' => 0];
         $subjects = [];
         $reviewers = [];
         $rework = 0;
         $delivered = 0;
         foreach ($tasks as $t) {
             $sum['total']++;
+            if ($t['board_status'] === 'cancelled') {
+                $sum['cancelled']++;
+                $assignee = (int) $t['assignee_id'];
+                if (isset($members[$assignee])) {
+                    $members[$assignee]['total']++;
+                    $members[$assignee]['cancelled']++;
+                } else {
+                    $orphan['total']++;
+                    $orphan['cancelled']++;
+                }
+                continue;
+            }
             $fin = self::finishedAt($t);               // الان تحویل‌شده (منتظر تأیید یا تأییدشده)
             $done = $fin !== null;
             $waiting = $done && (int) $t['is_completed'] !== 1;
@@ -304,7 +316,7 @@ final class TaskAnalytics
         usort($out, static fn($a, $b) => $key($a) <=> $key($b));
 
         // تفکیک بدون هم‌پوشانی با جمع دقیق ۱۰۰٪
-        $parts = ['done_ontime' => $sum['done'] + $sum['waiting'] - $sum['done_late'], 'done_late' => $sum['done_late'], 'open_ontime' => $sum['open'] - $sum['open_late'], 'open_late' => $sum['open_late']];
+        $parts = ['done_ontime' => $sum['done'] + $sum['waiting'] - $sum['done_late'], 'done_late' => $sum['done_late'], 'open_ontime' => $sum['open'] - $sum['open_late'], 'open_late' => $sum['open_late'], 'cancelled' => $sum['cancelled']];
         $split = self::percents($parts);
         $overall = self::rating($wCnt > 0 ? $wSum / $wCnt : null, $wCnt);
         $deliveredNow = $sum['done'] + $sum['waiting'];

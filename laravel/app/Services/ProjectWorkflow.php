@@ -102,7 +102,12 @@ final class ProjectWorkflow
                 if($old){$config=$old;if(isset($old['graph'])){$config['graph']=$responseGraph;$config['revision']=bin2hex(random_bytes(8));}DB::update('projects',['workflow_config'=>json_encode($config)],'id=?',[$project]);$config['graph']=$responseGraph;}
                 else $config=['routes'=>self::DEFAULTS,'revision'=>'','graph'=>$responseGraph];
                 $config['enabled']=$old!==null;
-            }else{DB::update('projects', ['workflow_config' => json_encode($config)], 'id=?', [$project]);$config['enabled']=true;}
+            }else{
+                $release = RoleWorkflowRelease::publication($project);
+                if ($release['revision'] !== '') $config['role_workflow'] = $release;
+                DB::update('projects', ['workflow_config' => json_encode($config)], 'id=?', [$project]);
+                $config['enabled']=true;
+            }
             return self::result(true, 'فرآیند ذخیره شد؛ مسیر تسک‌های در حال بررسی حفظ شد.', 200, $config);
         });
         } catch (\DomainException $e) { Access::forgetProjectRoles(); return self::result(false, $e->getMessage(), 422); }
@@ -123,6 +128,7 @@ final class ProjectWorkflow
     public static function handles(array $t): bool
     {
         if (empty($t['project_id'])) return false;
+        if (RoleWorkflowRelease::active((int) $t['project_id']) !== null) return false;
         if (self::state($t)) return true;
         // صف قدیمی بدون snapshot با فعال‌کردن فرآیند به مرحلهٔ دیگری منتقل نمی‌شود.
         return BoardService::statusOf($t) !== 'review' && self::config((int) $t['project_id']) !== null;

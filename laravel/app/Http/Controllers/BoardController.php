@@ -148,7 +148,7 @@ final class BoardController extends Controller
 
     public function move(string $id)
     {
-        $res = BoardService::move($this->uid(), (int) $id, $this->request->str('status', 24), $this->request->str('reason', 255));
+        $res = BoardService::move($this->uid(), (int) $id, $this->request->str('status', 24), $this->request->str('reason', 255), expectedFrom: $this->request->str('expected_from', 24));
         $this->respond($res['ok'], $res['message'], '/board', $res['ok'] ? \App\Core\Pid::tag((array) $res['data'], 'tasks') : []);
     }
 }

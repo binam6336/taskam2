@@ -132,6 +132,29 @@ final class BoardConfig
     /** بورد یک پروژه (بدون پروژه = پیش‌فرض) */
     public static function project(?int $projectId): array
     {
+        $graph = RoleWorkflowRelease::active((int) $projectId);
+        if ($graph === null) return self::legacyProject($projectId);
+        $columns = [];
+        foreach ($graph['statuses'] as $status) {
+            if (!$status['enabled']) continue;
+            $columns[] = ['key' => $status['id'], 'label' => $status['label'],
+                'tone' => 'muted', 'icon' => 'fa-list-ul', 'desc' => '', 'column' => $status['id'], 'color' => $status['color'] ?? null];
+        }
+        return ['columns' => $columns, 'start' => $graph['start'], 'custom' => true];
+    }
+
+    public static function legacyKeys(int $projectId): array
+    {
+        return array_column(self::legacyProject($projectId)['columns'], 'key');
+    }
+
+    public static function legacyLabels(int $projectId): array
+    {
+        return array_column(self::legacyProject($projectId)['columns'], 'label', 'key');
+    }
+
+    private static function legacyProject(?int $projectId): array
+    {
         $pid = (int) $projectId;
         if ($pid <= 0) {
             return self::template();
@@ -349,6 +372,9 @@ final class BoardConfig
      */
     public static function saveProject(int $projectId, int $actor, array $in, array $moves = [], bool $reset = false): array
     {
+        if (RoleWorkflowRelease::active($projectId) !== null) {
+            return [false, 'ستون‌های این پروژه از نسخهٔ فعال فرآیند مدیریت می‌شوند.', 'BOARD_WORKFLOW_MANAGED'];
+        }
         $old = self::project($projectId);
         $new = $reset ? self::template() : self::normalize(self::withNewKeys($in));
         $removed = array_values(array_diff(array_column($old['columns'], 'key'), array_column($new['columns'], 'key')));
@@ -375,12 +401,16 @@ final class BoardConfig
         foreach ($plan as $from => $to) {
             $fromLabels[$from] = self::label($projectId, $from);
         }
-        DB::transaction(static function () use ($projectId, $new, $plan, $reset): void {
+        $saved = DB::transaction(static function () use ($projectId, $new, $plan, $reset): bool {
+            DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE', [$projectId]);
+            if (RoleWorkflowRelease::publication($projectId)['active'] !== null) return false;
             foreach ($plan as $from => $to) {
                 DB::run('UPDATE tasks SET board_status = ?, board_moved_at = NOW() WHERE project_id = ? AND board_status = ?', [$to, $projectId, $from]);
             }
             DB::run('UPDATE projects SET board_config = ? WHERE id = ?', [$reset ? null : json_encode($new, JSON_UNESCAPED_UNICODE), $projectId]);
+            return true;
         });
+        if (!$saved) return [false, 'ستون‌های این پروژه از نسخهٔ فعال فرآیند مدیریت می‌شوند.', 'BOARD_WORKFLOW_MANAGED'];
         self::flush($projectId);
         // تاریخچه‌ی هر تسکِ جابه‌جاشده (ستونش حذف شد)
         foreach ($moved as [$tid, $from, $to]) {
@@ -399,7 +429,9 @@ final class BoardConfig
         DB::transaction(static function () use ($adminId, $new, $removed, $reset): void {
             if ($removed) {
                 DB::run('UPDATE tasks t JOIN projects p ON p.id = t.project_id SET t.board_status = ?, t.board_moved_at = NOW()
-                         WHERE p.board_config IS NULL AND t.board_status IN (' . DB::in($removed) . ')', array_merge([$new['start']], $removed));
+                         WHERE p.board_config IS NULL
+                           AND COALESCE(JSON_TYPE(JSON_EXTRACT(CASE WHEN JSON_VALID(p.workflow_config) THEN p.workflow_config ELSE NULL END, \'$.role_workflow.active\')), \'NULL\') = \'NULL\'
+                           AND t.board_status IN (' . DB::in($removed) . ')', array_merge([$new['start']], $removed));
             }
             if ($reset) {
                 DB::run('DELETE FROM content_texts WHERE `key` = ?', [self::CONTENT_KEY]);

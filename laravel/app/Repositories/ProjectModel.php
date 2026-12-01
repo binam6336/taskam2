@@ -82,7 +82,9 @@ final class ProjectModel
     public static function analytics(int $projectId, int $viewer = 0): array
     {
         // v7.7: «عقب‌افتاده» = TaskModel::OVERDUE (منتظر تأیید شمرده نمی‌شود، DATA-001)؛ میانگین زمان انجام از TaskAnalytics::durations (DATA-004)
-        $totals = DB::one("SELECT COUNT(*) total, COALESCE(SUM(t.is_completed = 1),0) done, COALESCE(SUM(t.is_completed = 0),0) open,
+        $totals = DB::one("SELECT COUNT(*) total, COALESCE(SUM(t.is_completed = 1),0) done,
+              COALESCE(SUM(t.is_completed = 0 AND t.board_status <> 'cancelled'),0) open,
+              COALESCE(SUM(t.board_status = 'cancelled'),0) cancelled,
               COALESCE(SUM(" . TaskModel::WAITING . "),0) review,
               COALESCE(SUM(t.is_completed = 0 AND " . TaskModel::OVERDUE . "),0) overdue,
               COALESCE(SUM(t.priority='high'),0) high, COALESCE(SUM(t.priority='medium'),0) medium, COALESCE(SUM(t.priority='low'),0) low

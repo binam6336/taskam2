@@ -171,9 +171,15 @@
     if (!m) return resolve(window.confirm(message));
     m.querySelector('[data-msg]').textContent = message;
     const ok = m.querySelector('[data-ok]'); ok.textContent = okText; ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
-    const done = (v) => { TK.modal.close(m); ok.onclick = null; cancel.onclick = null; resolve(v); };
+    const closed = () => done(false);
+    const done = (v) => {
+      m.removeEventListener('tk:close', closed);
+      if (m.classList.contains('open')) TK.modal.close(m);
+      ok.onclick = null; cancel.onclick = null; resolve(v);
+    };
     const cancel = m.querySelector('[data-cancel]');
     ok.onclick = () => done(true); cancel.onclick = () => done(false);
+    m.addEventListener('tk:close', closed);
     TK.modal.open(m);
   });
 
@@ -1438,10 +1444,28 @@
   const appSrc = (doc) => [...doc.querySelectorAll('script[src]')].find((s) => /\/js\/app\.js/.test(s.getAttribute('src')))?.getAttribute('src') || '';
   const APP_SRC = appSrc(document);                       // نسخه‌ی app.js همین صفحه (بعد از جابه‌جایی‌ها دیگر در DOM نیست)
   let navSeq = 0;
+  let pageIndex = 0;
+  let pageEntry = null;
+  let leavePrompt = null;
+  const historyIndex = () => window.navigation?.currentEntry?.index ?? history.state?.tkIndex;
+  const rememberPageEntry = () => {
+    pageIndex = historyIndex() ?? pageIndex;
+    pageEntry = { url: location.href, state: history.state };
+  };
+  const canLeave = async () => {
+    if (!TK.leaveGuard?.()) return true;
+    if (leavePrompt) return false;
+    const message = 'تغییرات ذخیره نشده‌اند؛ از این صفحه خارج می‌شوید؟';
+    const options = { okText: 'خروج بدون ذخیره' };
+    const confirm = TK.leaveGuard.confirm || TK.confirm;
+    leavePrompt = confirm(message, options);
+    try { return await leavePrompt; } finally { leavePrompt = null; }
+  };
 
-  TK.visit = async (href, { push = true, scroll = 0 } = {}) => {
+  TK.visit = async (href, { push = true, scroll = 0, checkedLeave = false } = {}) => {
     const u = navUrl(href);
     if (!u || !document.body.dataset.layout) { location.href = href; return; }
+    if (!checkedLeave && !(await canLeave())) return;
     const url = u.toString(), seq = ++navSeq;
     TK.progress.start();
     let out;
@@ -1472,7 +1496,8 @@
     [...doc.body.attributes].forEach((a) => document.body.setAttribute(a.name, a.value));
     document.body.replaceChildren(...[...doc.body.childNodes].map((n) => document.adoptNode(n)), ...keep);
 
-    if (push) history.pushState({ tk: 1 }, '', res.url && !res.redirected ? url : url);
+    if (push) history.pushState({ tk: 1, tkIndex: pageIndex + 1 }, '', url);
+    rememberPageEntry();
     TK.pagePath = location.pathname + location.search;      // صفحه‌ی بارشده (برای نادیده گرفتن popstateِ فقط-hash)
     window.scrollTo(0, scroll);
 
@@ -1488,11 +1513,10 @@
   if (document.body?.dataset.layout) {
     TK.pagePath = location.pathname + location.search;
     history.scrollRestoration = 'manual';
-    if (!history.state?.tk) history.replaceState({ ...(history.state || {}), tk: 1 }, '');
-    TK.on('click', 'a[href]', async (e, a) => {
+    if (history.state?.tkIndex == null) history.replaceState({ ...(history.state || {}), tk: 1, tkIndex: 0 }, '');
+    rememberPageEntry();
+    TK.on('click', 'a[href]', (e, a) => {
       if (!linkOk(a, e)) return; e.preventDefault();
-      // صفحه‌ای با تغییر ذخیره‌نشده (TK.leaveGuard را ماژول صفحه تعیین می‌کند) اول تأیید می‌گیرد
-      if (TK.leaveGuard && TK.leaveGuard() && !(await TK.confirm('تغییرات ذخیره نشده‌اند؛ از این صفحه خارج می‌شوید؟', { okText: 'خروج بدون ذخیره' }))) return;
       TK.qs('.sidebar')?.classList.remove('open'); TK.qs('.overlay')?.classList.remove('show'); TK.visit(a.href);
     });
     // فرم‌های GET (جستجو و فیلترها) هم بدون بارگذاری
@@ -1513,12 +1537,22 @@
     document.addEventListener('mouseout', (e) => { if (e.target.closest?.('a[href]')) clearTimeout(hoverT); });
     document.addEventListener('touchstart', (e) => { const a = e.target.closest?.('a[href]'); if (linkOk(a)) prefetch(navUrl(a.href).toString()); }, { passive: true });
     // فقط تغییر hash (مثلاً بخش‌های پروفایل) صفحه را دوباره نمی‌گیرد؛ قبلاً popstate ← visit ← location.href ← popstate حلقه می‌شد (v5.14)
-    window.addEventListener('popstate', (e) => {
-      if (location.pathname + location.search === TK.pagePath) return;
-      TK.visit(location.href, { push: false, scroll: e.state?.tkScroll || 0 });
+    window.addEventListener('popstate', async (e) => {
+      if (location.pathname + location.search === TK.pagePath) { rememberPageEntry(); return; }
+      if (leavePrompt) return;
+      if (!(await canLeave())) {
+        const index = historyIndex();
+        if (index != null && pageIndex !== index) history.go(pageIndex - index);
+        else if (pageEntry) history.pushState(pageEntry.state, '', pageEntry.url);
+        return;
+      }
+      TK.visit(location.href, { push: false, scroll: history.state?.tkScroll || 0, checkedLeave: true });
     });
     // بارگذاری معمولی (لینک‌های خارج از ناوبری نرم، فرم‌های POST) هم نوار پیشرفت دارد
-    window.addEventListener('beforeunload', () => TK.progress.start());
+    window.addEventListener('beforeunload', (event) => {
+      if (event.defaultPrevented || TK.leaveGuard?.()) return;
+      TK.progress.start();
+    });
     window.addEventListener('pageshow', (e) => { if (e.persisted) TK.progress.done(); });
   } else {
     TK.visit = (href) => { location.href = href; };

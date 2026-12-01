@@ -1783,6 +1783,7 @@ html[data-mode="light"] .dp-row { background: var(--surface-0); }
 .an-stack-seg { height: 100%; } .an-stack-seg + .an-stack-seg { border-inline-start: 2px solid var(--surface); }
 .an-stack-seg.ok, .an-stack-legend i.ok { background: var(--g-500); } .an-stack-seg.warn, .an-stack-legend i.warn { background: var(--warn); }
 .an-stack-seg.info, .an-stack-legend i.info { background: var(--info); } .an-stack-seg.danger, .an-stack-legend i.danger { background: var(--danger); }
+.an-stack-seg.cancelled, .an-stack-legend i.cancelled { background: var(--muted); }
 .an-stack-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin-top: .6rem; font-size: .84rem; color: var(--muted); }
 .an-stack-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: .35rem; }
 .an-stack-legend b { color: var(--text); margin-inline-start: .2rem; }

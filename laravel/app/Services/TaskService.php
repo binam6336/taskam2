@@ -112,6 +112,11 @@ final class TaskService
             return self::err('این پروژه مسدود شده است و تسک جدید نمی‌گیرد.', 'PROJECT_BLOCKED', 403);
         }
         $assignee = (int) ($in['assignee_id'] ?? 0) ?: $actor;
+        if (RoleWorkflowRelease::active($projectId) !== null &&
+            (RoleWorkflowRelease::role($projectId, $actor) === 'guest' ||
+                !RoleWorkflowRelease::allowsOperation($projectId, $actor, 'create_task', ['user_id' => $actor, 'assignee_id' => $assignee]))) {
+            return self::err('اجازهٔ ساخت تسک در این پروژه را ندارید.', 'FORBIDDEN', 403);
+        }
         if ($e = self::blockError($actor, $assignee)) {
             return $e;
         }
@@ -342,6 +347,9 @@ final class TaskService
                 }
                 if (BlockService::isBlocked('project', $pid)) {
                     return self::err('این پروژه مسدود شده است و تسک جدید نمی‌گیرد.', 'PROJECT_BLOCKED', 403);
+                }
+                if (RoleWorkflowRelease::active((int) $newProject) !== null || RoleWorkflowRelease::active($pid) !== null) {
+                    return self::err('تغییر پروژهٔ تسک نیازمند نگاشت وضعیت فرآیند است.', 'WORKFLOW_PROJECT_CHANGE', 409);
                 }
                 if (ProjectWorkflow::state($t) && in_array(BoardService::statusOf($t), ['review','rework'], true)) return self::err('تا پایان فرآیند بررسی، پروژهٔ تسک قابل تغییر نیست.', 'WORKFLOW_ACTIVE', 409);
                 $set['workflow_state'] = null;
@@ -823,12 +831,26 @@ final class TaskService
         }
         $out = [];
         foreach (array_merge(array_keys(Access::TASK_PERMS), Access::TASK_OWNER_ONLY) as $a) {
-            $out[$a] = in_array($a, $have, true);
+            $out[$a] = in_array($a, $have, true) && Access::canTask($task, $uid, $a);
         }
         // هر نوع ویرایشی که فرم ویرایش را لازم دارد
         $out['edit'] = $out['edit_info'] || $out['edit_due'] || $out['edit_meta'] || $out['reassign'] || $out['change_project'];
         // تیک «انجام شد» (v4.1): تحویل برای بررسی؛ پس گرفتن تحویل؛ تأیید/برگرداندن در «بررسی سرپرست»
         $st = $task['project_id'] !== null ? BoardService::statusOf($task) : null;
+        $project = (int) ($task['project_id'] ?? 0);
+        $activeGraph = RoleWorkflowRelease::active($project);
+        if ($activeGraph !== null) {
+            $keys = Access::boardTargets($task, $uid, $st, BoardConfig::keys($project));
+            $edges = RoleWorkflowRelease::targets($activeGraph, $task, $uid, $st);
+            $out['approve'] = $st === 'review' && in_array('done', $keys, true);
+            $out['deliver'] = $st !== 'done' && in_array('review', $keys, true);
+            $out['approve_direct'] = false;
+            $out['withdraw'] = $out['rework'] = false;
+            $out['tick'] = ($out['deliver'] && !$edges['review']['reason_required'])
+                || ($out['approve'] && !$edges['done']['reason_required']);
+            $out['status'] = $st;
+            return $out;
+        }
         $out['deliver'] = $st !== null && !in_array($st, ['review', 'done', 'archived'], true) && Access::canDeliver($task, $uid);
         $out['withdraw'] = $st === 'review' && (int) ($task['delivered_by'] ?? 0) === $uid && empty($task['blocked_at']);
         $out['approve'] = $st === 'review' && empty($task['blocked_at']) && Access::canTask($task, $uid, 'complete')

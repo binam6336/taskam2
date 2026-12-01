@@ -1,18 +1,87 @@
 <?php
-$this->scripts[] = 'workflow_access';
-$this->scripts[] = 'workflow';
-$this->boot['workflow'] = $workflow;
+$this->scripts[] = 'role_workflow_designer';
+$this->boot['roleWorkflow'] = $designer;
 ?>
-<section class="wf" id="workflow" data-endpoint="<?= e(url('/projects/' . $workflow['project']['id'] . '/workflow')) ?>" aria-labelledby="wf-title">
-    <nav class="wf-crumb" aria-label="مسیر صفحه"><a href="<?= e(url('/projects')) ?>">پروژه‌ها</a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span><?= e($workflow['project']['title']) ?></span><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>فرآیند</span></nav>
-    <header class="wf-hero"><div><span class="wf-eyebrow"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> استودیوی فرآیند پروژه</span><h1 id="wf-title">کار از دست چه کسی به چه کسی برسد؟</h1><p>اعضای تیم را بچینید؛ نقش، دسترسی و مسیر تحویل هر عضو را از روی کارت او تنظیم کنید.</p></div><a class="btn btn-sm" href="<?= e(url('/board?project=' . $workflow['project']['id'])) ?>"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> بورد پروژه</a></header>
-    <?php if (!$workflow['can_edit']): ?><p class="wf-notice"><i class="fa-solid fa-eye" aria-hidden="true"></i> مشاهدهٔ فرآیند؛ ویرایش مسیر با سازنده، مدیر پروژه و مدیر کل همین پروژه است؛ دسترسی اعضا طبق مجوز مدیریت دسترسی‌ها قابل تنظیم است.</p><?php endif; ?>
-    <div class="wf-toolbar"><div><b>بوم تیم شما</b><span class="wf-save-state" data-wf-state></span></div><span class="wf-caption"><?= e(fa_num(count($workflow['people']))) ?> عضو · <?= e(fa_num($workflow['board']['columns'])) ?> ستون بورد</span></div>
-    <div class="wf-layout"><div class="wf-editor">
-        <?php if ($workflow['can_edit']): ?><div class="wf-presets" aria-label="پیشنهادهای مناسب این پروژه"><?php foreach ($workflow['suggestions'] as $p): ?><button type="button" data-wf-preset="<?= e($p['id']) ?>" title="<?= e($p['reason']) ?>"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i><b><?= e($p['title']) ?><?= $p['recommended'] ? ' · پیشنهادی' : '' ?></b><small><?= e($p['reason']) ?></small></button><?php endforeach; ?></div><?php endif; ?>
-        <div class="wf-canvas-shell"><div class="wf-canvas-bar"><span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Space + کشیدن: جابه‌جایی · Ctrl + چرخ موس: زوم · دو انگشت: حرکت و زوم</span><div class="wf-zoom"><button type="button" data-wf-zoom="out" aria-label="کوچک‌نمایی">−</button><span data-wf-scale>۱۰۰٪</span><button type="button" data-wf-zoom="in" aria-label="بزرگ‌نمایی">+</button><button type="button" data-wf-zoom="fit">نمای کلی</button></div><button type="button" class="btn btn-sm" data-wf-arrange <?= !$workflow['can_edit'] ? 'disabled' : '' ?>>چیدمان مرتب</button></div><div class="wf-stage"><div class="wf-viewport" inert tabindex="0" aria-label="بوم قابل پیمایش فرآیند؛ تنظیم هر کارت از دکمهٔ سه‌نقطه"><div class="wf-world" data-wf-world><div class="wf-origin" data-wf-origin><div class="wf-canvas" data-wf-canvas><svg class="wf-svg" data-wf-svg aria-label="اتصال‌های مسیر تحویل"></svg><div data-wf-nodes></div><article class="wf-node wf-finish" data-wf-node="done"><span class="wf-finish-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span><b>تکمیل‌شده</b><small><?= e($workflow['board']['done']) ?> در بورد پروژه</small><span class="wf-input-dot" aria-hidden="true"></span></article></div></div></div></div><button type="button" class="wf-launch" disabled data-wf-open aria-haspopup="dialog" aria-controls="wf-fullscreen"><span><i class="fa-solid fa-expand" aria-hidden="true"></i> باز کردن بوم تمام‌صفحه</span></button></div><div class="wf-canvas-foot"><span class="wf-legend"><i></i> پیکان = تحویل برای بررسی</span><span>راست‌کلیک، نگه‌داشتن یا دکمهٔ ⋮ برای تنظیم کارت</span></div></div>
-        <p class="wf-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> نقش‌ها همان دسترسی‌های واقعی پروژه‌اند. اتصال به یک کاربر، تسک را فقط به صندوق همان کاربر می‌فرستد؛ اتصال به «تکمیل‌شده» کار را نهایی می‌کند. کارت را روی کارت دیگری رها کنید تا جای آن‌ها عوض شود؛ نقش و اتصال هر کاربر همراه خودش می‌ماند. حذف اتصال، عضوی را از پروژه حذف نمی‌کند.</p>
-    </div><aside class="wf-preview" aria-labelledby="wf-preview-title"><span class="wf-eyebrow">پیش از ذخیره ببینید</span><h2 id="wf-preview-title">مسیر یک تسک</h2><label for="wf-start">تحویل توسط</label><select id="wf-start" class="input" data-wf-start><?php foreach ($workflow['people'] as $p): ?><option value="<?= e($p['id']) ?>"><?= e($p['name']) ?></option><?php endforeach; ?></select><div data-wf-preview></div><div class="wf-validation" data-wf-validation role="status" aria-live="polite"></div><div class="wf-safe"><i class="fa-solid fa-lock" aria-hidden="true"></i><p>ذخیره، نقش‌ها، دسترسی‌ها و مسیر جدید را با هم اعمال می‌کند. تسک‌های منتظر بررسی مسیر قبلی خود را ادامه می‌دهند. پیش‌نمایش، تسک واقعی را تغییر نمی‌دهد.</p></div><?php if ($workflow['can_edit'] || $workflow['can_edit_access']): ?><button type="button" class="btn btn-primary wf-save" data-wf-save><i class="fa-solid fa-check" aria-hidden="true"></i> ذخیرهٔ تغییرات</button><button type="button" class="btn btn-ghost wf-reset" data-wf-reset>بازگرداندن تغییرات</button><?php endif; ?></aside></div>
-    <div class="wf-menu" data-wf-menu role="dialog" aria-labelledby="wf-menu-title" hidden><div class="wf-menu-head"><b id="wf-menu-title"></b><button type="button" class="btn btn-sm" data-wf-close aria-label="بستن تنظیمات">×</button></div><label for="wf-role">نقش در همین پروژه</label><select class="input" id="wf-role" data-wf-role-select></select><small data-wf-role-hint></small><button type="button" class="btn wf-customize" data-wf-customize aria-expanded="false" aria-controls="wf-access-panel"><i class="fa-solid fa-sliders" aria-hidden="true"></i> شخصی‌سازی دسترسی‌ها <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div id="wf-access-panel" data-wf-access hidden></div><label for="wf-destination">پس از «انجام شد» یا تأیید</label><select class="input" id="wf-destination" data-wf-destination></select><p class="wf-caption" data-wf-transfer></p><button type="button" class="btn btn-ghost" data-wf-unlink>حذف اتصال خروجی</button></div>
-    <dialog class="wf-fullscreen" id="wf-fullscreen" aria-labelledby="wf-fullscreen-title" data-wf-fullscreen><header class="wf-fullscreen-head"><div><b id="wf-fullscreen-title">طراح فرآیند · <?= e($workflow['project']['title']) ?></b><small data-wf-save-feedback role="status" aria-live="polite">تغییرات با دکمهٔ ذخیره ثبت می‌شوند.</small></div><div class="wf-fullscreen-actions"><?php if ($workflow['can_edit'] || $workflow['can_edit_access']): ?><button type="button" class="btn btn-sm" data-wf-undo disabled title="برگرداندن آخرین تغییر ذخیره‌نشده؛ Ctrl+Z"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Undo</button><button type="button" class="btn btn-sm" data-wf-reset title="بازگشت به آخرین ذخیره">ریست</button><?php endif; ?><div data-wf-save-slot></div><button type="button" class="btn wf-fullscreen-exit" data-wf-exit aria-label="خروج از تمام‌صفحه" title="خروج از تمام‌صفحه" autofocus>×</button></div></header><div class="wf-fullscreen-body" data-wf-fullscreen-body></div></dialog>
+<section class="wf wf-designer" id="workflow" data-endpoint="<?= e(url('/projects/' . $project['id'] . '/workflow')) ?>" aria-labelledby="wf-title">
+    <nav class="wf-crumb" aria-label="مسیر صفحه">
+        <a href="<?= e(url('/projects')) ?>">پروژه‌ها</a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        <span><?= e($project['title']) ?></span><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>فرآیند</span>
+    </nav>
+    <header class="wf-hero">
+        <div><h1 id="wf-title">مدیریت فرآیند</h1><p><?= e($project['title']) ?></p></div>
+        <a class="btn btn-sm" href="<?= e(url('/board?project=' . $project['id'])) ?>"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> بورد پروژه</a>
+    </header>
+    <section class="wf-role-editor" data-wf-role-designer aria-label="طراح فرآیند">
+        <div class="wf-designer-bar">
+            <div class="wf-designer-state"><span class="badge" data-wf-role-state></span></div>
+            <div class="wf-designer-actions">
+                <button type="button" class="btn btn-sm btn-primary" data-wf-role-publish hidden><i class="fa-solid fa-check" aria-hidden="true"></i> ذخیره فرآیند</button>
+            </div>
+        </div>
+        <div class="wf-designer-workspace">
+            <div class="wf-designer-main">
+                <div class="wf-designer-tools" data-wf-role-tools hidden>
+                    <button type="button" class="btn btn-sm" data-wf-add-status aria-label="افزودن وضعیت" title="افزودن وضعیت">+</button>
+                    <button type="button" class="btn btn-sm" data-wf-permissions>دسترسی‌های عملیاتی</button>
+                    <button type="button" class="btn btn-sm" data-wf-arrange-states>مرتب‌سازی بوم</button>
+                </div>
+                <div class="wf-diagram-options">
+                    <label class="wf-toggle"><input type="checkbox" data-wf-show-secondary> <span>نمایش مسیرهای بازگشت و کنسل</span></label>
+                    <output class="wf-selection-count" data-wf-selection-count hidden></output>
+                    <div class="wf-role-zoom" role="group" aria-label="زوم بوم">
+                        <button type="button" class="btn btn-sm" data-wf-role-zoom="out" aria-label="کوچک‌نمایی">−</button>
+                        <output data-wf-role-scale aria-live="polite"></output>
+                        <button type="button" class="btn btn-sm" data-wf-role-zoom="in" aria-label="بزرگ‌نمایی">+</button>
+                        <button type="button" class="btn btn-sm" data-wf-role-zoom="fit">نمای کلی</button>
+                    </div>
+                </div>
+                <div class="wf-role-diagram" data-wf-role-diagram tabindex="0" aria-label="بوم فرآیند، برای جابه‌جایی Space را نگه دارید و بکشید">
+                    <svg data-wf-role-graph aria-label="نمودار وضعیت‌ها و انتقال‌های فرآیند"></svg>
+                </div>
+                <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید.<?php endif; ?></p>
+                <p class="wf-designer-feedback" data-wf-role-result role="status" aria-live="polite"></p>
+            </div>
+            <aside class="wf-designer-details" aria-label="جزئیات فرآیند">
+                <h2>وضعیت‌ها</h2>
+                <p class="wf-list-hint" id="wf-list-hint">ترتیب ستون‌های کانبان<?php if ($designer['can_publish']): ?> را با کشیدن دستگیره‌ها عوض کنید.<?php endif; ?></p>
+                <ul data-wf-role-statuses aria-describedby="wf-list-hint"></ul>
+                <output class="wf-sr-only" data-wf-order-status></output>
+                <h2>انتقال‌ها</h2>
+                <ul data-wf-role-edges></ul>
+            </aside>
+        </div>
+        <dialog class="wf-role-settings" data-wf-role-settings aria-labelledby="wf-role-settings-title">
+            <form method="dialog">
+                <h3 id="wf-role-settings-title"></h3>
+                <div data-wf-role-settings-fields></div>
+                <div class="wf-role-footer">
+                    <button class="btn btn-danger" type="submit" value="cancel" formnovalidate>انصراف</button>
+                    <button class="btn" type="submit" value="remove" formnovalidate hidden>حذف انتقال</button>
+                    <button class="btn btn-primary" type="submit" value="save">ذخیره تغییرات</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog class="wf-role-settings wf-discard-dialog" data-wf-discard aria-labelledby="wf-discard-title">
+            <form method="dialog">
+                <h3 id="wf-discard-title">تغییرات ذخیره نشده‌اند</h3>
+                <p data-wf-discard-message></p>
+                <div class="wf-role-footer">
+                    <button class="btn" type="submit" value="stay" autofocus>ادامه ویرایش</button>
+                    <button class="btn btn-danger" type="submit" value="discard">خروج بدون ذخیره</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog class="wf-role-settings" data-wf-role-release aria-labelledby="wf-role-release-title">
+            <form method="dialog">
+                <h3 id="wf-role-release-title">تأیید ذخیره فرآیند</h3>
+                <p>این تغییرات فقط برای پروژهٔ «<bdi><?= e($project['title']) ?></bdi>» ذخیره می‌شوند.</p>
+                <p data-wf-role-impact hidden></p>
+                <div data-wf-role-mapping></div>
+                <div class="wf-role-footer">
+                    <button class="btn btn-danger" type="submit" value="cancel" formnovalidate>انصراف</button>
+                    <button class="btn btn-primary" type="submit" data-wf-role-release-submit>ذخیره فرآیند</button>
+                </div>
+            </form>
+        </dialog>
+    </section>
 </section>
