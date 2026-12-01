@@ -12,6 +12,7 @@ final class RoleWorkflowRelease
     private static array $cache = [];
     private static array $roles = [];
     private static array $viewScopes = [];
+    private static array $storedStatuses = [];
 
     public static function forgetRoles(): void
     {
@@ -34,7 +35,7 @@ final class RoleWorkflowRelease
         if ($project <= 0) return null;
         if (!array_key_exists($project, self::$cache)) {
             $config = self::decode(DB::value('SELECT workflow_config FROM projects WHERE id=?', [$project]));
-            self::$cache[$project] = $config['role_workflow']['active'] ?? null;
+            self::$cache[$project] = self::withRecoveredStatuses($project, $config['role_workflow']['active'] ?? null);
         }
         return self::$cache[$project];
     }
@@ -43,8 +44,40 @@ final class RoleWorkflowRelease
     {
         $config = self::decode(DB::value('SELECT workflow_config FROM projects WHERE id=?', [$project]));
         $publication = $config['role_workflow'] ?? ['revision' => '', 'active' => null, 'previous' => null];
-        self::$cache[$project] = $publication['active'];
+        self::$cache[$project] = self::withRecoveredStatuses($project, $publication['active']);
         return $publication;
+    }
+
+    public static function designerDraft(int $project, ?array $active): array
+    {
+        if ($active !== null) return self::withRecoveredStatuses($project, $active);
+        $board = BoardConfig::project($project);
+        return RoleWorkflow::fromBoard($board);
+    }
+
+    public static function recoveredStatuses(int $project, array $known): array
+    {
+        $keys = self::$storedStatuses[$project] ??= DB::column(
+            'SELECT DISTINCT board_status FROM tasks WHERE project_id=? AND archived_at IS NULL AND is_completed=0 ORDER BY board_status',
+            [$project]
+        );
+        $missing = array_filter(array_diff($keys, $known), RoleWorkflow::isStatusKey(...));
+        if (!$missing) return [];
+        $labels = BoardConfig::legacyLabels($project);
+        return array_map(static fn(string $id): array => [
+            'id' => $id,
+            'label' => $labels[$id] ?? ($id === 'cancelled' ? 'کنسل شده' : 'ستون قدیمی (' . $id . ')'),
+            'column' => $id,
+            'enabled' => true,
+        ], array_values($missing));
+    }
+
+    private static function withRecoveredStatuses(int $project, ?array $active): ?array
+    {
+        if ($active === null) return null;
+        $active['statuses'] = array_merge($active['statuses'],
+            self::recoveredStatuses($project, array_column($active['statuses'], 'id')));
+        return $active;
     }
 
     public static function publish(int $project, int $actor, string $revision, ?array $draft, bool $rollback, array $mapping = []): array
@@ -91,7 +124,7 @@ final class RoleWorkflowRelease
             }
 
             DB::update('projects', ['workflow_config' => $encoded], 'id=?', [$project]);
-            unset(self::$cache[$project]);
+            unset(self::$cache[$project], self::$storedStatuses[$project]);
             self::$viewScopes = [];
             BoardConfig::flush($project);
             return $config['role_workflow'];

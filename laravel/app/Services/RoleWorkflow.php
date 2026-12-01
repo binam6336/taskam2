@@ -58,6 +58,30 @@ final class RoleWorkflow
         ];
     }
 
+    public static function fromBoard(array $board): array
+    {
+        $columns = array_values(array_filter($board['columns'], static fn(array $column): bool => self::isStatusKey($column['key'])));
+        $statuses = array_map(static fn(array $column): array => [
+            'id' => $column['key'], 'label' => $column['label'], 'column' => $column['key'],
+        ], $columns);
+        $keys = array_column($statuses, 'id');
+        $working = array_values(array_diff($keys, ['done', 'cancelled', 'review']));
+        $start = in_array($board['start'], $working, true) ? $board['start'] : $working[0];
+        $managers = ['supervisor', 'unit_manager', 'ceo'];
+        $roles = ['expert', ...$managers];
+        $edges = [];
+        foreach ($working as $index => $from) {
+            $to = $working[$index + 1] ?? 'review';
+            $edges[] = ['from' => $from, 'to' => $to, 'roles' => $roles];
+            $edges[] = ['from' => $to, 'to' => $from, 'roles' => $managers];
+        }
+        $edges[] = ['from' => 'review', 'to' => 'done', 'roles' => $roles, 'requester_only' => true];
+        foreach ([...$working, 'review'] as $from) {
+            $edges[] = ['from' => $from, 'to' => 'cancelled', 'roles' => $managers, 'reason_required' => true];
+        }
+        return ['start' => $start, 'statuses' => $statuses, 'transitions' => $edges];
+    }
+
     public static function preview(array $draft, array $counts): array
     {
         $statuses = [];
@@ -74,7 +98,7 @@ final class RoleWorkflow
                 }
                 $position[$axis] = $row[$axis];
             }
-            if (!self::key($id) || isset($statuses[$id]) ||
+            if (!self::isStatusKey($id) || isset($statuses[$id]) ||
                 !is_string($label) || trim($label) === '' || mb_strlen($label) > 80 ||
                 !is_bool($enabled)) {
                 throw new DomainException('عنوان، شناسه، موقعیت یا ستون وضعیت معتبر نیست.');
@@ -102,7 +126,7 @@ final class RoleWorkflow
         }
         $active = array_filter($statuses, static fn(array $status): bool => $status['enabled']);
         $start = $draft['start'] ?? null;
-        if (!self::key($start) || !isset($active[$start], $active['done'], $active['cancelled']) || in_array($start, ['done', 'cancelled'], true)) {
+        if (!self::isStatusKey($start) || !isset($active[$start], $active['done'], $active['cancelled']) || in_array($start, ['done', 'cancelled'], true)) {
             throw new DomainException('فرآیند باید وضعیت شروع کاری و دو وضعیت پایانی فعال داشته باشد.');
         }
         $edges = [];
@@ -114,7 +138,7 @@ final class RoleWorkflow
             $assigneeOnly = $row['assignee_only'] ?? false;
             $requesterOnly = $row['requester_only'] ?? false;
             $reasonRequired = $row['reason_required'] ?? false;
-            if (!self::key($from) || !self::key($to) || $from === $to || !isset($active[$from], $active[$to]) ||
+            if (!self::isStatusKey($from) || !self::isStatusKey($to) || $from === $to || !isset($active[$from], $active[$to]) ||
                 isset($edges[$from][$to]) || !is_array($roles) || !array_is_list($roles) || !$roles ||
                 !is_bool($assigneeOnly) || !is_bool($requesterOnly) || !is_bool($reasonRequired)) {
                 throw new DomainException('مبدأ، مقصد یا شروط انتقال معتبر نیست.');
@@ -193,7 +217,7 @@ final class RoleWorkflow
         return ['permissions' => $permissions];
     }
 
-    private static function key(mixed $value): bool
+    public static function isStatusKey(mixed $value): bool
     {
         return is_string($value) && $value !== 'archived' && $value !== 'rework'
             && preg_match('/\A[a-z][a-z0-9_]{0,23}\z/', $value) === 1;

@@ -617,7 +617,8 @@ final class BoardService
             DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE', [$project]);
             if (!empty($initial['recurrence_id'])) DB::one('SELECT id FROM task_recurrences WHERE id=? FOR UPDATE', [(int) $initial['recurrence_id']]);
             $task = DB::one('SELECT * FROM tasks WHERE id=? FOR UPDATE', [(int) $initial['id']]);
-            $graph = RoleWorkflowRelease::publication($project)['active'];
+            RoleWorkflowRelease::publication($project);
+            $graph = RoleWorkflowRelease::active($project);
             Access::forgetProjectRoles();
             if (!$task || (int) $task['project_id'] !== $project || !Access::canBoardView($task, $actor)) {
                 return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);

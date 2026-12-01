@@ -4,6 +4,7 @@ declare(strict_types=1);
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Repositories\TaskModel;
 use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\BoardConfig;
 use KarlixLaravel\Services\BoardService;
 use KarlixLaravel\Services\RoleWorkflow;
 use KarlixLaravel\Services\RoleWorkflowRelease;
@@ -98,6 +99,34 @@ try {
     assertRelease(BoardService::move($users['supervisor'], $task, 'independent')['http'] === 403, 'محدودیت نقش ورود به ستون مستقل اعمال شد');
     assertRelease(BoardService::move($users['owner'], $task, 'independent')['ok'] &&
         DB::value('SELECT board_status FROM tasks WHERE id=?', [$task]) === 'independent', 'انتقال از صف به ستون مستقل در سرور ثبت شد');
+
+    $legacy = DB::insert('projects', ['user_id' => $users['owner'], 'title' => 'پروژه قدیمی', 'board_config' => json_encode([
+        'start' => 'quality_check', 'columns' => [['key' => 'queue_team', 'label' => 'صف تیم'], ['key' => 'quality_check', 'label' => 'کنترل کیفیت']],
+    ], JSON_UNESCAPED_UNICODE)]);
+    $orphan = DB::insert('tasks', ['project_id' => $legacy, 'user_id' => $users['owner'],
+        'assignee_id' => $users['owner'], 'title' => 'تسک ستون قدیمی', 'board_status' => 'old_import']);
+    $draftFromBoard = RoleWorkflow::preview(RoleWorkflowRelease::designerDraft($legacy, null), [])['draft'];
+    assertRelease(array_column($draftFromBoard['statuses'], 'id') === BoardConfig::keys($legacy) &&
+        $draftFromBoard['start'] === 'quality_check' &&
+        $draftFromBoard['statuses'][0]['label'] === 'صف تیم', 'ترتیب، عنوان و وضعیت شروع از کانبان پروژهٔ قدیمی خوانده می‌شود');
+    $row = DB::one('SELECT * FROM tasks WHERE id=?', [$orphan]);
+    assertRelease(BoardService::statusOf($row) === 'old_import' &&
+        in_array('queue_team', Access::boardTargets($row, $users['owner'], 'old_import', BoardConfig::keys($legacy)), true) &&
+        !in_array('cancelled', Access::boardTargets($row, $users['owner'], 'old_import', BoardConfig::keys($legacy)), true) &&
+        DB::value('SELECT workflow_config FROM projects WHERE id=?', [$legacy]) === null, 'ستون ناشناخته بازیابی شد و قواعد و دادهٔ قدیمی حفظ شدند');
+    RoleWorkflowRelease::publish($legacy, $users['owner'], '', $draftFromBoard, false);
+    assertRelease(DB::value('SELECT board_status FROM tasks WHERE id=?', [$orphan]) === 'old_import', 'ذخیرهٔ فرآیند ساخته‌شده نیازی به نگاشت تسک قدیمی ندارد');
+
+    $published = DB::insert('projects', ['user_id' => $users['owner'], 'title' => 'فرآیند فعال',
+        'workflow_config' => RoleWorkflowRelease::initialConfig()]);
+    $missing = DB::insert('tasks', ['project_id' => $published, 'user_id' => $users['owner'],
+        'assignee_id' => $users['owner'], 'title' => 'تسک خارج از تعریف', 'board_status' => 'unlisted']);
+    $storedGraph = RoleWorkflowRelease::publication($published)['active'];
+    $graph = RoleWorkflowRelease::active($published);
+    assertRelease(in_array('unlisted', array_column($graph['statuses'], 'id'), true) &&
+        !in_array('unlisted', array_column($storedGraph['statuses'], 'id'), true) &&
+        BoardConfig::has($published, 'unlisted') &&
+        DB::value('SELECT board_status FROM tasks WHERE id=?', [$missing]) === 'unlisted', 'ستون تسک در فرآیند فعال و کانبان با همان شناسه بازیابی شد');
 } finally {
     DB::pdo()->rollBack();
 }

@@ -850,7 +850,7 @@ document.addEventListener('tk:ready', () => {
   };
 
   const render = () => {
-    badge.textContent = dirty ? 'تغییرات ذخیره‌نشده' : state.active ? 'فرآیند فعال' : 'آمادهٔ راه‌اندازی';
+    badge.textContent = dirty ? 'تغییرات ذخیره‌نشده' : state.active ? 'فرآیند فعال' : 'هماهنگ با بورد فعلی';
     publish.hidden = !state.can_publish;
     drawGraph(editedDraft);
     statuses.replaceChildren();

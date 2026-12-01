@@ -357,7 +357,13 @@ final class Access
                 isset($edges[$to]) && BoardTransitions::allowed($project, $uid, $from, $to)
             ));
         }
-        $statuses=array_values(array_filter($statuses,static fn($to)=>BoardTransitions::allowed((int)($task['project_id']??0),$uid,$from,$to)));
+        $project = (int) ($task['project_id'] ?? 0);
+        if ($project && ($from === 'cancelled' || in_array('cancelled', $statuses, true)) &&
+            !in_array('cancelled', BoardConfig::legacyKeys($project), true)) {
+            if ($from === 'cancelled') return [];
+            $statuses = array_values(array_diff($statuses, ['cancelled']));
+        }
+        $statuses=array_values(array_filter($statuses,static fn($to)=>BoardTransitions::allowed($project,$uid,$from,$to)));
         if (ProjectWorkflow::handles($task) && $from === 'review') return ProjectWorkflow::canReview($task, $uid) ? array_values(array_diff($statuses, ['review','archived','rework'])) : [];
         $move = in_array('change_status', self::boardPerms($task, $uid), true);
         $complete = null;

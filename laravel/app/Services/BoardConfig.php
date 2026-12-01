@@ -133,7 +133,23 @@ final class BoardConfig
     public static function project(?int $projectId): array
     {
         $graph = RoleWorkflowRelease::active((int) $projectId);
-        if ($graph === null) return self::legacyProject($projectId);
+        if ($graph === null) {
+            $legacy = self::legacyProject($projectId);
+            if ((int) $projectId <= 0) return $legacy;
+            $keys = array_column($legacy['columns'], 'key');
+            $recovered = [];
+            foreach (RoleWorkflowRelease::recoveredStatuses((int) $projectId, [...$keys, 'cancelled']) as $status) {
+                $recovered[] = ['key' => $status['id'], 'label' => $status['label'],
+                    'tone' => 'muted', 'icon' => 'fa-list-ul', 'desc' => ''];
+            }
+            $review = array_search('review', $keys, true);
+            array_splice($legacy['columns'], $review === false ? count($keys) : $review, 0, $recovered);
+            if (!in_array('cancelled', $keys, true)) {
+                $legacy['columns'][] = ['key' => 'cancelled', 'label' => 'کنسل شده',
+                    'tone' => 'muted', 'icon' => 'fa-list-ul', 'desc' => ''];
+            }
+            return $legacy;
+        }
         $columns = [];
         foreach ($graph['statuses'] as $status) {
             if (!$status['enabled']) continue;
@@ -257,10 +273,10 @@ final class BoardConfig
         if ($st === 'review') {
             return 'done';
         }
-        if ($st === 'done' || $st === 'archived') {
+        if (in_array($st, ['done', 'cancelled', 'archived'], true)) {
             return null;
         }
-        $keys = array_values(array_filter(self::keys($projectId), static fn($k) => $k !== 'rework'));
+        $keys = array_values(array_diff(self::keys($projectId), ['rework', 'cancelled']));
         $i = array_search($st, $keys, true);
         if ($i === false || !isset($keys[$i + 1])) {
             return null;
@@ -271,7 +287,7 @@ final class BoardConfig
     /** مقصدهای کاری برگشت؛ بررسی و تکمیل مقصد اصلاح نیستند. */
     public static function returnTargets(?int $projectId): array
     {
-        return array_values(array_map(static fn($c) => array_intersect_key($c, array_flip(['key','label','icon','tone'])), array_filter(self::project($projectId)['columns'], static fn($c) => !in_array($c['key'], ['review','done','rework'], true))));
+        return array_values(array_map(static fn($c) => array_intersect_key($c, array_flip(['key','label','icon','tone'])), array_filter(self::project($projectId)['columns'], static fn($c) => !in_array($c['key'], ['review','done','rework','cancelled'], true))));
     }
 
     /** ستون‌هایی که برای هر نفر سقف تعداد تسک دارند: همه جز انجام‌شده و ستون شروع */
@@ -294,7 +310,7 @@ final class BoardConfig
                 continue;
             }
             $key = (string) ($c['key'] ?? '');
-            if ($key === 'rework' || !preg_match('/^[a-z][a-z0-9_]{1,23}$/', $key) || isset($seen[$key])) {
+            if (!RoleWorkflow::isStatusKey($key) || strlen($key) < 2 || isset($seen[$key])) {
                 continue;
             }
             $seen[$key] = true;
@@ -329,7 +345,7 @@ final class BoardConfig
         foreach ($cols as &$col) if ($col['key'] === 'review' && $col['desc'] === 'انجام شده و منتظر بررسی سرپرست') $col['desc'] = self::builtinCol('review')['desc'];
         unset($col);
         $cols = array_values(array_filter($cols, static fn($c) => $c['key'] !== 'done')); $cols[] = $done;
-        $free = array_values(array_filter(array_column($cols, 'key'), static fn($k) => !in_array($k, self::FIXED, true)));
+        $free = array_values(array_diff(array_column($cols, 'key'), self::FIXED, ['cancelled']));
         if (!$free) {
             $b = self::builtinCol('backlog');
             array_unshift($cols, $b);

@@ -43,6 +43,9 @@ final class WorkflowController extends Controller
             'revision' => $cfg['revision'] ?? '', 'enabled' => $cfg !== null, 'can_edit' => ProjectWorkflow::canManage((int) $id, $this->uid()),
             'labels' => ProjectWorkflow::LABELS, 'targets' => ProjectWorkflow::TARGETS, 'members' => ProjectWorkflow::members((int) $id)] + WorkflowGraph::editor((int)$id, $this->uid());
         $data['role_workflow'] = RoleWorkflowRelease::active((int) $id);
+        if ($data['role_workflow'] === null && $role !== 'guest') {
+            $data['role_workflow_draft'] = RoleWorkflowRelease::designerDraft((int) $id, null);
+        }
         if ($this->request->isApi()) $this->json(['success'=>true,'status'=>'success','data'=>$data]);
         if ($this->request->isAjax()) $this->ok('', $data);
     }
@@ -68,7 +71,7 @@ final class WorkflowController extends Controller
     {
         $project = (int) $p['id'];
         $publication = RoleWorkflowRelease::publication($project);
-        $draft ??= $publication['active'] ?? RoleWorkflow::defaults();
+        $draft ??= RoleWorkflowRelease::designerDraft($project, $publication['active']);
         $actor = $this->uid();
         $scope = Access::boardViewScope($project, $actor);
         $params = [$project];
