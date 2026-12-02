@@ -1,4 +1,4 @@
-const assert=require('assert'),{History,route,port,crosses}=require('../public/assets/js/modules/workflow_canvas.js');
+const assert=require('assert'),{History,arrange,route,port,crosses}=require('../public/assets/js/modules/workflow_canvas.js');
 const base={statuses:[{id:'a',x:10,y:20},{id:'b',x:300,y:20}],transitions:[{from:'a',to:'b',roles:['expert']}],permissions:{expert:{notes:'own'}}};
 const history=new History(base);let current=structuredClone(base);
 const snapshots=[structuredClone(current)];
@@ -14,3 +14,17 @@ console.log('PASS real snapshot undo/redo for CRUD, group movement, roles and ro
 const dense=Array.from({length:60},(_,i)=>({x:24+(i%10)*210,y:70+Math.floor(i/10)*112})),used=[];
 for(let i=0;i<120;i++){const geometry=route(dense[i%60],dense[(i+7)%60],dense,{},i,used);assert(!/NaN|Infinity|undefined/.test(geometry.d));assert.deepStrictEqual(geometry.points[0],port(dense[i%60],'left'));used.push(geometry.points);}
 console.log('PASS 60-node / 120-edge graph routing');
+
+// Regression: independent statuses preceding the terminal used to get its row.
+const statuses=[{id:'a',enabled:true},{id:'b',enabled:true},{id:'done',enabled:true},{id:'side',enabled:true,independent:true},{id:'side2',enabled:true,independent:true},{id:'cancelled',enabled:true}];
+function* permutations(rows){if(!rows.length){yield [];return;}for(let i=0;i<rows.length;i++)for(const tail of permutations(rows.filter((_,index)=>index!==i)))yield [rows[i],...tail];}
+let arrangements=0;
+for(const ordered of permutations(statuses)){
+ const draft={start:'a',statuses:ordered,transitions:[{from:'a',to:'b'},{from:'b',to:'done'}]};const original=JSON.stringify(draft),nodes=arrange(draft);
+ assert.equal(nodes.size,statuses.length);assert.equal(JSON.stringify(draft),original,'Layout must not remove or edit status data');
+ const boxes=[...nodes.values()];for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert(!(a.x<b.x+166&&a.x+166>b.x&&a.y<b.y+48&&a.y+48>b.y),'Auto-arrange overlaps '+a.status.id+' / '+b.status.id);}
+ assert.equal(nodes.get('done').y,70,'Independent status must not displace the main terminal row');arrangements++;
+}
+const manualDraft={start:'a',statuses:[{id:'a',enabled:true,x:300,y:200},{id:'side',enabled:true,independent:true,x:850,y:480},{id:'off',enabled:false}],transitions:[]};
+const manualNodes=arrange(manualDraft);assert.equal(manualNodes.size,2);assert.equal(manualNodes.get('side').x,850);assert.equal(manualNodes.get('side').y,480);
+console.log('PASS '+arrangements+' status orders: independent and reachable nodes never overlap; stored coordinates, statuses and independent flags preserved');

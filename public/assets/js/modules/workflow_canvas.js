@@ -13,6 +13,44 @@
     undo() { if (!this.past.length) return null; this.future.push(this.present); this.present = this.past.pop(); return clone(this.present); }
     redo() { if (!this.future.length) return null; this.past.push(this.present); this.present = this.future.pop(); return clone(this.present); }
   }
+  function arrange(draft) {
+    const active = draft.statuses.filter(status => status.enabled);
+    const ranks = new Map([[draft.start, 0]]);
+    const queue = [draft.start];
+    const destinations = new Map(active.map(status => [status.id, []]));
+    for (const edge of draft.transitions) destinations.get(edge.from)?.push(edge.to);
+    for (let i = 0; i < queue.length; i++) {
+      const from = queue[i];
+      for (const to of destinations.get(from) || []) {
+        if (to === 'cancelled' || ranks.has(to)) continue;
+        ranks.set(to, ranks.get(from) + 1);
+        queue.push(to);
+      }
+    }
+    const last = Math.max(...ranks.values());
+    const slots = new Map();
+    const nodes = new Map();
+    // Allocate reachable rows first. A disconnected/independent node must not
+    // borrow a row later allocated to a reachable terminal in status-list order.
+    const ordinary = active.filter(status => status.id !== 'cancelled');
+    const ordered = [...ordinary.filter(status => ranks.has(status.id)), ...ordinary.filter(status => !ranks.has(status.id))];
+    for (const status of ordered) {
+      const rank = ranks.get(status.id) ?? last;
+      const slot = slots.get(rank) || 0;
+      slots.set(rank, slot + 1);
+      nodes.set(status.id, {
+        status, rank, x: status.x ?? 24 + (last - rank) * 210,
+        y: status.y ?? 70 + slot * 112,
+      });
+    }
+    const cancelled = active.find(status => status.id === 'cancelled');
+    if (cancelled) {
+      const bottom = Math.max(70, ...[...nodes.values()].map(node => node.y));
+      nodes.set('cancelled', { status: cancelled, rank: last + 1,
+        x: cancelled.x ?? 24 + last * 105, y: cancelled.y ?? bottom + 124 });
+    }
+    return nodes;
+  }
   const normals = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };
   const port = (node, side) => ({
     x: node.x + (side === 'left' ? 0 : side === 'right' ? 166 : 83),
@@ -69,7 +107,7 @@
     const handle = routing.bend || { x: (longest.a.x + longest.b.x) / 2, y: (longest.a.y + longest.b.y) / 2 };
     return { points, d: path(points), handle, source: a, target: b };
   }
-  const api = { History, route, port, crosses };
+  const api = { History, arrange, route, port, crosses };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.KxWorkflowCanvas = api;
 })(globalThis);

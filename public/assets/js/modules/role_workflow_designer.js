@@ -428,41 +428,7 @@ document.addEventListener('tk:ready', () => {
   });
   secondary.addEventListener('change', () => { drawGraph(editedDraft); queueHistory(); });
 
-  const arrange = draft => {
-    const active = draft.statuses.filter(status => status.enabled);
-    const ranks = new Map([[draft.start, 0]]);
-    const queue = [draft.start];
-    const destinations = new Map(active.map(status => [status.id, []]));
-    for (const edge of draft.transitions) destinations.get(edge.from)?.push(edge.to);
-    for (let i = 0; i < queue.length; i++) {
-      const from = queue[i];
-      for (const to of destinations.get(from) || []) {
-        if (to === 'cancelled' || ranks.has(to)) continue;
-        ranks.set(to, ranks.get(from) + 1);
-        queue.push(to);
-      }
-    }
-    const last = Math.max(...ranks.values());
-    const slots = new Map();
-    const nodes = new Map();
-    for (const status of active.filter(status => status.id !== 'cancelled')) {
-      const reachable = ranks.has(status.id);
-      const rank = ranks.get(status.id) ?? last;
-      const slot = slots.get(rank) || 0;
-      slots.set(rank, slot + 1);
-      nodes.set(status.id, {
-        status, rank, x: status.x ?? 24 + (last - rank) * 210,
-        y: status.y ?? 70 + (slot + (reachable ? 0 : 1)) * 112,
-      });
-    }
-    const cancelled = active.find(status => status.id === 'cancelled');
-    if (cancelled) {
-      const bottom = Math.max(70, ...[...nodes.values()].map(node => node.y));
-      nodes.set('cancelled', { status: cancelled, rank: last + 1,
-        x: cancelled.x ?? 24 + last * 105, y: cancelled.y ?? bottom + 124 });
-    }
-    return nodes;
-  };
+  const arrange = KxWorkflowCanvas.arrange;
   const drawGraph = (draft) => {
     cancelConnection?.();
     cancelSelection?.();
