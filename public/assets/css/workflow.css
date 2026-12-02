@@ -204,3 +204,19 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 @media(max-width:600px){.wf-menu.is-access-open{width:calc(100vw - 24px);}.wf-access-group>summary,.wf-access-route>summary{min-height:48px;}.wf-access-check{min-height:56px;}.wf-access-destinations{grid-template-columns:minmax(0,1fr);}.wf-access-destinations label{min-height:44px;}.wf-customize{min-height:44px;}}
 
 .wf-menu.is-access-open .wf-menu-head { position:sticky; top:0; z-index:2; margin:-18px -18px 14px; padding:14px 18px; background:var(--surface); border-bottom:1px solid var(--border-2); }
+
+/* ابزارهای ویرایش فقط در استودیوی فرآیند؛ محدودهٔ لمس خط مستقل از ضخامت نمایشی است. */
+.wf-history { display:flex; gap:5px; padding-inline-end:8px; border-inline-end:1px solid var(--border); }
+.wf-history .btn:disabled { opacity:.45; cursor:not-allowed; }
+.wf-role-diagram { touch-action:none; overscroll-behavior:contain; }
+.wf-role-diagram path.wf-edge-hit { fill:none; stroke:transparent; stroke-width:18; vector-effect:non-scaling-stroke; pointer-events:stroke; cursor:pointer; }
+.wf-role-diagram path.wf-edge-hit:is(:hover,:focus-visible) { stroke:var(--tint); stroke-width:20; outline:none; }
+.wf-role-diagram :is(.wf-primary-edge,.wf-secondary-edge).is-selected { stroke:var(--main-ink); stroke-width:3; filter:drop-shadow(0 0 3px var(--tint)); }
+.wf-role-diagram [hidden] { display:none; }
+.wf-role-diagram :is(.wf-edge-bend,.wf-edge-options,.wf-node-menu) { cursor:pointer; touch-action:none; }
+.wf-role-diagram .wf-edge-bend { cursor:move; }
+.wf-role-diagram :is(.wf-edge-bend,.wf-edge-options,.wf-node-menu) > circle { fill:var(--surface); stroke:var(--main-ink); stroke-width:1.5; }
+.wf-role-diagram :is(.wf-edge-bend,.wf-edge-options,.wf-node-menu):focus-visible > circle { stroke-width:3; }
+.wf-role-diagram :is(.wf-edge-options,.wf-node-menu) text { font-size:17px; fill:var(--main-ink); }
+.wf-context-actions { max-height:calc(100dvh - 16px); overflow:auto; overscroll-behavior:contain; }
+@media(max-width:600px) { .wf-history .btn { min-height:40px; }.wf-context-actions button { min-height:44px; }.wf-designer-tools { gap:8px; } }

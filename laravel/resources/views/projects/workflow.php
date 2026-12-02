@@ -1,4 +1,5 @@
 <?php
+$this->scripts[] = 'workflow_canvas';
 $this->scripts[] = 'role_workflow_designer';
 $this->boot['roleWorkflow'] = $designer;
 ?>
@@ -21,6 +22,10 @@ $this->boot['roleWorkflow'] = $designer;
         <div class="wf-designer-workspace">
             <div class="wf-designer-main">
                 <div class="wf-designer-tools" data-wf-role-tools hidden>
+                    <div class="wf-history" role="group" aria-label="تاریخچهٔ ویرایش بوم">
+                        <button type="button" class="btn btn-sm" data-wf-undo disabled title="Ctrl+Z"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> واگرد</button>
+                        <button type="button" class="btn btn-sm" data-wf-redo disabled title="Ctrl+Shift+Z"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> ازنو</button>
+                    </div>
                     <button type="button" class="btn btn-sm" data-wf-add-status aria-label="افزودن وضعیت" title="افزودن وضعیت">+</button>
                     <button type="button" class="btn btn-sm" data-wf-permissions>دسترسی‌های عملیاتی</button>
                     <button type="button" class="btn btn-sm" data-wf-arrange-states>مرتب‌سازی بوم</button>
@@ -38,7 +43,7 @@ $this->boot['roleWorkflow'] = $designer;
                 <div class="wf-role-diagram" data-wf-role-diagram tabindex="0" aria-label="بوم فرآیند، برای جابه‌جایی Space را نگه دارید و بکشید">
                     <svg data-wf-role-graph aria-label="نمودار وضعیت‌ها و انتقال‌های فرآیند"></svg>
                 </div>
-                <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید.<?php endif; ?></p>
+                <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید. برای انتخاب خط کلیک و برای تنظیم آن دوبار کلیک کنید. منوی سه‌نقطه در موبایل در دسترس است.<?php endif; ?></p>
                 <p class="wf-designer-feedback" data-wf-role-result role="status" aria-live="polite"></p>
             </div>
             <aside class="wf-designer-details" aria-label="جزئیات فرآیند">

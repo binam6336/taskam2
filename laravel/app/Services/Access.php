@@ -487,10 +487,10 @@ final class Access
             return [];
         }
         if ($creator === $uid) {
-            return array_keys(self::PROJECT_PERMS);
+            return array_values(array_filter(array_keys(self::PROJECT_PERMS), static fn(string $perm): bool => RoleWorkflowRelease::allowsOperation($projectId, $uid, $perm)));
         }
         $row = DB::one('SELECT permissions FROM project_members WHERE project_id = ? AND user_id = ?', [$projectId, $uid]);
-        return $row === null ? [] : self::decode($row['permissions'], array_keys(self::PROJECT_PERMS));
+        return $row === null ? [] : array_values(array_filter(self::decode($row['permissions'], array_keys(self::PROJECT_PERMS)), static fn(string $perm): bool => RoleWorkflowRelease::allowsOperation($projectId, $uid, $perm)));
     }
 
     public static function canViewStorage(int $projectId, int $uid): bool

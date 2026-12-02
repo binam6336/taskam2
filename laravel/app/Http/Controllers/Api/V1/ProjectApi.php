@@ -40,7 +40,7 @@ final class ProjectApi extends ApiController
         return [
             'id' => pid('projects', $p), 'title' => $p['title'], 'description' => $p['description'], 'max_members' => (int) $p['max_members'], 'priority_type' => $p['priority_type'] ?? 'category',
             'profile_image' => project_image_url($p['profile_image']), 'status' => (int) $p['status'],
-            'is_creator' => (int) $p['user_id'] === $this->uid, 'my_permissions' => $perms, 'my_task_permissions' => Access::projectTaskPerms((int) $p['id'], $this->uid), 'my_board_permissions' => Access::projectBoardPerms((int) $p['id'], $this->uid), 'my_role' => $this->myRole($p), 'my_board_view_user_ids' => Access::boardViewScope((int) $p['id'], $this->uid), 'created_at' => $p['created_at'],
+            'is_creator' => (int) $p['user_id'] === $this->uid, 'my_permissions' => Access::projectPerms((int)$p['id'], $this->uid), 'my_task_permissions' => Access::projectTaskPerms((int) $p['id'], $this->uid), 'my_board_permissions' => Access::projectBoardPerms((int) $p['id'], $this->uid), 'my_role' => $this->myRole($p), 'my_board_view_user_ids' => Access::boardViewScope((int) $p['id'], $this->uid), 'created_at' => $p['created_at'],
         ];
     }
 
@@ -165,6 +165,7 @@ final class ProjectApi extends ApiController
     {
         $id = $this->pid();
         $p = $this->member($id);
+        if (!Access::projectCan($id, $this->uid, 'edit_project')) $this->err('دسترسی ویرایش این پروژه را ندارید.', 403, 'FORBIDDEN');
         $in = $this->body();
         [$ok, $msg] = ProjectService::update($id, $this->uid, trim((string) ($in['title'] ?? $p['title'])), trim((string) ($in['description'] ?? $p['description'] ?? '')), (int) ($in['max_members'] ?? $p['max_members']), null, null, isset($in['priority_type']) ? (string) $in['priority_type'] : null);
         if (!$ok) {

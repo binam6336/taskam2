@@ -64,3 +64,13 @@ foreach ([
         echo "PASS رد انتقال نامعتبر\n";
     }
 }
+
+$routed = $base;
+$routed['transitions'][0]['routing'] = ['source'=>'bottom','target'=>'top','bend'=>['x'=>23.4,'y'=>190.8]];
+$normal = RoleWorkflow::preview($routed, [])['draft'];
+check($normal['transitions'][0]['routing'] === ['source'=>'bottom','target'=>'top','bend'=>['x'=>23.0,'y'=>191.0]], 'ذخیرهٔ مسیر و نقاط اتصال با مختصات نرمال‌شده');
+foreach ([['source'=>'bad'],['target'=>[]],['bend'=>['x'=>-1,'y'=>1]],['bend'=>['x'=>INF,'y'=>2]],['bend'=>['x'=>1,'y'=>24001]],['bend'=>['x'=>'12','y'=>2]],['unexpected'=>true]] as $routing) {
+    $bad=$base;$bad['transitions'][0]['routing']=$routing;$rejected=false;
+    try { RoleWorkflow::preview($bad, []); } catch (DomainException $e) { $rejected=$e->getMessage()==='تنظیم مسیر اتصال معتبر نیست.'; }
+    check($rejected, 'رد مسیر اتصال نامعتبر');
+}

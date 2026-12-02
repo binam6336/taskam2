@@ -137,7 +137,7 @@ CREATE TABLE `projects` (
   `description`   MEDIUMTEXT NULL DEFAULT NULL,
   `max_members`   SMALLINT UNSIGNED NOT NULL DEFAULT 10,
   `priority_type` ENUM('category','percent') NOT NULL DEFAULT 'category' COMMENT 'نحوه‌ی ثبت/نمایش اولویت تسک‌ها',
-  `workflow_config` TEXT NULL DEFAULT NULL COMMENT 'مسیر تأیید مستقل پروژه و نسخه تنظیمات؛ NULL رفتار قبلی',
+  `workflow_config` TEXT NULL DEFAULT NULL COMMENT 'نسخه فرآیند مستقل پروژه؛ routing هر انتقال اختیاری و نمایشی؛ NULL رفتار قبلی',
   `board_config` TEXT NULL DEFAULT NULL COMMENT 'ستون‌های بورد اختصاصی پروژه (JSON؛ NULL = بورد پیش‌فرض)',
   `workload_capacity` INT NOT NULL DEFAULT 12 COMMENT 'ظرفیت هفتگی پیش‌فرض هر نفر در «بار کاری» (امتیاز، ۴ تا ۳۰)',
   `profile_image` VARCHAR(255) NULL DEFAULT NULL,

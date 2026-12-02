@@ -678,7 +678,7 @@ document.addEventListener('tk:ready', () => {
     const flow = (b && b.flow) || [];
     // v7.16 (دموی UI، «Task detail»): نوار بالا (پروژه · زمان ثبت + ابزارها)، عنوان بزرگ، ستون اصلی (شرح، پیوست‌ها، یادداشت‌ها) و ستون کناری
     // (کارت وضعیت با مراحل، کارت ویژگی‌ها با ویرایش سریع، سازنده/تاریخ) — همچنان پنجره‌ی وسط صفحه (#m-detail)
-    const stepsHtml = flow.length ? `<ol class="td-steps" aria-hidden="true">${flow.map((lbl, i) => `<li class="${i + 1 < b.step || t.is_completed ? 'done' : ''}${i + 1 === b.step && !t.is_completed ? ' cur' : ''}" title="مرحله‌ی ${F(i + 1)}: ${E(lbl)}"><span>${F(i + 1)}</span></li>`).join('')}</ol>
+    const stepsHtml = flow.length ? `<div class="td-step-scroll" tabindex="0" role="region" aria-label="مراحل وضعیت تسک؛ برای دیدن همهٔ مراحل افقی پیمایش کنید"><ol class="td-steps" aria-hidden="true">${flow.map((lbl, i) => `<li class="${i + 1 < b.step || t.is_completed ? 'done' : ''}${i + 1 === b.step && !t.is_completed ? ' cur' : ''}" title="مرحله‌ی ${F(i + 1)}: ${E(lbl)}"><span>${F(i + 1)}</span></li>`).join('')}</ol></div>
       <p class="sr-only">${b.step ? `مرحله‌ی ${F(b.step)} از ${F(flow.length)}: ${E(b.label)}` : `${E(b.label)} (خارج از مراحل اصلی بورد)`}. مراحل: ${flow.map((l, i) => F(i + 1) + '. ' + E(l)).join('، ')}</p>` : '';
     const acts = doneBtns(t) + nextBtn(b);
     const c = t.can || {};
@@ -747,6 +747,7 @@ document.addEventListener('tk:ready', () => {
       </aside>
       </div>
       </div>`;
+    requestAnimationFrame(() => { const bar = detail.querySelector('.td-step-scroll'), current = bar?.querySelector('.cur'); if (bar && current && bar.scrollWidth > bar.clientWidth) { const r = current.getBoundingClientRect(), b = bar.getBoundingClientRect(); bar.scrollLeft += r.left-b.left-(bar.clientWidth-r.width)/2; } });
     // لینک در یادداشت: همان پاپ‌اور عنوان‌گذاری توضیحات (نمایش [عنوان](لینک) به‌صورت لینک قابل کلیک با rich())
     const noteTa = TK.qs('#f-note textarea', detail);
     if (noteTa) linkify(noteTa);

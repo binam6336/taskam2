@@ -127,6 +127,14 @@ try {
         !in_array('unlisted', array_column($storedGraph['statuses'], 'id'), true) &&
         BoardConfig::has($published, 'unlisted') &&
         DB::value('SELECT board_status FROM tasks WHERE id=?', [$missing]) === 'unlisted', 'ستون تسک در فرآیند فعال و کانبان با همان شناسه بازیابی شد');
+    // A snapshot read before another transaction moved the task must be rechecked under the row lock.
+    $raceProject=DB::insert('projects',['user_id'=>$users['owner'],'title'=>'آزمون نسخهٔ وضعیت']);
+    RoleWorkflowRelease::publish($raceProject,$users['owner'],'',RoleWorkflow::defaults(),false);
+    $raceTask=DB::insert('tasks',['project_id'=>$raceProject,'user_id'=>$users['owner'],'assignee_id'=>$users['owner'],'title'=>'نسخهٔ کهنه','board_status'=>'planning']);
+    $snapshot=TaskModel::raw($raceTask);DB::update('tasks',['board_status'=>'todo'],'id=?',[$raceTask]);
+    $lockedMove=new ReflectionMethod(BoardService::class,'moveRoleWorkflow');
+    $result=$lockedMove->invoke(null,$snapshot,$users['owner'],'doing','','planning');
+    assertRelease(!$result['ok']&&$result['code']==='STATUS_CHANGED'&&DB::value('SELECT board_status FROM tasks WHERE id=?',[$raceTask])==='todo','نسخهٔ مبدأ پس از قفل تسک هم بررسی می‌شود؛ درخواست کهنه مرحلهٔ بعد را رد نمی‌کند');
 } finally {
     DB::pdo()->rollBack();
 }

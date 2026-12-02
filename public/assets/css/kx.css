@@ -1469,3 +1469,11 @@ html[data-mode="light"]{--board-sky:#0284c7;--board-cyan:#0891b2;--board-indigo:
 .creator-env-fields { border:0; padding:0; margin:0; min-width:0; }
 
 #f-avatar > .creator-env-fields { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+
+/* نوار مراحل فقط داخل کارت وضعیت تسک اسکرول می‌شود، حتی با ستون‌های زیاد. */
+.td-side,.td-side>.td-card { min-width:0; }
+.td-step-scroll { box-sizing:border-box; width:100%; max-width:100%; padding:4px; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; overscroll-behavior-inline:contain; }
+.td-step-scroll:focus-visible { outline:2px solid var(--main-ink); outline-offset:2px; border-radius:var(--r-sm); }
+.td-step-scroll .td-steps { min-width:max-content; width:100%; margin:8px 0; }
+.td-step-scroll .td-steps li { flex:1 0 34px; min-width:34px; }
+.td-step-scroll .td-steps li:last-child { flex:0 0 24px; min-width:24px; }

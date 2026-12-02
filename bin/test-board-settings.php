@@ -25,9 +25,9 @@ DB::pdo()->beginTransaction();try{
  $oldTask=DB::insert('tasks',['user_id'=>$u,'assignee_id'=>$u,'project_id'=>$p,'title'=>'کار برگشتی قدیمی','board_status'=>'rework','blocked_reason'=>'علت قدیمی','rework_count'=>1]);
  boardCheck(\KarlixLaravel\Services\BoardService::statusOf(['project_id'=>$p,'board_status'=>'rework','is_completed'=>0])===B::start($p)&&B::counts($p)[B::start($p)]===1,'تسک قدیمی بازبینی در ستون شروع نمایش و شمارش می‌شود');
  $cfg=B::BUILTIN;$cfg['columns']=array_values(array_filter($cfg['columns'],static fn($c)=>$c['key']!=='done'));$r=B::saveProject($p,$u,$cfg);
- $after=B::project($p);boardCheck($r[0]&&end($after['columns'])['key']==='done','حذف انجام‌شده از payload باعث حذف ستون ثابت نمی‌شود');
+ $after=B::project($p);$working=array_values(array_filter($after['columns'],static fn($c)=>$c['key']!=='cancelled'));boardCheck($r[0]&&end($working)['key']==='done','حذف انجام‌شده از payload باعث حذف ستون ثابت نمی‌شود');
  $row=DB::one('SELECT board_status,is_completed FROM tasks WHERE id=?',[$t]);boardCheck($row['board_status']==='done'&&(int)$row['is_completed']===1,'تسک تکمیل‌شده با تغییر تنظیمات یا درخواست حذف ستون دست‌نخورده می‌ماند');
- $cfg=B::BUILTIN;$col=array_pop($cfg['columns']);array_unshift($cfg['columns'],$col);$r=B::saveProject($p,$u,$cfg);boardCheck($r[0]&&array_key_last(B::statuses($p))==='done','ذخیرهٔ بورد نیز انجام‌شده را در انتها نگه می‌دارد');
+ $cfg=B::BUILTIN;$col=array_pop($cfg['columns']);array_unshift($cfg['columns'],$col);$r=B::saveProject($p,$u,$cfg);boardCheck($r[0]&&array_key_last(array_diff_key(B::statuses($p),['cancelled'=>true]))==='done','ذخیرهٔ بورد نیز انجام‌شده را در انتها نگه می‌دارد');
  $cfg=B::project($p);$oldStart=$cfg['start'];$cfg['columns']=array_values(array_filter($cfg['columns'],static fn($c)=>$c['key']!==$oldStart));$cfg['start']='todo';$r=B::saveProject($p,$u,$cfg,[$oldStart=>'todo']);
  boardCheck($r[0]&&DB::value('SELECT board_status FROM tasks WHERE id=?',[$oldTask])==='todo','حذف ستون شروع، تسک برگشتی قدیمی را نیز به مقصد انتخابی منتقل می‌کند');
 }finally{DB::pdo()->rollBack();B::flush();}

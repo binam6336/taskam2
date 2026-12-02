@@ -151,6 +151,25 @@ final class RoleWorkflow
             }
             $edges[$from][$to] = ['from' => $from, 'to' => $to, 'roles' => array_values(array_unique($roles)),
                 'assignee_only' => $assigneeOnly, 'requester_only' => $requesterOnly, 'reason_required' => $reasonRequired];
+            if (isset($row['routing'])) {
+                $routing = $row['routing'];
+                if (!is_array($routing) || array_diff(array_keys($routing), ['source', 'target', 'bend'])) throw new DomainException('تنظیم مسیر اتصال معتبر نیست.');
+                $clean = [];
+                foreach (['source', 'target'] as $side) {
+                    if (!isset($routing[$side])) continue;
+                    if (!is_string($routing[$side]) || !in_array($routing[$side], ['left', 'right', 'top', 'bottom'], true)) throw new DomainException('تنظیم مسیر اتصال معتبر نیست.');
+                    $clean[$side] = $routing[$side];
+                }
+                if (isset($routing['bend'])) {
+                    if (!is_array($routing['bend']) || array_diff(array_keys($routing['bend']), ['x','y'])) throw new DomainException('تنظیم مسیر اتصال معتبر نیست.');
+                    foreach (['x','y'] as $axis) {
+                        $v = $routing['bend'][$axis] ?? null;
+                        if ((!is_int($v) && !is_float($v)) || !is_finite((float)$v) || $v < 0 || $v > 24000) throw new DomainException('تنظیم مسیر اتصال معتبر نیست.');
+                        $clean['bend'][$axis] = round($v);
+                    }
+                }
+                if ($clean) $edges[$from][$to]['routing'] = $clean;
+            }
             $incoming[$to][$from] = true;
         }
         $paths = $edges;

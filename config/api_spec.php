@@ -11,23 +11,24 @@ $id = $q('id', 'string', 'شناسه‌ی عمومی رکورد (رشته‌ی �
 $blockedItem = ['id' => 42, 'title' => 'ارسال گزارش هفتگی', 'subtitle' => 'پروژه: بازطراحی وب‌سایت', 'blocked_at' => '2026-11-03 10:00:00', 'blocked_by_name' => 'علی رضایی', 'can_unblock' => true];
 $paging = [$q('limit', 'integer', 'حداکثر تعداد نتیجه (۱ تا ۲۰۰)', false, 100), $q('offset', 'integer', 'تعداد رکورد رد‌شده', false, 0)];
 
-$task = ['id' => 42, 'title' => 'ارسال گزارش هفتگی', 'description' => 'گزارش را برای مدیر ارسال کن', 'priority' => 'high', 'priority_percent' => 75, 'is_completed' => false, 'recurrence' => ['enabled' => false, 'kind' => 'daily', 'days' => null], 'is_confidential' => false, 'due_date' => '2026-11-05', 'due_time' => '14:30', 'created_at' => '2026-10-20 09:12:00', 'completed_at' => null, 'user_id' => 7, 'assignee_id' => 7, 'subject_id' => 3, 'project_id' => null, 'project_title' => null, 'subject_title' => 'گزارش‌ها', 'subject_color' => '#3b82f6', 'board_status' => 'todo', 'assignee_first_name' => 'علی', 'assignee_last_name' => 'رضایی', 'assignee_mobile' => '09121234567', 'creator_first_name' => 'علی', 'creator_last_name' => 'رضایی', 'creator_mobile' => '09121234567', 'notes_count' => 2, 'attachments_count' => 0];
+$task = ['id' => 42, 'title' => 'ارسال گزارش هفتگی', 'description' => 'گزارش را برای مدیر ارسال کن', 'priority' => 'high', 'priority_percent' => 75, 'is_completed' => false, 'recurrence' => ['enabled' => false, 'kind' => 'daily', 'days' => null], 'is_confidential' => false, 'due_date' => '2026-11-05', 'due_time' => '14:30', 'created_at' => '2026-10-20 09:12:00', 'completed_at' => null, 'user_id' => 7, 'assignee_id' => 7, 'subject_id' => 3, 'project_id' => null, 'project_title' => null, 'subject_title' => 'گزارش‌ها', 'subject_color' => '#3b82f6', 'board_status' => 'todo', 'assignee_first_name' => 'علی', 'assignee_last_name' => 'رضایی', 'assignee_mobile' => '0912***4567', 'creator_first_name' => 'علی', 'creator_last_name' => 'رضایی', 'creator_mobile' => '0912***4567', 'notes_count' => 2, 'attachments_count' => 0];
 $label = ['id' => 3, 'title' => 'گزارش‌ها', 'color' => 'blue', 'color_hex' => '#3b82f6', 'project_id' => 'k7m2p9x4q8rt', 'project_title' => 'وب‌سایت', 'can_manage' => true, 'tasks_count' => 12, 'created_at' => '2026-10-01 10:00:00'];
 $colors = \App\Models\SubjectModel::colorList();
 $colorNames = implode(' | ', array_keys(\App\Models\SubjectModel::COLOR_NAMES));
+$task += ['is_quick'=>false, 'reminder_every'=>10, 'reminder_unit'=>'minute', 'subject_color_hex'=>'#3b82f6', 'workflow'=>null, 'is_blocked'=>false, 'blocked_at'=>null, 'delivered_at'=>null, 'approved_by'=>null];
 $card = ['subject_color' => 'blue', 'subject_color_hex' => '#3b82f6'] + $task + ['blocked_reason' => null, 'board_moved_at' => '2026-10-24 16:20:00', 'archived_at' => null, 'allowed_moves' => ['in_progress', 'review'], 'lock_reason' => null];
 $text = ['id' => 'a1b2c3d4e5f6_9f8e7d6c', 'title' => 'سلام و احوالپرسی', 'content' => 'سلام وقت بخیر، چطور می‌توانم کمک کنم؟', 'color' => 'yellow', 'sort_order' => -1, 'created_at' => '2026-10-10 08:00:00', 'updated_at' => '2026-10-10 08:00:00'];
 $person = ['user_id' => 9, 'first_name' => 'مریم', 'last_name' => 'احمدی', 'full_name' => 'مریم احمدی', 'mobile' => '09129998877', 'email' => null, 'avatar_url' => null];
-$project = ['id' => 2, 'title' => 'بازطراحی وب‌سایت', 'description' => null, 'max_members' => 10, 'priority_type' => 'category', 'profile_image' => null, 'status' => 1, 'is_creator' => true, 'my_permissions' => ['edit_project', 'add_member', 'remove_member', 'manage_permissions', 'view_analytics', 'view_storage', 'manage_board', 'create_label'], 'my_task_permissions' => ['edit_info', 'edit_due', 'reassign', 'notes', 'complete', 'block'], 'my_role' => 'creator', 'my_board_permissions' => ['to_todo', 'to_progress', 'to_review', 'to_done', 'move_back', 'move_any'], 'created_at' => '2026-09-01 12:00:00', 'members_count' => 4];
+$project = ['id' => 2, 'title' => 'بازطراحی وب‌سایت', 'description' => null, 'max_members' => 10, 'priority_type' => 'category', 'profile_image' => null, 'status' => 1, 'is_creator' => true, 'my_permissions' => ['edit_project', 'add_member', 'remove_member', 'manage_permissions', 'view_analytics', 'view_storage', 'manage_board', 'create_label'], 'my_task_permissions' => ['edit_info', 'edit_due', 'reassign', 'notes', 'complete', 'block'], 'my_role' => 'creator', 'my_board_permissions' => ['change_status'], 'my_board_view_user_ids'=>null, 'created_at' => '2026-09-01 12:00:00', 'members_count' => 4];
 
 $spec = [
-    'meta' => ['title' => 'Karlix API', 'version' => 'v1', 'updated' => '2026-10'],
+    'meta' => ['title' => 'Karlix API', 'version' => 'v1', 'updated' => '2026-12-02'],
     'errors' => [
         ['code' => 'UNAUTHORIZED / TOKEN_INVALID', 'http' => 401, 'desc' => 'توکن ارسال نشده، نامعتبر، غیرفعال یا منقضی است.'],
         ['code' => 'ACCOUNT_INACTIVE', 'http' => 403, 'desc' => 'حساب صاحب توکن فعال نیست.'],
         ['code' => 'TOKEN_READ_ONLY', 'http' => 403, 'desc' => 'توکن «فقط خواندن» است و فقط درخواست‌های GET را می‌پذیرد (سطح دسترسی هنگام ساخت توکن در پنل انتخاب می‌شود).'],
         ['code' => 'FORBIDDEN', 'http' => 403, 'desc' => 'دسترسی لازم برای این عملیات را ندارید (مثلاً دسترسی تسک در آن پروژه برایتان فعال نشده).'],
-        ['code' => 'ENDPOINT_REMOVED', 'http' => 410, 'desc' => 'این endpoint حذف شده است؛ پیام خطا جایگزین آن را می‌گوید (مثلاً /colleagues/permissions از v3.0).'],
+        ['code' => 'ENDPOINT_REMOVED', 'http' => 410, 'desc' => 'این endpoint حذف شده است؛ پیام خطا جایگزین آن را می‌گوید؛ این مسیرها در فهرست عمومی نمایش داده نمی‌شوند.'],
         ['code' => 'INVALID_ID', 'http' => 400, 'desc' => 'شناسه ارسال نشده یا نامعتبر است. از v5.0 همه‌ی شناسه‌ها (id، user_id، project_id، …) رشته‌ی تصادفی ۱۲ نویسه‌ای‌اند (حروف کوچک و ارقام، مثل k7m2x9qa4rtd)؛ شناسه‌ی عددی قدیمی پذیرفته نمی‌شود.'],
         ['code' => 'NOT_FOUND', 'http' => 404, 'desc' => 'شناسه‌ی عمومی معتبر است ولی رکوردی با آن وجود ندارد.'],
         ['code' => '*_NOT_FOUND', 'http' => 404, 'desc' => 'رکورد پیدا نشد یا به شما تعلق ندارد (مثلاً TASK_NOT_FOUND).'],
@@ -58,7 +59,7 @@ $spec = [
             ['method' => 'POST', 'path' => '/tasks/unblock', 'summary' => 'رفع مسدودی تسک (با همان دسترسی مسدود کردن)', 'params' => [$id], 'example' => ['id' => 42, 'kind' => 'task', 'is_blocked' => false, 'blocked_at' => null]],
         ]],
         ['id' => 'search', 'title' => 'جستجوی سراسری', 'icon' => 'fa-magnifying-glass', 'desc' => 'همان جستجوی نوار بالای پنل (v7.13): در تسک‌ها، گزارش‌های تسک (یادداشت‌های تسک)، پروژه‌ها، یادداشت‌ها، لیبل‌ها، همکاران و تیکت‌ها. فقط چیزهایی که به آن‌ها دسترسی دارید: همه‌ی تسک‌های پروژه‌هایی که سازنده یا عضوشان هستید (نه فقط تسک‌های خودتان) جز تسک‌های محرمانه‌ای که سازنده، مسئول یا بیننده‌ی انتخابی‌شان نیستید، بدون تسک‌ها و پروژه‌های مسدود؛ یادداشت‌ها، تیکت‌ها و همکاران فقط مال خودتان. داده رمزگذاری‌شده پس از بررسی مجوز همان کاربر جستجو می‌شود؛ ساختار پاسخ تغییری ندارد. هر کلمه باید در یکی از فیلدها باشد؛ عنوان تسک با غلط تایپی کم هم پیدا می‌شود. حداکثر ' . \App\Services\GlobalSearch::PER_GROUP . ' نتیجه در هر گروه؛ تسک‌های انجام‌شده در tasks_done جدا هستند (در پنل پیش‌فرض بسته با شمارنده). لینک یادداشت فقط همان یادداشت را با focus باز می‌کند.', 'endpoints' => [
-            ['method' => 'GET', 'path' => '/search', 'summary' => 'جستجوی سراسری (عبارت کمتر از ۲ نویسه = بدون نتیجه)', 'params' => [$q('q', 'string', 'عبارت جستجو (۲ تا ۱۰۰ نویسه)', true)],
+            ['method' => 'GET', 'path' => '/search', 'summary' => 'جستجوی سراسری (عبارت کمتر از ۲ نویسه = بدون نتیجه)', 'params' => [$q('q', 'string', 'عبارت جستجو (۲ تا ۱۰۰ نویسه)')],
                 'example' => ['query' => 'گزارش', 'total' => 3, 'groups' => [
                     ['key' => 'tasks', 'title' => 'تسک‌ها', 'icon' => 'fa-list-check', 'items' => [['id' => 'pa74ju46c582', 'title' => 'گزارش فروش ماهانه', 'sub' => 'پروژه: سامانه فروش، سررسید ۱۵ آبان ۱۴۰۵', 'snippet' => null, 'url' => '/tasks?task=2b904ba20e7b24fe', 'open_task' => 'pa74ju46c582', 'done' => false]]],
                     ['key' => 'tasks_done', 'title' => 'انجام‌شده', 'icon' => 'fa-check', 'items' => [['id' => 'm4k2x9qa7rtd', 'title' => 'گزارش قبلی فروش', 'sub' => 'انجام‌شده', 'snippet' => null, 'url' => '/tasks?task=done-example', 'open_task' => 'm4k2x9qa7rtd', 'done' => true]]],
@@ -94,7 +95,7 @@ $spec = [
             ['method' => 'POST', 'path' => '/texts/update', 'summary' => 'ویرایش یادداشت (جزئی)', 'params' => [$q('id', 'string', 'شناسه', true), $b('title', 'string', ''), $b('content', 'string', ''), $b('color', 'string', 'yellow | green | blue | red | purple'), $b('sort_order', 'integer', '')], 'example' => $text],
             ['method' => 'POST', 'path' => '/texts/delete', 'summary' => 'حذف یادداشت', 'params' => [$q('id', 'string', 'شناسه', true)], 'example' => ['id' => 'a1b2c3d4e5f6_9f8e7d6c']],
         ]],
-        ['id' => 'colleagues', 'title' => 'همکاران', 'icon' => 'fa-users', 'desc' => 'مدیریت لیست همکاران. از v3.0 دسترسی تسک‌ها دیگر به همکار وابسته نیست و برای هر پروژه جدا تعیین می‌شود (POST /projects/task-permissions).', 'endpoints' => [
+        ['id' => 'colleagues', 'title' => 'همکاران', 'icon' => 'fa-users', 'desc' => 'فهرست و درخواست‌های همکاری؛ مشاهده یا تغییر تسک‌ها همچنان تابع مجوزهای همان پروژه است.', 'endpoints' => [
             ['method' => 'GET', 'path' => '/colleagues/list', 'summary' => 'فهرست همکاران من', 'params' => array_merge([$q('q', 'string', 'جستجو'), $q('only_active', 'integer', '۱ = بدون مسدودشده‌ها')], $paging), 'example' => ['count' => 1, 'limit' => 100, 'offset' => 0, 'colleagues' => [['row_id' => 3] + $person + ['added_at' => '2026-09-12 10:00:00', 'is_blocked_by_me' => false, 'has_blocked_me' => false]]]],
             ['method' => 'GET', 'path' => '/colleagues/followers', 'summary' => 'کسانی که من را همکار خود کرده‌اند', 'params' => $paging, 'example' => ['count' => 1, 'limit' => 100, 'offset' => 0, 'followers' => [['row_id' => 12, 'user_id' => 9, 'first_name' => 'مریم', 'last_name' => 'حسینی', 'full_name' => 'مریم حسینی', 'mobile' => '09121234567', 'email' => null, 'avatar_url' => null, 'added_at' => '2026-10-01 10:00:00', 'is_mutual' => true, 'is_blocked_by_me' => false]]]],
             ['method' => 'POST', 'path' => '/colleagues/followers/remove', 'summary' => 'خارج شدن از لیست همکاران کسی که من را همکار کرده', 'params' => [$b('user_id', 'integer', 'شناسه‌ی کاربری که من را همکار کرده', true)], 'example' => ['user_id' => 9]],
@@ -107,7 +108,7 @@ $spec = [
             ['method' => 'POST', 'path' => '/colleagues/block', 'summary' => 'مسدودسازی کاربر (هر کاربری؛ پاسخ برای شناسه‌ی موجود و ناموجود یکسان است). واگذاری، دعوت به پروژه، گفتگو و اعلان بین دو طرف بسته می‌شود و درخواست‌های همکاری در انتظار حذف می‌شوند؛ سقف ۲۰ در ساعت (RATE_LIMITED، ۴۲۹)', 'summary' => 'مسدودسازی کاربر — فقط کاربری که با شما رابطه دارد (همکار، درخواست همکاری، گفتگو یا پروژه‌ی مشترک) واقعاً مسدود می‌شود و برای بقیه همان پاسخ موفق بدون ثبت برمی‌گردد. همکاری و درخواست‌های در انتظار دو طرف حذف می‌شود؛ سقف ۲۰ در ساعت (RATE_LIMITED، ۴۲۹)', 'params' => [$b('user_id', 'integer', 'شناسه‌ی کاربر', true)], 'example' => ['blocked_user_id' => 9, 'blocked_at' => '2026-10-23 10:00:00']],
             ['method' => 'POST', 'path' => '/colleagues/unblock', 'summary' => 'رفع مسدودی (با user_id، یا برای ردیف پنهان با blocked_key)', 'params' => [$b('user_id', 'integer', 'شناسه‌ی کاربر (ردیف‌های غیرپنهان)'), $b('blocked_key', 'string', 'شناسه‌ی مبهم ردیف پنهان از GET /colleagues/blocked')], 'example' => ['unblocked_user_id' => 9]],
         ]],
-        ['id' => 'projects', 'title' => 'پروژه‌ها', 'icon' => 'fa-diagram-project', 'desc' => 'پروژه‌های تیمی. مجوزهای عضو در پروژه: edit_project, add_member, remove_member, manage_permissions, view_analytics. دسترسی عضو روی تسک‌های پروژه (task_permissions، پیش‌فرض هیچ): edit_info, edit_due, reassign, notes, complete, block. دسترسی عضو در بورد پروژه (board_permissions، پیش‌فرض هیچ): to_todo, to_progress, to_review, to_done, move_back, move_any. مشاهده‌ی کارت‌ها در برد: هر عضو تسک‌های خودش + تسک‌های اعضای board_view_user_ids (سازنده‌ی پروژه همه). نقش عضو (role): creator, admin, unit_manager, supervisor, member, none یا custom — از روی دسترسی‌ها تشخیص داده می‌شود؛ با /projects/member-role اعمال می‌شود.', 'endpoints' => [
+        ['id' => 'projects', 'title' => 'پروژه‌ها', 'icon' => 'fa-diagram-project', 'desc' => 'پروژه‌های قابل مشاهده کاربر. تمام عملیات با عضویت و مجوز همان پروژه بررسی می‌شوند؛ نقش کاربر در یک پروژه مجوز پروژه دیگر را تغییر نمی‌دهد. فیلدهای مجوز در پاسخ فقط وضعیت فعلی دسترسی را گزارش می‌کنند.', 'endpoints' => [
             ['method' => 'GET', 'path' => '/projects/list', 'summary' => 'پروژه‌های من', 'params' => array_merge([$q('role', 'string', 'all | creator | member', false, 'all'), $q('q', 'string', 'جستجو در عنوان')], $paging), 'example' => ['count' => 1, 'limit' => 100, 'offset' => 0, 'role' => 'all', 'projects' => [$project + ['is_blocked_by_me' => false]]]],
             ['method' => 'GET', 'path' => '/projects/show', 'summary' => 'جزئیات پروژه + اعضا', 'params' => [$id], 'example' => $project + ['members' => []]],
             ['method' => 'GET', 'path' => '/projects/members', 'summary' => 'اعضای پروژه', 'params' => [$id], 'example' => ['project_id' => 2, 'count' => 1, 'members' => [['member_row_id' => 1, 'user_id' => 7, 'full_name' => 'علی رضایی', 'mobile' => '09121234567', 'permissions' => ['edit_project'], 'task_permissions' => ['edit_info', 'edit_due', 'reassign', 'notes', 'complete', 'block'], 'board_permissions' => ['to_todo', 'to_progress', 'to_review', 'to_done', 'move_back', 'move_any'], 'is_creator' => true, 'added_at' => '2026-09-01 12:00:00']]]],
@@ -160,6 +161,8 @@ $isId = static fn(string $k): bool => $k === 'id' || $k === 'row_id' || (bool) p
 $kindOf = static fn(string $k): string => (preg_match('/^(user_id|assignee_id|creator_id|sender_id|receiver_id|approved_by|delivered_by|blocked_by|forwarded_from|.*_user_id|.*_user_ids|user_ids|view_user_ids|board_view_user_ids|my_board_view_user_ids)$/', $k) ? 'users' : $k);
 // قراردادهای جلسه مستقیماً از همان فهرست Route خوانده می‌شوند.
 $meetingExamples = ['id' => 'm7k2x9qa4rtd', 'project_id' => 'p7k2x9qa4rtd', 'host_id' => 'u7k2x9qa4rtd', 'mode' => 'audio', 'status' => 'waiting', 'is_host' => true, 'members' => [], 'sync_pending' => false];
+$meetingExamples += ['invitation_ref'=>'0123456789abcdef0123456789abcdef01234567','host_name'=>'میزبان نمونه','host_avatar'=>null,'project_avatar'=>null,'project_title'=>'پروژهٔ نمونه','created_at'=>'2026-12-02 12:00:00','ended_at'=>null,'me'=>'u7k2x9qa4rtd'];
+$meetingExamples['members']=[['user_id'=>'u7k2x9qa4rtd','name'=>'عضو نمونه','avatar'=>null,'identity'=>'0123456789abcdef0123456789abcdef01234567','role'=>'listener','invite_state'=>'accepted','present'=>true,'sources'=>[],'raised_hand'=>false,'activation_request'=>null,'request_ref'=>null]];
 $meetingParams = [
     'create' => [$b('mode', 'string', 'audio یا video؛ ساخت نیازمند edit_project همان پروژه است.', true)],
     'invite' => [$b('invitees', 'array', 'شناسه‌های عمومی اعضای همین پروژه؛ فقط میزبان.', true)],
@@ -170,6 +173,7 @@ $meetingParams = [
     'messages' => [$q('before', 'string', 'شناسهٔ عمومی پیام همین جلسه برای پیام‌های قدیمی‌تر؛ حداکثر ۱۰۰ پیام.'), $q('after', 'string', 'شناسهٔ پیام برای دریافت پیام‌های تازه؛ حداکثر ۱۰۰ پیام.')],
     'send' => [$b('body', 'string', 'متن ۱ تا ۴۰۰۰ نویسه؛ با رمزگذاری فعلی ذخیره می‌شود.', true), $b('client_ref', 'string', '۱۶ تا ۶۴ نویسه از حروف، ارقام، _ و -؛ برای تکرار همان ارسال ثابت بماند.', true)],
 ];
+$meetingParams['moderate'][1]['example']='speaker';
 $meetingTitles = ['projectList'=>'فهرست ۳۰ جلسهٔ اخیر پروژه', 'create'=>'ایجاد یا دریافت جلسهٔ باز پروژه', 'invitations'=>'دعوت‌های منتظر پاسخ خود کاربر', 'state'=>'وضعیت جلسه و اعضا', 'join'=>'صدور توکن کوتاه‌عمر و ورود؛ عضو تازه شنونده است', 'heartbeat'=>'همگام‌سازی حضور و لغو دسترسی با Cloud', 'invite'=>'دعوت چند عضو همین پروژه توسط میزبان', 'respondInvite'=>'پذیرش یا رد دعوت خود کاربر', 'members'=>'فهرست اعضای قابل دعوت؛ فقط میزبان', 'moderate'=>'مدیریت مجوز رسانه یا اخراج؛ فقط میزبان', 'consent'=>'رضایت صریح خود کاربر به فعال‌سازی رسانه', 'hand'=>'ثبت یا لغو درخواست صحبت', 'leave'=>'خروج از جلسه و ابطال توکن اتصال قبلی', 'end'=>'پایان برای همه و صف پاک‌سازی در خطای شبکه؛ فقط میزبان', 'messages'=>'تاریخچهٔ ماندگار گفتگو؛ فقط عضو پذیرفته‌شده', 'send'=>'ذخیرهٔ پیام بدون تکرار با client_ref'];
 $meetingEndpoints = [];
 foreach (require BASE_PATH . '/laravel/routes/meetings.php' as $mr) {
@@ -179,8 +183,8 @@ foreach (require BASE_PATH . '/laravel/routes/meetings.php' as $mr) {
     foreach ($names[1] as $name) { $params[] = ['name'=>$name,'in'=>'path','type'=>'string','required'=>true,'desc'=>'شناسهٔ عمومی ۱۲ نویسه‌ای ' . ($name === 'project' ? 'پروژه' : 'جلسه')]; }
     $meetingEndpoints[] = ['method'=>$mr['method'],'path'=>substr($mr['path'],7),'summary'=>$meetingTitles[$action],'params'=>array_merge($params,$meetingParams[$action]??[]), 'example'=>match($action) {
         'join'=>['url'=>'wss://your-project.livekit.cloud','token'=>'JWT کوتاه‌عمر؛ ذخیره یا لاگ نشود','identity'=>'شناسهٔ تصادفی رسانه','state'=>$meetingExamples],
-        'projectList'=>['configured'=>true,'can_create'=>true,'meetings'=>[$meetingExamples]],
-        'messages','members','invitations'=>[], 'send'=>['id'=>'x7k2x9qa4rtd','duplicate'=>false], 'leave'=>[], default=>$meetingExamples,
+        'projectList'=>['configured'=>true,'can_create'=>true,'meetings'=>[array_intersect_key($meetingExamples,array_flip(['id','mode','status','host_id','created_at']))]],
+        'messages'=>[['id'=>'x7k2x9qa4rtd','user_id'=>'u7k2x9qa4rtd','name'=>'عضو نمونه','avatar'=>null,'body'=>'متن گفتگو','created_at'=>'2026-12-02 12:00:00','client_ref'=>'example_message_0123456789']], 'members'=>[['user_id'=>'u7k2x9qa4rtd','name'=>'عضو نمونه','avatar'=>null]], 'invitations'=>[$meetingExamples], 'consent'=>['activate'=>'microphone','state'=>$meetingExamples], 'send'=>['id'=>'x7k2x9qa4rtd','duplicate'=>false], 'leave'=>[], default=>$meetingExamples,
     }];
 }
 $spec['groups'][] = ['id'=>'meetings','title'=>'جلسه‌های آنلاین پروژه','icon'=>'fa-video','desc'=>'دعوت در پیشخوان، پیام ربات و اعلان‌ها پیوند پیوستن دارد؛ LiveKit Cloud؛ عضویت و مجوز هر پروژه مستقل بررسی می‌شود. توکن read فقط GET دارد و اجازهٔ ورود رسانه ندارد. مدیریت فقط با میزبان؛ مجوز جدیدی به نقش‌های قبلی اضافه نشده است. جزئیات و تنظیمات در docs/LIVEKIT.md.','endpoints'=>$meetingEndpoints];
@@ -221,6 +225,57 @@ $walk = static function ($v, string $ctx = '') use (&$walk, $fake, $isId, $kindO
     }
     return $v;
 };
+$errorExamples = require __DIR__ . '/api_error_examples.php';
+$visibility = require __DIR__ . '/api_visibility.php';
+$hidden = array_flip(array_merge(...array_values($visibility)));
+$spec['groups'] = array_values(array_filter(array_map(static function (array $group) use ($hidden, $errorExamples, $b): array {
+    if ($group['id'] === 'board') $group['desc']='کانبان همان پروژه؛ statuses و start_status از فرآیند فعال یا بورد قدیمی خوانده می‌شوند. ترتیب statuses ترتیب ستون‌هاست؛ کلید ستون می‌تواند اختصاصی باشد. allowed_moves و lock_reason مجوز مؤثر همان کاربر را نشان می‌دهند و سرور هنگام انتقال دوباره بررسی می‌کند.';
+    $group['endpoints'] = array_values(array_filter($group['endpoints'], static fn(array $ep): bool => !isset($hidden[$ep['method'] . ' ' . $ep['path']])));
+    foreach ($group['endpoints'] as &$ep) {
+        // عضویت و مدیریت مجوزها API داخلی هستند، حتی وقتی ورودی سازنده پروژه آن‌ها را می‌پذیرد.
+        if (in_array($ep['path'], ['/projects/create','/projects/update'], true)) $ep['params'] = array_values(array_filter($ep['params'], static fn(array $param): bool => !in_array($param['name'], ['members','permissions','task_permissions','board_permissions','role'], true)));
+        $ep['authentication'] = 'Bearer یا X-API-Key؛ در نشست مرورگر، درخواست POST به X-CSRF-Token نیاز دارد. مجوز بر اساس کاربر توکن و همان پروژه بررسی می‌شود؛ توکن write مجوز تازه اعطا نمی‌کند.';
+        $ep['errors'] = $errorExamples[$ep['method'].' '.$ep['path']] ?? [];
+        foreach ($ep['params'] as &$param) if ($ep['method'] === 'POST' && $param['in'] === 'query') $param['in'] = 'body';
+        unset($param);
+        foreach ($ep['params'] as &$param) $param += ['default'=>null]; unset($param);
+        $ep['authorization'] = match ($group['id']) {
+            'tasks' => 'مشاهده و تغییر با مجوز تسک در همان پروژه، محرمانگی و محدودهٔ own/assigned/visible؛ مجوز ویرایش مشخصات، زمان و مسئول مستقل است.',
+            'board' => 'عضویت پروژه و دسترسی مشاهده؛ هر انتقال با نقش و وضعیت مبدأ/مقصد همان پروژه دوباره بررسی می‌شود. allowed_moves پاسخ، مقصدهای فعلی مجاز است.',
+            'projects' => 'فهرست و مشاهده فقط پروژه‌های عضو/سازنده؛ ویرایش با edit_project مؤثر، خروج فقط برای عضو و مسدودسازی با مجوز همان پروژه.',
+            'labels' => 'مشاهدهٔ لیبل‌های پروژه‌های خود؛ ایجاد، ویرایش و حذف نیازمند create_label مؤثر در پروژهٔ لیبل است.',
+            'texts' => 'یادداشت شخصی فقط برای صاحب آن؛ شناسهٔ یادداشت کاربر دیگر پاسخ ۴۰۴ دارد.',
+            'colleagues' => 'فقط روابط همکاری و مسدودی خود کاربر؛ درخواست همکاری، تأیید طرف مقابل و محدودیت جستجوی شماره پابرجاست.',
+            'meetings' => 'عضویت فعال همان پروژه؛ ساخت با edit_project، مدیریت/دعوت/پایان فقط میزبان، گفتگو فقط عضو پذیرفته‌شده و فعال‌سازی رسانه با رضایت کاربر.',
+            'reviews' => 'فقط تسک‌های منتظر اقدام همین کاربر؛ تأیید گروهی برای تک‌تک تسک‌ها مجوز و مسیر فعلی را دوباره بررسی می‌کند.',
+            default => 'داده‌ها فقط در محدودهٔ صاحب توکن و دسترسی‌های جاری او بازگردانده می‌شوند.',
+        };
+        if ($ep['path'] === '/') $ep['example'] += ['docs'=>'https://example.com/docs','endpoints'=>['tasks'=>[['method'=>'GET','url'=>'/api/v1/tasks/list','desc'=>'فهرست تسک‌ها']]]];
+        if ($ep['path'] === '/time') { $ep['example']['iso']='2026-12-02T12:00:00+03:30';$ep['example']['persian']=['year'=>1405,'month'=>9,'day'=>11,'month_name'=>'آذر','formatted'=>'1405/09/11','formatted_long'=>'11 آذر 1405','weekday'=>'چهارشنبه'];$ep['example'] += ['gregorian'=>['date'=>'2026-12-02','time'=>'12:00:00'],'unix_timestamp'=>1796200200,'unix_ms'=>1796200200000]; }
+        if ($ep['path'] === '/tasks/stats') $ep['example']['waiting'] = 2;
+        if (in_array($ep['path'], ['/colleagues/list','/projects/list'], true)) $ep['example']['query'] = '';
+        if ($ep['path'] === '/projects/create') $ep['example']['pending_requests'] = [];
+        if ($ep['path'] === '/projects/update') { unset($ep['example']['members_count']); $ep['example']['updated_at']='2026-12-02 12:00:00'; }
+        if ($ep['path'] === '/tasks/toggle') {
+            $ep['summary'] = 'اجرای «انجام شد» با همان موتور بورد: در فرآیند فعال فقط انتقال مجاز نقش همان پروژه انجام می‌شود؛ مقصد الزاماً done نیست. status و is_completed پاسخ را بخوانید. پروژهٔ قدیمی مسیر تأیید قبلی خود را حفظ می‌کند.';
+            $ep['example'] = ['id'=>'k7m2x9qa4rtd','is_completed'=>false,'status'=>'review','workflow'=>null];
+        }
+        if ($ep['path'] === '/board/list') {
+            unset($ep['example']['column_order']);$ep['example']['start_status']='backlog';$ep['example']['filters']['project_id']='p7k2x9qa4rtd';
+            foreach ($ep['example']['statuses'] as &$status) if ($status['key'] !== 'archived') $status += ['icon'=>'fa-list','color'=>'info','fixed'=>false];unset($status);
+        }
+        if ($ep['path'] === '/board/move') {
+            $ep['summary'] = 'انتقال به یکی از allowed_moves با همان مجوز نقش، ورود/خروج وضعیت و محدودیت‌های بورد داشبورد. مقصدهای معتبر از statuses همین پروژه می‌آیند؛ از کلید ستون ثابت یا نقش پروژهٔ دیگر استفاده نکنید.';
+            $ep['params'][] = $b('expected_from','string','وضعیت فعلی دریافت‌شده از سرور؛ برای جلوگیری از انتقال هم‌زمان ویرایش کهنه ارسال شود.');
+            foreach ($ep['params'] as &$param) if ($param['name'] === 'reason') $param['desc']='دلیل انتقال؛ در مسیر دارای reason_required الزامی است.'; elseif ($param['name'] === 'return_to') $param['desc']='فقط برای اقدام برگشت سازگار با پروژهٔ قدیمی؛ کلید ستون کاری مقصد.'; elseif ($param['name'] === 'reason_category') $param['desc']='دسته‌های دلیل برگشت در پروژهٔ قدیمی: unclear, quality, incomplete, no_attachment, out_of_scope؛ آرایه یا رشتهٔ کامایی نیز پذیرفته می‌شود.'; elseif ($param['name'] === 'status') $param['desc']='کلید مقصد از allowed_moves همین تسک و همین پروژه؛ شامل وضعیت‌های اختصاصی فرآیند.';unset($param);
+        }
+        $ep['success_http'] = 200;
+        $ep['validation_http'] = 400;
+        if (str_starts_with($ep['path'], '/meetings/') || preg_match('#^/projects/\{project\}/meetings$#', $ep['path'])) $ep['validation_http'] = 422;
+    }
+    unset($ep);
+    return $group;
+}, $spec['groups']), static fn(array $group): bool => (bool)$group['endpoints']));
 foreach ($spec['groups'] as $gi => $g) {
     foreach ($g['endpoints'] as $ei => $e) {
         if (isset($e['example'])) {

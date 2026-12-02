@@ -81,6 +81,7 @@ final class BoardApi extends ApiController
         $res = BoardService::move($this->uid, $id, trim((string) $this->request->input('status', '')), (string) $this->request->input('reason', ''), false, BoardService::reworkCategories(is_array($cats) ? $cats : (string) $cats), (string)$this->request->input('return_to', ''), $this->request->str('expected_from', 24));
         $this->fromService($res, function () use ($id) {
             $t = TaskModel::find($id, $this->uid);
+            if ($t) { $state = BoardService::taskState($t, $this->uid); $t['moves'] = array_column($state['targets'], 'key'); $t['lock_reason'] = $state['lock']; }
             return $t ? self::card($t) : ['id' => pid('tasks', $id)];
         });
     }

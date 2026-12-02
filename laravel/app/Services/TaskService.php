@@ -794,6 +794,8 @@ final class TaskService
         if (!Access::canSeeConfidential($task, $uid)) {
             return false;
         }
+        // سیاست مشاهدهٔ نسخهٔ فعال بر اشتراک‌گذاری قدیمی اولویت دارد؛ فایل نباید راه دورزدن نقش باشد.
+        if (!empty($task['project_id']) && !RoleWorkflowRelease::allowsOperation((int)$task['project_id'], $uid, 'view', $task)) return false;
         if (Access::canTask($task, $uid, 'view')) {
             return true;      // سازنده، مدیر پروژه، مسئول، عضو دارای دسترسی
         }

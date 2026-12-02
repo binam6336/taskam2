@@ -543,7 +543,7 @@ final class BoardService
             if ($expectedFrom !== '' && self::status($t) !== $expectedFrom) {
                 return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
             }
-            return self::moveRoleWorkflow($t, $actor, $status, $reason);
+            return self::moveRoleWorkflow($t, $actor, $status, $reason, $expectedFrom);
         }
         // rework فقط نام اقدامِ سازگار با کلاینت قدیمی است؛ هرگز ستون مقصد نیست.
         if ($t !== null && $status === 'rework') {
@@ -610,9 +610,9 @@ final class BoardService
         return array_values(array_intersect(array_keys(self::REWORK_CATEGORIES), array_map(static fn($x) => trim((string) $x), $list)));
     }
 
-    private static function moveRoleWorkflow(array $initial, int $actor, string $status, string $reason): array
+    private static function moveRoleWorkflow(array $initial, int $actor, string $status, string $reason, string $expectedFrom = ''): array
     {
-        return DB::transaction(static function () use ($initial, $actor, $status, $reason): array {
+        return DB::transaction(static function () use ($initial, $actor, $status, $reason, $expectedFrom): array {
             $project = (int) $initial['project_id'];
             DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE', [$project]);
             if (!empty($initial['recurrence_id'])) DB::one('SELECT id FROM task_recurrences WHERE id=? FOR UPDATE', [(int) $initial['recurrence_id']]);
@@ -627,6 +627,7 @@ final class BoardService
                 return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
             }
             $from = self::status($task);
+            if ($expectedFrom !== '' && $from !== $expectedFrom) return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
             if ($from === $status) return self::res(true, '', '', 200, ['id' => (int) $task['id'], 'status' => $status, 'is_completed' => $status === 'done']);
             $edge = RoleWorkflowRelease::targets($graph, $task, $actor, $from)[$status] ?? null;
             if (!$edge || !BoardTransitions::allowed($project, $actor, $from, $status)) {

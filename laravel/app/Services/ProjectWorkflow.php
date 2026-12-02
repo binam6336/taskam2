@@ -72,6 +72,7 @@ final class ProjectWorkflow
         $rolesChanged = false;
         try { $result = DB::transaction(static function () use ($project, $actor, $routes, $revision, $graph, $roster, &$rolesChanged): array {
             DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE', [$project]);
+            if (RoleWorkflowRelease::publication($project)['active'] !== null) return self::result(false, 'مسیر ذخیرهٔ قدیمی برای پروژهٔ دارای فرآیند نقش‌محور فعال نیست.', 409);
             $editFlow=self::canManage($project,$actor);
             if (!$editFlow && !Access::projectCan($project,$actor,'manage_permissions')) return self::result(false, 'اجازهٔ ویرایش فرآیند این پروژه را ندارید.', 403);
             if ($graph !== null) $routes = array_fill_keys(array_keys(self::TARGETS), 'done');

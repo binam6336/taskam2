@@ -22,7 +22,7 @@ $input = $isPost ? $body : $query;
     <h1><?= e($ep['summary']) ?></h1>
     <div class="dx-url"><span class="dx-method m-<?= strtolower($ep['method']) ?>"><?= e($ep['method']) ?></span><code title="<?= e($shownUrl) ?>"><?= e($shownUrl) ?></code><button class="btn btn-xs" aria-label="کپی نشانی" title="کپی نشانی" data-copy="<?= e($shownUrl) ?>"><i class="fa-regular fa-copy"></i></button>
         <a class="btn btn-xs dx-try" href="<?= e(url('/docs/swagger') . '#/' . rawurlencode($group['title'])) ?>" title="امتحان همین endpoint در تست API (Swagger)"><i class="fa-solid fa-flask"></i> تست API</a></div>
-    <p class="muted small">نیازمند توکن (<code>Authorization: Bearer …</code>). پاسخ همیشه با پوشش <code>success / status / data</code> برمی‌گردد.</p>
+    <p class="muted small"><?= e(($ep['authentication'] ?? 'نیازمند توکن API.') . ' ' . ($ep['authorization'] ?? '')) ?> پاسخ موفق <code>success / status / data</code> و پاسخ خطا <code>message / error_code</code> دارد.</p>
 
     <div class="dx-json2">
         <section>
@@ -40,7 +40,7 @@ $input = $isPost ? $body : $query;
     <div class="table-wrap"><table class="dx-table"><thead><tr><th>#</th><th>فیلد</th><th>محل</th><th>نوع</th><th>توضیحات</th></tr></thead><tbody>
     <?php foreach ($ep['params'] as $i => $pr): ?>
         <tr><td><?= e(fa_num($i + 1)) ?></td><td><code><?= e($pr['name']) ?></code><?= $pr['required'] ? ' <span class="req">*</span>' : '' ?></td>
-            <td class="muted small"><?= $pr['in'] === 'query' ? 'query' : 'body' ?></td><td><code class="dx-type"><?= e($typeFa[$pr['type']] ?? $pr['type']) ?></code></td>
+            <td class="muted small"><?= $pr['in'] ?></td><td><code class="dx-type"><?= e($typeFa[$pr['type']] ?? $pr['type']) ?></code></td>
             <td><?= e($pr['desc']) ?><?= $pr['default'] !== null ? ' <span class="faint">(پیش‌فرض: ' . e((string) $pr['default']) . ')</span>' : '' ?></td></tr>
     <?php endforeach; ?></tbody></table></div>
     <p class="hint">فیلدهای دارای <span class="req">*</span> الزامی هستند.</p>

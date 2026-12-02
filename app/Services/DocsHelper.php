@@ -20,6 +20,7 @@ final class DocsHelper
 
     public static function slug(array $ep): string
     {
+        if ($ep['method'] === 'POST' && $ep['path'] === '/projects/{project}/meetings') return 'create';
         $parts = array_values(array_filter(explode('/', (string) $ep['path']), static fn($p) => $p !== ''));
         return $parts ? (string) end($parts) : 'index';
     }
@@ -121,15 +122,20 @@ final class DocsHelper
     private static function sampleValue(array $p)
     {
         $n = $p['name'];
+        if (array_key_exists('example', $p)) return $p['example'];
+        if (($p['default'] ?? null) !== null) return $p['default'];
+        if ($n === 'id' || $n === 'row_id' || in_array($n, ['project','meeting','before','after'],true) || str_ends_with($n, '_id')) return 'k7m2x9qa4rtd';
+        if (in_array($n, ['ids','invitees','user_ids'], true)) return ['k7m2x9qa4rtd'];
         $map = [
             'mobile' => '09123456789', 'email' => 'user@example.com', 'due_date' => '2026-11-05', 'due_time' => '14:30', 'priority' => 'medium',
             'title' => 'عنوان نمونه', 'description' => 'توضیحات نمونه', 'first_name' => 'سارا', 'last_name' => 'محمدی', 'store' => 'فروشگاه نمونه',
             'website' => 'https://example.com', 'content' => 'متن نمونه', 'note' => 'یادداشت نمونه', 'max_members' => 10, 'sort_order' => 0,
-            'permissions' => ['complete', 'notes'], 'members' => [2, 3], 'id' => 42, 'user_id' => 9,
+            'status'=>'todo', 'mode'=>'audio', 'reason_category'=>'unclear', 'return_to'=>'todo', 'raised'=>'1', 'accept'=>'1', 'action'=>'accept', 'client_ref'=>'example_message_0123456789', 'ref'=>'0123456789abcdef0123456789abcdef', 'body'=>'پیام نمونه',
         ];
         if (array_key_exists($n, $map)) {
             return $map[$n];
         }
+        if ($p['type'] === 'object') return (object)[];
         if ($p['type'] === 'integer') {
             return 1;
         }
@@ -177,28 +183,14 @@ final class DocsHelper
     public static function errors(array $ep, string $group): array
     {
         $env = static fn(string $msg, string $code): array => ['success' => false, 'status' => 'error', 'message' => $msg, 'error_code' => $code];
-        $out = [['401', $env('توکن نامعتبر یا غیرفعال است.', 'TOKEN_INVALID')]];
-        $needsId = false;
-        $firstReq = null;
-        foreach ($ep['params'] as $p) {
-            if ($p['required'] && in_array($p['name'], ['id', 'user_id', 'row_id'], true)) {
-                $needsId = true;
-            }
-            if ($p['required'] && $firstReq === null && !in_array($p['name'], ['id', 'user_id', 'row_id'], true)) {
-                $firstReq = $p['name'];
-            }
+        $out = [['401', $env('توکن نامعتبر یا غیرفعال است.', 'TOKEN_INVALID')],
+            ['429', $env('تعداد درخواست‌ها بیش از حد مجاز است.', 'RATE_LIMITED')]];
+        if ($ep['method'] === 'POST') {
+            $out[] = ['403', $env('این توکن فقط خواندنی است و اجازه‌ی تغییر داده ندارد.', 'TOKEN_READ_ONLY')];
+            $out[] = ['419', $env('توکن CSRF نامعتبر است (برای نشست مرورگر هدر X-CSRF-Token لازم است).', 'CSRF_MISMATCH')];
         }
-        if ($needsId && isset(self::NOT_FOUND[$group])) {
-            $out[] = ['404', $env(self::NOT_FOUND[$group][1], self::NOT_FOUND[$group][0])];
-        }
-        if ($firstReq !== null) {
-            $out[] = ['400', $env('پارامتر ' . $firstReq . ' الزامی است.', strtoupper($firstReq) . '_REQUIRED')];
-        } elseif ($needsId) {
-            $out[] = ['400', $env('پارامتر id الزامی است.', 'INVALID_ID')];
-        }
-        if ($ep['method'] === 'POST' && in_array($group, ['tasks', 'projects', 'colleagues'], true)) {
-            $out[] = ['403', $env('اجازه‌ی انجام این عملیات را ندارید.', 'FORBIDDEN')];
-        }
+        // نمونه‌های اعتبارسنجی از قرارداد اجراشده می‌آیند؛ نام فیلد مبنای ساخت کد خطای فرضی نیست.
+        foreach ($ep['errors'] ?? [] as $error) $out[] = [(string)$error['http'], $env($error['message'], $error['code']) + (isset($error['data']) ? ['data'=>$error['data']] : [])];
         return $out;
     }
 
@@ -212,7 +204,7 @@ final class DocsHelper
         if ($p['type'] === 'array') {
             return ['type' => 'array', 'items' => ['type' => in_array($n, ['members', 'user_ids', 'view_users', 'ids'], true) ? 'string' : 'string']];
         }
-        $t = ['integer' => 'integer', 'boolean' => 'boolean', 'number' => 'number'][$p['type']] ?? 'string';
+        $t = ['integer' => 'integer', 'boolean' => 'boolean', 'number' => 'number', 'object' => 'object'][$p['type']] ?? 'string';
         $o = ['type' => $t];
         $ex = self::sampleValue($p);
         if (!is_array($ex)) {
@@ -232,7 +224,7 @@ final class DocsHelper
         foreach ($spec['groups'] as $g) {
             $tags[] = ['name' => $g['title'], 'description' => $g['desc'] ?? ''];
             foreach ($g['endpoints'] as $ep) {
-                $op = ['tags' => [$g['title']], 'summary' => mb_strimwidth((string) $ep['summary'], 0, 120, '…'), 'description' => (string) $ep['summary'],
+                $op = ['tags' => [$g['title']], 'summary' => mb_strimwidth((string) $ep['summary'], 0, 120, '…'), 'description' => (string) $ep['summary'] . "\n\n" . ($ep['authentication'] ?? '') . "\n" . ($ep['authorization'] ?? ''),
                     'operationId' => strtolower($ep['method']) . '_' . trim((string) preg_replace('/[^a-z0-9]+/i', '_', $ep['path']), '_') ?: 'root'];
                 $params = [];
                 $props = [];
@@ -240,8 +232,8 @@ final class DocsHelper
                 foreach ($ep['params'] as $p) {
                     $schema = self::oaType($p);
                     $desc = (string) $p['desc'] . ($p['default'] !== null ? ' (پیش‌فرض: ' . $p['default'] . ')' : '');
-                    if ($p['in'] === 'query') {
-                        $params[] = ['name' => $p['name'], 'in' => 'query', 'required' => (bool) $p['required'], 'description' => $desc, 'schema' => $schema];
+                    if (in_array($p['in'], ['query', 'path'], true)) {
+                        $params[] = ['name' => $p['name'], 'in' => $p['in'], 'required' => (bool) $p['required'], 'description' => $desc, 'schema' => $schema];
                     } else {
                         $props[$p['name']] = $schema + ['description' => $desc];
                         if ($p['required']) {
@@ -261,7 +253,8 @@ final class DocsHelper
                 }
                 $op['responses'] = ['200' => ['description' => 'موفق', 'content' => ['application/json' => ['example' => ['success' => true, 'status' => 'success', 'data' => $ep['example']]]]]];
                 foreach (self::errors($ep, $g['id']) as [$code, $json]) {
-                    $op['responses'][$code] = ['description' => (string) $json['message'], 'content' => ['application/json' => ['example' => $json]]];
+                    if (!isset($op['responses'][$code])) $op['responses'][$code] = ['description' => 'خطای درخواست', 'content' => ['application/json' => ['examples' => []]]];
+                    $op['responses'][$code]['content']['application/json']['examples'][$json['error_code']] = ['summary' => $json['message'], 'value' => $json];
                 }
                 $paths[$ep['path']][strtolower($ep['method'])] = $op;
             }
