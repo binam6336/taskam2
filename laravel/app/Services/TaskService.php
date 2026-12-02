@@ -129,6 +129,11 @@ final class TaskService
         }
 
         $id = DB::transaction(static function () use ($actor, $assignee, $subjectId, $projectId, $title, $desc, $priority, $percent, $due, $time, $quick, $repeat, $reminder): int {
+            $project=DB::one('SELECT id,blocked_at FROM projects WHERE id=? FOR UPDATE',[$projectId]);
+            RoleWorkflowRelease::publication($projectId);BoardConfig::flush($projectId);Access::forgetProjectRoles();
+            if (!$project || $project['blocked_at'] || !Access::isProjectMember($projectId,$actor) || !Access::isProjectMember($projectId,$assignee)) throw new \App\Core\HttpException(403,'پروژه‌ی انتخاب‌شده معتبر نیست یا عضو آن نیستید.','FORBIDDEN');
+            if (RoleWorkflowRelease::active($projectId)!==null && (RoleWorkflowRelease::role($projectId,$actor)==='guest' || !RoleWorkflowRelease::allowsOperation($projectId,$actor,'create_task',['user_id'=>$actor,'assignee_id'=>$assignee]))) throw new \App\Core\HttpException(403,'اجازهٔ ساخت تسک در این پروژه را ندارید.','FORBIDDEN');
+
             $id = TaskModel::create([
                 'user_id' => $actor, 'assignee_id' => $assignee,
                 'subject_id' => $subjectId, 'project_id' => $projectId,
@@ -513,9 +518,32 @@ final class TaskService
         return self::res($ok > 0, $ok > 0 ? $msg : 'هیچ تسکی تغییر نکرد: ' . ($fails[0]['message'] ?? ''), $ok > 0 ? '' : 'BULK_FAILED', $ok > 0 ? 200 : 422, ['updated' => $ok, 'failed' => $fails]);
     }
 
-    public static function toggle(int $actor, int $id): array
+    public static function toggle(int $actor, int $id, ?string $returnTo = null, string $reason = ''): array
+    {
+        $initial=TaskModel::raw($id);
+        if (!$initial || empty($initial['project_id'])) return self::toggleCurrent($actor,$id,$returnTo,$reason);
+        return DB::transaction(static function() use($initial,$actor,$id,$returnTo,$reason):array {
+            $project=(int)$initial['project_id'];
+            DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE',[$project]);
+            if (!empty($initial['recurrence_id'])) DB::one('SELECT id FROM task_recurrences WHERE id=? FOR UPDATE',[(int)$initial['recurrence_id']]);
+            $current=DB::one('SELECT * FROM tasks WHERE id=? FOR UPDATE',[$id]);
+            if (!$current || (int)$current['project_id']!==$project) return self::err('وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.','STATUS_CHANGED',409);
+            RoleWorkflowRelease::publication($project);BoardConfig::flush($project);Access::forgetProjectRoles();
+            return self::toggleCurrent($actor,$id,$returnTo,$reason);
+        });
+    }
+
+    private static function toggleCurrent(int $actor,int $id,?string $returnTo,string $reason): array
     {
         $workflowTask = TaskModel::raw($id);
+        if ($workflowTask && !empty($workflowTask['project_id']) && in_array(BoardService::statusOf($workflowTask),['done','cancelled'],true)) {
+            if (!Access::canTask($workflowTask,$actor,'view')) return self::err('تسک یافت نشد.','TASK_NOT_FOUND',404);
+            if (!$returnTo) return self::err('وضعیت مقصد بازگشت را انتخاب کنید.','REOPEN_TARGET_REQUIRED',422);
+            return BoardService::move($actor,$id,$returnTo,$reason,true,[],'',BoardService::statusOf($workflowTask));
+        }
+
+        if ($workflowTask && $returnTo) return self::err('وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.','STATUS_CHANGED',409);
+        if ($workflowTask && (RoleWorkflowRelease::isCeo((int)$workflowTask['project_id'],$actor) || RoleWorkflowRelease::active((int)$workflowTask['project_id'])!==null)) return BoardService::deliver($actor,$id);
         if ($workflowTask && ProjectWorkflow::handles($workflowTask)) return ProjectWorkflow::act($actor, $id, 'toggle');
         $seriesId = (int) (TaskModel::raw($id)['recurrence_id'] ?? 0);
         if ($seriesId) {
@@ -726,7 +754,7 @@ final class TaskService
     }
 
     /**
-     * تسک محرمانه (v6.1): فقط سازنده‌ی تسک روشن/خاموشش می‌کند و تا Access::CONFIDENTIAL_MAX نفر از اعضای پروژه را
+     * تسک محرمانه: سازنده‌ی تسک یا مدیرعامل همان پروژه روشن/خاموشش می‌کند و تا Access::CONFIDENTIAL_MAX نفر از اعضای پروژه را
      * به‌عنوان بیننده انتخاب می‌کند. سازنده و مسئول (یا اعضای گروه مسئول) همیشه می‌بینند؛ بقیه حتی با لینک یا جستجو نه.
      */
     public static function setConfidential(int $actor, int $taskId, bool $on, array $viewers): array
@@ -735,8 +763,8 @@ final class TaskService
         if ($t === null || !Access::canTask($t, $actor, 'view')) {
             return self::err('تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
         }
-        if ((int) $t['user_id'] !== $actor) {
-            return self::err('فقط سازنده‌ی تسک می‌تواند آن را محرمانه کند یا بیننده‌هایش را تعیین کند.', 'FORBIDDEN', 403);
+        if ((int) $t['user_id'] !== $actor && !RoleWorkflowRelease::isCeo((int)$t['project_id'],$actor)) {
+            return self::err('فقط سازنده‌ی تسک یا مدیرعامل همین پروژه می‌تواند آن را محرمانه کند یا بیننده‌هایش را تعیین کند.', 'FORBIDDEN', 403);
         }
         if (!empty($t['blocked_at'])) {
             return self::err('این تسک مسدود شده است؛ ابتدا مسدودی آن را بردارید.', 'TASK_BLOCKED', 409);
@@ -761,13 +789,13 @@ final class TaskService
             }
         });
         TaskHistory::log($taskId, $actor, $on ? 'confidential_on' : 'confidential_off', ['count' => count($viewers)]);
-        return self::res(true, $on ? 'تسک محرمانه شد؛ فقط شما، مسئول' . ($viewers ? ' و ' . fa_num(count($viewers)) . ' نفر انتخاب‌شده' : '') . ' آن را می‌بینید.' : 'تسک از حالت محرمانه خارج شد.', '', 200, ['is_confidential' => $on]);
+        return self::res(true, $on ? 'تسک محرمانه شد؛ سازنده، مسئول و مدیرعامل همین پروژه' . ($viewers ? ' و ' . fa_num(count($viewers)) . ' نفر انتخاب‌شده' : '') . ' آن را می‌بینند.' : 'تسک از حالت محرمانه خارج شد.', '', 200, ['is_confidential' => $on]);
     }
 
     /** اطلاعات «محرمانه» برای جزئیات تسک */
     public static function confidentialInfo(array $t, int $uid): array
     {
-        $isCreator = (int) $t['user_id'] === $uid;
+        $isCreator = (int) $t['user_id'] === $uid || RoleWorkflowRelease::isCeo((int)$t['project_id'],$uid);
         $ids = array_map('intval', DB::column('SELECT user_id FROM task_viewers WHERE task_id = ?', [(int) $t['id']]));
         $people = static fn(array $rows) => array_map(static fn($u) => ['id' => \App\Core\Pid::of('users', (int) $u['id']), 'name' => $u['name'], 'avatar' => $u['avatar']], $rows);
         $viewers = $ids ? array_map(static fn($u) => ['id' => (int) $u['id'], 'name' => full_name($u), 'avatar' => avatar_url($u['avatar'])],

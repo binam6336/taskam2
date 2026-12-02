@@ -101,7 +101,7 @@ final class WorkflowController extends Controller
         } catch (\DomainException $e) {
             $this->fail($e->getMessage(), 422);
         }
-        $canPublish = (int) $p['user_id'] === $actor;
+        $canPublish = RoleWorkflowRelease::canManage($project,$actor);
         return $preview + [
             'roles' => RoleWorkflow::ROLES, 'revision' => $publication['revision'],
             'default_permissions' => $canPublish ? RoleWorkflow::defaultPermissions() : [],
@@ -139,7 +139,7 @@ final class WorkflowController extends Controller
     {
         $this->rateLimit('project_workflow', 30);
         $project = $this->project($id);
-        if ((int) $project['user_id'] !== $this->uid()) $this->fail('اجازهٔ ویرایش فرآیند این پروژه را ندارید.', 403);
+        if (!RoleWorkflowRelease::canManage((int)$id,$this->uid())) $this->fail('اجازهٔ ویرایش فرآیند این پروژه را ندارید.', 403);
         $keys = BoardConfig::keys((int) $id);
         do {
             $key = 's_' . bin2hex(random_bytes(10));

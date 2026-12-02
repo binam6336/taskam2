@@ -65,7 +65,7 @@ final class TaskModel
     public static function confidentialSql(int $uid, string $t = 't'): string
     {
         $u = (int) $uid;
-        return "($t.is_confidential = 0 OR $t.user_id = $u OR $t.assignee_id = $u"
+        return "(" . RoleWorkflowRelease::ceoTaskSql($u,$t) . " OR $t.is_confidential = 0 OR $t.user_id = $u OR $t.assignee_id = $u"
             . " OR EXISTS (SELECT 1 FROM task_viewers tv WHERE tv.task_id = $t.id AND tv.user_id = $u)) AND "
             . RoleWorkflowRelease::taskViewSql($u, $t);
     }
@@ -203,7 +203,7 @@ final class TaskModel
     /** لیست API: تسک‌هایی که کاربر سازنده یا مسئول آن‌هاست. */
     public static function apiList(int $uid, string $status, int $limit, int $offset): array
     {
-        $where = '(t.user_id = ? OR ' . self::mine($uid) . ') AND t.blocked_at IS NULL';
+        $where = '(t.user_id = ? OR ' . self::mine($uid) . ' OR '.RoleWorkflowRelease::ceoTaskSql($uid,'t').') AND t.blocked_at IS NULL AND (t.project_id IS NULL OR EXISTS (SELECT 1 FROM projects ap WHERE ap.id=t.project_id AND (ap.user_id='.(int)$uid.' OR EXISTS (SELECT 1 FROM project_members am WHERE am.project_id=ap.id AND am.user_id='.(int)$uid.')))) AND '.self::confidentialSql($uid);
         $params = [$uid, $uid];
         if ($status === 'pending') {
             $where .= ' AND t.is_completed = 0';
@@ -237,13 +237,13 @@ final class TaskModel
     /** کارت‌های بورد پروژه: WHERE آماده با پارامترهایش (اولین پارامتر = بیننده برای دسترسی تسک). */
     public static function board(string $where, array $params, int $limit = 600): array
     {
-        return DB::all(self::base() . ' WHERE (' . $where . ') AND ' . self::BOARD_NON_RECURRING . ' AND t.blocked_at IS NULL' . " ORDER BY t.board_status = 'done', CASE WHEN t.board_status = 'done' THEN COALESCE(t.completed_at, t.board_moved_at) END DESC, COALESCE(t.priority_percent, 50) DESC, t.due_date IS NULL, t.due_date, t.due_time, t.id DESC LIMIT " . max(1, $limit), $params);
+        return DB::all(self::base() . ' WHERE (' . $where . ') AND ' . self::BOARD_NON_RECURRING . ' AND t.blocked_at IS NULL' . " ORDER BY t.board_status = 'done', CASE WHEN t.board_status = 'done' THEN COALESCE(t.completed_at, t.board_moved_at) END DESC, COALESCE(t.priority_percent, 50) DESC, t.due_date IS NULL, t.due_date, t.due_time, t.id DESC" . ($limit > 0 ? " LIMIT ".max(1,$limit) : ''), $params);
     }
 
     /** تسک‌های آرشیوشده‌ی برد (جدیدترین آرشیو اول). */
     public static function archived(string $where, array $params): array
     {
-        return DB::all(self::base() . ' WHERE ' . $where . ' AND ' . self::BOARD_NON_RECURRING . ' AND t.archived_at IS NOT NULL AND t.blocked_at IS NULL ORDER BY t.archived_at DESC, t.id DESC LIMIT 2000', $params);
+        return DB::all(self::base() . ' WHERE ' . $where . ' AND ' . self::BOARD_NON_RECURRING . ' AND t.archived_at IS NOT NULL AND t.blocked_at IS NULL ORDER BY t.archived_at DESC, t.id DESC', $params);
     }
 
     public static function ensureShareToken(int $id): string

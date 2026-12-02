@@ -220,3 +220,22 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 .wf-role-diagram :is(.wf-edge-options,.wf-node-menu) text { font-size:17px; fill:var(--main-ink); }
 .wf-context-actions { max-height:calc(100dvh - 16px); overflow:auto; overscroll-behavior:contain; }
 @media(max-width:600px) { .wf-history .btn { min-height:40px; }.wf-context-actions button { min-height:44px; }.wf-designer-tools { gap:8px; } }
+
+/* Distinct completion shortcuts; all route decisions remain display-only. */
+.wf-role-diagram .wf-direct-edge { stroke:var(--info); stroke-dasharray:8 4; }
+.wf-role-diagram .wf-direct-marker path { fill:var(--info); }
+.wf-role-diagram .wf-edge-endpoints { pointer-events:none; }
+.wf-role-diagram .wf-edge-endpoints circle { fill:var(--surface); stroke:var(--main-ink); stroke-width:1.5; }
+.wf-role-diagram .wf-edge-endpoints.is-direct circle { stroke:var(--info); }
+.wf-role-diagram .wf-direct-label { pointer-events:none; }
+.wf-role-diagram .wf-direct-label rect { fill:var(--surface); stroke:var(--info); stroke-width:1; }
+.wf-role-diagram .wf-direct-label text { fill:var(--info); font-size:12px; }
+.wf-role-diagram.has-edge-focus :is(.wf-primary-edge,.wf-secondary-edge):not(.is-focused) { opacity:.22; }
+.wf-role-diagram :is(.wf-primary-edge,.wf-secondary-edge).is-focused { stroke-width:3; opacity:1; }
+.wf-role-diagram .wf-status-node:is(.is-edge-source,.is-edge-target)>rect { stroke:var(--main-ink); stroke-width:3; }
+.wf-role-diagram .wf-status-node.is-edge-target>rect { stroke:var(--info); }
+.wf-edge-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin:12px 16px 0; font-size:.72rem; color:var(--muted); }
+.wf-edge-legend span { display:inline-flex; align-items:center; gap:8px; }
+.wf-edge-legend i { width:32px; border-top:2px solid var(--main-ink); }
+.wf-edge-legend .wf-legend-direct { border-top:2px dashed var(--info); }
+.wf-edge-summary { min-height:44px; margin:8px 16px 0; padding:8px 12px; border:1px solid var(--border); border-radius:var(--r-sm); color:var(--text); background:var(--surface); font-size:.75rem; line-height:1.8; overflow-wrap:anywhere; }

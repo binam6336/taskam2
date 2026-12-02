@@ -22,6 +22,13 @@ document.addEventListener('tk:ready', () => {
   let state = initial;
   let editedDraft = structuredClone(initial.draft);
   const roleLabels = initial.roles;
+  const edgeSummary = designer.querySelector('[data-wf-edge-summary]');
+  const edgeHelp = edgeSummary.textContent;
+  const edgeDescription = edge => {
+    const labels = new Map(editedDraft.statuses.map(status => [status.id,status.label]));
+    const scope = [edge.assignee_only ? 'فقط مسئول تسک' : '',edge.requester_only ? 'فقط درخواست‌دهنده' : '',edge.reason_required ? 'با ثبت دلیل' : ''].filter(Boolean);
+    return `${labels.get(edge.from)} ← ${labels.get(edge.to)} · نقش‌های مجاز: ${edge.roles.map(role=>roleLabels[role]||role).join('، ')}${scope.length?' · '+scope.join(' · '):''}`;
+  };
   let dirty = false;
   let timeline = null, savedDraft = '', historyQueued = false, viewChanged = false, cancelDrag = null, selectedEdge = null, activeMenu = null, positionContext = null;
   const undoButton = designer.querySelector('[data-wf-undo]'), redoButton = designer.querySelector('[data-wf-redo]');
@@ -333,9 +340,9 @@ document.addEventListener('tk:ready', () => {
       const choices = active.map(status => [status.id, status.label]);
       control(fields, 'مبدأ', 'from', { choices, value: item?.from ?? endpoints?.from });
       control(fields, 'مقصد', 'to', { choices: active.filter(status => !status.independent).map(status => [status.id, status.label]), value: item?.to ?? endpoints?.to });
-      const ports = [['left','چپ'],['right','راست'],['top','بالا'],['bottom','پایین']];
-      control(fields, 'نقطهٔ خروج خط', 'source_port', { choices: ports, value: item?.routing?.source || 'left' });
-      control(fields, 'نقطهٔ ورود خط', 'target_port', { choices: ports, value: item?.routing?.target || 'right' });
+      const ports = [['','خودکار'],['left','چپ'],['right','راست'],['top','بالا'],['bottom','پایین']];
+      control(fields, 'نقطهٔ خروج خط', 'source_port', { choices: ports, value: item?.routing?.source || '' });
+      control(fields, 'نقطهٔ ورود خط', 'target_port', { choices: ports, value: item?.routing?.target || '' });
       const group = document.createElement('fieldset');
       const legend = document.createElement('legend');
       legend.textContent = 'نقش‌های مجاز';
@@ -397,7 +404,9 @@ document.addEventListener('tk:ready', () => {
         }
         if (!row.enabled) draft.transitions = draft.transitions.filter(edge => edge.from !== id && edge.to !== id);
       } else {
-        const edge = { ...item, routing: { ...item?.routing, source: data.get('source_port'), target: data.get('target_port') }, from: data.get('from'), to: data.get('to'), roles: data.getAll('role'),
+        const routing = { ...item?.routing };
+        for (const [side,field] of [['source','source_port'],['target','target_port']]) { if(data.get(field)) routing[side]=data.get(field); else delete routing[side]; }
+        const edge = { ...item, routing, from: data.get('from'), to: data.get('to'), roles: data.getAll('role'),
           assignee_only: data.has('assignee_only'), requester_only: data.has('requester_only'), reason_required: data.has('reason_required') };
         if (!edge.from || !edge.to || edge.from === edge.to || !edge.roles.length ||
             draft.statuses.some(status => status.id === edge.to && status.independent) ||
@@ -406,6 +415,7 @@ document.addEventListener('tk:ready', () => {
           TK.toast('مبدأ و مقصد متفاوت، مسیر یکتا و دست‌کم یک نقش انتخاب کنید.', 'error');
           return;
         }
+        if (!Object.keys(routing).length) delete edge.routing;
         if (item) change[change.indexOf(item)] = edge;
         else change.push(edge);
         if ([edge.from, edge.to].includes('cancelled')) secondary.checked = true;
@@ -423,6 +433,7 @@ document.addEventListener('tk:ready', () => {
       delete status.x;
       delete status.y;
     }
+    for (const edge of editedDraft.transitions) delete edge.routing;
     markChanged();
     drawGraph(editedDraft);
   });
@@ -444,11 +455,23 @@ document.addEventListener('tk:ready', () => {
     const marker = element('marker', { id: 'wf-role-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' });
     marker.append(element('path', { d: 'M 0 0 L 10 5 L 0 10 z' }));
     defs.append(marker);
+    const directMarker = marker.cloneNode(true); directMarker.id='wf-role-direct-arrow'; directMarker.classList.add('wf-direct-marker'); defs.append(directMarker);
     const lines = element('g', {});
     const cards = element('g', {});
     const wire = element('path', { class: 'wf-wire-drag', 'marker-end': 'url(#wf-role-arrow)', hidden: '' });
     lines.append(wire);
     const paths = [];
+    const highlight = id => {
+      const item = paths.find(row=>row.edge.from+':'+row.edge.to===id);
+      diagram.classList.toggle('has-edge-focus',Boolean(item));
+      for (const row of paths) row.line.classList.toggle('is-focused',row===item);
+      for (const node of nodes.values()) {
+        node.element?.classList.toggle('is-edge-source',item?.from===node);
+        node.element?.classList.toggle('is-edge-target',item?.to===node);
+      }
+      edgeSummary.textContent = item ? (item.hint?.kind==='direct'?'تکمیل مستقیم · ':'')+edgeDescription(item.edge) : edgeHelp;
+    };
+
     const handles = element('g', { class: 'wf-edge-controls' });
     const directions = new Set(draft.transitions.map(edge => edge.from + ':' + edge.to));
     for (const edge of draft.transitions) {
@@ -462,6 +485,11 @@ document.addEventListener('tk:ready', () => {
       const line = element('path', { 'marker-end': 'url(#wf-role-arrow)',
         'class': (cancel || reverse ? 'wf-secondary-edge' : 'wf-primary-edge') + (selectedEdge === id ? ' is-selected' : '') });
       const hit = element('path', { class: 'wf-edge-hit', tabindex: 0, role: 'button', 'data-wf-edge': id, 'aria-label': `انتقال از ${from.status.label} به ${to.status.label}` });
+      const title = element('title', {}); title.textContent=edgeDescription(edge); hit.append(title);
+      hit.addEventListener('pointerenter',()=>highlight(id)); hit.addEventListener('pointerleave',()=>highlight(selectedEdge));
+      hit.addEventListener('focus',()=>highlight(id)); hit.addEventListener('blur',()=>highlight(selectedEdge));
+      const endpoint = element('g',{class:'wf-edge-endpoints'}); endpoint.append(element('circle',{r:3}),element('circle',{r:3}));
+      const label = element('g',{class:'wf-direct-label',hidden:''});label.append(element('rect',{x:-66,y:-11,width:132,height:22,rx:7}),element('text',{'text-anchor':'middle',y:4}));label.lastChild.textContent='تکمیل مستقیم';
       const grip = element('g', { class: 'wf-edge-bend', tabindex: 0, role: 'button', 'data-wf-bend': id, 'aria-label': 'تغییر مسیر خط؛ با کلیدهای جهت یا کشیدن' });
       grip.append(element('circle', { r: 7 }), element('title', {})); grip.querySelector('title').textContent = 'برای تغییر مسیر بکشید؛ راست‌کلیک برای تنظیم انتقال';
       const options = element('g', { class: 'wf-edge-options', tabindex: 0, role: 'button', 'data-wf-edge-menu': id, 'aria-label': 'منوی انتقال' });
@@ -469,8 +497,8 @@ document.addEventListener('tk:ready', () => {
       const dots = element('text', { x: 0, y: 5, 'text-anchor': 'middle' }); dots.textContent = '⋮'; options.append(dots);
       if (selectedEdge !== id || !state.can_publish) { grip.setAttribute('hidden',''); options.setAttribute('hidden',''); }
       const select = event => {
-        event?.stopPropagation(); selectedEdge = id;
-        for (const item of paths) { const current = item.edge === edge; item.line.classList.toggle('is-selected', current); item.grip.toggleAttribute('hidden', !current || !state.can_publish); item.options.toggleAttribute('hidden', !current || !state.can_publish); }
+        event?.stopPropagation(); selectedEdge = id; highlight(id);
+        for (const item of paths) { const current = item.edge === edge; item.line.classList.toggle('is-selected', current); item.grip.toggleAttribute('hidden', !current || !state.can_publish); item.options.toggleAttribute('hidden', !current || !state.can_publish); item.label.toggleAttribute('hidden', current || item.hint?.kind!=='direct'); }
       };
       hit.addEventListener('click', select); hit.addEventListener('dblclick', event => { event.stopPropagation(); editDraft('edge', edge); });
       for (const target of [hit, grip, options]) target.addEventListener('contextmenu', event => { select(event); edgeMenu(event, edge); });
@@ -493,13 +521,21 @@ document.addEventListener('tk:ready', () => {
         const current = edge.routing?.bend || paths.find(item => item.edge === edge).geometry.handle;
         edge.routing = { ...edge.routing, bend: { x: Math.max(0,Math.min(24000,current.x+delta[0])), y: Math.max(0,Math.min(24000,current.y+delta[1])) } }; markChanged(); redraw();
       });
-      lines.append(line, hit); handles.append(grip, options); paths.push({ from, to, edge, line, hit, grip, options, cancel, reverse });
+      lines.append(line, hit); handles.append(endpoint,label,grip, options); paths.push({ from, to, edge, line, hit, grip, options, endpoint, label, cancel, reverse });
     }
     const redraw = (dragging = false) => {
       const positions = [...nodes.values()], used = []; let maxX = 0, maxY = 0, minX = 0, minY = 0;
+      const plan = KxWorkflowCanvas.connectionPlan(positions,paths.map(item=>item.edge));
       for (const [index, item] of paths.entries()) {
-        const geometry = KxWorkflowCanvas.route(item.from, item.to, positions, item.edge.routing, index, used); item.geometry = geometry; used.push(geometry.points);
+        item.hint = plan.get(item.edge);
+        const direct = item.hint.kind==='direct';
+        item.line.classList.toggle('wf-direct-edge',direct); item.hit.dataset.edgeKind=item.hint.kind;
+        item.line.setAttribute('marker-end',direct?'url(#wf-role-direct-arrow)':'url(#wf-role-arrow)');
+        item.label.toggleAttribute('hidden',!direct || selectedEdge===item.edge.from+':'+item.edge.to); item.endpoint.classList.toggle('is-direct',direct);
+        const geometry = KxWorkflowCanvas.route(item.from, item.to, positions, item.edge.routing, index, used, item.hint); item.geometry = geometry; used.push(geometry.points);
         item.line.setAttribute('d', geometry.d); item.hit.setAttribute('d', geometry.d);
+        const ends=[geometry.source,geometry.target];[...item.endpoint.children].forEach((circle,index)=>{circle.setAttribute('cx',ends[index].x);circle.setAttribute('cy',ends[index].y);});
+        item.label.setAttribute('transform',`translate(${geometry.label.x} ${geometry.label.y})`);
         item.grip.setAttribute('transform', `translate(${geometry.handle.x} ${geometry.handle.y})`);
         item.options.setAttribute('transform', `translate(${geometry.handle.x + 23} ${geometry.handle.y - 20})`);
         for (const p of geometry.points) { minX = Math.min(minX, p.x - 28); minY = Math.min(minY, p.y - 28); maxX = Math.max(maxX, p.x + 48); maxY = Math.max(maxY, p.y + 48); }
@@ -783,7 +819,7 @@ document.addEventListener('tk:ready', () => {
     };
     svg.replaceChildren(defs, lines, box, cards, handles);
     updateSelection();
-    redraw();
+    redraw(); highlight(selectedEdge);
     if (!diagram.dataset.positioned) {
       diagram.scrollLeft = diagram.scrollWidth;
       diagram.dataset.positioned = '1';
@@ -972,7 +1008,9 @@ document.addEventListener('tk:ready', () => {
         for (const [role, roleLabel] of Object.entries(roleLabels)) {
           const check = document.createElement('input');
           check.type = 'checkbox';
-          check.checked = Boolean(rules[role]?.[key]);
+          check.checked = role==='ceo' || Boolean(rules[role]?.[key]);
+          check.disabled = role==='ceo';
+          if (role==='ceo') { rules.ceo ||= {}; rules.ceo[key]='visible'; }
           check.setAttribute('aria-label', title + ' · ' + roleLabel);
           check.addEventListener('change', () => {
             rules[role] ??= {};

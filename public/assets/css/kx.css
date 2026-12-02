@@ -1477,3 +1477,7 @@ html[data-mode="light"]{--board-sky:#0284c7;--board-cyan:#0891b2;--board-indigo:
 .td-step-scroll .td-steps { min-width:max-content; width:100%; margin:8px 0; }
 .td-step-scroll .td-steps li { flex:1 0 34px; min-width:34px; }
 .td-step-scroll .td-steps li:last-child { flex:0 0 24px; min-width:24px; }
+
+#kb-board .kb-card[data-kb-draggable="true"] { cursor:grab; touch-action:none; user-select:none; }
+#kb-board .kb-card[data-kb-draggable="true"]:active { cursor:grabbing; }
+.kb-drag-ghost { position:fixed; top:0; left:0; z-index:2000; pointer-events:none; opacity:.9; box-sizing:border-box; box-shadow:0 12px 40px var(--tint); }

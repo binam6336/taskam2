@@ -43,6 +43,8 @@ $this->boot['roleWorkflow'] = $designer;
                 <div class="wf-role-diagram" data-wf-role-diagram tabindex="0" aria-label="بوم فرآیند، برای جابه‌جایی Space را نگه دارید و بکشید">
                     <svg data-wf-role-graph aria-label="نمودار وضعیت‌ها و انتقال‌های فرآیند"></svg>
                 </div>
+                <div class="wf-edge-legend" aria-label="راهنمای مسیرها"><span><i class="wf-legend-step" aria-hidden="true"></i> مسیر مرحله‌ای</span><span><i class="wf-legend-direct" aria-hidden="true"></i> تکمیل مستقیم</span></div>
+                <p class="wf-edge-summary" data-wf-edge-summary role="status" aria-live="polite">برای دیدن مبدأ، مقصد و نقش‌های مجاز، روی خط بروید یا آن را انتخاب کنید.</p>
                 <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید. برای انتخاب خط کلیک و برای تنظیم آن دوبار کلیک کنید. منوی سه‌نقطه در موبایل در دسترس است.<?php endif; ?></p>
                 <p class="wf-designer-feedback" data-wf-role-result role="status" aria-live="polite"></p>
             </div>

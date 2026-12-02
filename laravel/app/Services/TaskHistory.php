@@ -9,11 +9,17 @@ use KarlixLaravel\Database\DB;
  * تاریخچه‌ی تغییرات تسک.
  * ثبت: تغییر فیلدها (TaskService::update)، انجام/بازگشت، بورد پروژه، ویرایش/حذف یادداشت و حذف پیوست در task_events.
  * نمایش: رویدادهای ثبت‌شده + «ایجاد تسک»، یادداشت‌ها و پیوست‌ها از جدول‌های خودشان (برای تسک‌های قبل از این قابلیت هم کامل است).
- * ثبت تاریخچه هیچ‌وقت نباید عملیات اصلی را خراب کند؛ خطاهایش فقط لاگ می‌شوند.
+ * ثبت معمولی خطا را لاگ می‌کند؛ ثبت الزامی انتقال مدیریتی در همان تراکنش است و با شکست آن انتقال rollback می‌شود.
  */
 final class TaskHistory
 {
     private const PRIO = ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'];
+
+    /** Mandatory audit for administrative bypasses: failure rolls back the transition. */
+    public static function required(int $taskId,int $actor,string $type,array $data): void
+    {
+        DB::insert('task_events',['task_id'=>$taskId,'user_id'=>$actor,'type'=>$type,'data'=>json_encode($data,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)]);
+    }
 
     public static function log(int $taskId, ?int $actor, string $type, array $data = []): void
     {

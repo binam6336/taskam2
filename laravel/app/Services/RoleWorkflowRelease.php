@@ -11,12 +11,14 @@ final class RoleWorkflowRelease
 {
     private static array $cache = [];
     private static array $roles = [];
+    private static array $ceoProjects = [];
     private static array $viewScopes = [];
     private static array $storedStatuses = [];
 
     public static function forgetRoles(): void
     {
         self::$roles = [];
+        self::$ceoProjects = [];
         self::$viewScopes = [];
     }
 
@@ -84,8 +86,9 @@ final class RoleWorkflowRelease
     {
         return DB::transaction(static function () use ($project, $actor, $revision, $draft, $rollback, $mapping): array {
             $row = DB::one('SELECT workflow_config, user_id, blocked_at FROM projects WHERE id=? FOR UPDATE', [$project]);
-            if (!$row || $row['blocked_at'] || (int) $row['user_id'] !== $actor) {
-                throw new DomainException('فقط سازندهٔ پروژه می‌تواند نسخهٔ فرآیند را منتشر کند.', 403);
+            Access::forgetProjectRoles();
+            if (!$row || $row['blocked_at'] || !self::canManage($project,$actor)) {
+                throw new DomainException('برای مدیریت این فرآیند باید مالک آن یا مدیرعامل همین پروژه باشید.', 403);
             }
             $config = self::decode($row['workflow_config']);
             $current = $config['role_workflow'] ?? ['revision' => '', 'active' => null, 'previous' => null];
@@ -113,7 +116,7 @@ final class RoleWorkflowRelease
                     throw new DomainException('برای وضعیت‌های تسک‌های موجود، مقصد کاری معتبر تعیین کنید.', 409);
                 }
             }
-            $config['role_workflow'] = ['revision' => bin2hex(random_bytes(8)), 'active' => $candidate, 'previous' => $current['active'], 'can_rollback' => $candidate !== null];
+            $config['role_workflow'] = ['owner_pid'=>$current['owner_pid'] ?? pid('users',$current['active'] !== null ? (int)$row['user_id'] : $actor), 'revision' => bin2hex(random_bytes(8)), 'active' => $candidate, 'previous' => $current['active'], 'can_rollback' => $candidate !== null];
             $encoded = json_encode($config, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
             if (strlen($encoded) > 65535) throw new DomainException('حجم نسخه‌های فرآیند بیش از فضای ذخیره‌سازی است.', 422);
             foreach ($affected as $task) {
@@ -158,8 +161,45 @@ final class RoleWorkflowRelease
         };
     }
 
+    /** Organizational authority is scoped to an active membership in this project. */
+    public static function isCeo(int $project, int $actor): bool { return $project > 0 && $actor > 0 && self::role($project,$actor) === 'ceo'; }
+
+    public static function ceoProjectIds(int $actor): array
+    {
+        if ($actor <= 0) return [];
+        if (!array_key_exists($actor,self::$ceoProjects)) {
+            $ids=[];
+            foreach(DB::all("SELECT p.id AS project,p.user_id AS owner,m.* FROM projects p JOIN users u ON u.id=? AND u.status='active' AND u.is_bot=0 LEFT JOIN project_members m ON m.project_id=p.id AND m.user_id=u.id WHERE p.blocked_at IS NULL AND (p.user_id=u.id OR m.user_id IS NOT NULL)",[$actor]) as $row) {
+                if ((int)$row['owner']===$actor || self::fromMember($row)==='ceo') $ids[]=(int)$row['project'];
+            }
+            self::$ceoProjects[$actor]=$ids;
+        }
+        return self::$ceoProjects[$actor];
+    }
+
+    public static function ceoTaskSql(int $actor,string $alias): string
+    {
+        $ids=self::ceoProjectIds($actor);return $ids ? "$alias.project_id IN (".implode(',',$ids).')' : '0=1';
+    }
+
+    public static function workflowOwner(int $project): ?int
+    {
+        $publication=self::publication($project);
+        if (!empty($publication['owner_pid'])) return \App\Core\Pid::id('users',$publication['owner_pid']);
+        return (int)DB::value('SELECT user_id FROM projects WHERE id=?',[$project]) ?: null;
+    }
+
+    public static function canManage(int $project,int $actor): bool
+    {
+        if (self::isCeo($project,$actor)) return true;
+        if (self::workflowOwner($project)!==$actor) return false;
+        // Ownership is independent of the inferred organizational role, including custom packages.
+        return (bool)DB::value("SELECT 1 FROM projects p JOIN users u ON u.id=? AND u.status='active' AND u.is_bot=0 WHERE p.id=? AND p.blocked_at IS NULL AND (p.user_id=u.id OR EXISTS (SELECT 1 FROM project_members m WHERE m.project_id=p.id AND m.user_id=u.id))",[$actor,$project]);
+    }
+
     public static function allowsOperation(int $project, int $actor, string $operation, ?array $task = null): bool
     {
+        if (self::isCeo($project,$actor)) return true;
         $permissions = self::active($project)['permissions'] ?? null;
         if ($permissions === null) return true;
         $role = self::role($project, $actor);
@@ -184,6 +224,7 @@ final class RoleWorkflowRelease
                 $graph = self::decode($row['workflow_config'])['role_workflow']['active'] ?? null;
                 if ($graph === null) continue;
                 $role = (int) $row['owner'] === $actor ? 'ceo' : self::fromMember($row);
+                if ($role === 'ceo') continue;
                 $scope = isset($graph['permissions']) ? ($graph['permissions'][$role]['view'] ?? 'deny') : 'visible';
                 if ($role === 'guest' && $scope !== 'deny') $scope = $scope === 'own' ? 'both' : 'assigned';
                 if ($scope !== 'visible') $scopes[$scope][] = (int) $row['project'];
@@ -204,7 +245,7 @@ final class RoleWorkflowRelease
         return $clauses ? implode(' AND ', $clauses) : '1=1';
     }
 
-    public static function targets(array $graph, array $task, int $actor, string $from): array
+    public static function targets(array $graph, array $task, int $actor, string $from, bool $administrative = true): array
     {
         $role = self::role((int) $task['project_id'], $actor);
         $assignee = Access::isAssignee($task, $actor);
@@ -212,6 +253,15 @@ final class RoleWorkflowRelease
         $targets = [];
         if ($role === null || ($role === 'guest' && !$assignee)) return $targets;
         $statuses = array_column($graph['statuses'], null, 'id');
+        if ($role==='ceo' && $administrative) {
+            $normal=self::targets($graph,$task,$actor,$from,false);
+            foreach($statuses as $id=>$status) if($id!==$from && !empty($status['enabled'])) {
+                $targets[$id]=['from'=>$from,'to'=>$id,'roles'=>['ceo'],'assignee_only'=>false,'requester_only'=>false,'reason_required'=>false,
+                    'workflow_override'=>!isset($normal[$id]) || !empty($normal[$id]['reason_required'])];
+            }
+            return $targets;
+        }
+
         if (isset($statuses[$from]['exit_roles']) && !in_array($role, $statuses[$from]['exit_roles'], true)) return [];
         foreach ($graph['transitions'] as $edge) {
             if ($edge['from'] === $from && in_array($role, $edge['roles'], true) &&

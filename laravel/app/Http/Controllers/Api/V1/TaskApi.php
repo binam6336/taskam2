@@ -75,7 +75,7 @@ final class TaskApi extends ApiController
 
     public function toggle()
     {
-        $this->fromService(TaskService::toggle($this->uid, $this->id()), static fn($d) => ['id' => pid('tasks', $d['id']), 'is_completed' => (bool) ($d['is_completed'] ?? false)] + (isset($d['status']) ? ['status'=>$d['status'],'workflow'=>$d['workflow'] ?? null] : []));
+        $this->fromService(TaskService::toggle($this->uid, $this->id(), $this->request->str('return_to',24), $this->request->str('reason',255)), static fn($d) => ['id' => pid('tasks', $d['id']), 'is_completed' => (bool) ($d['is_completed'] ?? false)] + (isset($d['status']) ? ['status'=>$d['status'],'workflow'=>$d['workflow'] ?? null] : []));
     }
 
     /** صندوق بررسی سرپرست (v7.9): تحویل‌های منتظر تأیید صاحب توکن (همان صف پیشخوان، بیشترین انتظار اول) */

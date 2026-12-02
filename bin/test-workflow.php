@@ -34,11 +34,11 @@ try {
     wfCheck(!W::save($p,$u['creator'],$full,'')['ok'],'ذخیره با نسخه کهنه رد می‌شود');
     wfCheck(W::save($p,$u['unit_manager'],$full,$revision)['ok'],'مدیر پروژه می‌تواند مسیر چندمرحله‌ای بسازد');
     $id = $new(); wfCheck(T::toggle($u['member'],$id)['ok'] && W::state(TaskModel::raw($id))['stage']==='supervisor','تحویل عضو وارد صندوق سرپرست می‌شود');
-    wfCheck(in_array($id,array_column(B::reviewQueue($u['supervisor']),'id')) && !in_array($id,array_column(B::reviewQueue($u['admin']),'id')),'صندوق هر نقش فقط مرحله خودش را نشان می‌دهد');
-    wfCheck(!B::setStatus($u['admin'],$id,'done')['ok'] && !B::setStatus($u['member'],$id,'done')['ok'],'مدیر کل و عضو نمی‌توانند مرحله سرپرست را دور بزنند');
+    wfCheck(in_array($id,array_column(B::reviewQueue($u['supervisor']),'id')) && in_array($id,array_column(B::reviewQueue($u['admin']),'id')),'صندوق نقش مرحله خودش و صندوق مدیرعامل تمام بررسی‌های مجاز را نشان می‌دهد');
+    wfCheck(!B::setStatus($u['unit_manager'],$id,'done')['ok'] && !B::setStatus($u['member'],$id,'done')['ok'],'مدیر واحد و عضو نمی‌توانند مرحله سرپرست را دور بزنند');
     wfCheck(!B::setStatus($u['supervisor'],$id,'rework')['ok'],'برگشت بدون دلیل رد می‌شود');
     wfCheck(!B::setStatus($u['supervisor'],$id,'rework','علت',[],'review')['ok'] && !B::setStatus($u['supervisor'],$id,'rework','علت',[],'c_foreign')['ok'],'مقصد بررسی، تکمیل یا ستون ناموجود برای برگشت پذیرفته نیست');
-    wfCheck(!B::setStatus($u['member'],$id,'rework','علت',[],'todo')['ok'] && !B::setStatus($u['admin'],$id,'rework','علت',[],'todo')['ok'],'فقط بررسی‌کنندهٔ همین مرحله می‌تواند کار را برگرداند');
+    wfCheck(!B::setStatus($u['member'],$id,'rework','علت',[],'todo')['ok'] && !B::setStatus($u['unit_manager'],$id,'rework','علت',[],'todo')['ok'],'فقط بررسی‌کنندهٔ همین مرحله می‌تواند کار را برگرداند');
     wfCheck(B::setStatus($u['supervisor'],$id,'rework','پیوست کامل شود',['incomplete'],'in_progress')['ok'] && TaskModel::raw($id)['board_status']==='in_progress','برگشت با دلیل به ستون انتخابی کانبان ثبت می‌شود');
     $returned=TaskModel::raw($id);
     wfCheck($returned['workflow_state']===null && (int)$returned['rework_count']===1 && $returned['blocked_reason']==='پیوست کامل شود' && $returned['rework_category']==='incomplete','برگشت مرحلهٔ جدا ندارد؛ علت، دسته و KPI حفظ می‌شوند');
@@ -56,7 +56,7 @@ try {
     wfCheck(!B::setStatus($u['supervisor'],$id,'done')['ok'] && !B::withdraw($u['member'],$id)['ok'],'تأیید تکراری و پس‌گرفتن پس از بررسی رد می‌شود');
     wfCheck(B::setStatus($u['unit_manager'],$id,'done')['ok'] && W::state(TaskModel::raw($id))['stage']==='admin','تأیید مدیر پروژه وارد صندوق مدیر کل می‌شود');
     wfCheck(B::setStatus($u['admin'],$id,'done')['ok'] && TaskModel::raw($id)['is_completed']==1,'تأیید مدیر کل تسک را نهایی می‌کند');
-    wfCheck((int)DB::value("SELECT COUNT(*) FROM task_events WHERE task_id=? AND type='workflow'",[$id])===6,'هر شش تحویل، برگشت و تأیید در تاریخچه ثبت شده است');
+    wfCheck((int)DB::value("SELECT COUNT(*) FROM task_events WHERE task_id=? AND (type='workflow' OR (type='board' AND data LIKE '%workflow_override%'))",[$id])===6,'هر شش تحویل، برگشت و تأیید در تاریخچه ثبت شده است');
     wfCheck(B::undoDone($u['admin'],$id)['ok'] && W::state(TaskModel::raw($id))['stage']==='admin' && TaskModel::raw($id)['is_completed']==0,'بازگردانی تأیید نهایی به صندوق همان نقش برمی‌گردد');
     $other = DB::insert('projects',['user_id'=>$u['outsider'],'title'=>'پروژه دوم']); Access::addMemberWithDefaultRole($other,$u['supervisor']);
     wfCheck(!W::canManage($other,$u['supervisor']) && !W::save($p,$u['outsider'],$simple,W::config($p)['revision'])['ok'],'نقش پروژه اول به پروژه دوم یا کاربر بیگانه سرایت نمی‌کند');

@@ -57,34 +57,35 @@ try {
     assertRelease(DB::value('SELECT board_status FROM tasks WHERE id=?', [$task]) === 'planning', 'انتشار همراه نگاشت');
     $visible = DB::one('SELECT * FROM tasks WHERE id=?', [$task]);
     assertRelease(Access::canTask($visible, $users['expert'], 'view') && !Access::canTask($visible, $users['expert'], 'edit_info'), 'مجوز مشاهده مستقل از ویرایش و انتقال است');
-    assertRelease(!Access::canTask($visible, $users['owner'], 'block'), 'مسدودسازی جدید در فرآیند فعال مجاز نیست');
+    assertRelease(Access::canTask($visible, $users['owner'], 'block'), 'اختیار مدیرعامل با جدول عملیاتی محدود نمی‌شود');
     assertRelease(in_array('independent', Access::boardTargets($visible, $users['expert'], 'planning', ['independent']), true), 'ستون مستقل بدون اتصال مقصد جابه‌جایی از برنامه‌ریزی است');
-    assertRelease(!in_array('independent', Access::boardTargets($visible, $users['owner'], 'planning', ['independent']), true), 'محدودیت خروج از مبدأ برای ورود به ستون مستقل اعمال می‌شود');
+    assertRelease(in_array('independent', Access::boardTargets($visible, $users['owner'], 'planning', ['independent']), true), 'مدیرعامل محدودیت خروج ندارد؛ حتی ورود مستقیم به وضعیت مستقل');
     assertRelease(!BoardService::move($users['guest'], $task, 'todo')['ok'], 'تسک سایر اعضا برای مهمان قابل انتقال نیست');
     $assignedGuest = DB::insert('tasks', ['project_id' => $project, 'user_id' => $users['owner'],
         'assignee_id' => $users['guest'], 'title' => 'تسک محول‌شده به مهمان', 'board_status' => 'todo']);
     $guestTaskIds = DB::column('SELECT t.id FROM tasks t WHERE t.project_id=? AND ' . TaskModel::confidentialSql($users['guest']), [$project]);
     assertRelease(array_map('intval', $guestTaskIds) === [$assignedGuest], 'فیلتر SQL فقط تسک محول‌شده به مهمان را برمی‌گرداند');
     assertRelease(!BoardService::move($users['expert'], $task, 'done')['ok'], 'پرش کارشناس به تکمیل رد شد');
-    assertRelease(!BoardService::move($users['owner'], $task, 'todo')['ok'], 'نقش غیرمجاز برای خروج یا ورود حتی با مجوز یال رد می‌شود');
+    assertRelease(!BoardService::move($users['supervisor'], $task, 'todo')['ok'], 'نقش غیرمجاز عادی برای خروج یا ورود رد می‌شود');
     assertRelease(BoardService::move($users['expert'], $task, 'todo')['ok'], 'مسیر مجاز کارشناس اجرا شد');
     $taskState = BoardService::taskState(DB::one('SELECT * FROM tasks WHERE id=?', [$task]), $users['owner']);
     $cancelRule = array_values(array_filter($taskState['targets'], static fn(array $target): bool => $target['key'] === 'cancelled'))[0] ?? null;
-    assertRelease($taskState['role_workflow'] && $cancelRule && $cancelRule['reason_required'], 'جزئیات تسک قواعد مقصد و الزام دلیل را دریافت می‌کند');
+    assertRelease($taskState['role_workflow'] && $cancelRule && !$cancelRule['reason_required'] && $taskState['can_override'], 'جزئیات مدیرعامل مقصدها و اختیار عبور از فرآیند را دریافت می‌کند');
     assertRelease(!BoardService::move($users['expert'], $task, 'doing')['ok'], 'مجوز مستقل ورود به وضعیت در سرور اعمال شد');
     assertRelease(BoardService::move($users['expert'], $task, 'doing', expectedFrom: 'planning')['http'] === 409, 'درخواست بورد با مبدأ کهنه رد شد');
-    assertRelease(!BoardService::move($users['owner'], $task, 'cancelled')['ok'], 'علت کنسل الزامی است');
+    assertRelease(!BoardService::move($users['expert'], $task, 'cancelled')['ok'], 'نقش عادی بدون مجوز نمی‌تواند کنسل کند');
     assertRelease(BoardService::move($users['owner'], $task, 'cancelled', 'علت آزمایشی')['ok'], 'کنسل با دلیل ثبت شد');
     assertRelease((int) DB::value('SELECT is_completed FROM tasks WHERE id=?', [$task]) === 0, 'کنسل به‌عنوان موفقیت ثبت نشد');
-    assertRelease(BoardService::move($users['owner'], $task, 'independent')['http'] === 403, 'انتقال از کنسل به ستون مستقل رد شد');
+    assertRelease(BoardService::move($users['expert'], $task, 'independent')['http'] === 403, 'انتقال کارشناس از کنسل به ستون مستقل رد شد');
     assertRelease(TaskAnalytics::project($project)['summary']['counts']['cancelled'] === 1, 'کنسل در گزارش جدا شمرده می‌شود');
     assertRelease(BoardService::move($users['owner'], $task, 'todo')['ok'], 'بازگشایی فقط با انتقال مجاز');
     $reviewTask = DB::insert('tasks', ['project_id' => $project, 'user_id' => $users['owner'],
         'assignee_id' => $users['expert'], 'title' => 'تسک برای بررسی', 'board_status' => 'doing']);
-    assertRelease(BoardService::deliver($users['expert'], $reviewTask)['ok'], 'تحویل کارشناس از مسیر نقش‌محور');
+    assertRelease(BoardService::deliver($users['expert'], $reviewTask)['code']==='TRANSITION_TARGET_REQUIRED', 'در مسیر چندمقصدی تیک مقصدی را حدس نمی‌زند');
+    assertRelease(BoardService::move($users['expert'], $reviewTask,'review')['ok'], 'تحویل کارشناس به مقصد صریح از مسیر نقش‌محور');
     assertRelease(!BoardService::move($users['supervisor'], $reviewTask, 'done')['ok'], 'سرپرست دیگری جای درخواست‌دهنده تأیید نمی‌کند');
     assertRelease(BoardService::move($users['owner'], $reviewTask, 'done')['ok'], 'تکمیل به‌وسیلهٔ درخواست‌دهنده');
-    assertRelease(BoardService::move($users['owner'], $reviewTask, 'independent')['http'] === 403, 'انتقال از تکمیل به ستون مستقل رد شد');
+    assertRelease(BoardService::move($users['expert'], $reviewTask, 'independent')['http'] === 403, 'انتقال کارشناس از تکمیل به ستون مستقل رد شد');
     try {
         RoleWorkflowRelease::publish($project, $users['owner'], '', null, true);
         throw new RuntimeException('نسخهٔ کهنه نباید پذیرفته شود');
@@ -112,7 +113,7 @@ try {
     $row = DB::one('SELECT * FROM tasks WHERE id=?', [$orphan]);
     assertRelease(BoardService::statusOf($row) === 'old_import' &&
         in_array('queue_team', Access::boardTargets($row, $users['owner'], 'old_import', BoardConfig::keys($legacy)), true) &&
-        !in_array('cancelled', Access::boardTargets($row, $users['owner'], 'old_import', BoardConfig::keys($legacy)), true) &&
+        (in_array('cancelled', Access::boardTargets($row, $users['owner'], 'old_import', BoardConfig::keys($legacy)), true) === in_array('cancelled',BoardConfig::keys($legacy),true)) &&
         DB::value('SELECT workflow_config FROM projects WHERE id=?', [$legacy]) === null, 'ستون ناشناخته بازیابی شد و قواعد و دادهٔ قدیمی حفظ شدند');
     RoleWorkflowRelease::publish($legacy, $users['owner'], '', $draftFromBoard, false);
     assertRelease(DB::value('SELECT board_status FROM tasks WHERE id=?', [$orphan]) === 'old_import', 'ذخیرهٔ فرآیند ساخته‌شده نیازی به نگاشت تسک قدیمی ندارد');

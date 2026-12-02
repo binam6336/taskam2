@@ -190,6 +190,7 @@ final class Access
 
     public static function projectTaskPerms(int $projectId, int $uid): array
     {
+        if (RoleWorkflowRelease::isCeo($projectId,$uid)) return array_keys(self::TASK_PERMS);
         [$creator, $perms] = self::projectRole($projectId, $uid);
         if ($creator === $uid) {
             return array_keys(self::TASK_PERMS);
@@ -210,6 +211,7 @@ final class Access
      */
     public static function canSeeConfidential(array $task, int $uid): bool
     {
+        if (RoleWorkflowRelease::isCeo((int)($task['project_id']??0),$uid)) return true;
         if (empty($task['is_confidential'])) {
             return true;
         }
@@ -226,6 +228,7 @@ final class Access
 
     public static function taskPerms(array $task, int $uid): array
     {
+        if (RoleWorkflowRelease::isCeo((int)($task['project_id']??0),$uid)) return array_merge(['view'],array_keys(self::TASK_PERMS),self::TASK_OWNER_ONLY);
         if (!self::canSeeConfidential($task, $uid)) {
             return [];
         }
@@ -291,6 +294,10 @@ final class Access
 
     public static function canTask(array $task, int $uid, string $action): bool
     {
+        if (RoleWorkflowRelease::isCeo((int)($task['project_id']??0),$uid)) {
+            if (!empty($task['blocked_at']) && !in_array($action,['view','block'],true)) return false;
+            return in_array($action,array_merge(['view'],array_keys(self::TASK_PERMS),self::TASK_OWNER_ONLY),true);
+        }
         $project = (int) ($task['project_id'] ?? 0);
         if (RoleWorkflowRelease::active($project) !== null) {
             if (RoleWorkflowRelease::role($project, $uid) === 'guest' && !self::isAssignee($task, $uid)) return false;
@@ -317,6 +324,7 @@ final class Access
      */
     public static function boardViewScope(int $projectId, int $uid): ?array
     {
+        if (RoleWorkflowRelease::isCeo($projectId,$uid)) return null;
         [$creator, $perms, , $view] = self::projectRole($projectId, $uid);
         if ($creator === $uid || ($perms !== null && $view === null)) {
             return null;                                       // سازنده یا «همه‌ی اعضا»
@@ -327,6 +335,7 @@ final class Access
     /** دسترسی برد یک عضو در پروژه (سازنده‌ی پروژه = همه). */
     public static function projectBoardPerms(int $projectId, int $uid): array
     {
+        if (RoleWorkflowRelease::isCeo($projectId,$uid)) return array_keys(self::BOARD_PERMS);
         [$creator, , $board] = self::projectRole($projectId, $uid);
         return $creator === $uid ? array_keys(self::BOARD_PERMS) : $board;
     }
@@ -348,6 +357,7 @@ final class Access
      */
     public static function boardTargets(array $task, int $uid, string $from, array $statuses): array
     {
+        if (RoleWorkflowRelease::isCeo((int)($task['project_id']??0),$uid)) return array_values(array_filter($statuses,static fn($to)=>$to!==$from&&$to!=='archived'));
         $graph = RoleWorkflowRelease::active((int) ($task['project_id'] ?? 0));
         if ($graph !== null) {
             if (!self::canBoardView($task, $uid) || !empty($task['blocked_at'])) return [];
@@ -397,6 +407,7 @@ final class Access
      */
     public static function canBoardView(array $task, int $uid): bool
     {
+        if (RoleWorkflowRelease::isCeo((int)($task['project_id']??0),$uid)) return true;
         $project = (int) ($task['project_id'] ?? 0);
         if (RoleWorkflowRelease::active($project) !== null && RoleWorkflowRelease::role($project, $uid) === 'guest' && !self::isAssignee($task, $uid)) return false;
         if (!RoleWorkflowRelease::allowsOperation($project, $uid, 'view', $task)) return false;
@@ -482,6 +493,7 @@ final class Access
     /** مجوزهای پروژه‌ی کاربر (سازنده = همه). */
     public static function projectPerms(int $projectId, int $uid): array
     {
+        if (RoleWorkflowRelease::isCeo($projectId,$uid)) return array_keys(self::PROJECT_PERMS);
         $creator = (int) DB::value('SELECT user_id FROM projects WHERE id = ?', [$projectId]);
         if ($creator === 0) {
             return [];

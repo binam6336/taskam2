@@ -233,6 +233,7 @@ final class RoleWorkflow
                 }
             }
         }
+        $permissions['ceo']=array_fill_keys(self::OPERATIONS,'visible');
         return ['permissions' => $permissions];
     }
 

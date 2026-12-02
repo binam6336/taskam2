@@ -90,7 +90,7 @@ $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ?
 </div>
 </div>
 
-<script type="application/json" id="kb-data"><?= json_html(['project' => $ppid, 'role_workflow' => \KarlixLaravel\Services\RoleWorkflowRelease::active((int) $filters['project']) !== null, 'statuses' => array_map(static fn($s) => ['label' => $s['label'], 'icon' => $s['icon'], 'column' => $s['column'] ?? null], $statuses) + ['archived' => ['label' => 'آرشیو', 'icon' => 'fa-box-archive']]]) ?></script>
+<script type="application/json" id="kb-data"><?= json_html(['project' => $ppid, 'can_override'=>$canOverride, 'role_workflow' => \KarlixLaravel\Services\RoleWorkflowRelease::active((int) $filters['project']) !== null, 'statuses' => array_map(static fn($s) => ['label' => $s['label'], 'icon' => $s['icon'], 'column' => $s['column'] ?? null], $statuses) + ['archived' => ['label' => 'آرشیو', 'icon' => 'fa-box-archive']]]) ?></script>
 
 <!-- همه‌ی آرشیو -->
 <div class="modal" id="m-kb-archive"><div class="modal-box lg">

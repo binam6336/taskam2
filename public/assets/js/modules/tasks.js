@@ -492,6 +492,12 @@ document.addEventListener('tk:ready', () => {
   const doneBtns = (t) => {
     const c = t.can || {}, wf = t.workflow, stage = E(wf?.stage_label || 'سرپرست'), next = E(wf?.next_label || 'تکمیل‌شده'), lock = (txt, why) => `<button class="btn btn-sm locked" data-lock-reason="${E(why)}" data-lock-title="انجام شد" aria-disabled="true"><i class="fa-solid fa-lock"></i> ${txt}</button>`;
     if (t.is_blocked) return '';
+    if (t.board && ['done','cancelled'].includes(t.board.status)) return t.board.targets?.length ? '<button class="btn btn-sm" data-qe="status" data-detail-reopen><i class="fa-solid fa-rotate-left"></i> بازگشت به جریان کار</button>' : '';
+    if (t.board?.role_workflow || t.board?.can_override) {
+      if (t.board.can_override) return '<button class="btn btn-sm btn-primary" data-detail-toggle><i class="fa-solid fa-check"></i> انجام شد</button>';
+      if (t.board.targets?.length) return '<button class="btn btn-sm btn-primary" data-qe="status"><i class="fa-solid fa-arrow-left"></i> انتخاب مرحلهٔ بعد</button>';
+      return lock('تغییر وضعیت',t.board.lock || 'در وضعیت فعلی انتقال مجازی برای شما وجود ندارد.');
+    }
     if (c.status === 'review') {
       if (c.approve) {
         return `<button class="btn btn-sm btn-primary" data-detail-approve><i class="fa-solid fa-check-double"></i> تأیید ← ${next}</button>`
@@ -506,7 +512,7 @@ document.addEventListener('tk:ready', () => {
       : lock('انجام شد', 'فقط مسئول یا سازنده‌ی تسک (یا عضوی با دسترسی تکمیل) می‌تواند آن را برای بررسی بفرستد.');
   };
   const nextBtn = (b) => {
-    if (!b || !b.next || b.next === 'done' || b.status === 'rework') return '';
+    if (!b || !b.next || b.next === 'done' || ['rework','done','cancelled'].includes(b.status)) return '';
     const txt = `انتقال به «${E(b.next_label)}»`;
     return b.can_next
       ? `<button class="btn btn-sm" data-detail-advance="${E(b.status)}"><i class="fa-solid fa-arrow-left"></i> ${txt}</button>`
@@ -531,7 +537,7 @@ document.addEventListener('tk:ready', () => {
       + (prj ? qe('project', c.change_project, prj, 'پروژه') : '') + (due ? qe('due', c.edit_due, due, 'تاریخ و ساعت سررسید') : '')
       // ساخته‌شده با «ثبت سریع»؛ با اولین تغییر وضعیت در بورد حذف می‌شود
       + (t.is_quick ? '<span class="qk-badge" tabindex="0" role="img" aria-label="ثبت سریع" data-tip="ثبت سریع"><i class="fa-solid fa-bolt"></i></span>' : '')
-      + (t.confidential?.on ? `<span class="secret-badge" tabindex="0" role="img" aria-label="محرمانه" data-tip="محرمانه: فقط سازنده، مسئول${t.confidential.viewers.length ? ' و ' + TK.fa(t.confidential.viewers.length) + ' نفر انتخاب‌شده' : ''}"><i class="fa-solid fa-user-secret"></i></span>` : '');
+      + (t.confidential?.on ? `<span class="secret-badge" tabindex="0" role="img" aria-label="محرمانه" data-tip="محرمانه: سازنده، مسئول${t.project_id ? '، سازندهٔ پروژه و مدیرعامل همان پروژه' : ''}${t.confidential.viewers.length ? ' و ' + TK.fa(t.confidential.viewers.length) + ' نفر انتخاب‌شده' : ''}"><i class="fa-solid fa-user-secret"></i></span>` : '');
   };
 
   let qePop = null;
@@ -622,7 +628,7 @@ document.addEventListener('tk:ready', () => {
     if (b.dataset.qeLabel !== undefined) return qeUpdate({ subject_id: b.dataset.qeLabel }, b);
     if (b.dataset.qeProject) return qeUpdate({ project_id: b.dataset.qeProject }, b);
     if (b.dataset.qeStatus) {
-      if (current?.board?.role_workflow) {
+      if (current?.board?.role_workflow || current?.board?.can_override) {
         const status = b.dataset.qeStatus;
         const rule = current.board.targets.find(target => target.key === status);
         const reason = rule?.reason_required ? await TK.prompt('دلیل انتقال را بنویسید.', { required: true, multiline: true }) : '';
@@ -645,7 +651,7 @@ document.addEventListener('tk:ready', () => {
       ? `<button type="button" data-detail-unblock${t.can.block ? '' : ' disabled'}><i class="fa-solid fa-lock-open"></i> رفع مسدودی</button>`
       : `<button type="button" class="text-danger" data-detail-block${t.can.block ? '' : ' disabled'}><i class="fa-solid fa-ban"></i> مسدود کردن</button>`;
     const hint = t.can.block ? '' : '<div class="xs faint dd-hint">دسترسی «مسدود کردن تسک» در این پروژه به شما داده نشده است.</div>';
-    // تسک محرمانه (v6.1): فقط سازنده‌ی تسک
+    // محرمانگی: سازندهٔ تسک و مدیرعامل همان پروژه
     const secret = t.confidential?.can_edit ? `<button type="button" data-detail-secret><i class="fa-solid fa-user-secret"></i> ${t.confidential.on ? 'محرمانه (ویرایش بیننده‌ها)' : 'محرمانه'}</button>` : '';
     return `<div class="dropdown detail-more"><button type="button" class="btn btn-ghost btn-icon btn-sm" data-detail-more title="گزینه‌های بیشتر" aria-label="گزینه‌های بیشتر" aria-haspopup="menu"><i class="fa-solid fa-ellipsis-vertical"></i></button>
       <div class="dropdown-menu" role="menu">${secret}${item}${hint}</div></div>`;
@@ -693,7 +699,7 @@ document.addEventListener('tk:ready', () => {
       <div class="td-head">
         <div class="td-crumb">${t.project_title ? `<span class="proj-ic sm" aria-hidden="true">${E(TK.initial(t.project_title))}</span><span class="truncate">${E(t.project_title)}</span><span aria-hidden="true">·</span>` : ''}<span class="nowrap">ثبت ${E(t.created_fa)}</span>
           ${t.is_quick ? '<span class="qk-badge" tabindex="0" role="img" aria-label="ثبت سریع" data-tip="ثبت سریع"><i class="fa-solid fa-bolt"></i></span>' : ''}
-          ${t.confidential?.on ? `<span class="secret-badge" tabindex="0" role="img" aria-label="محرمانه" data-tip="محرمانه: فقط سازنده، مسئول${t.confidential.viewers.length ? ' و ' + TK.fa(t.confidential.viewers.length) + ' نفر انتخاب‌شده' : ''}"><i class="fa-solid fa-user-secret"></i></span>` : ''}</div>
+          ${t.confidential?.on ? `<span class="secret-badge" tabindex="0" role="img" aria-label="محرمانه" data-tip="محرمانه: سازنده، مسئول${t.project_id ? '، سازندهٔ پروژه و مدیرعامل همان پروژه' : ''}${t.confidential.viewers.length ? ' و ' + TK.fa(t.confidential.viewers.length) + ' نفر انتخاب‌شده' : ''}"><i class="fa-solid fa-user-secret"></i></span>` : ''}</div>
         <div class="td-tools">
           ${canEdit ? '<button class="btn btn-ghost btn-icon btn-sm" data-detail-edit title="ویرایش تسک" aria-label="ویرایش تسک"><i class="fa-solid fa-pen"></i></button>' : ''}
           ${t.on_board && cfg.context !== 'board' ? `<a class="btn btn-ghost btn-icon btn-sm" href="${TK.url('/board?task=' + t.id)}" title="نمایش در بورد پروژه" aria-label="نمایش در بورد پروژه"><i class="fa-solid fa-table-columns"></i></a>` : ''}
@@ -773,7 +779,7 @@ document.addEventListener('tk:ready', () => {
     completed: ['fa-circle-check', 'ok', (i) => (i.actor ? `${who(i.actor)} تسک را انجام‌شده ثبت کرد.` : 'تسک انجام‌شده ثبت شد.')],
     reopened: ['fa-rotate-left', 'warn', (i) => `${who(i.actor)} تسک را به حالت انجام‌نشده برگرداند.`],
     workflow: ['fa-diagram-project', 'info', (i) => `${who(i.actor)} در فرآیند، کار را از ${q(i.data.from)} به ${q(i.data.to)} فرستاد.`, (i) => i.data.reason ? `<div class="hist-box">دلیل: ${E(i.data.reason)}</div>` : ''],
-    board: ['fa-table-columns', 'info', (i) => `${who(i.actor)} وضعیت برد را از ${q(i.data.from)} به ${q(i.data.to)} برد.`, (i) => (i.data.reason ? `<div class="hist-box">علت: ${E(i.data.reason)}</div>` : '')],
+    board: ['fa-table-columns', 'info', (i) => `${who(i.actor)} وضعیت برد را از ${q(i.data.from)} به ${q(i.data.to)} برد.${i.data.workflow_override?' <span class="badge">با اختیار مدیرعامل</span>':''}`, (i) => (i.data.reason ? `<div class="hist-box">علت: ${E(i.data.reason)}</div>` : '')],
     archived: ['fa-box-archive', 'muted', (i) => `${who(i.actor)} تسک را در برد به آرشیو برد.`],
     unarchived: ['fa-box-open', 'muted', (i) => `${who(i.actor)} تسک را از آرشیو برد برگرداند.`],
     note: ['fa-comment', 'ok', (i) => `${who(i.actor)} یک یادداشت گذاشت${i.data.edited ? ' <span class="xs faint">(ویرایش‌شده)</span>' : ''}:`, (i) => `<div class="hist-box note-body">${rich(i.data.text, names())}${(i.data.files || []).length ? `<div class="hist-files">${i.data.files.map((f) => `<span class="chip"><i class="fa-solid fa-paperclip"></i> ${E(f)}</span>`).join('')}</div>` : ''}</div>`],
@@ -1060,7 +1066,7 @@ document.addEventListener('tk:ready', () => {
       if (!m) {
         m = document.createElement('div'); m.className = 'modal'; m.id = 'm-secret';
         m.innerHTML = `<div class="modal-box sm"><form id="f-secret"><div class="modal-head"><h3><i class="fa-solid fa-user-secret"></i> تسک محرمانه</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
-          <div class="modal-body"><label class="check mb-1"><input type="checkbox" name="on" value="1" id="secret-on"><div><b>این تسک محرمانه باشد</b><span>فقط شما، مسئول تسک و کسانی که پایین انتخاب می‌کنید آن را می‌بینند؛ بقیه — حتی مدیر پروژه — نه در فهرست و بورد، نه در جستجو و نه با لینک.</span></div></label>
+          <div class="modal-body"><label class="check mb-1"><input type="checkbox" name="on" value="1" id="secret-on"><div><b>این تسک محرمانه باشد</b><span>سازنده، مسئول تسک، سازندهٔ پروژه، مدیرعامل همان پروژه و بیننده‌های انتخاب‌شده آن را می‌بینند. سایر کاربران به آن در فهرست، بورد، جستجو یا با لینک دسترسی ندارند.</span></div></label>
             <div id="secret-people"><div class="small bold mb-1" id="secret-count"></div><div class="list secret-list" id="secret-list"></div></div></div>
           <div class="modal-foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> ذخیره</button></div></form></div>`;
         document.body.appendChild(m);

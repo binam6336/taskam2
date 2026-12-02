@@ -158,7 +158,7 @@ final class Actions
                         $st = 'done';
                     }
                     isset($ctx['statuses'][$st]) || ($st === 'done' && $ctx['project_id'] === null)
-                        ? $ok[$type] = ['type' => $type, 'status' => $st]
+                        ? $ok[$type] = ['type' => $type, 'status' => $st,'reason'=>self::text($a['reason']??'',255),'expected_from'=>$ctx['expected_from']??null]
                         : $err('وضعیت درخواستی در بورد این تسک وجود ندارد.');
                     break;
             }
@@ -249,7 +249,7 @@ final class Actions
                 $r = $upd(['assignee_id' => $a['id']]);
                 return $r['ok'] ? self::done('تسک به ' . $a['name'] . ' واگذار شد.', ['assignee_id' => $a['id']]) : self::fail($r['message']);
             case 'change_status':
-                return self::status($t, $a['status'], $actor);
+                return self::status($t, $a['status'], $actor,$a['reason']??'',$a['expected_from']??null);
         }
         return self::fail('عملیات پشتیبانی نمی‌شود.');
     }
@@ -258,7 +258,7 @@ final class Actions
      * تغییر وضعیت با همان قواعد بورد. «انجام‌شده»: اگر تسک در «بررسی سرپرست» است = تأیید (مجوز تکمیل)؛
      * وگرنه همان تیک «انجام شد» (BoardService::deliver): دارنده‌ی مجوز تأیید مستقیم تکمیل می‌کند و بقیه به «بررسی سرپرست» می‌فرستند.
      */
-    private static function status(array $t, string $to, int $actor): array
+    private static function status(array $t, string $to, int $actor,string $reason='',?string $expectedFrom=null): array
     {
         $id = (int) $t['id'];
         $pid = $t['project_id'] !== null ? (int) $t['project_id'] : null;
@@ -274,10 +274,11 @@ final class Actions
         }
         $from = BoardService::statusOf($t);
         $label = static fn(string $k): string => BoardConfig::label($pid, $k);
+        if ($expectedFrom!==null && $from!==$expectedFrom) return self::fail('وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.');
         if ($from === $to) {
             return self::done('تسک همین حالا در «' . $label($to) . '» است.', null);
         }
-        if ($to === 'done' && $from !== 'review') {
+        if ($to === 'done' && $from !== 'review' && \KarlixLaravel\Services\RoleWorkflowRelease::active((int)$pid)===null && !\KarlixLaravel\Services\RoleWorkflowRelease::isCeo((int)$pid,$actor)) {
             $r = BoardService::deliver($actor, $id);
             if (!$r['ok']) {
                 return self::fail($r['message']);
@@ -287,7 +288,7 @@ final class Actions
                 ? self::done('تسک انجام‌شده ثبت شد.', ['is_completed' => 1])
                 : ['ok' => true, 'partial' => true, 'text' => 'شما دسترسی تکمیل این تسک را ندارید؛ تسک برای «' . $label('review') . '» فرستاده شد تا سرپرست تأیید کند.', 'expect' => ['board_status' => 'review']];
         }
-        $r = BoardService::setStatus($actor, $id, $to);
+        $r = BoardService::setStatus($actor, $id, $to,$reason,[],'',$expectedFrom??$from);
         if (!$r['ok']) {
             return self::fail($to === 'done' && ($r['code'] ?? '') === 'FORBIDDEN'
                 ? 'این تسک منتظر تأیید سرپرست است و شما دسترسی تأیید و تکمیل آن را ندارید.' : $r['message']);

@@ -1,4 +1,4 @@
-const assert=require('assert'),{History,arrange,route,port,crosses}=require('../public/assets/js/modules/workflow_canvas.js');
+const assert=require('assert'),{History,arrange,connectionPlan,route,port,crosses}=require('../public/assets/js/modules/workflow_canvas.js');
 const base={statuses:[{id:'a',x:10,y:20},{id:'b',x:300,y:20}],transitions:[{from:'a',to:'b',roles:['expert']}],permissions:{expert:{notes:'own'}}};
 const history=new History(base);let current=structuredClone(base);
 const snapshots=[structuredClone(current)];
@@ -28,3 +28,16 @@ for(const ordered of permutations(statuses)){
 const manualDraft={start:'a',statuses:[{id:'a',enabled:true,x:300,y:200},{id:'side',enabled:true,independent:true,x:850,y:480},{id:'off',enabled:false}],transitions:[]};
 const manualNodes=arrange(manualDraft);assert.equal(manualNodes.size,2);assert.equal(manualNodes.get('side').x,850);assert.equal(manualNodes.get('side').y,480);
 console.log('PASS '+arrangements+' status orders: independent and reachable nodes never overlap; stored coordinates, statuses and independent flags preserved');
+const shortcutDraft={start:'planning',statuses:['planning','todo','doing','review','done','side','cancelled'].map(id=>({id,enabled:true,...(id==='side'?{independent:true}:{})})),transitions:[['planning','todo'],['todo','doing'],['doing','review'],['review','done'],['planning','done'],['todo','done'],['doing','done']].map(([from,to])=>({from,to,roles:['ceo']}))};
+const shortcutNodes=arrange(shortcutDraft);
+assert.equal(shortcutNodes.get('done').rank,4,'Direct completion must not shorten the sequential workflow');
+for(const key of ['planning','todo','doing','review']){assert(shortcutNodes.get('done').x<shortcutNodes.get(key).x);assert.equal(shortcutNodes.get('done').y,shortcutNodes.get(key).y,'Completion stays aligned with sequential statuses');}
+
+const originalShortcuts=JSON.stringify(shortcutDraft),plan=connectionPlan([...shortcutNodes.values()],shortcutDraft.transitions),geometries=[];
+for(const edge of shortcutDraft.transitions){const hint=plan.get(edge),shape=route(shortcutNodes.get(edge.from),shortcutNodes.get(edge.to),[...shortcutNodes.values()],edge.routing,0,[],hint);geometries.push({edge,hint,shape});}
+const direct=geometries.filter(item=>item.hint.kind==='direct');assert.equal(direct.length,3);assert.equal(new Set(direct.map(item=>item.hint.trackY)).size,3);assert.equal(new Set(direct.map(item=>JSON.stringify(item.shape.target))).size,3);
+for(const item of direct){assert.equal(item.hint.source,'top');assert.equal(item.hint.target,'top');assert(item.hint.trackY<shortcutNodes.get('done').y);}
+assert.equal(JSON.stringify(shortcutDraft),originalShortcuts,'Auto-routing must never mutate roles or transitions');
+const legacyRouting={...shortcutDraft.transitions[4],routing:{source:'left',target:'right',bend:{x:200,y:300}}},legacyPlan=connectionPlan([...shortcutNodes.values()],[legacyRouting]).get(legacyRouting);
+const legacyShape=route(shortcutNodes.get(legacyRouting.from),shortcutNodes.get(legacyRouting.to),[...shortcutNodes.values()],legacyRouting.routing,0,[],legacyPlan);assert.deepEqual(legacyShape.source,port(shortcutNodes.get(legacyRouting.from),'left'));assert.deepEqual(legacyShape.handle,legacyRouting.routing.bend);
+console.log('PASS sequential completion stays on the main row; direct edges have separate tracks/ports, preserve manual routing and never change role rules');

@@ -26,7 +26,7 @@ final class BoardTransitions
     public static function allowed(int $project,int $uid,string $from,string $to): bool
     {
         if($project<=0 || $from===$to || $from==='archived' || $to==='archived')return true;
-        if(self::creator($project)===$uid)return true;
+        if(RoleWorkflowRelease::isCeo($project,$uid))return true;
         $map=self::map($project,$uid);
         return $map===null || (isset($map[$from]) && is_array($map[$from]) && in_array($to,$map[$from],true));
     }

@@ -1,17 +1,16 @@
 <?php
 /**
  * کارت بورد پروژه (v6.1؛ چیدمان v7.18 مثل کانبان دمو: عنوان + دستگیره، نشان‌ها، پای کارت با مسئول و شمارنده‌ها).
- * جابه‌جایی فقط با دکمه‌ی «جابه‌جایی» (کشیدن یا کلیک ← منوی انتقال)؛ کشیدن بقیه‌ی کارت = اسکرول افقی بورد. @var array $t @var string $key @var array $filters
+ * کشیدن از سطح کارت؛ کلیک ساده روی عنوان برای مشاهده و Enter روی کارت برای منوی انتقال. @var array $t @var string $key @var array $filters
  */
 $overdue = !in_array($key, ['done', 'archived', 'review', 'cancelled'], true) && $t['due_date'] && $t['due_date'] < date('Y-m-d');   // عقب‌افتاده = روزهای قبل و هنوز تحویل نشده (v7.7)
 $an = $t['assignee_id'] ? full_name($t, 'assignee_') : '';
 ?>
-            <article class="kb-card p-<?= e($t['priority']) ?><?= $t['is_focus'] ? ' kb-focus' : '' ?><?= !empty($t['is_confidential']) ? ' kb-secret' : '' ?>" id="kb-task-<?= e(pid('tasks', $t)) ?>" data-id="<?= e(pid('tasks', $t)) ?>" data-status="<?= e($key) ?>" data-moves="<?= e(implode(' ', $t['moves'])) ?>">
+            <article class="kb-card p-<?= e($t['priority']) ?><?= $t['is_focus'] ? ' kb-focus' : '' ?><?= !empty($t['is_confidential']) ? ' kb-secret' : '' ?>" data-kb-draggable="<?= $t['can_move'] ? 'true' : 'false' ?>" tabindex="0" aria-label="<?= e($t['title']) ?>؛ برای جابه‌جایی بکشید یا Enter را بزنید" id="kb-task-<?= e(pid('tasks', $t)) ?>" data-id="<?= e(pid('tasks', $t)) ?>" data-status="<?= e($key) ?>" data-moves="<?= e(implode(' ', $t['moves'])) ?>">
                 <?php if ($t['is_focus']): ?><div class="kb-focus-tag" title="تسک انتخاب‌شده" aria-label="تسک انتخاب‌شده"><i class="fa-solid fa-location-crosshairs"></i></div><?php endif; ?>
                 <div class="kb-card-top">
                     <a class="kb-title" href="<?= e(url('/tasks?task=' . $t['token'])) ?>" data-open-task="<?= e(pid('tasks', $t)) ?>" draggable="false"><?= e($t['title']) ?></a>
-                    <?php if ($t['can_move']): ?><button type="button" class="kb-handle" draggable="true" data-kb-menu title="جابه‌جایی: بکشید یا کلیک کنید" aria-label="تغییر وضعیت «<?= e($t['title']) ?>» — بکشید یا کلیک کنید" aria-haspopup="true"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
-                    <?php else: ?><button type="button" class="kb-handle kb-lock" data-lock-reason="<?= e((string) ($t['lock_reason'] ?? 'دسترسی جابه‌جایی این تسک در بورد را ندارید.')) ?>" title="چرا نمی‌توانم وضعیت را تغییر دهم؟" aria-label="دلیل قفل بودن تغییر وضعیت"><i class="fa-solid fa-lock" aria-hidden="true"></i></button><?php endif; ?>
+                    <?php if (!$t['can_move']): ?><button type="button" class="kb-handle kb-lock" data-lock-reason="<?= e((string) ($t['lock_reason'] ?? 'دسترسی جابه‌جایی این تسک در بورد را ندارید.')) ?>" aria-label="دلیل قفل بودن تغییر وضعیت"><i class="fa-solid fa-lock" aria-hidden="true"></i></button><?php endif; ?>
                 </div>
                 <?php if (!in_array($key,['review','done'],true) && !empty($t['rework_count']) && !empty($t['blocked_reason'])): ?><div class="kb-reason rework"><i class="fa-solid fa-circle-exclamation"></i> <?= e($t['blocked_reason']) ?></div><?php endif; ?>
                 <?php if ($key === 'review' && !empty($t['workflow'])): ?><div class="wf-review-next">منتظر بررسی: <?= e($t['workflow']['stage_label']) ?> • پس از تأیید: <?= e($t['workflow']['next_label'] ?? 'تکمیل‌شده') ?></div><?php endif; ?>

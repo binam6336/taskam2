@@ -125,9 +125,6 @@ final class BoardService
     }
 
 
-    /** حداکثر کارت‌های ستون «انجام‌شده» (جدیدترین‌ها) تا برد شلوغ نشود */
-    private const DONE_LIMIT = 30;
-
     private static function res(bool $ok, string $msg = '', string $code = '', int $http = 200, $data = null): array
     {
         return ['ok' => $ok, 'message' => $msg, 'code' => $code, 'http' => $http, 'data' => $data];
@@ -223,8 +220,8 @@ final class BoardService
     public static function columns(int $uid, array $f): array
     {
         [$where, $params] = self::where($uid, $f);
-        $rows = TaskModel::board($where . ' AND t.archived_at IS NULL', $params);
-        // کارت برجسته همیشه هست، حتی اگر بیرون از سقف تعداد کارت‌ها افتاده باشد
+        $rows = TaskModel::board($where . ' AND t.archived_at IS NULL', $params, 0);
+        // کارت برجسته در صورت داشتن مجوز، حتی بیرون از فیلتر فعلی نیز دیده می‌شود.
         $focus = (int) ($f['focus'] ?? 0);
         if ($focus > 0 && !in_array($focus, array_map(static fn($r) => (int) $r['id'], $rows), true)) {
             $rows = array_merge($rows, TaskModel::board('t.id = ? AND t.archived_at IS NULL', [$uid, $focus]));
@@ -239,9 +236,6 @@ final class BoardService
             $st = self::status($t);
             if ($st === 'done' && self::canArchive($t, $uid)) {
                 $archivable++;
-            }
-            if ($st === 'done' && count($cols['done']) >= self::DONE_LIMIT && (int) $t['id'] !== $focus) {
-                continue;
             }
             $cols[$st][] = self::card($t, $uid, $st, $focus);
         }
@@ -322,6 +316,13 @@ final class BoardService
                 'next' => null, 'next_label' => null, 'can_next' => false, 'lock_reason' => null] + self::stepOf(isset($t['project_id']) ? (int) $t['project_id'] : null, $st);
         }
         $pid = isset($t['project_id']) ? (int) $t['project_id'] : null;
+        if (RoleWorkflowRelease::isCeo((int)$pid,$uid)) {
+            $info=BoardConfig::info($pid,$st);$targets=[];$graph=RoleWorkflowRelease::active((int)$pid);
+            foreach(BoardConfig::statuses($pid) as $key=>$target) if($key!==$st) $targets[]=['key'=>$key,'label'=>$target['label'],'icon'=>$target['icon'],'tone'=>$target['tone'],'reason_required'=>false];
+            return ['targets'=>$targets,'lock'=>null,'status'=>$st,'label'=>$info['label'],'icon'=>$info['icon'],'tone'=>$info['tone'],
+                'next'=>in_array($st,['done','cancelled','archived'],true)?null:'done','next_label'=>BoardConfig::label($pid,'done'),'can_next'=>!in_array($st,['done','cancelled','archived'],true),'lock_reason'=>null,
+                'role_workflow'=>$graph!==null,'can_override'=>true]+self::stepOf($pid,$st);
+        }
         $cols = self::cols($t);
         $info = BoardConfig::info($pid, $st);
         $roleWorkflow = RoleWorkflowRelease::active((int) $pid);
@@ -539,17 +540,17 @@ final class BoardService
         if ($t === null || (!$fromTask && !Access::canBoardView($t, $actor)) || !Access::canSeeConfidential($t, $actor)) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
         }
-        if (RoleWorkflowRelease::active((int) $t['project_id']) !== null && $status !== 'archived' && empty($t['archived_at'])) {
-            if ($expectedFrom !== '' && self::status($t) !== $expectedFrom) {
-                return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
-            }
-            return self::moveRoleWorkflow($t, $actor, $status, $reason, $expectedFrom);
-        }
         // rework فقط نام اقدامِ سازگار با کلاینت قدیمی است؛ هرگز ستون مقصد نیست.
         if ($t !== null && $status === 'rework') {
             if (!in_array(self::status($t), ['review','done'], true)) return self::res(false, 'وضعیت نامعتبر است.', 'STATUS_INVALID', 422);
             $status = $returnTo !== '' ? $returnTo : BoardConfig::start((int) $t['project_id']);
             if (!in_array($status, array_column(BoardConfig::returnTargets((int) $t['project_id']), 'key'), true)) return self::res(false, 'ستون مقصد برگشت معتبر نیست.', 'RETURN_TARGET_INVALID', 422);
+        }
+        if ((RoleWorkflowRelease::active((int) $t['project_id']) !== null || RoleWorkflowRelease::isCeo((int)$t['project_id'],$actor)) && $status !== 'archived' && empty($t['archived_at'])) {
+            if ($expectedFrom !== '' && self::status($t) !== $expectedFrom) {
+                return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
+            }
+            return self::moveRoleWorkflow($t, $actor, $status, $reason, $expectedFrom);
         }
         if ($t !== null && ProjectWorkflow::handles($t) && (in_array($status, ['review','done'], true) || self::status($t)==='review' || (self::status($t)==='done' && $status!=='archived'))) {
             return ProjectWorkflow::act($actor, $id, 'move', $status, $reason, $categories);
@@ -623,20 +624,21 @@ final class BoardService
             if (!$task || (int) $task['project_id'] !== $project || !Access::canBoardView($task, $actor)) {
                 return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
             }
-            if (!$graph || !empty($task['archived_at']) || !empty($task['blocked_at']) || self::status($task) !== self::status($initial)) {
+            $ceo=RoleWorkflowRelease::isCeo($project,$actor);
+            if ((!$graph && !$ceo) || !empty($task['archived_at']) || !empty($task['blocked_at']) || self::status($task) !== self::status($initial)) {
                 return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
             }
             $from = self::status($task);
             if ($expectedFrom !== '' && $from !== $expectedFrom) return self::res(false, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED', 409);
             if ($from === $status) return self::res(true, '', '', 200, ['id' => (int) $task['id'], 'status' => $status, 'is_completed' => $status === 'done']);
-            $edge = RoleWorkflowRelease::targets($graph, $task, $actor, $from)[$status] ?? null;
+            $edge = $graph ? (RoleWorkflowRelease::targets($graph, $task, $actor, $from)[$status] ?? null) : ($ceo && in_array($status,BoardConfig::keys($project),true) ? ['reason_required'=>false,'workflow_override'=>true] : null);
             if (!$edge || !BoardTransitions::allowed($project, $actor, $from, $status)) {
                 return self::res(false, 'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.', 'BOARD_TRANSITION_DENIED', 403);
             }
             if ($edge['reason_required'] && trim($reason) === '') {
                 return self::res(false, 'دلیل انتقال را بنویسید.', 'TRANSITION_REASON_REQUIRED', 422);
             }
-            if ($error = self::limitError($task, $status)) return self::res(false, $error, 'BOARD_LIMIT', 409);
+            if (!$ceo && ($error = self::limitError($task, $status))) return self::res(false, $error, 'BOARD_LIMIT', 409);
             self::apply($task, $actor, $from, $status, $reason);
             return self::res(true, 'وضعیت تسک تغییر کرد.', '', 200, ['id' => (int) $task['id'], 'status' => $status, 'is_completed' => $status === 'done']);
         });
@@ -660,6 +662,9 @@ final class BoardService
             return;
         }
         $graph = RoleWorkflowRelease::active($project);
+        $ceo=RoleWorkflowRelease::isCeo($project,$actor);
+        $override=$ceo && ($graph===null || !empty(RoleWorkflowRelease::targets($graph,$t,$actor,$from)[$status]['workflow_override']));
+        if ($ceo && !in_array($status,BoardConfig::keys($project),true)) throw new \App\Core\HttpException(422,'وضعیت نامعتبر است.');
         if ($graph !== null) {
             $edge = RoleWorkflowRelease::targets($graph, $t, $actor, $from)[$status] ?? null;
             if (!$edge || !Access::canBoardView($t, $actor) || !empty($t['blocked_at']) || !empty($t['archived_at'])) {
@@ -691,7 +696,13 @@ final class BoardService
         if ($returning) {
             DB::run('UPDATE tasks SET rework_category = ? WHERE id = ?', [$cats ? implode(',', $cats) : null, $id]);
         }
-        TaskHistory::log($id, $actor, 'board', ['from' => $from, 'to' => $status, 'reason' => $reason] + ($cats ? ['categories' => $cats] : []));
+        $event=['from'=>$from,'to'=>$status,'reason'=>$reason]+($cats?['categories'=>$cats]:[]);
+        if ($ceo) {
+            $event+=['workflow_override'=>$override,'actor_role'=>'ceo','administrative_authority'=>true];
+            if ($graph===null && !empty($t['workflow_state'])) { $event['previous_workflow']=json_decode($t['workflow_state'],true);DB::update('tasks',['workflow_state'=>null],'id=?',[$id]); }
+            TaskHistory::required($id,$actor,'board',$event);
+            \App\Core\Log::info('audit.workflow_transition',['project_id'=>$project,'task_id'=>$id,'from'=>$from,'to'=>$status,'workflow_override'=>$override]);
+        } else TaskHistory::log($id,$actor,'board',$event);
         if ($done && !empty($t['recurrence_id'])) {
             TaskRecurrence::generate($id);
         }
@@ -716,7 +727,14 @@ final class BoardService
     public static function deliver(int $actor, int $id): array
     {
         $t = TaskModel::raw($id);
-        if ($t && RoleWorkflowRelease::active((int) $t['project_id']) !== null) return self::move($actor, $id, 'review', '', true);
+        if ($t && RoleWorkflowRelease::isCeo((int)$t['project_id'],$actor)) return self::move($actor,$id,'done','',true,expectedFrom:self::status($t));
+        if ($t && RoleWorkflowRelease::active((int)$t['project_id'])!==null) {
+            if (!Access::canTask($t,$actor,'view')) return self::res(false,'تسک یافت نشد.','TASK_NOT_FOUND',404);
+            $state=self::taskState($t,$actor);
+            $forward=array_values(array_filter($state['targets'],static fn(array $target):bool=>$target['key']!=='cancelled'));
+            if (count($forward)!==1 || $forward[0]['reason_required']) return self::res(false,'مقصد انتقال را از وضعیت‌های مجاز تسک انتخاب کنید.','TRANSITION_TARGET_REQUIRED',422);
+            return self::move($actor,$id,$forward[0]['key'],'',true,expectedFrom:self::status($t));
+        }
         if ($t !== null && ProjectWorkflow::handles($t)) return ProjectWorkflow::act($actor, $id, 'deliver');
         if ($t === null || !Access::canTask($t, $actor, 'view')) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);
@@ -758,7 +776,27 @@ final class BoardService
     public static function undoDone(int $actor, int $id): array
     {
         $t = TaskModel::raw($id);
-        if ($t && RoleWorkflowRelease::active((int) $t['project_id']) !== null) return self::move($actor, $id, 'review', '', true);
+        if ($t && RoleWorkflowRelease::isCeo((int)$t['project_id'],$actor)) {
+            return DB::transaction(static function() use($t,$actor,$id):array {
+                DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE',[(int)$t['project_id']]);
+                if (!empty($t['recurrence_id'])) DB::one('SELECT id FROM task_recurrences WHERE id=? FOR UPDATE',[(int)$t['recurrence_id']]);
+                $current=DB::one('SELECT * FROM tasks WHERE id=? FOR UPDATE',[$id]);
+                if (!$current || self::status($current)!=='done' || (int)$current['approved_by']!==$actor || strtotime((string)$current['completed_at'])<time()-self::UNDO_DONE_MINUTES*60) return self::res(false,'این تسک دیگر قابل بازگرداندن نیست.','CANNOT_UNDO',409);
+                $last=json_decode((string)DB::value("SELECT data FROM task_events WHERE task_id=? AND type='board' ORDER BY id DESC LIMIT 1",[$id]),true)??[];
+                $previous=$last['from']??'';
+                if (!in_array($previous,BoardConfig::keys((int)$current['project_id']),true) || $previous==='done') return self::res(false,'این تسک دیگر قابل بازگرداندن نیست.','CANNOT_UNDO',409);
+                $result=self::moveRoleWorkflow($current,$actor,$previous,'','done');
+                if ($result['ok'] && RoleWorkflowRelease::active((int)$current['project_id'])===null && is_array($last['previous_workflow']??null)) {
+                    DB::update('tasks',['workflow_state'=>json_encode($last['previous_workflow'],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)],'id=?',[$id]);
+                    TaskHistory::required($id,$actor,'workflow',['action'=>'undo','from'=>'done','to'=>$previous,'restored_snapshot'=>true]);
+                }
+                return $result;
+            });
+        }
+        if ($t && RoleWorkflowRelease::active((int) $t['project_id']) !== null) {
+            $last=json_decode((string)DB::value("SELECT data FROM task_events WHERE task_id=? AND type='board' ORDER BY id DESC LIMIT 1",[$id]),true);
+            return self::move($actor,$id,$last['from']??'','',true,expectedFrom:'done');
+        }
         if ($t !== null && ProjectWorkflow::state($t)) return ProjectWorkflow::act($actor, $id, 'undo');
         if ($t === null || !Access::canTask($t, $actor, 'view')) {
             return self::res(false, 'تسک یافت نشد.', 'TASK_NOT_FOUND', 404);

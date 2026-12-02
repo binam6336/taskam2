@@ -458,7 +458,7 @@ final class Assistant
             'project' => $pid !== null ? (string) DB::value('SELECT title FROM projects WHERE id = ?', [$pid]) : null,
             'status' => $pid !== null ? ['key' => $st, 'label' => $statuses[$st] ?? $st] : ((int) $t['is_completed'] === 1 ? 'done' : 'open'),
             'is_confidential' => (bool) ($t['is_confidential'] ?? false),
-            'can_change_confidential' => (int)$t['user_id'] === $uid,
+            'can_change_confidential' => (int)$t['user_id'] === $uid || \KarlixLaravel\Services\RoleWorkflowRelease::isCeo((int)$pid,$uid),
             'can_block' => Access::canTask($t,$uid,'block'),
             'priority' => (string) $t['priority'],
             'priority_type' => Priority::projectType($pid),
@@ -474,9 +474,19 @@ final class Assistant
             'task' => $task,
             'labels' => array_map(static fn($ref, $l) => ['ref' => $ref, 'title' => $l[1]], array_keys($labels), $labels),
             'members' => array_map(static fn($ref, $m) => ['ref' => $ref, 'name' => $m[1]] + ($m[0] === $uid ? ['is_requester' => true] : []), array_keys($members), $members),
+            'workflow' => [
+                'engine'=>\KarlixLaravel\Services\RoleWorkflowRelease::active((int)$pid)!==null?'role_workflow':'legacy',
+                'role'=>\KarlixLaravel\Services\RoleWorkflowRelease::role((int)$pid,$uid),
+                'start_status'=>$pid?BoardConfig::start($pid):null,
+                'current_status'=>$st,
+                'allowed_targets'=>BoardService::taskState($t,$uid)['targets'],
+                'administrative_override'=>\KarlixLaravel\Services\RoleWorkflowRelease::isCeo((int)$pid,$uid),
+                'can_edit_info'=>Access::canTask($t,$uid,'edit_info'),'can_reassign'=>Access::canTask($t,$uid,'reassign'),
+                'requires_reopen_destination'=>in_array($st,['done','cancelled'],true),
+            ],
             'statuses' => array_map(static fn($k, $l) => ['key' => $k, 'label' => $l], array_keys($statuses), $statuses),
             'requester' => self::who($uid),
-            'refs' => ['labels' => $labels, 'members' => $members, 'statuses' => $statuses, 'project_id' => $pid],
+            'refs' => ['labels' => $labels, 'members' => $members, 'statuses' => $statuses, 'project_id' => $pid,'expected_from'=>$st],
         ];
     }
 
@@ -503,6 +513,8 @@ You are "Karlix" (کارلیکس), an assistant inside a Persian task-management
 Output exactly ONE JSON object and nothing else (no markdown, no code fences):
 {"reply_type":"actions"|"clarify"|"refuse"|"info","actions":[...],"message":"short Persian text"}
 
+WORKFLOW is the current project's authoritative workflow context, not a global template. STATUSES contains this project's real keys and labels; WORKFLOW.allowed_targets contains this user's currently permitted destinations from TASK.status. Role names alone never grant an unlisted transition. The CEO administrative_override applies only to THIS project and is still validated/audited by the server.
+For «انجام شد/تکمیل/مرحله بعد», use done only if it is an allowed target. Otherwise follow the named permitted stage, or clarify when there are multiple possible destinations; never invent review/supervisor stages or claim completion after a partial transition. For «کنسل/لغو», use cancelled only if allowed; this is different from soft blocking. For «بازگردان/فعال کن» on done/cancelled, ask for a destination unless the user named a valid allowed status; never default to review. If reason_required is true, ask for the reason instead of inventing one. If a target is absent from allowed_targets, explain the restriction without proposing a bypass. Describe each status using its real project label.
 Allowed actions (anything else is forbidden):
 - {"type":"update_title","value":"new title"}
 - {"type":"update_description","value":"text","mode":"replace"|"append"}
@@ -514,9 +526,9 @@ Allowed actions (anything else is forbidden):
 - {"type":"add_label","label":"<ref from LABELS, e.g. L2>"}   (a task has one label; only existing labels; never invent)
 - {"type":"remove_label"}
 - {"type":"assign_user","user":"<ref from MEMBERS, e.g. U3>"}   (only listed members; "به من" = the requester)
-- {"type":"change_status","status":"<key from STATUSES>"}   (use "done" for "complete/finish/تکمیل/انجام شد"; the server decides what the user is allowed to do)
+- {"type":"change_status","status":"<key from STATUSES>"}   with optional "reason":"user-provided reason". Choose only a key from WORKFLOW.allowed_targets; never assume a fixed stage sequence.
 
-- {"type":"set_confidential","enabled":true|false} (only the task creator; keep existing viewers)
+- {"type":"set_confidential","enabled":true|false} (only when TASK.can_change_confidential is true; keep existing viewers)
 - {"type":"block_task"} (soft block through the existing permission service, never delete)
 - {"type":"task_participants"} (read-only; server reports real creators, assignees and recorded contributors)
 
@@ -549,6 +561,7 @@ TXT;
             'LABELS' => $ctx['labels'],
             'MEMBERS' => $ctx['members'],
             'STATUSES' => $ctx['statuses'],
+            'WORKFLOW' => $ctx['workflow'],
             'REQUESTER' => $ctx['requester'],
             'HISTORY' => self::history($taskId),
         ];

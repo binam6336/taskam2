@@ -27,6 +27,7 @@ final class ProjectWorkflow
 
     public static function canManage(int $project, int $uid): bool
     {
+        if (RoleWorkflowRelease::canManage($project,$uid)) return true;
         return in_array(self::role($project, $uid), ['unit_manager', 'admin'], true) || Access::projectCan($project,$uid,'manage_board');
     }
 

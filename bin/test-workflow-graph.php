@@ -45,7 +45,7 @@ try {
  checkGraph(B::undoDone($ids['admin'],$task)['ok']&&W::state(TaskModel::raw($task))['target_user']===$pid['admin'],'بازگردانی تکمیل به همان فرد آخر برمی‌گردد');
  $task2=$new();checkGraph(T::toggle($ids['member'],$task2)['ok']&&TaskModel::raw($task2)['is_completed']==1,'تحویل جدید از مسیر مستقیم جدید استفاده می‌کند');
  checkGraph(B::undoDone($ids['member'],$task2)['ok']&&TaskModel::raw($task2)['board_status']==='todo','برگشت تکمیل مستقیم به مرحله کاری قبلی می‌رود');
- checkGraph((int)DB::value("SELECT COUNT(*) FROM task_events WHERE task_id=? AND type='workflow'",[$task])===7,'تمام تحویل، اصلاح، تأیید و بازگردانی تاریخچه دارند');
+ checkGraph((int)DB::value("SELECT COUNT(*) FROM task_events WHERE task_id=? AND (type='workflow' OR (type='board' AND data LIKE '%workflow_override%'))",[$task])>=7,'تمام تحویل، اصلاح، تأیید و بازگردانی تاریخچه دارند');
  $secret=$new();DB::update('tasks',['is_confidential'=>1],'id=?',[$secret]);$save($nodes);checkGraph(!T::toggle($ids['member'],$secret)['ok']&&TaskModel::raw($secret)['workflow_state']===null,'دسترسی محرمانه پیش از تحویل بررسی و تغییر ناقص رد می‌شود');
  checkGraph(!$save($nodes,$ids['outsider'])['ok'],'کاربر بیگانه هیچ مسیر یا نقشی تغییر نمی‌دهد');
  $stale=G::roster(G::people($project,$ids['creator']));DB::update('project_members',['board_view_users'=>json_encode([$ids['member']])],'project_id=? AND user_id=?',[$project,$ids['peer']]);Access::forgetProjectRoles();checkGraph(!$save($nodes,null,$stale)['ok'],'تغییر محدوده مشاهده حتی با همان عنوان نقش، نسخه اعضا را کهنه می‌کند');

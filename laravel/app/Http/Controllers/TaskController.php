@@ -342,7 +342,7 @@ final class TaskController extends Controller
 
     public function toggle(string $id)
     {
-        $res = TaskService::toggle($this->uid(), (int) $id);
+        $res = TaskService::toggle($this->uid(), (int) $id, $this->request->str('return_to',24), $this->request->str('reason',255));
         // بعد از «انجام شد»، دکمه‌ی «بازگردانی» در پیام (همان مسیر تیک، چند ثانیه)
         // تحویل برای بررسی ← «بازگردانی» = پس گرفتن تحویل؛ تکمیل مستقیم (تسک قدیمی بی‌پروژه) ← همان تیک
         $d = $res['ok'] ? Pid::tag((array) $res['data'], 'tasks') : [];

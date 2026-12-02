@@ -5,10 +5,9 @@ document.addEventListener('tk:ready', () => {
   const columnOf = status => statuses[status]?.column || status;
   const E = TK.esc;
 
-  /* اسکرول افقی برد با کشیدن موس روی هر جای برد (v6.1) — حتی روی کارت‌ها و متن‌ها؛ فقط دکمه‌ی «جابه‌جایی» کارت،
-     دکمه‌ها، فیلدها و پاپ‌آپ‌ها مستثنا هستند. کلیکِ پایان کشیدن روی لینک/کارت اثر نمی‌گذارد. */
+  /* کشیدن فضای خالی بورد برای پیمایش؛ سطح کارت برای جابه‌جایی خود تسک است. */
   let pan = null;
-  const NO_PAN = '.kb-handle, button, input, select, textarea, label, [data-kb-limit], .kb-limit-pop, .kb-menu';
+  const NO_PAN = '.kb-card, .kb-handle, button, input, select, textarea, label, [data-kb-limit], .kb-limit-pop, .kb-menu';
   document.addEventListener('mousedown', (e) => {
     const board = e.target.closest?.('#kb-board');
     if (!board || e.button !== 0 || e.target.closest(NO_PAN) || board.scrollWidth <= board.clientWidth) return;
@@ -37,8 +36,8 @@ document.addEventListener('tk:ready', () => {
   };
   document.addEventListener('mouseup', endPan);
   window.addEventListener('blur', endPan);
-  // کشیدن لینک/متن کارت = اسکرول، نه drag مرورگر
-  document.addEventListener('dragstart', (e) => { if (e.target.closest?.('#kb-board') && !e.target.closest('.kb-handle')) e.preventDefault(); });
+  // کشیدن کارت و لینک آن با Pointer Events انجام می‌شود، نه drag بومی مرورگر.
+  document.addEventListener('dragstart', (e) => { if (e.target.closest?.('#kb-board')) e.preventDefault(); });
 
   /* پروژه: جابه‌جایی بین بورد پروژه‌ها */
   const picker = TK.qs('[data-kb-project-picker]');
@@ -71,7 +70,7 @@ document.addEventListener('tk:ready', () => {
   /* انتقال: جابه‌جایی فوری در صفحه، اگر سرور رد کرد برمی‌گردد */
   const move = async (card, status, reason = '') => {
     const from = card?.dataset.status;
-    if (!card || from === status) return;
+    if (!card || from === status || card.classList.contains('kb-saving')) return;
     const column = columnOf(status);
     const list = TK.qs(`[data-drop="${CSS.escape(column)}"]`), back = card.parentElement, next = card.nextElementSibling;
     if (!list) return;
@@ -108,37 +107,58 @@ document.addEventListener('tk:ready', () => {
   const request = async (card,status) => {
     if(card.dataset.status===status)return;
     if(!allowed(card,status)){TK.toast(`اجازه‌ی انتقال این تسک به «${statuses[status]?.label||status}» را ندارید.`,'error');return;}
-    if(!boardData.role_workflow&&['review','done'].includes(card.dataset.status)&&!['review','done','archived'].includes(status)){
+    if(!boardData.role_workflow&&!boardData.can_override&&['review','done'].includes(card.dataset.status)&&!['review','done','archived'].includes(status)){
       const payload=await TK.returnTaskPrompt(card.dataset.id,status);if(!payload)return;
       return move(card,payload.return_to,payload.reason);
     }
     return move(card,status);
   };
 
-  /* کشیدن و رها کردن (دسکتاپ) */
-  let dragged = null;
-  document.addEventListener('dragstart', (e) => {
-    const h = e.target.closest?.('.kb-handle[draggable="true"]'); if (!h) return;
-    const c = h.closest('.kb-card');
-    dragged = c; c.classList.add('kb-dragging');
-    try { const r = c.getBoundingClientRect(); e.dataTransfer.setDragImage(c, e.clientX - r.left, e.clientY - r.top); } catch { /* */ }
-    TK.qsa('.kb-col').forEach((col) => col.classList.toggle('kb-deny', !destinations(c, col.dataset.col).length));
-    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.id);
+  /* Whole-card pointer dragging: mouse, pen and touch share one commit path. */
+  let dragged = null, dragSession = null;
+  const clearDrag = () => {
+    const session=dragSession;dragSession=null;dragged=null;
+    if (!session) return;
+    cancelAnimationFrame(session.frame);session.ghost?.remove();session.card.classList.remove('kb-dragging');
+    if(session.card.hasPointerCapture(session.id))session.card.releasePointerCapture(session.id);
+    TK.qsa('.kb-col.kb-over,.kb-col.kb-deny').forEach(col=>col.classList.remove('kb-over','kb-deny'));
+    if(session.started){const eat=e=>{e.preventDefault();e.stopPropagation();};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),0);}
+  };
+  const dragColumn = session => {
+    const col=document.elementFromPoint(session.x,session.y)?.closest('.kb-col');
+    TK.qsa('.kb-col.kb-over').forEach(item=>{if(item!==col)item.classList.remove('kb-over');});
+    if(col && destinations(session.card,col.dataset.col).length){col.classList.remove('kb-collapsed');col.classList.add('kb-over');return col;}return null;
+  };
+  const followDrag = () => {
+    const session=dragSession;if(!session?.started)return;
+    if(!session.card.isConnected){clearDrag();return;}
+    session.ghost.style.transform=`translate3d(${session.x-session.dx}px,${session.y-session.dy}px,0)`;
+    const board=TK.qs('#kb-board'),rect=board.getBoundingClientRect(),left=Math.max(0,rect.left),right=Math.min(innerWidth,rect.right),zone=Math.min(80,(right-left)/4);
+    let speed=0;if(session.x<left+zone)speed=-Math.min(20,(left+zone-session.x)/3);else if(session.x>right-zone)speed=Math.min(20,(session.x-right+zone)/3);
+    board.scrollLeft+=speed;
+    const col=dragColumn(session),list=col?.querySelector('.kb-list');
+    if(list){const bounds=list.getBoundingClientRect();if(session.y<bounds.top+45)list.scrollTop-=10;else if(session.y>bounds.bottom-45)list.scrollTop+=10;}
+    session.frame=requestAnimationFrame(followDrag);
+  };
+  document.addEventListener('pointerdown',e=>{
+    const card=e.target.closest?.('#kb-board .kb-card[data-kb-draggable="true"]');
+    if(!card||dragSession||!e.isPrimary||e.button!==0||card.classList.contains('kb-saving')||e.target.closest('button,input,textarea,select,.kb-menu'))return;
+    dragSession={id:e.pointerId,card,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,started:false};
   });
-  document.addEventListener('dragend', () => { dragged?.classList.remove('kb-dragging'); dragged = null; TK.qsa('.kb-col.kb-over, .kb-col.kb-deny').forEach((c) => c.classList.remove('kb-over', 'kb-deny')); });
-  document.addEventListener('dragover', (e) => {
-    const col = e.target.closest?.('.kb-col'); if (!col || !dragged || col.classList.contains('kb-deny')) return;
-    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-    TK.qsa('.kb-col.kb-over').forEach((c) => c !== col && c.classList.remove('kb-over'));
-    col.classList.add('kb-over');
-  });
-  document.addEventListener('drop', (e) => {
-    const col = e.target.closest?.('.kb-col'); if (!col || !dragged) return;
-    e.preventDefault(); col.classList.remove('kb-over');
-    const choices = destinations(dragged, col.dataset.col);
-    if (choices.length === 1) request(dragged, choices[0]);
-    else if (choices.length > 1) showMoveMenu(dragged, choices);
-  });
+  document.addEventListener('pointermove',e=>{
+    const session=dragSession;if(!session||session.id!==e.pointerId)return;session.x=e.clientX;session.y=e.clientY;
+    if(!session.started){if(Math.hypot(session.x-session.startX,session.y-session.startY)<6)return;
+      session.started=true;dragged=session.card;closeMenu();const rect=dragged.getBoundingClientRect();session.dx=session.startX-rect.left;session.dy=session.startY-rect.top;
+      session.ghost=dragged.cloneNode(true);session.ghost.removeAttribute('id');session.ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));session.ghost.classList.add('kb-drag-ghost');session.ghost.inert=true;session.ghost.setAttribute('aria-hidden','true');session.ghost.style.width=rect.width+'px';document.body.append(session.ghost);
+      dragged.classList.add('kb-dragging');dragged.setPointerCapture(e.pointerId);getSelection()?.removeAllRanges();
+      TK.qsa('.kb-col').forEach(col=>col.classList.toggle('kb-deny',!destinations(dragged,col.dataset.col).length));followDrag();
+    }e.preventDefault();
+  },{passive:false});
+  document.addEventListener('pointerup',e=>{const session=dragSession;if(!session||session.id!==e.pointerId)return;const col=session.started?dragColumn(session):null,choices=col?destinations(session.card,col.dataset.col):[];clearDrag();if(choices.length===1)request(session.card,choices[0]);else if(choices.length>1)showMoveMenu(session.card,choices);});
+  document.addEventListener('pointercancel',clearDrag);document.addEventListener('lostpointercapture',e=>{if(dragSession?.id===e.pointerId&&e.target===dragSession.card&&!dragSession.card.hasPointerCapture(e.pointerId))clearDrag();});window.addEventListener('blur',clearDrag);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dragSession){e.preventDefault();clearDrag();return;}const card=e.target.closest?.('#kb-board .kb-card');if(card&&e.target===card&&['Enter',' '].includes(e.key)){e.preventDefault();showMoveMenu(card);}});
+  TK.on('contextmenu','#kb-board .kb-card',(e,card)=>{e.preventDefault();showMoveMenu(card);});
+  TK.on('click','#kb-board .kb-card',(e,card)=>{if(!e.target.closest('a,button,input,label,.kb-menu')&&!dragSession?.started)showMoveMenu(card);});
 
   /* ───── ستون‌ها (v7.18، مثل کانبان دمو): جمع/باز کردن هر ستون با دکمه‌ی سربرگ، به تفکیک پروژه در localStorage
      (پیش‌فرض: ستون خالی جمع است، جز ستون شروع)؛ بعد از تازه‌سازی زنده (tk:live) دوباره اعمال می‌شود ───── */
@@ -161,8 +181,6 @@ document.addEventListener('tk:ready', () => {
     const c = b.closest('.kb-col'); c.classList.remove('kb-collapsed'); setPref(c, false);
     c.querySelector('[data-kb-collapse]')?.focus();
   });
-  // کشیدن کارت روی ستون جمع‌شده آن را باز می‌کند (بدون ذخیره)
-  document.addEventListener('dragenter', (e) => { const c = e.target.closest?.('.kb-col.kb-collapsed'); if (c && !c.classList.contains('kb-deny')) c.classList.remove('kb-collapsed'); });
   // پیمایش افقی با صفحه‌کلید روی خود بورد (فوکوس‌پذیر)
   document.addEventListener('keydown', (e) => {
     if (e.target.id !== 'kb-board' || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -202,7 +220,7 @@ document.addEventListener('tk:ready', () => {
     else showMoveMenu(card);
   });
   TK.on('click', '[data-kb-to]', (e, b) => { const card = b.closest('.kb-card'); closeMenu(); request(card, b.dataset.kbTo); });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.kb-menu, [data-kb-menu]')) closeMenu(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.kb-menu, [data-kb-menu], #kb-board .kb-card')) closeMenu(); });
 
   /* ستون بیشتر از سقف: آیکون ! → توضیح */
   const closeLimit = (except) => TK.qsa('.kb-limit-pop:not([hidden])').forEach((p) => { if (p !== except) { p.hidden = true; p.previousElementSibling?.setAttribute('aria-expanded', 'false'); } });

@@ -57,7 +57,7 @@ final class BoardController extends Controller
             'columns' => $columns, 'archivable' => $archivable, 'archive' => BoardService::archive($uid, $f),
             'statuses' => $statuses, 'order' => array_merge(array_keys($statuses), ['archived']), 'projects' => $projects, 'project' => $project,
             'filters' => $f, 'over' => BoardService::overLimits($uid, $pid), 'startCol' => $canApprove ? 'review' : BoardConfig::start($pid),
-            'canManage' => Access::projectCan($pid, $uid, 'manage_board'), 'customBoard' => !empty(BoardConfig::project($pid)['custom']),
+            'canOverride'=>\KarlixLaravel\Services\RoleWorkflowRelease::isCeo($pid,$uid), 'canManage' => Access::projectCan($pid, $uid, 'manage_board'), 'customBoard' => !empty(BoardConfig::project($pid)['custom']),
             // پنجره‌های مشاهده و ویرایش تسک داخل خود برد
             'subjects' => SubjectModel::forUser($uid), 'taskProjects' => ProjectModel::forUser($uid), 'assignees' => TaskController::assigneeOptions($uid),
         ], ['title' => 'بورد ' . ($project['title'] ?? 'پروژه'), 'page' => 'board', 'bodyClass' => 'page-board']);
