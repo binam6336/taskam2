@@ -19,6 +19,20 @@ if(($in['action']??'')==='fixture'){
  $file='audit-'.bin2hex(random_bytes(12)).'.txt';file_put_contents(KarlixLaravel\Files\Uploader::dir('task_attachments').'/'.$file,'SYNTHETIC AUDIT FILE');DB::insert('task_attachments',['task_id'=>App\Core\Pid::id('tasks',$tasks['B']),'user_id'=>$users['owner']['id'],'file_name'=>'audit.txt','file_path'=>$file,'file_size'=>20]);
  $users['actor']['read_token']=App\Models\TokenModel::create($users['actor']['id'],'Audit read',null,'read')['token'];
  echo json_encode(['users'=>$users,'projects'=>$projects,'tasks'=>$tasks,'file'=>$file]);
+}elseif(($in['action']??'')==='legacy_workflow_snapshots'){
+ $snapshots=[];
+ foreach(['A','B','old','overflow'] as $key){
+  $source=$in['users'][$key==='A'?'actor':'owner']['pid'];$target=$in['users']['staff']['pid'];
+  $state=['routes'=>KarlixLaravel\Services\ProjectWorkflow::DEFAULTS,'revision'=>'abcdef0123456789','stage'=>'supervisor','start_role'=>'member','approved_count'=>0];
+  if(in_array($key,['A','old'],true))$state+=['source_user'=>$source,'target_user'=>$target,'graph'=>['nodes'=>[$source=>['role'=>'member','next'=>$target,'x'=>0,'y'=>0],$target=>['role'=>'supervisor','next'=>'done','x'=>0,'y'=>200]]]];
+  $raw=json_encode($state,JSON_UNESCAPED_UNICODE);$snapshots[$in['tasks'][$key]]=$raw;
+  DB::update('tasks',['workflow_state'=>$raw,'board_status'=>'review'],'pid=?',[$in['tasks'][$key]]);
+ }
+ $task=DB::one('SELECT * FROM tasks WHERE pid=?',[$in['tasks']['A']]);
+ $archived=DB::insert('tasks',['user_id'=>$task['user_id'],'assignee_id'=>$task['assignee_id'],'project_id'=>$task['project_id'],'title'=>'سابقه قدیمی آرشیوشده','workflow_state'=>$task['workflow_state'],'board_status'=>'done','is_completed'=>1,'archived_at'=>'2026-12-01 10:00:00']);
+ $snapshots[pid('tasks',$archived)]=$task['workflow_state'];echo json_encode($snapshots);
+}elseif(($in['action']??'')==='workflow_snapshots'){
+ $out=[];foreach($in['tasks'] as $pid)$out[$pid]=DB::value('SELECT workflow_state FROM tasks WHERE pid=?',[$pid]);echo json_encode($out);
 }elseif(($in['action']??'')==='snapshot'){
  $t=DB::one('SELECT title,board_status,is_completed,assignee_id,user_id,project_id FROM tasks WHERE pid=?',[$in['task']]);echo json_encode($t);
 }elseif(($in['action']??'')==='columns'){

@@ -166,8 +166,13 @@ final class ProjectWorkflow
     public static function describe(array $t): ?array
     {
         $s = self::state($t);
-        if (!$s) return null;
-        if (isset($s['graph'])) { $v = self::present($t, (int)($t['assignee_id'] ?? $t['user_id'])); return array_intersect_key($v, array_flip(['revision','stage','stage_label','next','next_label','target_user'])); }
+        // A retained snapshot can belong to the previous engine. Match present()/handles()
+        // instead of treating stored history as the project's current workflow.
+        if (!$s || !self::handles($t)) return null;
+        if (isset($s['graph'])) {
+            $v = self::present($t, (int)($t['assignee_id'] ?? $t['user_id']));
+            return $v === null ? null : array_intersect_key($v, array_flip(['revision','stage','stage_label','next','next_label','target_user']));
+        }
         $stage = $s['stage'];
         $next = isset(self::TARGETS[$stage]) ? $s['routes'][$stage] : null;
         return ['revision' => $s['revision'], 'stage' => $stage, 'stage_label' => self::LABELS[$stage] ?? '', 'next' => $next, 'next_label' => self::LABELS[$next ?? ''] ?? null];
