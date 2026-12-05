@@ -19,7 +19,6 @@ final class Limits
     public const MAX_TOTAL = [
         'text'    => [500, 'texts', 'user_id', 'یادداشت شخصی'],
         'label'   => [100, 'subjects', 'user_id', 'لیبل'],
-        'project' => [50, 'projects', 'user_id', 'پروژه'],
     ];
 
     public const KINDS = ['task' => 'تسک', 'note' => 'یادداشت', 'text' => 'یادداشت شخصی', 'label' => 'لیبل', 'project' => 'پروژه'];

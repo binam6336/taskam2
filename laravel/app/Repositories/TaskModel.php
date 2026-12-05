@@ -259,10 +259,12 @@ final class TaskModel
 
     public static function toggle(int $id): array
     {
-        $row = DB::one('SELECT is_completed, project_id FROM tasks WHERE id = ?', [$id]) ?? ['is_completed' => 0, 'project_id' => null];
+        if (!DB::pdo()->inTransaction()) return DB::transaction(static fn(): array => self::toggle($id), 2);
+        $row = DB::one('SELECT user_id, is_completed, project_id FROM tasks WHERE id = ? FOR UPDATE', [$id]) ?? ['is_completed' => 0, 'project_id' => null];
         $done = (int) $row['is_completed'] === 1;
         // وضعیت بورد همگام می‌ماند: تکمیل = done، بازگشت = ستون شروع بورد پروژه
         if ($done) {
+            \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), (int) $row['user_id']);
             DB::run("UPDATE tasks SET is_completed = 0, completed_at = NULL, board_status = ?, board_moved_at = NOW(), archived_at = NULL WHERE id = ?",
                 [\KarlixLaravel\Services\BoardConfig::start($row['project_id'] !== null ? (int) $row['project_id'] : null), $id]);
         } else {

@@ -641,14 +641,14 @@ final class BoardService
             if (!$ceo && ($error = self::limitError($task, $status))) return self::res(false, $error, 'BOARD_LIMIT', 409);
             self::apply($task, $actor, $from, $status, $reason);
             return self::res(true, 'وضعیت تسک تغییر کرد.', '', 200, ['id' => (int) $task['id'], 'status' => $status, 'is_completed' => $status === 'done']);
-        });
+        }, 2);
     }
 
     public static function apply(array $t, int $actor, string $from, string $status, string $reason = '', bool $withdraw = false, array $categories = [], bool $returning = false): void
     {
         $project = (int) ($t['project_id'] ?? 0);
         // ترتیب قفل با انتشار، بررسی و ایجاد نوبت تکراری یکسان است.
-        if (($project > 0 || !empty($t['recurrence_id'])) && !DB::pdo()->inTransaction()) {
+        if (!DB::pdo()->inTransaction()) {
             DB::transaction(static function () use ($project, $t, $actor, $from, $status, $reason, $withdraw, $categories, $returning): void {
                 if ($project > 0) DB::one('SELECT id FROM projects WHERE id=? FOR UPDATE', [$project]);
                 if (!empty($t['recurrence_id'])) DB::one('SELECT id FROM task_recurrences WHERE id=? FOR UPDATE', [(int) $t['recurrence_id']]);
@@ -658,7 +658,7 @@ final class BoardService
                     throw new \App\Core\HttpException(409, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.');
                 }
                 self::apply($current, $actor, $from, $status, $reason, $withdraw, $categories, $returning);
-            });
+            }, 2);
             return;
         }
         $graph = RoleWorkflowRelease::active($project);
@@ -673,6 +673,9 @@ final class BoardService
             if ($edge['reason_required'] && trim($reason) === '') throw new \App\Core\HttpException(422, 'دلیل انتقال را بنویسید.');
         }
         if(!BoardTransitions::allowed((int)($t['project_id']??0),$actor,$from,$status))throw new \App\Core\HttpException(403,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
+        if (\App\Services\OpenTaskQuota::isReopening($t, $status)) {
+            \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), \App\Services\OpenTaskQuota::owner(DB::pdo(), (int) $t['user_id'], (int) $t['project_id']));
+        }
         $id = (int) $t['id'];
         // علت: ایرادی که بررسی‌کننده برای برگشت به ستون کاری ثبت کرده (ستون blocked_reason؛ نامش از ستون «مسدودشده»ی قدیمی بورد مانده)
         $reason = trim(mb_substr($reason, 0, 255));

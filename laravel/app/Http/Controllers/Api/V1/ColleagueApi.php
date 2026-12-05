@@ -144,6 +144,7 @@ final class ColleagueApi extends ApiController
         }
         [$ok, $msg, $state] = ColleagueService::add($this->uid, $target);
         if (!$ok) {
+            if ($state === 'quota') $this->err($msg, 409, 'COLLEAGUE_QUOTA_REACHED');
             $this->err($msg, 400, 'COLLEAGUE_ADD_FAILED');
         }
         $row = DB::one('SELECT id, created_at FROM colleagues WHERE user_id = ? AND colleague_user_id = ?', [$this->uid, $target]);

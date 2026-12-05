@@ -129,11 +129,14 @@ final class TaskService
         }
 
         $id = DB::transaction(static function () use ($actor, $assignee, $subjectId, $projectId, $title, $desc, $priority, $percent, $due, $time, $quick, $repeat, $reminder): int {
+            $quotaOwner = \App\Services\OpenTaskQuota::owner(DB::pdo(), $actor, $projectId);
+            \App\Services\OpenTaskQuota::lockAccount(DB::pdo(), $quotaOwner);
             $project=DB::one('SELECT id,blocked_at FROM projects WHERE id=? FOR UPDATE',[$projectId]);
             RoleWorkflowRelease::publication($projectId);BoardConfig::flush($projectId);Access::forgetProjectRoles();
             if (!$project || $project['blocked_at'] || !Access::isProjectMember($projectId,$actor) || !Access::isProjectMember($projectId,$assignee)) throw new \App\Core\HttpException(403,'پروژه‌ی انتخاب‌شده معتبر نیست یا عضو آن نیستید.','FORBIDDEN');
             if (RoleWorkflowRelease::active($projectId)!==null && (RoleWorkflowRelease::role($projectId,$actor)==='guest' || !RoleWorkflowRelease::allowsOperation($projectId,$actor,'create_task',['user_id'=>$actor,'assignee_id'=>$assignee]))) throw new \App\Core\HttpException(403,'اجازهٔ ساخت تسک در این پروژه را ندارید.','FORBIDDEN');
 
+            \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), $quotaOwner);
             $id = TaskModel::create([
                 'user_id' => $actor, 'assignee_id' => $assignee,
                 'subject_id' => $subjectId, 'project_id' => $projectId,
@@ -144,7 +147,7 @@ final class TaskService
                 TaskRecurrence::configure(TaskModel::raw($id), $repeat, $actor);
             }
             return $id;
-        });
+        }, 2);
         $task = TaskModel::raw($id);
         $pt = $projectId ? (string) DB::value('SELECT title FROM projects WHERE id = ?', [$projectId]) : null;
         Notifier::taskAssigned($task, $actor, $pt);
@@ -530,7 +533,7 @@ final class TaskService
             if (!$current || (int)$current['project_id']!==$project) return self::err('وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.','STATUS_CHANGED',409);
             RoleWorkflowRelease::publication($project);BoardConfig::flush($project);Access::forgetProjectRoles();
             return self::toggleCurrent($actor,$id,$returnTo,$reason);
-        });
+        }, 2);
     }
 
     private static function toggleCurrent(int $actor,int $id,?string $returnTo,string $reason): array

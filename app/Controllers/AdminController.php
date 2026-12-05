@@ -62,6 +62,57 @@ final class AdminController extends Controller
 
     public function users()
     {
+        return $this->renderUsers(false);
+    }
+
+    public function userCategories()
+    {
+        return $this->renderUsers(true);
+    }
+
+    public function userCategoryDefaults()
+    {
+        $this->need('view_users');
+        $this->need('manage_admins');
+        $this->view('admin/user_category_defaults', [
+            'categories' => \App\Services\AccountCategory::settings(),
+            'supportUnread' => SupportModel::unreadForAdmin(),
+        ], ['title' => 'ویرایش پیش‌فرض دسته‌ها', 'page' => 'admin-user-category-defaults'], 'admin');
+    }
+
+    public function saveUserCategoryDefaults()
+    {
+        $this->need('view_users');
+        $this->need('manage_admins');
+        $path = '/admin/user-categories/defaults';
+        $this->denyImpersonation($path);
+        $settings = [];
+        $submitted = $this->request->arr('categories');
+        foreach (array_keys(\App\Services\AccountCategory::TIERS) as $tier) {
+            $row = $submitted[$tier] ?? null;
+            if (!is_array($row) || !in_array($row['board'] ?? null, ['0', '1'], true)) {
+                $this->respond(false, 'تنظیمات پیش‌فرض دسته‌ها کامل یا معتبر نیست.', $path);
+            }
+            $settings[$tier]['board'] = $row['board'] === '1';
+            foreach (\App\Services\AccountCategory::NUMBERS as $field => [, $min, $max]) {
+                $raw = $row[$field] ?? null;
+                $value = is_string($raw) || is_int($raw) ? Validate::digits(trim((string) $raw)) : null;
+                if ($value === '') {
+                    $settings[$tier][$field] = null;
+                } elseif ($value !== null && preg_match('/\A[0-9]{1,12}\z/', $value) && (float) $value >= $min && (float) $value <= $max) {
+                    $settings[$tier][$field] = (int) $value;
+                } else {
+                    $this->respond(false, 'تنظیمات پیش‌فرض دسته‌ها کامل یا معتبر نیست.', $path);
+                }
+            }
+        }
+        \App\Services\AccountCategory::save($settings, $this->uid());
+        Audit::log($this->uid(), 'admin_account_category_defaults_changed', $settings);
+        $this->respond(true, 'پیش‌فرض‌های دسته‌ها ذخیره شدند.', $path);
+    }
+
+    private function renderUsers(bool $categoryMode)
+    {
         $this->need('view_users');
         $me = $this->user();
         $r = $this->request;
@@ -72,15 +123,53 @@ final class AdminController extends Controller
             Session::put('admin_users_per', $per);
         }
         $q = trim(mb_substr((string) ($r->query['q'] ?? ''), 0, 100));
-        $total = UserModel::pageForAdmin($q, 1, 0)['total'];
+        $tier = $r->str('tier', 20);
+        if (!isset(\App\Services\OpenTaskQuota::TIERS[$tier])) $tier = '';
+        $total = UserModel::pageForAdmin($q, 1, 0, $tier)['total'];
         $pages = max(1, (int) ceil($total / $per));
         $page = min($pages, max(1, (int) ($r->query['page'] ?? 1)));
-        $res = UserModel::pageForAdmin($q, $per, ($page - 1) * $per);
+        $res = UserModel::pageForAdmin($q, $per, ($page - 1) * $per, $tier);
+        $owners = array_column($res['rows'], 'id');
+        $categories = \App\Services\AccountCategory::settings();
+        $colleagueCounts = $categoryMode && $owners ? array_column(DB::all(
+            'SELECT user_id, COUNT(*) AS used FROM colleagues WHERE user_id IN (' . DB::in($owners) . ') GROUP BY user_id',
+            $owners
+        ), 'used', 'user_id') : [];
         $this->view('admin/users', [
             'users' => $res['rows'], 'total' => $res['total'], 'pg' => $page, 'pages' => $pages, 'per' => $per, 'q' => $q, 'perOptions' => self::USERS_PER_PAGE, 'counts' => UserModel::counts(), 'myPerms' => Auth::adminPermissions($me),
             'isSuper' => $this->isSuper(), 'permDefs' => self::PERMS, 'superId' => Auth::superAdminId(), 'adminRoles' => Auth::ADMIN_ROLES,
             'supportUnread' => SupportModel::unreadForAdmin(),
-        ], ['title' => 'مدیریت کاربران', 'page' => 'admin-users'], 'admin');
+            'tier' => $tier,
+            'limits' => array_map(static fn(array $category): ?int => $category['open_tasks'], $categories),
+            'colleagueLimits' => array_map(static fn(array $category): ?int => $category['colleagues'], $categories),
+            'colleagueCounts' => $colleagueCounts,
+            'categoryMode' => $categoryMode,
+            'openTasks' => $categoryMode ? \App\Services\OpenTaskQuota::counts(DB::pdo(), $owners) : [],
+        ], $categoryMode
+            ? ['title' => 'دسته‌بندی کاربران', 'page' => 'admin-user-categories']
+            : ['title' => 'مدیریت کاربران', 'page' => 'admin-users'], 'admin');
+    }
+
+    public function updateTaskQuotaTier(string $id)
+    {
+        $this->need('manage_admins');
+        $this->need('edit_user');
+        $this->denyImpersonation('/admin');
+        $tier = $this->request->str('task_quota_tier', 20);
+        if (!isset(\App\Services\OpenTaskQuota::TIERS[$tier])) {
+            $this->respond(false, 'دستهٔ سهمیهٔ تسک نامعتبر است.', '/admin');
+        }
+        $target = UserModel::find((int) $id);
+        if (!$target || (int) $target['is_bot'] === 1) {
+            $this->respond(false, 'کاربر یافت نشد.', '/admin');
+        }
+        if ($target['task_quota_tier'] !== $tier) {
+            DB::update('users', ['task_quota_tier' => $tier], 'id = ?', [(int) $id]);
+            Audit::log($this->uid(), 'admin_task_quota_tier_changed', ['id' => (int) $id, 'tier' => $tier]);
+        }
+        $this->respond(true, 'دستهٔ سهمیهٔ تسک ذخیره شد.', '/admin', [
+            'category' => ['key' => $tier, 'label' => \App\Services\AccountCategory::TIERS[$tier]],
+        ]);
     }
 
     /** ورودی مشترک ایجاد/ویرایش؛ [data|null, error|null] */
@@ -103,7 +192,15 @@ final class AdminController extends Controller
         if ($email !== '' && (!Validate::email($email) || UserModel::emailExists($email, (int) $editId))) {
             return [null, 'ایمیل نامعتبر یا تکراری است.'];
         }
-        return [['first_name' => $first, 'last_name' => $last, 'mobile' => $mobile, 'email' => $email !== '' ? $email : null], null];
+        $data = ['first_name' => $first, 'last_name' => $last, 'mobile' => $mobile, 'email' => $email !== '' ? $email : null];
+        if ($editId === null && $this->isSuper() && $r->input('task_quota_tier') !== null) {
+            $tier = $r->str('task_quota_tier', 20);
+            if (!isset(\App\Services\OpenTaskQuota::TIERS[$tier])) {
+                return [null, 'دستهٔ سهمیهٔ تسک نامعتبر است.'];
+            }
+            $data['task_quota_tier'] = $tier;
+        }
+        return [$data, null];
     }
 
 
@@ -284,9 +381,16 @@ final class AdminController extends Controller
                 'to' => $all ? '/tasks?scope=project&project=' . pid('projects', $p['id']) . '&status=all' : '/tasks?scope=mine&status=all&project=' . pid('projects', $p['id'])];
         }
         $last = $u['last_active_at'] ?? $u['last_login_at'] ?? null;
+        $tiers = \App\Services\AccountCategory::TIERS;
+        $canEditCategory = $this->isSuper() && Auth::adminCan('edit_user') && !Auth::isImpersonating();
         $this->ok('', ['user' => [
             'id' => pid('users', $uid), 'name' => full_name($u), 'mobile' => $u['mobile'], 'email' => $u['email'], 'avatar' => avatar_url($u['avatar']),
             'role' => Auth::adminRole($u) ? Auth::ADMIN_ROLES[Auth::adminRole($u)]['label'] : 'کاربر', 'status' => $u['status'],
+            'category' => [
+                'key' => $u['task_quota_tier'],
+                'label' => $tiers[$u['task_quota_tier']],
+                'options' => $canEditCategory ? $tiers : [],
+            ],
             'created_fa' => jdate((string) $u['created_at']), 'last_active_fa' => $last ? jdate((string) $last) : null, 'last_active_ago' => $last ? time_ago((string) $last) : null,
             'last_login_fa' => $u['last_login_at'] ? jdate((string) $u['last_login_at']) : null,
             'tasks' => (int) ($t['total'] ?? 0), 'tasks_done' => (int) ($t['done'] ?? 0), 'tasks_review' => (int) ($t['review'] ?? 0), 'tasks_late' => (int) ($t['late'] ?? 0), 'tasks_created' => $created,
@@ -602,10 +706,14 @@ final class AdminController extends Controller
         $per = in_array($per, self::USERS_PER_PAGE, true) ? $per : self::USERS_PER_PAGE[1];
         $f = isset(self::AI_FILTERS[$r['f'] ?? '']) ? (string) $r['f'] : 'all';
         $q = trim(mb_substr((string) ($r['q'] ?? ''), 0, 60));
-        $d = \App\Services\Karlix\Quota::defaults();
+        $categories = \App\Services\AccountCategory::settings();
         $p = \App\Services\Karlix\Quota::periods();
-        // سهمیه‌ی مؤثر: ردیف ai_quotas، وگرنه پیش‌فرض فعلی (کاربری که هنوز ردیف ندارد)
-        $lim = static fn(string $col, string $k) => "IF(q.user_id IS NULL, " . ($d[$k] === null ? 'NULL' : (int) $d[$k]) . ", q.$col)";
+        $lim = static function (string $col, string $k) use ($categories): string {
+            $sqlValue = static fn(?int $limit): string => $limit === null ? 'NULL' : (string) $limit;
+            return "CASE WHEN q.is_custom = 1 THEN q.$col WHEN u.task_quota_tier = 'special' THEN "
+                . $sqlValue($categories['special'][$k]) . " WHEN u.task_quota_tier = 'professional' THEN "
+                . $sqlValue($categories['professional'][$k]) . ' ELSE ' . $sqlValue($categories['normal'][$k]) . ' END';
+        };
         $base = "FROM users u LEFT JOIN ai_quotas q ON q.user_id = u.id
             LEFT JOIN ai_usage_counters cd ON cd.user_id = u.id AND cd.period = ?
             LEFT JOIN ai_usage_counters cm ON cm.user_id = u.id AND cm.period = ?
@@ -638,7 +746,7 @@ final class AdminController extends Controller
             FROM ai_usage_counters", [$p['daily'], $p['monthly'], $p['daily']]);
         $this->view('admin/ai_usage', [
             'rows' => $rows, 'total' => $total, 'pg' => $pg, 'pages' => $pages, 'per' => $per, 'perOptions' => self::USERS_PER_PAGE,
-            'f' => $f, 'filters' => self::AI_FILTERS, 'q' => $q, 'defaults' => $d, 'sum' => $sum, 'month' => \App\Services\Karlix\Common::now()['jalali_month'],
+            'f' => $f, 'filters' => self::AI_FILTERS, 'q' => $q, 'sum' => $sum, 'month' => \App\Services\Karlix\Common::now()['jalali_month'],
             'supportUnread' => SupportModel::unreadForAdmin(),
         ], ['title' => 'میزان مصرف', 'page' => 'admin-ai-usage'], 'admin');
     }
@@ -676,11 +784,7 @@ final class AdminController extends Controller
     public function aiDefaults()
     {
         $this->need('manage_ai_usage');
-        $this->rateLimit('admin_ai_quota', 30);
-        $lim = $this->aiLimits();
-        $n = \App\Services\Karlix\Quota::setDefaults($lim, $this->uid());
-        Audit::log($this->uid(), 'ai_quota_defaults', $lim + ['users' => $n]);
-        $this->respond(true, 'سهمیه‌ی پیش‌فرض ذخیره شد و روی کاربرانی که سهمیه‌ی اختصاصی ندارند اعمال شد.', '/admin/ai-usage');
+        $this->respond(false, 'پیش‌فرض‌ها از صفحهٔ دسته‌بندی کاربران ویرایش می‌شوند.', '/admin/user-categories/defaults');
     }
 
     public function aiQuota(string $user)
@@ -711,10 +815,7 @@ final class AdminController extends Controller
     public function storageDefaults()
     {
         $this->need('manage_storage');
-        $this->rateLimit('admin_storage_quota', 30);
-        $limit = $this->storageLimit();
-        \App\Services\StorageQuota::setDefault($limit, $this->uid());
-        $this->respond(true, 'سقف پیش‌فرض ذخیره شد.', '/admin/storage');
+        $this->respond(false, 'پیش‌فرض‌ها از صفحهٔ دسته‌بندی کاربران ویرایش می‌شوند.', '/admin/user-categories/defaults');
     }
 
     public function storageUsers()

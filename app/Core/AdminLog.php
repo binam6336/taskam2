@@ -299,6 +299,7 @@ final class AdminLog
 
     /** نام فارسی ستون‌ها */
     private const LABELS = [
+        'task_quota_tier' => 'دستهٔ سهمیهٔ تسک باز',
         'meeting_id' => 'جلسه', 'host_id' => 'میزبان جلسه', 'active_project_id' => 'پروژهٔ جلسهٔ باز', 'mode' => 'نوع جلسه',
         'invite_state' => 'وضعیت دعوت', 'can_microphone' => 'مجوز میکروفن', 'can_camera' => 'مجوز دوربین', 'can_screen' => 'مجوز اشتراک صفحه',
         'raised_hand' => 'درخواست صحبت', 'activation_request' => 'درخواست فعال‌سازی', 'present' => 'حضور در جلسه', 'sync_needed' => 'همگام‌سازی مجوز',

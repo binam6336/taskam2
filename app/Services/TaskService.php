@@ -124,6 +124,7 @@ final class TaskService
         }
 
         $id = DB::transaction(static function () use ($actor, $assignee, $subjectId, $projectId, $title, $desc, $priority, $percent, $due, $time, $quick, $repeat, $reminder): int {
+            \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), \App\Services\OpenTaskQuota::owner(DB::pdo(), $actor, $projectId));
             $id = TaskModel::create([
                 'user_id' => $actor, 'assignee_id' => $assignee,
                 'subject_id' => $subjectId, 'project_id' => $projectId,
@@ -134,7 +135,7 @@ final class TaskService
                 TaskRecurrence::configure(TaskModel::raw($id), $repeat, $actor);
             }
             return $id;
-        });
+        }, 2);
         $task = TaskModel::raw($id);
         $pt = $projectId ? (string) DB::value('SELECT title FROM projects WHERE id = ?', [$projectId]) : null;
         Notifier::taskAssigned($task, $actor, $pt);

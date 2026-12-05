@@ -8,14 +8,23 @@ document.addEventListener('tk:ready', () => {
   const f = TK.qs('#f-user');
   if (f) {
     const role = TK.qs('#role-select'), perm = TK.qs('#perm-field');
+    const newTier = TK.qs('#new-task-quota-tier'), tierInput = TK.qs('#task-quota-tier');
+    const showTier = visible => { if (newTier) { newTier.hidden = !visible; tierInput.disabled = !visible; } };
     const sync = () => perm?.classList.toggle('hidden', !role || role.value === 'user');
     role?.addEventListener('change', sync);
-    TK.qs('#btn-new-user')?.addEventListener('click', () => { TK.resetForm(f); f.setAttribute('action', TK.url('/admin/users')); TK.qs('#user-modal-title').textContent = 'کاربر جدید'; TK.qs('#pw-hint').textContent = '(الزامی)'; f.password.required = true; TK.qs('#status-field').classList.remove('hidden'); TK.qs('#reauth-field').classList.add('hidden'); if (role) role.value = 'user'; sync(); TK.modal.open('m-user'); });
+    TK.qs('#btn-new-user')?.addEventListener('click', () => { TK.resetForm(f); f.setAttribute('action', TK.url('/admin/users')); TK.qs('#user-modal-title').textContent = 'کاربر جدید'; TK.qs('#pw-hint').textContent = '(الزامی)'; f.password.required = true; TK.qs('#status-field').classList.remove('hidden'); TK.qs('#reauth-field').classList.add('hidden'); if (role) role.value = 'user'; showTier(true); sync(); TK.modal.open('m-user'); });
     TK.on('click', '[data-edit-user]', (e, t) => {
       const d = JSON.parse(t.dataset.editUser); TK.resetForm(f); TK.fillForm(f, d); f.setAttribute('action', TK.url('/admin/users/' + t.dataset.uid + '/update'));
-      TK.qs('#user-modal-title').textContent = 'ویرایش کاربر'; TK.qs('#pw-hint').textContent = '(خالی = بدون تغییر)'; f.password.required = false; TK.qs('#status-field').classList.add('hidden'); TK.qs('#reauth-field').classList.remove('hidden'); sync(); TK.modal.open('m-user');
+      TK.qs('#user-modal-title').textContent = 'ویرایش کاربر'; TK.qs('#pw-hint').textContent = '(خالی = بدون تغییر)'; f.password.required = false; TK.qs('#status-field').classList.add('hidden'); TK.qs('#reauth-field').classList.remove('hidden'); showTier(false); sync(); TK.modal.open('m-user');
     });
   }
+  const quota = TK.qs('#f-user-quota');
+  if (quota) TK.on('click', '[data-edit-quota]', (e, button) => {
+    quota.action = button.dataset.editQuota;
+    quota.querySelector('[data-quota-name]').textContent = button.dataset.name;
+    quota.elements.task_quota_tier.value = button.dataset.tier;
+    TK.modal.open('m-user-quota');
+  });
 
   /* پنجره‌های باز ورود به پنل کاربر (همین نشست مدیر) */
   const ib = TK.qs('#imp-open');

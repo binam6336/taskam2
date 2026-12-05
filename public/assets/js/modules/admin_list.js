@@ -102,24 +102,38 @@ function usersPart(E, F, PER) {
   document.addEventListener('click', (e) => { if (e.target.closest('[data-umenu]')) return; if (!e.target.closest('.u-menu-list')) closeMenus(); else setTimeout(closeMenus, 0); });
   document.addEventListener('scroll', closeMenus, true);
 
-  let user = null, tq = { page: 1, per: PER[0] };
+  let user = null, tq = { page: 1, per: PER[0] }, detailRequest = 0;
   const enter = async (to, why) => {
     if (!user.can_enter) { TK.info(user.enter_why || why || 'ورود ممکن نیست.', { title: 'ورود به پنل کاربر', icon: 'fa-lock' }); return; }
     if (!(await TK.confirm(`پنل «${user.name}» با نقش مدیر در تب جدید باز می‌شود و همان صفحه نمایش داده می‌شود؛ پنل مدیر در همین تب می‌ماند. ادامه می‌دهید؟`, { okText: 'ورود به پنل', danger: false }))) return;
     await TK.impersonate(user.id, to);                                           // تب جدید؛ پنل مدیر همین‌جا می‌ماند
   };
   const open = async (id) => {
+    const request = ++detailRequest;
+    user = null;
+    TK.qs('#ud-title').textContent = 'جزئیات کاربر';
     body.innerHTML = '<div class="muted small"><i class="fa-solid fa-spinner fa-spin"></i> در حال بارگذاری…</div>';
     TK.modal.open(dm);
     const r = await TK.get(`/admin/users/${id}/details`);
+    if (request !== detailRequest || !dm.classList.contains('open') || !dm.isConnected) return;
     if (!TK.ok(r)) { body.innerHTML = `<div class="text-danger small">${E(r.message || 'خطا')}</div>`; return; }
     user = r.user; const u = user;
     TK.qs('#ud-title').textContent = u.name;
+    const options = Object.entries(u.category.options);
+    const category = options.length ? `
+      <form class="card flat mb-2" data-ud-category>
+        <div class="flex items-center gap-2 wrap">
+          <label for="ud-category-tier">دستهٔ کاربری</label>
+          <select class="input" id="ud-category-tier" name="task_quota_tier">${options.map(([key, label]) => `<option value="${E(key)}"${key === u.category.key ? ' selected' : ''}>${E(label)}</option>`).join('')}</select>
+          <button type="submit" class="btn btn-sm btn-primary" disabled>ذخیرهٔ دسته</button>
+        </div>
+      </form>` : `<div class="card flat mb-2"><span class="muted small">دستهٔ کاربری</span> <span class="badge">${E(u.category.label)}</span></div>`;
     const projects = r.projects.length ? r.projects.map((p) => `<button type="button" class="ud-proj" data-ud-proj="${E(p.to)}" title="ورود به پنل کاربر و فهرست تسک‌های این پروژه">
         <span class="avatar sm sq"><i class="fa-solid fa-diagram-project"></i></span><span class="grow min0"><b class="truncate">${E(p.title)}</b><span class="xs muted">${E(p.role)} • ${F(p.members)} عضو • ${F(p.my_tasks)} تسک او${p.blocked ? ' • مسدود' : ''}</span></span>
         <i class="fa-solid fa-arrow-left faint"></i></button>`).join('') : '<div class="muted small">عضو هیچ پروژه‌ای نیست.</div>';
     body.innerHTML = `<div class="flex items-center gap-2 mb-2"><span class="avatar lg">${u.avatar ? `<img loading="lazy" decoding="async" src="${E(u.avatar)}" alt="">` : E(TK.initial(u.name))}</span>
         <div><b>${E(u.name)}</b><div class="xs muted ltr">${E(u.mobile)}${u.email ? ' • ' + E(u.email) : ''}</div><span class="badge mt-1">${E(u.role)}</span></div></div>
+      ${category}
       <div class="grid ap-cards mb-2">
         <div class="card flat ap-card"><div class="xs muted">پروژه‌ها</div><div class="ap-num">${F(r.projects.length)}</div></div>
         <button type="button" class="card flat ap-card ap-link" data-ud-tasks><div class="xs muted">تعداد تسک‌ها</div><div class="ap-num">${F(u.tasks)}</div>
@@ -130,6 +144,31 @@ function usersPart(E, F, PER) {
       <h4><i class="fa-solid fa-diagram-project"></i> پروژه‌ها <span class="xs faint">(کلیک: ورود به پنل کاربر و تسک‌های همان پروژه)</span></h4>
       <div class="ud-projs">${projects}</div>`;
   };
+  dm.addEventListener('change', (event) => {
+    const form = event.target.closest('[data-ud-category]');
+    if (form && user) form.querySelector('button').disabled = form.elements.task_quota_tier.value === user.category.key;
+  });
+  dm.addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-ud-category]');
+    if (!form) return;
+    event.preventDefault();
+    const account = user, select = form.elements.task_quota_tier, save = form.querySelector('button');
+    if (!account || save.disabled) return;
+    save.disabled = select.disabled = true;
+    try {
+      const r = await TK.post(`/admin/users/${encodeURIComponent(account.id)}/task-quota`, { task_quota_tier: select.value });
+      if (TK.ok(r)) {
+        account.category.key = r.category.key;
+        account.category.label = r.category.label;
+        TK.toast(r.message, 'success');
+      } else {
+        TK.toast(r?.message || 'خطا', 'error');
+      }
+    } finally {
+      select.disabled = false;
+      save.disabled = select.value === account.category.key;
+    }
+  });
   const loadTasks = async () => {
     tbody.innerHTML = '<div class="muted small"><i class="fa-solid fa-spinner fa-spin"></i> در حال بارگذاری…</div>';
     const r = await TK.get(`/admin/users/${user.id}/tasks`, tq);

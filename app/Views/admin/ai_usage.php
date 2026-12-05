@@ -2,7 +2,7 @@
 /**
  * تنظیمات ← مصرف AI (v7.21): مصرف توکن کاربران و سهمیه‌ی روزانه/ماهانه/کلی (Karlix\Quota).
  * @var array $rows @var int $total @var int $pg @var int $pages @var int $per @var array $perOptions @var string $f @var array $filters
- * @var string $q @var array $defaults @var array $sum @var string $month
+ * @var string $q @var array $sum @var string $month
  */
 $this->scripts[] = 'admin';
 $this->scripts[] = 'admin_ai';
@@ -46,18 +46,11 @@ $state = static function (array $r): array {
     <div class="card stat"><div class="ico"><i class="fa-solid fa-users"></i></div><div><div class="num"><?= e(fa_num((int) ($sum['active'] ?? 0))) ?></div><div class="lbl">کاربر فعال امروز</div></div></div>
 </div>
 
-<div class="card mb-2 aiq-defaults"><div class="card-head"><h3><i class="fa-solid fa-sliders"></i> سهمیه‌ی پیش‌فرض</h3></div>
-    <p class="small muted">برای کاربران جدید (از لحظه‌ی ساخت حساب) و همه‌ی کاربرانی که سهمیه‌ی اختصاصی ندارند. سوابق مصرف با تغییر سقف پاک نمی‌شود.</p>
-    <form method="post" action="<?= e(url('/admin/ai-usage/defaults')) ?>" data-ajax id="f-ai-defaults"><?= csrf_field() ?>
-        <div class="aiq-lims">
-        <?php foreach (['daily' => 'سقف روزانه (توکن)', 'monthly' => 'سقف ماهانه (توکن)', 'total' => 'سقف کلی (توکن)'] as $k => $lbl): $v = $defaults[$k]; ?>
-            <div class="aiq-lim field"><label for="ai-def-<?= e($k) ?>"><?= e($lbl) ?></label>
-                <input class="input ltr" id="ai-def-<?= e($k) ?>" name="<?= e($k) ?>" inputmode="numeric" value="<?= $v === null ? '' : (int) $v ?>" data-ai-lim<?= $v === null ? ' disabled' : '' ?>>
-                <label class="check"><input type="checkbox" name="<?= e($k) ?>_unlimited" value="1" data-ai-unl<?= $v === null ? ' checked' : '' ?>> نامحدود</label></div>
-        <?php endforeach; ?>
-        </div>
-        <div class="flex gap-2 mt-2"><button class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> ذخیره‌ی پیش‌فرض</button></div>
-    </form>
+<div class="card mb-2"><div class="card-head"><h3>سهمیهٔ پیش‌فرض دسته‌ها</h3></div>
+    <?php if (\App\Core\Auth::adminCan('manage_admins') && \App\Core\Auth::adminCan('view_users')): ?>
+        <a class="btn btn-sm" href="<?= e(url('/admin/user-categories/defaults')) ?>">ویرایش پیش‌فرض‌ها</a>
+    <?php endif; ?>
+    <p class="small muted">حساب‌های بدون سهمیهٔ اختصاصی از سقف توکن دستهٔ کاربری پیروی می‌کنند.</p>
 </div>
 
 <div class="flex between items-center wrap gap-2 mb-2">

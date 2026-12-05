@@ -11,6 +11,12 @@ $menu = [
     ['admin-analysis', '/admin/analysis', 'fa-gauge-high', 'پیشخوان'],
     ['group' => 'users', 'icon' => 'fa-user-shield', 'label' => 'مدیریت کاربران', 'items' => [
         ['admin-users', '/admin', 'fa-users-gear', 'لیست کاربران'],
+        ['section' => 'user-categories', 'icon' => 'fa-list-check', 'label' => 'دسته‌بندی کاربران', 'items' => [
+            ['admin-user-categories', '/admin/user-categories', 'fa-list-check', 'دسته‌بندی'],
+            ['admin-user-category-defaults', '/admin/user-categories/defaults', 'fa-gear', 'ویرایش پیش‌فرض‌ها'],
+        ]],
+        ['admin-ai-usage', '/admin/ai-usage', 'fa-chart-pie', 'مصرف هوش مصنوعی'],
+        ['admin-storage', '/admin/storage', 'fa-hard-drive', 'فضای ذخیره‌سازی'],
     ]],
     ['group' => 'content', 'icon' => 'fa-pen-to-square', 'label' => 'محتوا', 'items' => [
         ['section' => 'user-panel', 'icon' => 'fa-user', 'label' => 'پنل کاربری', 'items' => [
@@ -29,10 +35,6 @@ $menu = [
             ['admin-security', '/admin/security', 'fa-shield-halved', 'ورودها', 'desc' => 'گزارش ورود به حساب کاربران و تغییرات'],
             ['admin-access', '/admin/access', 'fa-user-lock', 'دسترسی'],
         ]],
-        ['section' => 'usage', 'icon' => 'fa-chart-pie', 'label' => 'مدیریت مصرف', 'items' => [
-            ['admin-ai-usage', '/admin/ai-usage', 'fa-chart-pie', 'مصرف هوش مصنوعی'],
-            ['admin-storage', '/admin/storage', 'fa-hard-drive', 'فضای ذخیره‌سازی'],
-        ]],
         ['admin-panel-docs', '/admin/docs', 'fa-book-open', 'درباره کارلیکس', 'desc' => 'مستندات و قواعد پنل'],
         ['admin-side-panels', '/admin/side-panels', 'fa-table-columns', 'پنل‌های جانبی'],
     ]],
@@ -41,7 +43,7 @@ $menu = [
     ]],
 ];
 // v7.4: هر آیتم فقط با دسترسی مربوطش دیده می‌شود (AdminAccess)؛ «دسترسی» فقط برای مدیر کل؛ گروه خالی حذف می‌شود
-$need = ['admin-analysis' => 'view_analysis', 'admin-users' => 'view_users', 'admin-content-sidebar' => 'edit_sidebar', 'admin-content-tour' => 'edit_tour',
+$need = ['admin-analysis' => 'view_analysis', 'admin-users' => 'view_users', 'admin-user-categories' => 'view_users', 'admin-content-sidebar' => 'edit_sidebar', 'admin-content-tour' => 'edit_tour',
     'admin-content-board' => 'edit_board', 'admin-content-ph' => 'edit_placeholders', 'admin-content-errors' => 'edit_errors', 'admin-panel-docs' => 'view_panel_docs',
     'admin-security' => 'view_security', 'admin-support' => 'support_view', 'admin-ai-usage' => 'manage_ai_usage', 'admin-storage' => 'manage_storage'];
 $filterItems = static function (array $items) use (&$filterItems, $need): array {
@@ -50,9 +52,15 @@ $filterItems = static function (array $items) use (&$filterItems, $need): array 
         if (isset($i['items'])) {
             $i['items'] = $filterItems($i['items']);
             if ($i['items']) { $out[] = $i; }
-        } elseif (in_array($i[0] ?? '', ['admin-access', 'admin-side-panels'], true)
-            ? \App\Core\Auth::isSuperAdmin()
-            : (!isset($need[$i[0] ?? '']) || \App\Core\Auth::adminCan($need[$i[0]]))) {
+            continue;
+        }
+        $key = $i[0] ?? '';
+        $allowed = match ($key) {
+            'admin-access', 'admin-side-panels' => \App\Core\Auth::isSuperAdmin(),
+            'admin-user-category-defaults' => \App\Core\Auth::adminCan('view_users') && \App\Core\Auth::adminCan('manage_admins'),
+            default => !isset($need[$key]) || \App\Core\Auth::adminCan($need[$key]),
+        };
+        if ($allowed) {
             $out[] = $i;
         }
     }

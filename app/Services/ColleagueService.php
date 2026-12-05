@@ -268,6 +268,19 @@ final class ColleagueService
         if (!\App\Core\Throttle::attempt('colleague_add', (string) $uid, 20, 3600)) {
             return [false, 'تعداد درخواست‌های همکاری زیاد است؛ یک ساعت بعد دوباره تلاش کنید.', ''];
         }
+        return DB::transaction(static function () use ($uid, $targetId): array {
+            self::lockAccounts($uid, $targetId);
+            return self::addLocked($uid, $targetId);
+        }, 2);
+    }
+
+    private static function lockAccounts(int $first, int $second): void
+    {
+        DB::all('SELECT id FROM users WHERE id IN (?, ?) ORDER BY id FOR UPDATE', [$first, $second]);
+    }
+
+    private static function addLocked(int $uid, int $targetId): array
+    {
         if (DB::value('SELECT 1 FROM colleague_blocks WHERE blocker_user_id = ? AND blocked_user_id = ?', [$uid, $targetId])) {
             return [false, 'شما این کاربر را مسدود کرده‌اید؛ ابتدا از مسدودها خارجش کنید.', ''];
         }
@@ -280,6 +293,9 @@ final class ColleagueService
         }
         if (DB::value('SELECT 1 FROM colleagues WHERE user_id = ? AND colleague_user_id = ?', [$uid, $targetId])) {
             return [false, 'این کاربر قبلاً در لیست همکاران شماست.', ''];
+        }
+        if (!\App\Services\AccountCategory::canAddColleague(DB::pdo(), $uid)) {
+            return [false, 'سقف همکاران این حساب پر است.', 'quota'];
         }
         // طرف مقابل خودش قبلاً من را همکار کرده (همکاری تأییدشده): رضایتش معلوم است، مستقیم اضافه می‌شود
         if (DB::value('SELECT 1 FROM colleagues c WHERE c.user_id = ? AND c.colleague_user_id = ? AND ' . Access::approvedSql('c'), [$targetId, $uid])) {
@@ -296,7 +312,8 @@ final class ColleagueService
         // طرف مقابل قبلاً درخواست داده: رضایت دوطرفه وجود دارد
         $theirs = (int) DB::value("SELECT id FROM colleague_requests WHERE requester_id = ? AND target_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1", [$targetId, $uid]);
         if ($theirs > 0) {
-            self::respond($theirs, $uid, true);
+            [$ok, $message, $code] = self::respondLocked($theirs, $uid, true);
+            if (!$ok) return [false, $message, $code];
             DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\App\Core\Pid::new(), $uid, $targetId]);
             DB::run("DELETE FROM colleague_requests WHERE requester_id = ? AND target_id = ? AND status = 'pending'", [$uid, $targetId]);
             return [true, 'همکار به لیست شما اضافه شد.', 'added'];
@@ -308,22 +325,35 @@ final class ColleagueService
 
     public static function respond(int $requestId, int $uid, bool $accept): array
     {
-        $r = DB::one("SELECT id, requester_id, target_id FROM colleague_requests WHERE id = ? AND target_id = ? AND status = 'pending'", [$requestId, $uid]);
+        $requester = (int) DB::value("SELECT requester_id FROM colleague_requests WHERE id=? AND target_id=? AND status='pending'", [$requestId, $uid]);
+        if ($requester <= 0) return [false, 'درخواست یافت نشد یا قبلاً بررسی شده است.'];
+        return DB::transaction(static function () use ($requestId, $uid, $accept, $requester): array {
+            self::lockAccounts($uid, $requester);
+            return array_slice(self::respondLocked($requestId, $uid, $accept), 0, 2);
+        }, 2);
+    }
+
+    private static function respondLocked(int $requestId, int $uid, bool $accept): array
+    {
+        $r = DB::one("SELECT id, requester_id, target_id FROM colleague_requests WHERE id = ? AND target_id = ? AND status = 'pending' FOR UPDATE", [$requestId, $uid]);
         if ($r === null) {
-            return [false, 'درخواست یافت نشد یا قبلاً بررسی شده است.'];
+            return [false, 'درخواست یافت نشد یا قبلاً بررسی شده است.', ''];
         }
         if (!$accept) {
             DB::run("UPDATE colleague_requests SET status = 'rejected', resolved_at = NOW() WHERE id = ?", [$requestId]);
-            return [true, 'درخواست همکاری رد شد.'];
+            return [true, 'درخواست همکاری رد شد.', ''];
         }
         $active = (int) DB::value("SELECT COUNT(*) FROM users WHERE id IN (?, ?) AND status = 'active'", [(int) $r['requester_id'], (int) $r['target_id']]);
         if ($active < 2) {
-            return [false, 'یکی از کاربران معتبر نیست.'];
+            return [false, 'یکی از کاربران معتبر نیست.', ''];
         }
-        DB::transaction(static function () use ($r, $requestId): void {
-            DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\App\Core\Pid::new(), (int) $r['requester_id'], (int) $r['target_id']]);
-            DB::run("UPDATE colleague_requests SET status = 'accepted', resolved_at = NOW() WHERE id = ?", [$requestId]);
-        });
-        return [true, 'درخواست همکاری تأیید شد.'];
+        $requester = (int) $r['requester_id'];
+        $exists = DB::value('SELECT 1 FROM colleagues WHERE user_id=? AND colleague_user_id=? FOR UPDATE', [$requester, $uid]);
+        if (!$exists && !\App\Services\AccountCategory::canAddColleague(DB::pdo(), $requester)) {
+            return [false, 'سقف همکاران حساب درخواست‌دهنده پر است.', 'quota'];
+        }
+        DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\App\Core\Pid::new(), $requester, $uid]);
+        DB::run("UPDATE colleague_requests SET status = 'accepted', resolved_at = NOW() WHERE id = ?", [$requestId]);
+        return [true, 'درخواست همکاری تأیید شد.', ''];
     }
 }

@@ -40,7 +40,7 @@ final class ProjectService
             return [false, 'این کاربر پروژه را مسدود کرده است.', 'PROJECT_BLOCKED_BY_USER'];
         }
         $count = (int) DB::value('SELECT COUNT(*) FROM project_members WHERE project_id = ?', [$projectId]);
-        if ($count >= (int) $p['max_members']) {
+        if ($count >= \App\Services\AccountCategory::memberLimit($p, DB::pdo())) {
             return [false, 'ظرفیت پروژه تکمیل است.', 'PROJECT_FULL'];
         }
         if ((int) $u['project_join_requires_approval'] === 1) {
@@ -52,7 +52,7 @@ final class ProjectService
         return [true, 'کاربر به پروژه اضافه شد.', 'added'];
     }
 
-    public static function create(int $uid, string $title, string $desc, int $max, array $memberIds, ?array $image, ?string $priorityType = null): array
+    public static function create(int $uid, string $title, string $desc, int $max, array $memberIds, ?array $image, ?string $priorityType = null, bool $sample = false): array
     {
         if ($title === '' || mb_strlen($title) > 255) {
             return [false, 'عنوان پروژه را (حداکثر ۲۵۵ نویسه) وارد کنید.', null];
@@ -72,12 +72,17 @@ final class ProjectService
             $img = $r['name'];
         }
         $ptype = $priorityType === 'percent' ? 'percent' : 'category';
-        $id = DB::transaction(static function () use ($uid, $title, $desc, $max, $img, $ptype): int {
-            $id = DB::insert('projects', ['user_id' => $uid, 'title' => $title, 'description' => $desc !== '' ? $desc : null, 'max_members' => $max, 'profile_image' => $img, 'priority_type' => $ptype]);
+        $id = DB::transaction(static function () use ($uid, $title, $desc, $max, $img, $ptype, $sample): ?int {
+            if (!$sample && !\App\Services\AccountCategory::canCreateProject(DB::pdo(), $uid)) return null;
+            $id = DB::insert('projects', ['user_id' => $uid, 'title' => $title, 'description' => $desc !== '' ? $desc : null, 'max_members' => $max, 'is_sample' => (int) $sample, 'profile_image' => $img, 'priority_type' => $ptype]);
             DB::insert('project_members', ['project_id' => $id, 'user_id' => $uid, 'permissions' => json_encode(array_keys(Access::PROJECT_PERMS))]);
             \App\Models\SubjectModel::seedProject($id, $uid);       // لیبل‌های پیش‌فرض پروژه (v7.12)
             return $id;
-        });
+        }, 2);
+        if ($id === null) {
+            if ($img !== null) Uploader::delete('projects', $img);
+            return [false, 'سهمیهٔ تعداد پروژه‌های این حساب پر است.', null];
+        }
         if ($img !== null) {
             DB::run('UPDATE storage_files SET project_id = ? WHERE directory = ? AND file_name = ?', [$id, 'projects', $img]);
         }
@@ -100,10 +105,7 @@ final class ProjectService
     public static function createSample(int $uid): void
     {
         try {
-            [$ok, , $id] = self::create($uid, 'پروژه نمونه', 'این یک پروژه‌ی نمونه است تا تسک‌های اولیه‌ات را با آن ثبت کنی؛ هر وقت خواستی می‌توانی ویرایشش کنی.', 10, [], null);
-            if ($ok && $id) {
-                DB::run('UPDATE projects SET is_sample = 1 WHERE id = ?', [(int) $id]);   // در فهرست‌ها و آمار پنل مدیر شمرده نمی‌شود
-            }
+            self::create($uid, 'پروژه نمونه', 'این یک پروژه‌ی نمونه است تا تسک‌های اولیه‌ات را با آن ثبت کنی؛ هر وقت خواستی می‌توانی ویرایشش کنی.', 10, [], null, sample: true);
         } catch (\Throwable $e) {
             \App\Core\Log::error($e, 'projects', ['step' => 'sample project', 'user' => $uid]); // نبودِ پروژه‌ی نمونه نباید ثبت‌نام را خراب کند
         }
@@ -121,6 +123,14 @@ final class ProjectService
         $perms = Access::projectPerms($projectId, $uid);
         $data = [];
         if (in_array('edit_project', $perms, true)) {
+            if ($p['is_sample'] && $title !== $p['title']) {
+                if (!DB::pdo()->inTransaction()) {
+                    return DB::transaction(static fn(): array => self::update($projectId, $uid, $title, $desc, $max, $memberIds, $image, $priorityType), 2);
+                }
+                if (!\App\Services\AccountCategory::canCreateProject(DB::pdo(), (int) $p['user_id'])) {
+                    return [false, 'سهمیهٔ تعداد پروژه‌های این حساب پر است.'];
+                }
+            }
             if ($title === '' || mb_strlen($title) > 255) {
                 return [false, 'عنوان پروژه نامعتبر است.'];
             }
@@ -515,13 +525,13 @@ final class ProjectService
 
     public static function respond(int $requestId, int $uid, bool $accept): array
     {
-        $r = DB::one("SELECT r.*, p.title AS project_title, p.profile_image AS project_image, p.max_members FROM project_join_requests r INNER JOIN projects p ON p.id = r.project_id WHERE r.id = ? AND r.user_id = ? AND r.status = 'pending'", [$requestId, $uid]);
+        $r = DB::one("SELECT r.*, p.title AS project_title, p.profile_image AS project_image, p.max_members, p.user_id AS project_owner FROM project_join_requests r INNER JOIN projects p ON p.id = r.project_id WHERE r.id = ? AND r.user_id = ? AND r.status = 'pending'", [$requestId, $uid]);
         if ($r === null) {
             return [false, 'درخواست یافت نشد یا قبلاً پاسخ داده شده است.'];
         }
         $pid = (int) $r['project_id'];
         if ($accept) {
-            if ((int) DB::value('SELECT COUNT(*) FROM project_members WHERE project_id = ?', [$pid]) >= (int) $r['max_members']) {
+            if ((int) DB::value('SELECT COUNT(*) FROM project_members WHERE project_id = ?', [$pid]) >= \App\Services\AccountCategory::memberLimit(['user_id' => $r['project_owner'], 'max_members' => $r['max_members']], DB::pdo())) {
                 return [false, 'ظرفیت پروژه تکمیل است. با سازنده‌ی پروژه تماس بگیرید.'];
             }
             DB::transaction(static function () use ($pid, $uid, $requestId): void {

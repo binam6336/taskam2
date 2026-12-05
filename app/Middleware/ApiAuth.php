@@ -77,6 +77,7 @@ final class ApiAuth
             DB::run('UPDATE api_tokens SET last_used_at = NOW(), last_ip = ? WHERE id = ?', [$r->ip(), (int) $row['token_id']]);
             self::limit((int) $row['user_id']);
             $r->params['_api_user'] = (int) $row['user_id'];
+            \App\Services\AccountCategory::checkBoardRequest($r, (int) $row['user_id']);
             $r->params['_api_method'] = 'token';
             return;
         }
@@ -96,6 +97,7 @@ final class ApiAuth
         }
         self::limit((int) $u['id']);
         $r->params['_api_user'] = (int) $u['id'];
+        \App\Services\AccountCategory::checkBoardRequest($r, (int) $u['id']);
         $r->params['_api_method'] = 'session';
     }
 

@@ -27,6 +27,7 @@ final class Authenticate
             }
             Response::redirect('/login');
         }
+        \App\Services\AccountCategory::checkBoardRequest($r, (int) $u['id']);
         // سقف کلی درخواست‌های تغییر‌دهنده‌ی پنل وب برای هر کاربر (گروه‌های auth و panel؛ API سقف خودش را دارد)
         if ($r->method() === 'POST' && !Throttle::attempt('web_write', (string) $u['id'], UserPanel::WRITE_PER_MIN, 60)) {
             header('Retry-After: 60');

@@ -61,17 +61,21 @@ final class UserModel
      * فهرست صفحه‌بندی‌شده‌ی کاربران پنل مدیر (جستجو در نام، نام‌خانوادگی، موبایل و ایمیل).
      * @return array{rows:array,total:int}
      */
-    public static function pageForAdmin(string $q, int $limit, int $offset): array
+    public static function pageForAdmin(string $q, int $limit, int $offset, string $tier = ''): array
     {
         $w = 'is_bot = 0';
         $p = [];
+        if ($tier !== '') {
+            $w .= ' AND task_quota_tier = ?';
+            $p[] = $tier;
+        }
         if ($q !== '') {
             [$qs, $qp] = \App\Core\Search::sql(["CONCAT(first_name, ' ', last_name)", 'mobile', 'email'], $q);
             $w .= ' AND ' . $qs;
             $p = array_merge($p, $qp);
         }
         $total = (int) DB::value("SELECT COUNT(*) FROM users WHERE $w", $p);
-        $rows = DB::all("SELECT id, mobile, first_name, last_name, email, avatar, role, status, admin_permissions, admin_role, last_seen, last_login_at, created_at
+        $rows = DB::all("SELECT id, mobile, first_name, last_name, email, avatar, role, status, admin_permissions, admin_role, task_quota_tier, last_seen, last_login_at, created_at
                           FROM users WHERE $w ORDER BY (role = 'admin') DESC, created_at DESC, id DESC LIMIT ? OFFSET ?", array_merge($p, [$limit, $offset]));
         return ['rows' => array_map([\App\Core\Creator::class,'overlay'],$rows), 'total' => $total];
     }

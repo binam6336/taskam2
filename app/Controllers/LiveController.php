@@ -131,8 +131,10 @@ final class LiveController extends Controller
         $mine = 'SELECT id FROM tasks WHERE user_id = ? OR ' . \App\Models\TaskModel::mine($uid, 'tasks');
 
         if ($admin) {
-            if ($scope === 'admin-users') {
-                $p[] = $agg("SELECT COUNT(*) c, COALESCE(SUM(CRC32(CONCAT_WS('|', id, first_name, last_name, mobile, email, role, status, last_login_at))), 0) h FROM users WHERE is_bot = 0");
+            if (in_array($scope, ['admin-users', 'admin-user-categories'], true)) {
+                $p[] = $agg("SELECT COUNT(*) c, COALESCE(SUM(CRC32(CONCAT_WS('|', id, first_name, last_name, mobile, email, role, status, last_login_at, task_quota_tier))), 0) h FROM users WHERE is_bot = 0");
+                $p[] = json_encode(\App\Services\AccountCategory::settings());
+                $p[] = $agg('SELECT COUNT(*) c, COALESCE(SUM(id), 0) h FROM colleagues');
             } elseif ($scope === 'admin-support') {
                 $p[] = $agg("SELECT COUNT(*) c, COALESCE(MAX(id), 0) m, COALESCE(SUM(CRC32(CONCAT_WS('|', id, status, last_reply_at))), 0) h FROM support_tickets");
                 $p[] = $agg('SELECT COUNT(*) c, COALESCE(SUM(is_read_by_admin), 0) r FROM support_messages');

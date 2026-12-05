@@ -21,6 +21,9 @@ final class BoardController extends Controller
     {
         $this->rateLimit('heavy_board', 60);
         $uid = $this->uid();
+        if (!\App\Services\AccountCategory::allowBoard($uid)) {
+            return $this->view('board/locked', [], ['title' => 'کانبان', 'page' => 'board']);
+        }
         $q = $this->request->query;
         $projects = BoardService::projects($uid);
         $ids = array_map(static fn($p) => (int) $p['id'], $projects);

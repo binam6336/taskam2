@@ -51,7 +51,7 @@ $sidebarKeys = static function (array $items) use (&$sidebarKeys): array {
 <?php elseif (isset($item['soon'])): ?>
             <li><span class="sb-it is-soon" aria-disabled="true"><span class="sb-ic"><i class="fa-solid <?= e($item['icon']) ?>" aria-hidden="true"></i></span><span class="sb-lbl"><?= e($item['label']) ?> <small class="soon-chip">به‌زودی</small></span></span></li>
 <?php elseif (!isset($item['group'])): [$key, $path, $icon, $label] = $item; $on = $active === $key; ?>
-            <li><a class="sb-it<?= $on ? ' active' : '' ?>" href="<?= e(url($path)) ?>"<?= $on ? ' aria-current="page"' : '' ?><?= $key === 'board' ? ' data-board-pick' : '' ?>><span class="sb-ic"><i class="fa-solid <?= e($icon) ?>" aria-hidden="true"></i></span><span class="sb-lbl"><?= e($label) ?></span><?= $badge($key) ?></a></li>
+            <li><a class="sb-it<?= $on ? ' active' : '' ?>" href="<?= e(url($path)) ?>"<?= $on ? ' aria-current="page"' : '' ?><?= $key === 'board' && \App\Services\AccountCategory::allowBoard((int) $su['id']) ? ' data-board-pick' : '' ?>><span class="sb-ic"><i class="fa-solid <?= e($icon) ?>" aria-hidden="true"></i></span><span class="sb-lbl"><?= e($label) ?></span><?= $badge($key) ?></a></li>
 <?php else:
     $keys = $sidebarKeys($item['items']);
     $sumKeys = array_values(array_filter($keys, static fn($k) => array_key_exists($k, $badges)));

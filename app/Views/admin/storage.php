@@ -1,8 +1,12 @@
 <?php $this->scripts[] = 'admin_ai'; ?>
 <div class="page-head"><h2><i class="fa-solid fa-hard-drive"></i> فضای ذخیره‌سازی</h2></div>
 <?php if ($mode === 'users'): ?>
-<?php $default = \App\Services\StorageQuota::defaultLimit(); ?>
-<form class="card mb-2" method="post" action="<?= e(url('/admin/storage/defaults')) ?>" data-ajax><?= csrf_field() ?><div class="aiq-lim field"><label>سقف پیش‌فرض مشترک هر کاربر (مگابایت)</label><input class="input" name="storage" data-ai-lim value="<?= $default === null ? '' : (int) $default ?>"<?= $default === null ? ' disabled' : '' ?>><label><input type="checkbox" name="storage_unlimited" value="1" data-ai-unl<?= $default === null ? ' checked' : '' ?>> نامحدود</label></div><button class="btn">ذخیره پیش‌فرض</button></form>
+<div class="card mb-2"><div class="card-head"><h3>فضای پیش‌فرض دسته‌ها</h3></div>
+    <?php if (\App\Core\Auth::adminCan('manage_admins') && \App\Core\Auth::adminCan('view_users')): ?>
+        <a class="btn btn-sm" href="<?= e(url('/admin/user-categories/defaults')) ?>">ویرایش پیش‌فرض‌ها</a>
+    <?php endif; ?>
+    <p class="small muted">حساب‌های بدون سقف اختصاصی از سقف فضای دستهٔ کاربری پیروی می‌کنند.</p>
+</div>
 
 <p class="small muted">کاربر را انتخاب کنید تا پروژه‌هایی که ساخته است نمایش داده شوند. سقف هر کاربر بین مجموع پروژه‌های ساخته‌شده او مشترک است.</p>
 <form method="get" class="flex gap-2 mb-2"><input class="input" name="q" value="<?= e($q) ?>" aria-label="جستجوی کاربر"><button class="btn">جستجو</button></form>
@@ -12,7 +16,7 @@
 </tbody></table></div>
 <?php $this->partial('pagination', ['pg' => $pg, 'pages' => $pages, 'query' => ['q' => $q]]); ?>
 <?php elseif ($mode === 'projects'): ?>
-<?php $effective = $owner['storage_custom'] ? ($owner['storage_limit_mb'] === null ? null : (int) $owner['storage_limit_mb']) : \App\Services\StorageQuota::defaultLimit(); ?>
+<?php $effective = $owner['storage_custom'] ? ($owner['storage_limit_mb'] === null ? null : (int) $owner['storage_limit_mb']) : \App\Services\AccountCategory::forUser((int) $owner['id'])['storage']; ?>
 <form class="card mb-2" method="post" action="<?= e(url('/admin/storage/users/' . pid('users', $owner) . '/quota')) ?>" data-ajax><?= csrf_field() ?>
 <div class="aiq-lim field"><label>سقف مشترک همه پروژه‌های این کاربر (مگابایت)</label><input class="input" name="storage" data-ai-lim value="<?= $effective === null ? '' : $effective ?>"<?= $effective === null ? ' disabled' : '' ?> data-current="1"><label><input type="checkbox" name="storage_unlimited" data-ai-unl value="1"<?= $effective === null ? ' checked' : '' ?>> نامحدود</label></div><label><input type="checkbox" name="reset" value="1"> پیروی از سقف پیش‌فرض</label><button class="btn">ذخیره سقف کاربر</button></form>
 

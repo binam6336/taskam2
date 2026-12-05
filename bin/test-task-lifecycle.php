@@ -9,7 +9,7 @@ if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $checks=0;$results=[];
 function lifecycleCheck(bool $ok,string $label):void{global $checks;if(!$ok)throw new RuntimeException($label);$checks++;echo "PASS $label\n";}
 DB::pdo()->beginTransaction();try{
- $users=[];foreach(['owner','ceo','expert','supervisor','unit_manager','guest','outsider'] as $name)$users[$name]=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'چرخه '.$name,'status'=>'active','password_hash'=>'fixture']);
+ $users=[];foreach(['owner','ceo','expert','supervisor','unit_manager','guest','outsider'] as $name)$users[$name]=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'چرخه '.$name,'status'=>'active','password_hash'=>'fixture','task_quota_tier'=>'professional']);
  foreach(['default','custom'] as $mode){
   $project=DB::insert('projects',['user_id'=>$users['owner'],'title'=>'چرخه '.$mode]);
   foreach(['ceo'=>'admin','expert'=>'member','supervisor'=>'supervisor','unit_manager'=>'unit_manager','guest'=>'none'] as $name=>$role){[$t,$p,$b,$all]=Access::rolePackage($role);DB::insert('project_members',['project_id'=>$project,'user_id'=>$users[$name],'permissions'=>json_encode($p),'task_permissions'=>json_encode($t),'board_permissions'=>json_encode($b),'board_view_users'=>json_encode($all?'all':[])]);}

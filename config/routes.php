@@ -246,8 +246,12 @@ $router->group(['auth'], function ($r) {
 $router->post('/admin/impersonate/exit', [AdminController::class, 'stopImpersonate'], ['auth']);
 $router->group(['admin'], function ($r) {
     $r->get('/admin', [AdminController::class, 'users']);
+    $r->get('/admin/user-categories', [AdminController::class, 'userCategories']);
+    $r->get('/admin/user-categories/defaults', [AdminController::class, 'userCategoryDefaults']);
+    $r->post('/admin/user-categories/defaults', [AdminController::class, 'saveUserCategoryDefaults']);
     $r->post('/admin/users', [AdminController::class, 'createUser']);
     $r->post('/admin/users/{user}/update', [AdminController::class, 'updateUser']);
+    $r->post('/admin/users/{user}/task-quota', [AdminController::class, 'updateTaskQuotaTier']);
     $r->post('/admin/users/{user}/status', [AdminController::class, 'setStatus']);
     $r->post('/admin/users/{user}/delete', [AdminController::class, 'deleteUser']);
     $r->post('/admin/users/{user}/impersonate', [AdminController::class, 'impersonate']);

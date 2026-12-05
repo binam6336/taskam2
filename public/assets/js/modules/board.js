@@ -1,4 +1,9 @@
 document.addEventListener('tk:ready', () => {
+  const lockedReturn = TK.qs('[data-kb-lock-return]');
+  if (lockedReturn) {
+    lockedReturn.focus({ preventScroll: true });
+    return;
+  }
   if (!TK.qs('#kb-board') && !TK.qs('[data-live="board-body"]')) return;
   const boardData = (() => { try { return JSON.parse(TK.qs('#kb-data').textContent); } catch { return {}; } })();
   const statuses = boardData.statuses || {};

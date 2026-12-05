@@ -35,6 +35,7 @@ CREATE TABLE `users` (
   `status`                          ENUM('pending','active','deactivated','blocked') NOT NULL DEFAULT 'pending',
   `admin_permissions`               TEXT NULL DEFAULT NULL               COMMENT 'دسترسی اختصاصی مدیر (v7.4، JSON کلیدهای AdminAccess::PERMS)؛ NULL = طبق نقش admin_role',
   `admin_role`                      VARCHAR(20)  NULL DEFAULT NULL       COMMENT 'نقش مدیر: super | internal | support (فقط برای role = admin)',
+  `task_quota_tier` ENUM('normal','special','professional') NOT NULL DEFAULT 'normal' COMMENT 'دستهٔ سهمیهٔ تسک باز حساب',
   `is_bot`                          TINYINT(1) NOT NULL DEFAULT 0        COMMENT '1 = ربات اطلاع‌رسانی (امکان ورود ندارد)',
   `allow_colleague_requests`        TINYINT(1) NOT NULL DEFAULT 1,
   `project_join_requires_approval`  TINYINT(1) NOT NULL DEFAULT 0        COMMENT '1 = عضویت/همکاری فقط با تأیید خود کاربر',

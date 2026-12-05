@@ -85,8 +85,7 @@ final class StorageQuota
     {
         $u = self::query($pdo, 'SELECT storage_custom, storage_limit_mb FROM users WHERE id = ?', [$owner])->fetch();
         if ($u && $u['storage_custom']) { return $u['storage_limit_mb'] === null ? null : (int) $u['storage_limit_mb']; }
-        $v = self::query($pdo, 'SELECT body FROM content_texts WHERE `key` = ?', ['storage.quota.default'])->fetchColumn();
-        return $v === false || $v === 'null' ? null : (int) $v;
+        return \App\Services\AccountCategory::forUser($owner, $pdo)['storage'];
     }
 
     private static function sharedUsed(\PDO $pdo, int $owner): int
@@ -232,6 +231,13 @@ final class StorageQuota
             if ($incoming > 0 && !self::fits(self::sharedUsed($pdo, self::owner($target)), $incoming, $limit)) { return ErrorText::apply(self::FULL); }
             $nested = DB::pdo()->inTransaction();
             DB::transaction(static function () use ($files, $taskId, $target, $changes): void {
+                $task = DB::one('SELECT user_id, project_id, is_completed, archived_at, board_status FROM tasks WHERE id = ? FOR UPDATE', [$taskId]);
+                if ($task && \App\Services\OpenTaskQuota::isOpen($task)) {
+                    $creator = (int) $task['user_id'];
+                    $sourceOwner = \App\Services\OpenTaskQuota::owner(DB::pdo(), $creator, (int) $task['project_id']);
+                    $targetOwner = \App\Services\OpenTaskQuota::owner(DB::pdo(), $creator, $target);
+                    if ($sourceOwner !== $targetOwner) \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), $targetOwner);
+                }
                 foreach ($files as $f) { DB::update('storage_files', ['project_id' => $target], 'id = ?', [(int) $f['id']]); }
                 DB::update('tasks', $changes, 'id = ?', [$taskId]);
             });

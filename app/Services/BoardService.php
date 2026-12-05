@@ -581,15 +581,19 @@ final class BoardService
     public static function apply(array $t, int $actor, string $from, string $status, string $reason = '', bool $withdraw = false, array $categories = [], bool $returning = false): void
     {
         // تکمیل سری و ایجاد جانشین یک تراکنش‌اند؛ تسک معمولی مسیر قبلی را حفظ می‌کند.
-        if (!empty($t['recurrence_id']) && !DB::pdo()->inTransaction()) {
+        if ((!empty($t['recurrence_id']) || OpenTaskQuota::isReopening($t, $status)) && !DB::pdo()->inTransaction()) {
             DB::transaction(static function () use ($t, $actor, $from, $status, $reason, $withdraw, $categories, $returning): void {
-                DB::one('SELECT id FROM task_recurrences WHERE id = ? FOR UPDATE', [(int) $t['recurrence_id']]);
-                DB::one('SELECT id FROM tasks WHERE id = ? FOR UPDATE', [(int) $t['id']]);
-                self::apply($t, $actor, $from, $status, $reason, $withdraw, $categories, $returning);
-            });
+                if (!empty($t['recurrence_id'])) DB::one('SELECT id FROM task_recurrences WHERE id = ? FOR UPDATE', [(int) $t['recurrence_id']]);
+                $current = DB::one('SELECT * FROM tasks WHERE id = ? FOR UPDATE', [(int) $t['id']]);
+                if (!$current || self::status($current) !== $from) {
+                    throw new \App\Core\HttpException(409, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.', 'STATUS_CHANGED');
+                }
+                self::apply($current, $actor, $from, $status, $reason, $withdraw, $categories, $returning);
+            }, 2);
             return;
         }
         if(!BoardTransitions::allowed((int)($t['project_id']??0),$actor,$from,$status))throw new \App\Core\HttpException(403,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
+        if (OpenTaskQuota::isReopening($t, $status)) OpenTaskQuota::requireSlot(DB::pdo(), \App\Services\OpenTaskQuota::owner(DB::pdo(), (int) $t['user_id'], (int) $t['project_id']));
         $id = (int) $t['id'];
         // علت: ایرادی که بررسی‌کننده برای برگشت به ستون کاری ثبت کرده (ستون blocked_reason؛ نامش از ستون «مسدودشده»ی قدیمی بورد مانده)
         $reason = trim(mb_substr($reason, 0, 255));

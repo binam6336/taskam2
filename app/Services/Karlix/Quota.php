@@ -66,7 +66,7 @@ final class Quota
     /** ردیف سهمیه (اگر نباشد با پیش‌فرض فعلی ساخته می‌شود — کاربر جدید یا قدیمی) */
     public static function ensure(int $uid): void
     {
-        $d = self::defaults();
+        $d = \App\Services\AccountCategory::forUser($uid, DB::pdo());
         DB::run('INSERT IGNORE INTO ai_quotas (user_id, daily_limit, monthly_limit, total_limit, is_custom) VALUES (?, ?, ?, ?, 0)', [$uid, $d['daily'], $d['monthly'], $d['total']]);
     }
 
@@ -74,10 +74,10 @@ final class Quota
     public static function limits(int $uid): array
     {
         $r = DB::one('SELECT * FROM ai_quotas WHERE user_id = ?', [$uid]);
-        if ($r === null) {
-            self::ensure($uid);
-            $d = self::defaults();
-            return $d + ['custom' => false];
+        if ($r === null || !$r['is_custom']) {
+            if ($r === null) self::ensure($uid);
+            $d = \App\Services\AccountCategory::forUser($uid, DB::pdo());
+            return ['daily' => $d['daily'], 'monthly' => $d['monthly'], 'total' => $d['total'], 'custom' => false];
         }
         $n = static fn($v) => $v === null ? null : (int) $v;
         return ['daily' => $n($r['daily_limit']), 'monthly' => $n($r['monthly_limit']), 'total' => $n($r['total_limit']), 'custom' => (bool) $r['is_custom']];
@@ -88,7 +88,7 @@ final class Quota
     {
         self::ensure($uid);
         if ($limits === null) {
-            $d = self::defaults();
+            $d = \App\Services\AccountCategory::forUser($uid, DB::pdo());
             DB::run('UPDATE ai_quotas SET daily_limit = ?, monthly_limit = ?, total_limit = ?, is_custom = 0, updated_by = ? WHERE user_id = ?', [$d['daily'], $d['monthly'], $d['total'], $by, $uid]);
             return;
         }

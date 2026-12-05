@@ -10,7 +10,7 @@ namespace App\Core;
  */
 final class Schema
 {
-    public const VERSION = '061';
+    public const VERSION = '062';
 
     /** [جدول، ستون، DDL افزودن، کوئری پس از افزودن (اختیاری)] */
     private const COLUMNS = [
@@ -56,6 +56,7 @@ final class Schema
         ['users', 'last_active_at', "ADD COLUMN `last_active_at` DATETIME NULL DEFAULT NULL AFTER `last_login_ip`", null],
         // 029
         ['users', 'admin_role', "ADD COLUMN `admin_role` VARCHAR(20) NULL DEFAULT NULL AFTER `admin_permissions`", null],
+        ['users', 'task_quota_tier', "ADD COLUMN `task_quota_tier` ENUM('normal','special','professional') NOT NULL DEFAULT 'normal' AFTER `admin_role`", null],
         // 028
         ['tasks', 'delivered_at', "ADD COLUMN `delivered_at` TIMESTAMP NULL DEFAULT NULL AFTER `completed_at`, ADD COLUMN `delivered_by` INT UNSIGNED NULL DEFAULT NULL AFTER `delivered_at`, ADD COLUMN `approved_by` INT UNSIGNED NULL DEFAULT NULL AFTER `delivered_by`", null],
         // 027
