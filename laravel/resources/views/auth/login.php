@@ -1,4 +1,4 @@
-<?php /** @var string $tab */ $isReg = $tab === 'register'; $cap = \KarlixLaravel\Auth\Captcha::enabled(); ?>
+<?php /** @var string $tab */ $this->boot['loginVideo'] = true; $isReg = $tab === 'register'; $cap = \KarlixLaravel\Auth\Captcha::enabled(); ?>
 <?php /* v7.16 (دموی UI): تب‌های سگمنتی ورود/ثبت‌نام، عنوان و توضیح هر فرم، کد امنیتی داخل خود فرم */ ?>
 <div class="tabs auth-tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
     <button type="button" role="tab" id="t-login" aria-controls="form-login" aria-selected="<?= $isReg ? 'false' : 'true' ?>" class="tab <?= $isReg ? '' : 'active' ?>" data-auth-tab="login">ورود</button>
