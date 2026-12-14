@@ -158,7 +158,7 @@ document.addEventListener('tk:ready', () => {
       TK.toast(r?.message || 'خطا', TK.ok(r) ? 'success' : 'error', TK.ok(r) ? 3500 : 6000);
       if (!TK.ok(r)) return;
       dirty = false;
-      if (isProject) { TK.modal.close('m-board-settings'); TK.visit(location.href); } else load();
+      if (isProject) { TK.modal.close('m-board-settings'); TK.visit(location.href, { push: false, scroll: window.scrollY, preserveBoard: true }); } else load();
     };
     TK.qs('[data-bs-save]', ed).addEventListener('click', () => {
       if (st.columns.some((c) => !String(c.label).trim())) { TK.toast('نام همه‌ی ستون‌ها را وارد کنید.', 'error'); TK.qs('.bs-label:invalid', ed)?.focus(); return; }

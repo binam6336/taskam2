@@ -1017,6 +1017,23 @@
   };
   TK.on('click', '[data-kb-pick-go]', () => TK.modal.close('m-board-pick'));
 
+  // فقط نمای کانبان: درست پیش از تعویض DOM ثبت و پس از اعمال ترجیح ستون‌ها بازیابی می‌شود.
+  const captureBoardViewport = () => {
+    const board = TK.qs('#kb-board');
+    if (!board) return null;
+    return { project: board.dataset.project, left: board.scrollLeft, top: board.scrollTop,
+      lists: [...board.querySelectorAll('.kb-list[data-drop]')].map(el => [el.dataset.drop, el.scrollTop]) };
+  };
+  const restoreBoardViewport = state => {
+    const board = TK.qs('#kb-board');
+    if (!state || !board || board.dataset.project !== state.project) return;
+    for (const [column, top] of state.lists) {
+      const list = board.querySelector(`.kb-list[data-drop="${CSS.escape(column)}"]`);
+      if (list) list.scrollTop = top;
+    }
+    board.scrollLeft = state.left; board.scrollTop = state.top;
+  };
+
   TK.live = {
     sig: null, busy: false, skip: false, ctl: null, seq: 0,
     has: () => !!TK.qs('[data-live]'),
@@ -1037,15 +1054,20 @@
         if (my !== TK.live.seq) return;                          // درخواست تازه‌تری راه افتاده
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const changed = [];
+        let boardViewport = null;
         TK.qsa('[data-live]').forEach((el) => {
           const next = doc.querySelector(`[data-live="${el.dataset.live}"]`);
           if (!next) return;
           const a = document.activeElement;
           const typing = a && el.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
           if (typing || el.querySelector('.dropdown.open')) return;     // وسط کار کاربر دست نمی‌زنیم
-          if (next.innerHTML !== el.innerHTML) { el.innerHTML = next.innerHTML; changed.push(el.dataset.live); }
+          if (next.innerHTML !== el.innerHTML) {
+            if (el.dataset.live === 'board-body') boardViewport = captureBoardViewport();
+            el.innerHTML = next.innerHTML; changed.push(el.dataset.live);
+          }
         });
         if (changed.length) document.dispatchEvent(new CustomEvent('tk:live', { detail: { regions: changed } }));
+        restoreBoardViewport(boardViewport);
       } catch { /* شبکه یا لغو */ } finally {
         if (my === TK.live.seq) {
           TK.live.busy = false; TK.live.ctl = null;
@@ -1462,7 +1484,7 @@
     try { return await leavePrompt; } finally { leavePrompt = null; }
   };
 
-  TK.visit = async (href, { push = true, scroll = 0, checkedLeave = false } = {}) => {
+  TK.visit = async (href, { push = true, scroll = 0, checkedLeave = false, preserveBoard = false } = {}) => {
     const u = navUrl(href);
     if (!u || !document.body.dataset.layout) { location.href = href; return; }
     if (!checkedLeave && !(await canLeave())) return;
@@ -1477,6 +1499,7 @@
     const doc = new DOMParser().parseFromString(html, 'text/html');
     if (layoutOf(doc) !== layoutOf(document) || appSrc(doc) !== APP_SRC) { location.href = url; return; }
 
+    const boardViewport = preserveBoard && url === location.href ? captureBoardViewport() : null;
     if (push) history.replaceState({ ...(history.state || {}), tkScroll: window.scrollY }, '');
     TK.qsa('.modal.open').forEach((m) => m.classList.remove('open'));
     document.body.style.overflow = '';
@@ -1507,6 +1530,7 @@
     }
     TK.afterSwap.forEach((fn) => { try { fn(); } catch (err) { console.error(err); } });
     document.dispatchEvent(new CustomEvent('tk:ready'));
+    restoreBoardViewport(boardViewport);
     TK.progress.done();
   };
 
