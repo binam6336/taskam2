@@ -526,7 +526,7 @@ html[data-mode="dark"] .auth-brand { background: var(--surface-0); border-inline
 .auth-brand::before { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(var(--accent-rgb), .45), transparent 65%); top: -160px; left: -120px; }
 .auth-brand::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px); background-size: 32px 32px; }
 /* فقط پنل تصویری صفحه ورود؛ فرم و نقطهٔ شکست فعلی دست‌نخورده‌اند. */
-.auth-brand-video .auth-brand-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; }
+.auth-brand-video .auth-brand-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% center; pointer-events: none; }
 .auth-brand-video::before { inset: 0; width: auto; height: auto; border-radius: 0; z-index: 1; pointer-events: none; background: linear-gradient(135deg, rgba(91, 52, 164, .22), rgba(54, 29, 103, .32)); }
 .auth-brand-video::after { z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(13, 9, 24, .24), rgba(13, 9, 24, .56)); }
 .auth-brand-video .ab-inner { z-index: 2; }
