@@ -10,13 +10,12 @@ $badges = array_fill_keys(['tasks', 'colleagues', 'projects', 'chat', 'support']
 $this->boot['flash'] = Session::pullFlash();
 $this->boot['live'] = ['scope' => $active, 'uid' => pid('users', $u)];
 $this->boot['clock'] = ['now' => time(), 'tz' => (int) date('Z')];   // v7.7: «امروز» در JS = تاریخ سرور (TK.jalali.now)
-// تور آموزشی: تا وقتی کاربر رد یا تمامش نکرده (NULL = هنوز پرسیده نشده)
-$tour = array_key_exists('tour', $u) ? $u['tour'] : 'done';
-if (($_GET['tour'] ?? '') === 'start') {
-    $tour = null;                                     // «آموزش» در سایدبار: پرسش شروع تور؛ وضعیت فقط با POST /tour ذخیره می‌شود
-}
-if (!in_array($tour, ['skip', 'done'], true) && !Auth::isImpersonating()) {
-    $this->boot['tour'] = ['state' => $tour, 'page' => $active, 'texts' => \App\Models\ContentModel::tour()];
+// آموزش مستقل هر صفحه؛ پیشرفت حساب و متن‌های قابل ویرایش در پنل مدیر.
+$tourPage = $this->boot['tourPage'] ?? \App\Services\TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+if (!Auth::isImpersonating() && in_array($tourPage, \App\Services\TourProgress::PAGES, true)) {
+    $this->boot['tour'] = ['state' => $u['tour'] ?? null, 'page' => $tourPage,
+        'restart' => ($_GET['tour'] ?? '') === 'start', 'texts' => \App\Models\ContentModel::tour(),
+        'pages' => require BASE_PATH . '/config/tour_pages.php'];
     $this->scripts[] = 'tour';
 }
 $this->scripts[] = 'quicktask';                       // «ثبت سریع تسک» (دکمه‌ی صاعقه، همه‌ی صفحه‌ها)

@@ -7,26 +7,31 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\DB;
 
-/** تور آموزشی پنل: ذخیره‌ی وضعیت (skip / done / شماره‌ی مرحله) تا بین صفحه‌ها ادامه پیدا کند. */
+/** تور آموزشی پنل: پیشرفت مستقل هر صفحه و ادامهٔ تور سراسری با حفظ وضعیت قبلی حساب. */
 final class TourController extends Controller
 {
     public function update()
     {
-        $state = $this->request->str('state', 20);
-        if (!in_array($state, ['skip', 'done'], true) && !preg_match('/^[1-9]\d?$/', $state)) {
+        $action = $this->request->str('action', 12);
+        $page = $this->request->str('page', 24);
+        if (!in_array($action, ['begin','finish','skip','stop'], true) || !in_array($page, \App\Services\TourProgress::PAGES, true)) {
             $this->respond(false, 'وضعیت نامعتبر است.', '/dashboard');
+            return;
         }
-        // در حالت مشاهده‌ی پنل دیگران، وضعیت آموزش خود کاربر دست نمی‌خورد
         if (!Auth::isImpersonating()) {
-            DB::update('users', ['tour' => $state], 'id = ?', [$this->uid()]);
+            DB::transaction(function () use ($action, $page): void {
+                $row = DB::one('SELECT tour FROM users WHERE id = ? FOR UPDATE', [$this->uid()]);
+                $state = \App\Services\TourProgress::apply($row['tour'] ?? null, $action, $page);
+                DB::update('users', ['tour' => $state], 'id = ?', [$this->uid()]);
+            });
         }
         $this->respond(true, '', '/dashboard');
     }
 
-    /** «تنظیمات ← آموزش» در سایدبار: شروع دوباره‌ی تور از اول (مرحله‌ی منوی همبرگری فقط در موبایل نمایش داده می‌شود) */
+    /** «تنظیمات ← آموزش» در سایدبار: شروع دوبارهٔ تور سراسری بدون پاک‌کردن آموزش‌های دیده‌شده */
     public function start()
     {
-        // GET بدون اثر جانبی: فقط پیشخوان با پرسش شروع تور باز می‌شود (ذخیره‌ی وضعیت با POST /tour)
+        // GET بدون اثر جانبی: فقط پیشخوان با درخواست شروع تور باز می‌شود (ذخیره‌ی وضعیت با POST /tour)
         $this->redirect('/dashboard?tour=start');
     }
 }

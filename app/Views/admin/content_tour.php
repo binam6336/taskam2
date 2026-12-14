@@ -3,7 +3,8 @@
 $this->scripts[] = 'content';
 $titles = [
     'ask'   => ['fa-hand-sparkles', 'پنجره‌ی خوش‌آمد'],
-    'steps' => ['fa-route', 'مرحله‌های آموزش'],
+    'steps' => ['fa-route', 'مرحله‌های ساخت تسک'],
+    'pages' => ['fa-window-maximize', 'آموزش مستقل صفحه‌ها'],
     'ui'    => ['fa-sliders', 'دکمه‌ها و پیام‌ها'],
 ];
 ?>
