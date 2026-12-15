@@ -10,8 +10,12 @@ $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 
 <body class="auth-body">
 <?php /* v7.16 (دموی UI): دوستونه — پنل برند تیره (فقط دسکتاپ) + فرم */ ?>
 <main class="auth" id="main-content">
-    <section class="auth-brand" aria-hidden="true">
-
+    <section class="auth-brand<?= !empty($this->boot['loginVideo']) ? ' auth-brand-video' : '' ?>" aria-hidden="true">
+        <?php if (!empty($this->boot['loginVideo'])): ?>
+        <video class="auth-brand-media" autoplay muted loop playsinline preload="auto" tabindex="-1" disablepictureinpicture>
+            <source src="<?= e(asset('video/karlix-login-violet.mp4')) ?>" type="video/mp4">
+        </video>
+        <?php endif; ?>
         <div class="ab-inner"><span class="kx-auth-kicker">فضای کار تیم شما</span>
             <div class="ab-head"><?= brand_lockup_svg('fa') ?></div>
             <h2 class="ab-title">کارها را مرتب ببینید،<br>تیم را هماهنگ نگه دارید.</h2>
@@ -23,7 +27,7 @@ $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 
         </div>
     </section>
     <section class="auth-form">
-        <div class="auth-card"><div class="kx-auth-heading"><span>به کارلیکس خوش آمدید</span><small>مدیریت کارها، یک‌جا</small></div>
+        <div class="auth-card">
             <div class="auth-top">
                 <span class="auth-mini"><?= brand_lockup_svg('fa') ?></span>
                 <button type="button" class="tb-ib" data-theme-toggle aria-label="<?= $authDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $authDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $authDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>

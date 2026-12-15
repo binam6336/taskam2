@@ -14,8 +14,8 @@ final class PwaController extends Controller
     private static function version(): string
     {
         $v = trim((string) @file_get_contents(BASE_PATH . '/VERSION')) ?: '0';
-        $files = [APP_PATH . '/Views/pwa/sw.js', BASE_PATH . '/public/assets/css/app.css', BASE_PATH . '/public/assets/js/app.js'];
-        return $v . '-' . substr(md5(implode('|', array_map(static fn($f) => (string) @filemtime($f), $files))), 0, 8);
+        $files = [APP_PATH . '/Views/pwa/sw.js', BASE_PATH . '/public/assets/css/app.css', BASE_PATH . '/public/assets/css/kx.css', BASE_PATH . '/public/assets/css/workspace.css', BASE_PATH . '/public/assets/css/palette.css', BASE_PATH . '/public/assets/js/app.js'];
+        return $v . '-' . substr(hash('sha256', implode('|', array_map(static fn($f) => (string) @hash_file('sha256', $f), $files))), 0, 16);
     }
 
     /** مسیر پایه با اسلش پایانی، مثل /taskam2/ */

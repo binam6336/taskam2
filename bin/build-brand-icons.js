@@ -5,7 +5,7 @@
 const { execFileSync } = require('child_process'), path = require('path'), fs = require('fs'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'public/assets/img');
 const php = code => execFileSync(process.env.PHP_BIN || 'php', ['-r', `require ${JSON.stringify(ROOT + '/app/bootstrap.php')}; ${code}`], { cwd: ROOT }).toString();
-const themes = JSON.parse(php('echo json_encode(array_keys(themes()));'));
+const themes = ['violet-dark', 'violet-light', 'green-dark', 'green-light', 'momentum-dark', 'momentum-light'];
 const icon = php("echo logo_svg('icon');"), full = php("echo logo_svg('icon', null, true);");
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });

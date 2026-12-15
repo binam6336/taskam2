@@ -107,7 +107,8 @@ function full_url(string $path = ''): string
 function asset(string $path): string
 {
     $file = BASE_PATH . '/public/assets/' . ltrim($path, '/');
-    $v = is_file($file) ? (string) filemtime($file) : '1';
+    static $versions = [];
+    $v = $versions[$file] ??= is_file($file) ? substr(hash_file('sha256', $file), 0, 16) : '1';
     return app_base() . '/assets/' . ltrim($path, '/') . '?v=' . $v;
 }
 
@@ -244,7 +245,7 @@ function duration_fa(float $hours): string
 /** رنگ‌های ثابت نشان؛ پارامتر تم فقط برای سازگاری فراخوان‌های قدیمی پذیرفته می‌شود. */
 function logo_palette(string $theme): array
 {
-    return ['#9561FF', '#7956ED', '#0C1926', '#0C1926', '#9561FF', 1];
+    return ['#A984FF', '#7655E4', '#171620', '#171620', '#A984FF', 1];
 }
 
 /** نسخه محتوایی برند؛ مستقل از تم و زمان کپی فایل‌ها روی هاست. */
@@ -283,7 +284,7 @@ function logo_svg(string $uid = '', ?string $theme = null, bool $bleed = false):
         $body = preg_replace('~^.*?<svg\b[^>]*>|</svg>\s*$~s', '', $raw);
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">'
-        . ($bleed ? '<rect width="64" height="64" fill="#0C1926"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
+        . ($bleed ? '<rect width="64" height="64" fill="#171620"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
         . $body . ($bleed ? '</g>' : '') . '</svg>';
 }
 
@@ -342,7 +343,11 @@ const THEME_COOKIE = 'kx_theme';
 /** کلید معتبر تم؛ کلیدهای قدیمی (dark / sage) به معادل تازه‌شان */
 function theme_key(?string $t): string
 {
-    $t = ['dark' => 'green-dark', 'sage' => 'green-light'][(string) $t] ?? (string) $t;
+    $t = match ($t) {
+        'dark', 'green-dark', 'momentum-dark' => 'violet-dark',
+        'sage', 'green-light', 'momentum-light' => 'violet-light',
+        default => (string) $t,
+    };
     return isset(themes()[$t]) ? $t : THEME_DEFAULT;
 }
 

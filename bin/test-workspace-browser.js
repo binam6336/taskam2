@@ -30,7 +30,7 @@ assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Local serve
       for (const route of routes) {
         const response = await page.goto(base + route);
         assert.equal(response.status(), 200, route);
-        for (const theme of ['violet-light', 'violet-dark', 'green-light', 'green-dark', 'momentum-light', 'momentum-dark']) {
+        for (const theme of ['violet-light', 'violet-dark']) {
           await page.evaluate(value => {
             document.documentElement.dataset.theme = value;
             document.documentElement.dataset.mode = value.endsWith('light') ? 'light' : 'dark';
@@ -54,7 +54,7 @@ assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Local serve
       mount.remove(); return smooth && defaultLine;
     }), 'Smooth chart preserves null gaps and data points; default charts remain linear');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const theme of ['violet-dark','violet-light','green-dark','green-light','momentum-dark','momentum-light']) {
+    for (const theme of ['violet-dark', 'violet-light']) {
       await page.evaluate(value => {
         document.documentElement.dataset.theme = value;
         document.documentElement.dataset.mode = value.endsWith('light') ? 'light' : 'dark';

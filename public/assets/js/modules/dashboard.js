@@ -10,15 +10,15 @@ document.addEventListener('tk:ready', () => {
   const report=TK.qs('[data-dashboard-report]');
   const renderCharts=()=>{
     if(!report?.isConnected){document.removeEventListener('tk:theme',renderCharts);return;}
-    if(!report.open)return;
     const colors=getComputedStyle(document.body);
-    TK.charts.line(TK.qs('#ch-trend'), { labels: d.trend.labels, smooth: true, series: [{ name: 'تسک تازه', data: d.trend.tasks, color: colors.getPropertyValue('--chart-reviewed').trim() }], empty: 'در ۷ روز اخیر تسک تازه‌ای به شما واگذار نشده است' });
+    TK.charts.line(TK.qs('#ch-trend'), { labels: d.trend.labels, height: 174, smooth: true, areaOpacity: .48, series: [{ name: 'تسک تازه', data: d.trend.tasks, color: colors.getPropertyValue('--main').trim() }], empty: 'در ۷ روز اخیر تسک تازه‌ای به شما واگذار نشده است' });
     // DATA-003: تأییدشده / منتظر تأیید / در جریان (تحویل‌نشده)؛ مرکز = درصد تأییدشده
     const ratio = d.stats.total ? Math.round((d.stats.completed / d.stats.total) * 100) : 0;
-    TK.charts.donut(TK.qs('#ch-ratio'), { items: [{ label: 'تأییدشده', value: d.stats.completed, color: colors.getPropertyValue('--chart-reviewed').trim() }, { label: 'منتظر تأیید', value: d.stats.waiting || 0, color: colors.getPropertyValue('--chart-waiting').trim() }, { label: 'در جریان', value: d.stats.pending, color: colors.getPropertyValue('--warn-ink').trim() }],
+    TK.charts.donut(TK.qs('#ch-ratio'), { rounded: true, items: [{ label: 'تأییدشده', value: d.stats.completed, color: colors.getPropertyValue('--chart-reviewed').trim() }, { label: 'منتظر تأیید', value: d.stats.waiting || 0, color: colors.getPropertyValue('--chart-waiting').trim() }, { label: 'در جریان', value: d.stats.pending, color: colors.getPropertyValue('--chart-open').trim() }],
       center: '<div>' + TK.fa(ratio) + '٪<div class="donut-l">تأییدشده</div></div>', empty: 'هنوز تسکی که مسئولش شما باشید ثبت نشده است' });
+    if (!report.open) return;
     const po = d.prio_open || d.stats;   // پایه‌ی شمارش: فقط تسک‌های باز (همان تب «در جریان»)
-    TK.charts.bars(TK.qs('#ch-prio'), { height: 190, empty: 'تسک در جریانی ندارید', items: [{ label: 'زیاد', value: po.high, color: colors.getPropertyValue('--danger-ink').trim() }, { label: 'متوسط', value: po.medium, color: colors.getPropertyValue('--warn-ink').trim() }, { label: 'کم', value: po.low, color: colors.getPropertyValue('--chart-reviewed').trim() }] });
+    TK.charts.bars(TK.qs('#ch-prio'), { height: 190, empty: 'تسک در جریانی ندارید', items: [{ label: 'زیاد', value: po.high, color: colors.getPropertyValue('--danger-ink').trim() }, { label: 'متوسط', value: po.medium, color: colors.getPropertyValue('--warn-ink').trim() }, { label: 'کم', value: po.low, color: colors.getPropertyValue('--main').trim() }] });
   };
   report?.addEventListener('toggle',renderCharts);
   document.addEventListener('tk:theme',renderCharts);

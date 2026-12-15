@@ -6,15 +6,25 @@ document.addEventListener('tk:ready', () => {
     const reg = b.dataset.authTab === 'register';
     TK.qs('#form-login')?.classList.toggle('hidden', reg);
     TK.qs('#form-register')?.classList.toggle('hidden', !reg);
-    TK.qsa('[data-auth-tab]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', String(x === b)); });
+    TK.qsa('[data-auth-tab]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
     TK.qs((reg ? '#form-register' : '#form-login') + ' input:not([type=hidden])')?.focus();
   }));
+  const tabs = TK.qsa('[data-auth-tab]');
+  tabs.forEach(b => {
+    b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    b.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const next = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[tabs.length - 1] : tabs[(tabs.indexOf(b) + 1) % tabs.length];
+      next.click(); next.focus();
+    });
+  });
   // قدرت رمز عبور
   const p = TK.qs('#r-pass'), bar = TK.qs('#pw-bar');
   p?.addEventListener('input', () => {
     const v = p.value; let s = 0;
     if (v.length >= 8) s++; if (v.length >= 12) s++; if (/[A-Za-z\u0600-\u06FF]/.test(v) && /\d/.test(v)) s++; if (/[^\w\s]/.test(v)) s++;
-    bar.style.width = (s * 25) + '%'; bar.style.background = ['#f87171', '#f87171', '#fbbf24', '#4ade80', '#22c55e'][s];
+    bar.style.width = (s * 25) + '%'; bar.style.background = ['var(--danger)', 'var(--danger)', 'var(--warn)', 'var(--ok)', 'var(--ok)'][s];
   });
   // کپچا: کیبورد فارسی هم کار می‌کند (هر حرف فارسی به حرف انگلیسیِ همان کلید تبدیل می‌شود)، حروف همیشه بزرگ و فقط A-Z/0-9
   const cap = TK.qs('[data-captcha]'), capImg = TK.qs('[data-captcha-img]');

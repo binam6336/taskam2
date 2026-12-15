@@ -773,7 +773,7 @@
     percents,
     /** نمودار خطی؛ مقدار null = بدون داده (خط قطع می‌شود). با هاور روی هر ستون، مقادیر آن نقطه نمایش داده می‌شود. */
     // connect: نقاط هر سری با خط به هم وصل شوند حتی اگر بینشان داده نباشد (مقایسه‌ی سرعت اعضا)
-    line(el, { labels, series, height = 220, max: fixedMax = null, suffix = '', connect = false, smooth = false, label = '', empty = 'هنوز داده‌ای برای این نمودار نیست', emptyZero = true }) {
+    line(el, { labels, series, height = 220, max: fixedMax = null, suffix = '', connect = false, smooth = false, areaOpacity = null, label = '', empty = 'هنوز داده‌ای برای این نمودار نیست', emptyZero = true }) {
       if (!el) return;
       const anyVal = series.some((s) => s.data.some((v) => v !== null && v !== undefined && (!emptyZero || v !== 0)));
       if (!series.length || !anyVal) { emptyChart(el, empty); return; }
@@ -797,7 +797,7 @@
         s.data.forEach((v, i) => { if (v === null || v === undefined) { if (cur.length && !connect) { segs.push(cur); cur = []; } } else cur.push(i); });
         if (cur.length) segs.push(cur);
         g += `<g class="sr" data-k="${k}">`;
-        g += `<defs><linearGradient id="lg${k}${el.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${series.length > 2 ? '.12' : '.24'}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
+        g += `<defs><linearGradient id="lg${k}${el.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${areaOpacity ?? (series.length > 2 ? '.12' : '.24')}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
         segs.forEach((idx) => {
           const pts = idx.map((i) => `${x(i)},${y(s.data[i])}`).join(' ');
           if (smooth && idx.length > 1) {
@@ -863,16 +863,18 @@
       const nm = chartName(el, label, items.map((it) => `${it.label} ${TK.fa(it.value)}`).join('، '));
       el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nm}"><title>${nm}</title>${g}<line class="axis" x1="${p.l}" x2="${W - p.r}" y1="${H - p.b}" y2="${H - p.b}"/></svg>`;
     },
-    donut(el, { items, center = '', showPct = false, label = '', empty = 'هنوز داده‌ای برای این نمودار نیست' }) {
+    donut(el, { items, center = '', showPct = false, rounded = false, label = '', empty = 'هنوز داده‌ای برای این نمودار نیست' }) {
       if (!el) return;
       if (!items.some((it) => it.value > 0)) { emptyChart(el, empty); return; }
       // رنگ فقط #hex یا var(--…) پذیرفته می‌شود (دفاع لایه‌ای در برابر تزریق در صفت style/stroke)
       const col = (c, i) => (/^#[0-9a-fA-F]{3,8}$|^var\(--[a-z0-9-]+\)$/.test(String(c || '')) ? c : C[i % C.length]);
-      const total = items.reduce((s, i) => s + i.value, 0) || 1, R = 54, S = 18, CIRC = 2 * Math.PI * R;
+      const total = items.reduce((s, i) => s + i.value, 0) || 1, R = 54, S = rounded ? 12 : 18, CIRC = 2 * Math.PI * R;
+      const separate = rounded && items.filter(it => it.value > 0).length > 1;
       let off = 0, g = `<circle cx="70" cy="70" r="${R}" fill="none" stroke-width="${S}" class="dc-33bdb4"/>`;
       items.forEach((it, i) => {
         const len = (it.value / total) * CIRC;
-        if (it.value > 0) g += `<circle class="seg" data-i="${i}" cx="70" cy="70" r="${R}" fill="none" stroke="${col(it.color, i)}" stroke-width="${S}" stroke-dasharray="${len} ${CIRC - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;
+        const gap = separate && len > S + 3 ? S + 3 : 0;
+        if (it.value > 0) g += `<circle class="seg" data-i="${i}" cx="70" cy="70" r="${R}" fill="none" stroke="${col(it.color, i)}" stroke-width="${S}" stroke-linecap="${gap ? 'round' : 'butt'}" stroke-dasharray="${len - gap} ${CIRC - len + gap}" stroke-dashoffset="${-off - gap / 2}" transform="rotate(-90 70 70)"/>`;
         off += len;
       });
       const pcs = percents(items.map((it) => it.value));
@@ -1514,7 +1516,7 @@
 
     // سر صفحه: عنوان، تم، توکن CSRF
     document.title = doc.title;
-    ['data-theme', 'lang', 'dir'].forEach((k) => { const v = doc.documentElement.getAttribute(k); if (v !== null) document.documentElement.setAttribute(k, v); });
+    ['data-theme', 'data-mode', 'lang', 'dir'].forEach((k) => { const v = doc.documentElement.getAttribute(k); if (v !== null) document.documentElement.setAttribute(k, v); });
     const csrf = doc.querySelector('meta[name="csrf-token"]')?.content;
     if (csrf) { TK.csrf = csrf; const m = document.querySelector('meta[name="csrf-token"]'); if (m) m.content = csrf; }
 

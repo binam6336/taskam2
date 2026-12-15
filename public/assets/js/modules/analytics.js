@@ -1,12 +1,12 @@
 document.addEventListener('tk:ready', () => {
   const a = TK.boot().analytics; if (!a) return;
-  TK.charts.line(TK.qs('#ch-trend'), { labels: a.trend.labels, series: [{ name: 'ثبت‌شده', data: a.trend.created, color: '#3b82f6' }, { name: 'تحویل‌شده', data: a.trend.done, color: TK.charts.colors[0] }], empty: 'در ۱۴ روز اخیر تسکی ثبت یا تحویل نشده است' });
+  TK.charts.line(TK.qs('#ch-trend'), { labels: a.trend.labels, series: [{ name: 'ثبت‌شده', data: a.trend.created, color: 'var(--main-ink)' }, { name: 'تحویل‌شده', data: a.trend.done, color: 'var(--ok-ink)' }], empty: 'در ۱۴ روز اخیر تسکی ثبت یا تحویل نشده است' });
   TK.charts.donut(TK.qs('#ch-prio'), { items: [{ label: 'زیاد', value: a.totals.high, color: '#f87171' }, { label: 'متوسط', value: a.totals.medium, color: '#fbbf24' }, { label: 'کم', value: a.totals.low, color: TK.charts.colors[0] }], center: TK.fa(a.totals.total), empty: 'هنوز تسکی در این پروژه ثبت نشده است' });
   if (a.subjects?.length) TK.charts.donut(TK.qs('#ch-subjects'), { items: a.subjects.map((s) => ({ label: s.label, value: s.value, color: s.color, pct: s.pct })), center: '<div>' + TK.fa(a.label_count ?? a.subjects.length) + '<div class="donut-l">لیبل</div></div>', showPct: true });
 
   /* ───── مقایسه‌ی سرعت ───── */
   // پالت متمایز با کنتراست کافی در تم روشن و تیره (DATA-013: زرد کم‌رنگ حذف شد)
-  const SC = [TK.charts.colors[0], '#0ea5e9', '#f97316', '#db2777', '#8b5cf6'];
+  const SC = ['var(--main-ink)', 'var(--ok-ink)', 'var(--danger-ink)', 'var(--warn-ink)', 'var(--board-fuchsia)'];
   const st = { range: a.speed.range, metric: a.speed.metric };
   const draw = (d) => { TK.analyticsSpeed = d; TK.charts.line(TK.qs('#ch-speed'), {
     // DATA-013: بدون connect؛ بازه‌ی بی‌تحویل جای خالی در خط است (نه روند ساختگی)

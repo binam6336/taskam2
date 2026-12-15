@@ -79,7 +79,17 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     <a class="card stat" href="<?= e(url('/tasks?scope=mine&status=open')) ?>"><span class="st-label"><i class="fa-solid fa-person-running" aria-hidden="true"></i>در جریان</span><span class="st-value"><?= e(fa_num($s['pending'])) ?></span><span class="st-meta">از <?= e(fa_num($s['total'])) ?> تسک من<?= $s['waiting'] > 0 ? ' · ' . e(fa_num($s['waiting'])) . ' منتظر تأیید' : '' ?></span></a>
 </div>
 
-</section><div class="dash-grid dash-main">
+</section>
+<section class="grid dash-insights" aria-label="روند و وضعیت تسک‌ها">
+    <?php // DATA-017: عنوان/زیرعنوان دقیق هر نمودار ?>
+    <article class="card dash-trend-card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> تسک‌های تازه‌ی واگذارشده به من</h3><span class="xs faint">۷ روز اخیر، بر اساس روز ثبت</span></div><div class="chart" id="ch-trend"></div>
+        <a class="dash-chart-today" href="<?= e(url('/tasks?when=today')) ?>"><span>تسک‌های امروز <strong><?= e(fa_num($nToday)) ?></strong></span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></a>
+    </article>
+    <article class="card dash-ratio-card"><div class="card-head"><h3><i class="fa-solid fa-bullseye"></i> نرخ تکمیل</h3><span class="xs faint">تسک‌هایی که مسئولشان من هستم</span></div>
+        <div id="ch-ratio"></div>
+        <?php if ($d['top_subject'] !== null): // فقط وقتی دست‌کم یک تسک لیبل دارد ?><div class="mt-2 small muted center">پرتکرارترین لیبل: <b class="dc-13fd80 text-green"><?= e($d['top_subject']) ?></b> · <?= e(fa_num($d['top_subject_count'])) ?> تسک</div><?php endif; ?></article>
+</section>
+<div class="dash-grid dash-main">
 <div class="dash-col">
     <section class="card is-flush dash-focus" aria-labelledby="dash-focus-h" data-live="dash-focus">
         <div class="card-head is-bordered"><h3 id="dash-focus-h"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> کارهای من</h3>
@@ -261,15 +271,6 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     </div></details>
 </div>
 <details class="dash-secondary dash-report" data-dashboard-report open><summary><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> گزارش‌ها و روند کار</span><small>نمودارها، گردش کار و زمان انجام</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="dash-secondary-body">
-<div class="grid dash-charts">
-    <?php // DATA-017: عنوان/زیرعنوان دقیق هر نمودار ?>
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> تسک‌های تازه‌ی واگذارشده به من</h3><span class="xs faint">۷ روز اخیر، بر اساس روز ثبت</span></div><div class="chart" id="ch-trend"></div>
-        <p class="hint">تعداد تسک‌هایی که هر روز ثبت شده و مسئولش من هستم (بار کاری تازه، نه کار انجام‌شده).</p></div>
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-bullseye"></i> نرخ تکمیل</h3><span class="xs faint">تسک‌هایی که مسئولشان من هستم</span></div>
-        <div id="ch-ratio"></div>
-        <?php if ($d['top_subject'] !== null): // فقط وقتی دست‌کم یک تسک لیبل دارد ?><div class="mt-2 small muted center">پرتکرارترین لیبل: <b class="dc-13fd80 text-green"><?= e($d['top_subject']) ?></b> · <?= e(fa_num($d['top_subject_count'])) ?> تسک</div><?php endif; ?></div>
-</div>
-
 <div class="grid grid-2 dash-charts">
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-flag"></i> اولویت تسک‌های در جریان</h3><span class="xs faint">تحویل‌نشده</span></div><div class="chart" id="ch-prio"></div></div>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-people-arrows"></i> گردش کار</h3></div>

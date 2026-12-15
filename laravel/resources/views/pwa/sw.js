@@ -29,6 +29,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || !req.url.startsWith(SCOPE)) return;   // فونت/آیکون CDN و آدرس‌های بیرونی دست‌نخورده
+  // ویدیو با Range/206 پخش می‌شود؛ پاسخ جزئی را وارد کش فایل‌های کامل نکنید.
+  if (req.headers.has('range') || url.pathname.includes('/assets/video/')) return;
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       try {
