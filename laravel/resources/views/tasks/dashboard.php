@@ -58,13 +58,13 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     ['soon', '۷ روز آینده', $nSoon, $focus['upcoming'], 'در هفت روز آینده سررسیدی ندارید.', '/tasks?status=open']];
 ?>
 <?php /* v7.16 (دموی UI): سربرگ سلام، چهار کارت آمار، «کارهای من» با سه بازهٔ هم‌زمان امروز/عقب‌افتاده/۷ روز آینده، ستون کناری پیشنهاد/منتظر اقدام/ترکیب/تیم/آمار */ ?>
-<div class="page-head dash-head">
+<section class="kx-dashboard-overview" aria-label="نمای کلی روز"><div class="page-head dash-head">
     <div class="ph-text">
         <time class="dash-date" datetime="<?= e($nowTeh->format('Y-m-d')) ?>"><?= e(jdate($nowTeh->format('Y-m-d H:i:s'), false, true)) ?></time>
         <h2><?= e($greet) ?>، <?= e(($me['first_name'] ?? '') !== '' ? $me['first_name'] : full_name($me)) ?></h2>
         <p><?= e($summary) ?></p>
     </div>
-    <div class="ph-actions"><button type="button" class="btn btn-primary" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> تسک جدید</button></div>
+    <div class="ph-actions kx-dashboard-actions"><a class="btn" href="<?= e(url('/calendar')) ?>"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> برنامهٔ کاری</a><button type="button" class="btn btn-primary" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> تسک جدید</button></div>
 </div>
 
 <section data-live="dash-meetings" id="dashboard-meeting-invites" aria-label="دعوت‌های جلسه">
@@ -79,7 +79,7 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     <a class="card stat" href="<?= e(url('/tasks?scope=mine&status=open')) ?>"><span class="st-label"><i class="fa-solid fa-person-running" aria-hidden="true"></i>در جریان</span><span class="st-value"><?= e(fa_num($s['pending'])) ?></span><span class="st-meta">از <?= e(fa_num($s['total'])) ?> تسک من<?= $s['waiting'] > 0 ? ' · ' . e(fa_num($s['waiting'])) . ' منتظر تأیید' : '' ?></span></a>
 </div>
 
-<div class="dash-grid dash-main">
+</section><div class="dash-grid dash-main">
 <div class="dash-col">
     <section class="card is-flush dash-focus" aria-labelledby="dash-focus-h" data-live="dash-focus">
         <div class="card-head is-bordered"><h3 id="dash-focus-h"><i class="fa-solid fa-bullseye" aria-hidden="true"></i> کارهای من</h3>
@@ -104,36 +104,7 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
         <?php endforeach; ?>
     </section>
 
-<details class="dash-secondary" data-dashboard-report><summary><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> گزارش‌ها و روند کار</span><small>نمودارها، گردش کار و زمان انجام</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="dash-secondary-body">
-<div class="grid dash-charts">
-    <?php // DATA-017: عنوان/زیرعنوان دقیق هر نمودار ?>
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> تسک‌های تازه‌ی واگذارشده به من</h3><span class="xs faint">۷ روز اخیر، بر اساس روز ثبت</span></div><div class="chart" id="ch-trend"></div>
-        <p class="hint">تعداد تسک‌هایی که هر روز ثبت شده و مسئولش من هستم (بار کاری تازه، نه کار انجام‌شده).</p></div>
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-bullseye"></i> نرخ تکمیل</h3><span class="xs faint">تسک‌هایی که مسئولشان من هستم</span></div>
-        <div id="ch-ratio"></div>
-        <?php if ($d['top_subject'] !== null): // فقط وقتی دست‌کم یک تسک لیبل دارد ?><div class="mt-2 small muted center">پرتکرارترین لیبل: <b class="dc-13fd80 text-green"><?= e($d['top_subject']) ?></b> · <?= e(fa_num($d['top_subject_count'])) ?> تسک</div><?php endif; ?></div>
-</div>
 
-<div class="grid grid-2 dash-charts">
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-flag"></i> اولویت تسک‌های در جریان</h3><span class="xs faint">تحویل‌نشده</span></div><div class="chart" id="ch-prio"></div></div>
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-people-arrows"></i> گردش کار</h3></div>
-        <div class="list">
-            <?php // «باز از کل»؛ هر ردیف به فهرست فیلترشده‌ی خودش می‌رود ?>
-            <a class="flex between dash-flow-row" href="<?= e(url('/tasks?scope=others&status=open')) ?>" title="تسک‌های باز واگذارشده به دیگران"><span class="muted">ساخته‌شده توسط من برای دیگران</span><b><?= e(fa_num($d['by_me_open'])) ?> باز <span class="faint xs">از <?= e(fa_num($d['by_me'])) ?></span></b></a>
-            <a class="flex between dash-flow-row" href="<?= e(url('/tasks?scope=mine&status=open')) ?>" title="وظایف باز من"><span class="muted">واگذارشده به من از دیگران</span><b><?= e(fa_num($d['to_me_open'])) ?> باز <span class="faint xs">از <?= e(fa_num($d['to_me'])) ?></span></b></a>
-            <a class="flex between dash-flow-row" href="<?= e(url('/notes')) ?>"><span class="muted">یادداشت‌ها</span><b><?= e(fa_num($d['texts'])) ?></b></a>
-        </div></div>
-    <?php // DATA-004: همان تعریف تحلیل پروژه = ایجاد تا تحویل، فقط تسک‌هایی که مسئولشان من هستم؛ با میانه و تعداد نمونه ?>
-    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-stopwatch"></i> میانگین زمان انجام</h3><span class="xs faint">از ثبت تا تحویل</span></div>
-        <div class="list">
-            <div class="flex between"><span class="muted">میانگین</span><b><?= e($time($d['task_time'])) ?></b></div>
-            <div class="flex between"><span class="muted">میانه</span><b><?= e($med($d['task_time'])) ?></b></div>
-            <div class="flex between"><span class="muted">تعداد تسک</span><b><?= e(fa_num((int) $d['task_time']['c'])) ?></b></div>
-        </div>
-        <p class="hint">فقط تسک‌هایی که مسئولشان من هستم و تحویل داده‌ام (منتظر تأیید یا تأییدشده)؛ زمان انتظار تأیید سرپرست حساب نمی‌شود.</p></div>
-</div>
-
-</div></details>
 
 </div>
 <div class="dash-side" data-live="dash-side">
@@ -289,6 +260,36 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     </section>
     </div></details>
 </div>
+<details class="dash-secondary dash-report" data-dashboard-report open><summary><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> گزارش‌ها و روند کار</span><small>نمودارها، گردش کار و زمان انجام</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="dash-secondary-body">
+<div class="grid dash-charts">
+    <?php // DATA-017: عنوان/زیرعنوان دقیق هر نمودار ?>
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> تسک‌های تازه‌ی واگذارشده به من</h3><span class="xs faint">۷ روز اخیر، بر اساس روز ثبت</span></div><div class="chart" id="ch-trend"></div>
+        <p class="hint">تعداد تسک‌هایی که هر روز ثبت شده و مسئولش من هستم (بار کاری تازه، نه کار انجام‌شده).</p></div>
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-bullseye"></i> نرخ تکمیل</h3><span class="xs faint">تسک‌هایی که مسئولشان من هستم</span></div>
+        <div id="ch-ratio"></div>
+        <?php if ($d['top_subject'] !== null): // فقط وقتی دست‌کم یک تسک لیبل دارد ?><div class="mt-2 small muted center">پرتکرارترین لیبل: <b class="dc-13fd80 text-green"><?= e($d['top_subject']) ?></b> · <?= e(fa_num($d['top_subject_count'])) ?> تسک</div><?php endif; ?></div>
+</div>
+
+<div class="grid grid-2 dash-charts">
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-flag"></i> اولویت تسک‌های در جریان</h3><span class="xs faint">تحویل‌نشده</span></div><div class="chart" id="ch-prio"></div></div>
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-people-arrows"></i> گردش کار</h3></div>
+        <div class="list">
+            <?php // «باز از کل»؛ هر ردیف به فهرست فیلترشده‌ی خودش می‌رود ?>
+            <a class="flex between dash-flow-row" href="<?= e(url('/tasks?scope=others&status=open')) ?>" title="تسک‌های باز واگذارشده به دیگران"><span class="muted">ساخته‌شده توسط من برای دیگران</span><b><?= e(fa_num($d['by_me_open'])) ?> باز <span class="faint xs">از <?= e(fa_num($d['by_me'])) ?></span></b></a>
+            <a class="flex between dash-flow-row" href="<?= e(url('/tasks?scope=mine&status=open')) ?>" title="وظایف باز من"><span class="muted">واگذارشده به من از دیگران</span><b><?= e(fa_num($d['to_me_open'])) ?> باز <span class="faint xs">از <?= e(fa_num($d['to_me'])) ?></span></b></a>
+            <a class="flex between dash-flow-row" href="<?= e(url('/notes')) ?>"><span class="muted">یادداشت‌ها</span><b><?= e(fa_num($d['texts'])) ?></b></a>
+        </div></div>
+    <?php // DATA-004: همان تعریف تحلیل پروژه = ایجاد تا تحویل، فقط تسک‌هایی که مسئولشان من هستم؛ با میانه و تعداد نمونه ?>
+    <div class="card"><div class="card-head"><h3><i class="fa-solid fa-stopwatch"></i> میانگین زمان انجام</h3><span class="xs faint">از ثبت تا تحویل</span></div>
+        <div class="list">
+            <div class="flex between"><span class="muted">میانگین</span><b><?= e($time($d['task_time'])) ?></b></div>
+            <div class="flex between"><span class="muted">میانه</span><b><?= e($med($d['task_time'])) ?></b></div>
+            <div class="flex between"><span class="muted">تعداد تسک</span><b><?= e(fa_num((int) $d['task_time']['c'])) ?></b></div>
+        </div>
+        <p class="hint">فقط تسک‌هایی که مسئولشان من هستم و تحویل داده‌ام (منتظر تأیید یا تأییدشده)؛ زمان انتظار تأیید سرپرست حساب نمی‌شود.</p></div>
+</div>
+
+</div></details>
 </div>
 
 <?php $this->partial('task_modals', ['subjects' => $subjects, 'projects' => $projects, 'assignees' => $assignees, 'shared' => null, 'context' => 'dashboard']); ?>

@@ -35,7 +35,7 @@ $me = (int) $currentUser['id'];
 </div>
 <?php endif; ?>
 <?php // جستجو سمت سرور (همه‌ی صفحه‌ها) + تعداد در هر صفحه؛ با تغییر، صفحه از اول ?>
-<div class="page-head"><form method="get" class="flex gap-2 items-center wrap users-tools" id="users-tools">
+<section class="kx-admin-controls" aria-label="جستجو و مدیریت کاربران"><div class="page-head"><form method="get" class="flex gap-2 items-center wrap users-tools" id="users-tools">
         <div class="dc-0ee125 search"><i class="fa-solid fa-magnifying-glass"></i><input class="input" name="q" value="<?= e($q) ?>" placeholder="<?= e(ph('admin_users_search')) ?>" aria-label="جستجوی کاربران"></div>
         <label class="flex items-center gap-1 small muted users-per">نمایش در هر صفحه
             <select class="input" name="per" data-autosubmit aria-label="تعداد کاربر در هر صفحه"><?php foreach ($perOptions as $n): ?><option value="<?= (int) $n ?>" <?= $n === $per ? 'selected' : '' ?>><?= e(fa_num($n)) ?></option><?php endforeach; ?></select></label>
@@ -44,7 +44,7 @@ $me = (int) $currentUser['id'];
         </label>
         <span class="small faint"><?= e(fa_num($total)) ?> کاربر<?= $q !== '' ? ' پیدا شد' : '' ?></span>
     </form>
-    <?php if (!$categoryMode && $can('add_user')): ?><button class="btn btn-primary" id="btn-new-user"><i class="fa-solid fa-user-plus"></i> کاربر جدید</button><?php endif; ?></div>
+    <?php if (!$categoryMode && $can('add_user')): ?><button class="btn btn-primary" id="btn-new-user"><i class="fa-solid fa-user-plus"></i> کاربر جدید</button><?php endif; ?></div></section>
 <?php if (!$categoryMode && $can('impersonate')): ?>
 <div class="card mb-2 imp-open" id="imp-open" hidden>
     <div class="card-head"><h3><i class="fa-solid fa-user-secret"></i> پنجره‌های باز ورود به پنل کاربر <span class="badge" id="imp-open-n"></span></h3>

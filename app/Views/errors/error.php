@@ -12,6 +12,8 @@ $icons = [403 => 'fa-lock', 404 => 'fa-compass', 419 => 'fa-hourglass-end', 500 
 <link rel="stylesheet" href="<?= e(asset('vendor/noto-sans-arabic/noto-sans-arabic.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/kx-icons.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/kx.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/workspace.css')) ?>">
 </head>
 <body>
 <div class="error-page"><div>

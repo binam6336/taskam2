@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-profile');
 /** @var array $u @var array $stats @var array|null $sessions */
 $name = full_name($u);
 $creatorEnv = \App\Core\Creator::isId((int)$u['id']);
@@ -15,6 +16,7 @@ $tabs = [
 ];
 $this->boot['aiUsage'] = $ai;
 ?>
+<header class="page-head kx-profile-heading"><div class="ph-text"><h2>حساب کاربری</h2><p><?= e($name) ?>؛ اطلاعات، ظاهر و امنیت حساب در یک فضای مشخص</p></div><a class="btn" href="<?= e(url('/dashboard')) ?>"><i class="fa-solid fa-house" aria-hidden="true"></i> فضای کار</a></header>
 <div class="pf-layout">
     <nav class="pf-nav" aria-label="بخش‌های پروفایل">
         <?php foreach ($tabs as $k => [$ic, $t, $d]): ?>

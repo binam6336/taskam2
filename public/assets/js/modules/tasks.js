@@ -710,7 +710,9 @@ document.addEventListener('tk:ready', () => {
       </div>
       <div class="td-history-bar"><button type="button" class="btn btn-sm td-history-button" data-detail-history aria-label="تاریخچهٔ تغییرات تسک" aria-haspopup="dialog" aria-controls="m-history"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>تاریخچه تغییرات</span></button></div>
       <div class="td-scroll">
-      <h2 class="td-title" id="td-title">${E(t.title)}</h2>
+      <header class="td-hero"><h2 class="td-title" id="td-title">${E(t.title)}</h2>
+        <div class="td-hero-meta">${prioBadge(t)}${t.project_title ? `<span class="chip-s"><i class="fa-solid fa-folder" aria-hidden="true"></i>${E(t.project_title)}</span>` : ''}<span class="chip-s">${b ? E(b.label) : (t.is_completed ? 'انجام‌شده' : 'در جریان')}</span></div>
+      </header>
       ${t.is_blocked ? `<div class="alert error blk-alert td-banner"><i class="fa-solid fa-ban"></i> این تسک مسدود شده است${t.blocked_by_name ? ' (توسط ' + E(t.blocked_by_name) + ')' : ''} — ${E(t.blocked_fa || '')}. تا مسدودی برداشته نشود فقط قابل مشاهده است.</div>` : ''}
       <div class="td-grid">
       <div class="td-main">

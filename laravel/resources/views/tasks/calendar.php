@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-calendar');
 /** تقویم تسک‌ها. @var array $subjects @var array $projects @var array $assignees */
 $this->scripts[] = 'calendar';
 ?>

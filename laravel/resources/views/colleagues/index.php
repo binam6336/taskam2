@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-colleagues');
 /**
  * @var string $tab @var ?array $list (ColleagueService::paged، فقط تب list) @var int $colTotal
  * @var array $incoming @var array $outgoing @var array $blocked @var array $addProjects @var array $followers

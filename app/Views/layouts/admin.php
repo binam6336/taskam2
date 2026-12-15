@@ -84,7 +84,7 @@ $badgeAs = ['admin-support' => 'support'];
     <div class="main">
         <header class="topbar">
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-            <div class="tb-title"><h1 class="tb-h"><?= e($this->title) ?></h1></div>
+            <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span><h1 class="tb-h"><?= e($this->title) ?></h1></div>
             <?php require __DIR__ . '/../partials/topbar_search.php'; ?>
             <div class="tb-acts"><?php $admDark = (themes()[user_theme($u)]['mode'] ?? 'light') === 'dark'; ?><button type="button" class="tb-ib" data-theme-toggle aria-label="<?= $admDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $admDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $admDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button></div>
         </header>

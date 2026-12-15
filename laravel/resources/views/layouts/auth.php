@@ -16,7 +16,7 @@ $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 
             <source src="<?= e(url('/assets/video/karlix-login-violet.mp4')) ?>" type="video/mp4">
         </video>
         <?php endif; ?>
-        <div class="ab-inner">
+        <div class="ab-inner"><span class="kx-auth-kicker">فضای کار تیم شما</span>
             <div class="ab-head"><?= brand_lockup_svg('fa') ?></div>
             <h2 class="ab-title">کارها را مرتب ببینید،<br>تیم را هماهنگ نگه دارید.</h2>
             <ul class="ab-points">
@@ -27,7 +27,7 @@ $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 
         </div>
     </section>
     <section class="auth-form">
-        <div class="auth-card">
+        <div class="auth-card"><div class="kx-auth-heading"><span>به کارلیکس خوش آمدید</span><small>مدیریت کارها، یک‌جا</small></div>
             <div class="auth-top">
                 <span class="auth-mini"><?= brand_lockup_svg('fa') ?></span>
                 <button type="button" class="tb-ib" data-theme-toggle aria-label="<?= $authDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $authDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $authDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>

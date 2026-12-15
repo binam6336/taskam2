@@ -8,11 +8,11 @@ $this->scripts[] = 'admin_crypto';
 $card = static fn(string $ico, string $cls, $num, string $lbl, ?string $href = null) => ($href ? '<a class="card stat" href="' . e(url($href)) . '" title="نمایش فهرست ' . e($lbl) . '">' : '<div class="card stat">')
     . '<div class="ico ' . $cls . '"><i class="fa-solid ' . $ico . '"></i></div><div><div class="num">' . e(fa_num($num)) . '</div><div class="lbl">' . e($lbl) . '</div></div>' . ($href ? '</a>' : '</div>');
 ?>
-<div class="grid grid-4 mb-2">
+<section class="kx-admin-overview" aria-label="نمای کلی سامانه"><header class="page-head"><div class="ph-text"><h2>نمای کلی سامانه</h2><p class="ph-desc">کاربران، پروژه‌ها و روند فعالیت در یک نگاه</p></div></header><div class="grid grid-4 mb-2">
     <?= $card('fa-users', '', $u['total'], 'کاربران') ?><?= $card('fa-list-check', 'info', $t['total'], 'تسک‌ها (فعال)', '/admin/list/tasks') ?><?= $card('fa-headset', 'warn', $m['support_open'], 'تیکت پشتیبانی باز', '/admin/support') ?>
     <?= $card('fa-diagram-project', '', $m['projects'], 'پروژه‌ها', '/admin/list/projects') ?><?= $card('fa-comments', 'info', $m['messages'], 'پیام‌های چت') ?><?= $card('fa-note-sticky', '', $m['texts'], 'یادداشت‌ها') ?><?= $card('fa-key', 'warn', $m['tokens'], 'توکن فعال') ?>
 </div>
-<div class="grid grid-wide mb-2"><div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> فعالیت ۱۴ روز اخیر</h3><span class="xs faint">تسک‌ها و کاربران تازه‌ثبت‌شده در هر روز</span></div><div class="chart" id="ch-days"></div></div>
+</section><div class="grid grid-wide mb-2"><div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> فعالیت ۱۴ روز اخیر</h3><span class="xs faint">تسک‌ها و کاربران تازه‌ثبت‌شده در هر روز</span></div><div class="chart" id="ch-days"></div></div>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-chart-pie"></i> وضعیت تسک‌ها</h3><span class="xs faint">بدون مسدودها و پروژه‌های نمونه</span></div><div id="ch-tasks"></div>
         <?php if ($t['blocked'] > 0): ?><p class="small muted center mt-1"><i class="fa-solid fa-ban" aria-hidden="true"></i> <?= e(fa_num($t['blocked'])) ?> تسک مسدودشده (جدا، در هیچ عددی شمرده نشده)</p><?php endif; ?></div></div>
 <div class="grid grid-3 mb-2">

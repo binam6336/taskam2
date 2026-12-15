@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-projects');
 /** @var array $projects @var array $colleagues @var array $requests @var array $history @var array $permDefs @var array $taskPermDefs @var array $boardPermDefs @var array $roles */
 $boot = [];
 foreach ($projects as $p) {
@@ -42,7 +43,11 @@ $this->scripts[] = 'projects';
     <div class="ph-actions"><?php $this->partial('blocked_button', ['kind' => 'projects', 'count' => $blockedCount ?? 0, 'label' => 'پروژه‌های مسدودشده', 'text' => 'موارد مسدود']); ?>
     <button class="btn btn-primary" id="btn-new-project" data-create-default><i class="fa-solid fa-plus"></i> پروژه‌ی جدید</button></div></div>
 
-<div data-live="proj-body">
+<div data-live="proj-body"><section class="kx-portfolio" aria-label="خلاصهٔ پروژه‌های این فهرست">
+    <div><span>پروژه‌های من</span><b><?= e(fa_num(count($projects))) ?></b></div>
+    <div><span>سازندهٔ پروژه</span><b><?= e(fa_num(count(array_filter($projects, static fn($p) => !empty($p['is_creator']))))) ?></b></div>
+    <div><span>پروژه‌های تیمی</span><b><?= e(fa_num(count(array_filter($projects, static fn($p) => (int) $p['members_count'] > 1)))) ?></b></div>
+</section>
 <script type="application/json" id="proj-data"><?= json_html($projData) ?></script>
 <?php if ($requests): ?>
 <div class="dc-acca12 card mb-2"><div class="card-head"><h3><i class="dc-f95e73 fa-solid fa-envelope-open-text"></i> دعوت‌های عضویت</h3></div>

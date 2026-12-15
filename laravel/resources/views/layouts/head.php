@@ -27,3 +27,5 @@
 <link rel="stylesheet" href="<?= e(asset('css/workflow.css')) ?>">
 
 <link rel="stylesheet" href="<?= e(asset('css/meetings.css')) ?>">
+
+<link rel="stylesheet" href="<?= e(asset('css/workspace.css')) ?>">

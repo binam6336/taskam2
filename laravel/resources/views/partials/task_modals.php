@@ -39,19 +39,19 @@ $this->scripts[] = 'tasks';
             <?= csrf_field() ?>
             <div class="modal-head tf-head"><span class="td-chip" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span><div class="td-ttl"><h3 id="task-modal-title">تسک جدید</h3><small>اطلاعات تسک را وارد کنید</small></div><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
             <div class="modal-body tf-body">
-                <div class="field" data-tour="title"><label>عنوان <span class="req" aria-hidden="true">*</span></label><input class="input" name="title" maxlength="255" required placeholder="<?= e(ph('task_title')) ?>"></div>
+                <fieldset class="tf-group"><legend>شرح کار</legend><div class="field" data-tour="title"><label>عنوان <span class="req" aria-hidden="true">*</span></label><input class="input" name="title" maxlength="255" required placeholder="<?= e(ph('task_title')) ?>"></div>
                 <div class="field" data-tour="desc"><label>توضیحات</label><textarea class="input" name="description" rows="3" data-linkify placeholder="<?= e(ph('task_desc')) ?>"></textarea></div>
-                <?php if (!$projects): ?>
+                </fieldset><?php if (!$projects): ?>
                 <div class="alert warning"><i class="fa-solid fa-triangle-exclamation"></i><div>برای ثبت تسک، پروژه اجباری است. <a href="<?= e(url('/projects')) ?>">ساخت پروژه</a></div></div>
                 <?php endif; ?>
-                <div class="row">
+                <div class="row tf-assignment">
                     <div class="field" data-tour="project"><label>پروژه <span class="req" aria-hidden="true">*</span></label><div data-rselect="project_id"></div></div>
                     <div class="field" data-tour="assignee"><label>مسئول انجام</label><div data-rselect="assignee_id"></div>
                     </div>
                 </div>
                 <div class="tf-more"><button type="button" class="more-toggle" data-more-toggle data-tour="more" aria-expanded="false" aria-controls="task-more"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i><b>گزینه‌های بیشتر</b><span class="tf-more-hint">اولویت، لیبل، سررسید، پیوست، لینک</span></button></div>
-                <div class="task-more" id="task-more" hidden>
-                <div class="row">
+                <div class="task-more tf-options" id="task-more" hidden>
+                <div class="row tf-assignment">
                     <div class="field" id="prio-cat" data-tour="priority"><label><i class="fa-regular fa-flag"></i> اولویت</label><select class="input" name="priority"><option value="low">کم</option><option value="medium" selected>متوسط</option><option value="high">زیاد</option></select></div>
                     <div class="field hidden" id="prio-pct" data-tour="priority"><label><i class="fa-regular fa-flag"></i> اولویت <b class="prio-pct-val" id="prio-pct-val">۵۰٪</b></label>
                         <input type="range" class="prio-range" name="priority_percent" min="0" max="100" step="5" value="50" disabled aria-label="اولویت درصدی">

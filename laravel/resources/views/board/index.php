@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-kanban');
 /**
  * بورد یک پروژه (v6.1). @var array $order @var array $columns @var array $statuses ستون‌های همین پروژه @var array $projects @var array|null $project
  * @var array $filters @var array $archive @var int $archivable @var array $over @var bool $canManage @var bool $customBoard
@@ -20,6 +21,7 @@ $order = [...array_keys($boardColumns), 'archived'];
 $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ? $startCol : array_key_first($boardColumns));
 ?>
 <?php // v7.18: نوار ابزار مثل صفحه‌ی کانبان دمو — پروژه، جستجو، «فقط مسئولیت من»، ابزارها و تسک جدید در یک ردیف ?>
+<header class="kx-board-heading"><div><h2><?= e($project['title']) ?></h2><p>فضای کار پروژه؛ جابه‌جایی تسک‌ها میان مراحل</p></div><a class="btn btn-sm" href="<?= e(url('/projects')) ?>"><i class="fa-solid fa-folder" aria-hidden="true"></i> پروژه‌ها</a></header>
 <div class="kb-bar">
     <?php $this->partial('board_project_picker', ['project' => $project, 'projects' => $projects, 'projectPid' => $ppid]); ?>
     <form class="kb-filters" id="kb-filters" method="get" action="<?= e(url('/board')) ?>" role="search">

@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-workflow');
 $this->scripts[] = 'workflow_canvas';
 $this->scripts[] = 'role_workflow_designer';
 $this->boot['roleWorkflow'] = $designer;

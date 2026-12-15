@@ -1,4 +1,5 @@
 <?php
+$this->bodyClass = trim($this->bodyClass . ' kx-tasks');
 /** @var array $tasks @var int $total @var int $page @var int $pages @var string $scope @var bool $done @var string $q @var array $counts @var array $subjects @var array $projects @var array $assignees @var ?array $shared @var array $filters @var array $dueDates @var ?array $projScope تسک‌های یک پروژه (از تحلیل پروژه) */
 use KarlixLaravel\Repositories\TaskModel;
 $status = $projScope['status'] ?? (!empty($statusAll) ? 'all' : ($done ? 'done' : 'open'));
@@ -25,7 +26,8 @@ $keep = array_filter(['scope' => $scope, 'status' => $status, 'q' => $q, 'sort' 
         <button type="button" class="btn btn-primary" id="btn-new-task" data-create-default aria-label="تسک جدید"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span class="btn-t">تسک جدید</span></button>
     </div>
 </div>
-<section class="card is-flush t-ctrl" aria-label="ابزار تسک‌ها">
+<section class="card is-flush t-ctrl kx-task-controls" aria-label="ابزار تسک‌ها">
+<div class="search t-search-row"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="input" name="q" form="t-toolbar" value="<?= e($q) ?>" placeholder="<?= e(ph('tasks_search')) ?>" aria-label="جستجو در عنوان و توضیحات تسک‌ها" data-page-search><kbd aria-hidden="true">/</kbd></div>
 <div class="t-ctrl-top">
     <?php if (!$projScope): ?>
     <div class="tabs" data-live="t-scope">
@@ -96,7 +98,7 @@ $chips = [
 </div>
 </div>
 </section>
-<div class="search t-search-row"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="input" name="q" form="t-toolbar" value="<?= e($q) ?>" placeholder="<?= e(ph('tasks_search')) ?>" aria-label="جستجو در عنوان و توضیحات تسک‌ها" data-page-search><kbd aria-hidden="true">/</kbd></div>
+
 
 <div data-live="t-list">
 <?php if (!$tasks): ?>
