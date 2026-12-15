@@ -258,11 +258,31 @@ body[data-layout="admin"] .kx-admin-overview .page-head { padding:0; border-radi
 .dx-main { min-width:0; }
 .dx-card, .codebox { border-radius:14px; box-shadow:var(--ui-inset); }
 .chat, .desk { border:1px solid var(--border); border-radius:22px; overflow:hidden; background:var(--c-card); box-shadow:var(--ui-e2); }
+body.page-chat .app { height:100vh; height:var(--chat-viewport-height,100dvh); min-height:0; }
+body.page-chat .main { height:100%; min-height:0; padding-block-end:max(12px,env(safe-area-inset-bottom)); }
+body.page-chat .content { min-height:0; flex:1 1 0; }
 .chat-side, .desk-side { background:var(--c-subtle); }
 .chat-side-head, .chat-head { padding:18px; background:var(--c-card); }
 .chat-main, .desk-main { min-width:0; background:var(--c-page); }
-.chat-msgs { background-image:none; }
+.chat-msgs, .chat-contacts { min-height:0; }
+.chat-msgs { flex:1 1 0; background-image:none; }
+.chat-head, .chat-req, .chat-input { flex:none; }
+.chat-req { max-height:34%; overflow-y:auto; }
+.chat-input { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:8px; padding:10px 12px; }
+.chat-input[hidden] { display:none; }
+.chat-input > .btn { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; font-size:17px; }
+.chat-input > label.btn { border-color:transparent; background:var(--c-subtle); color:var(--muted); }
+.chat-input > label.btn:hover { background:var(--c-hover); color:var(--text); }
+.chat-input > label.btn:focus-within { outline:2px solid var(--focus-ring); outline-offset:2px; }
+.chat-input textarea.input { min-width:0; min-height:44px; max-height:min(140px,22vh); max-height:min(140px,calc(var(--chat-viewport-height,100dvh) * .22)); border-radius:13px; }
+.chat-input textarea.input:focus { outline:2px solid var(--focus-ring); outline-offset:-2px; border-color:transparent; box-shadow:none; }
+.chat-new-btn, .chat-new-btn:hover { background:var(--btn-grad); box-shadow:none; }
 .chat-msg, .desk-msg { border-radius:16px; }
+@media (max-width:860px), (max-height:520px) {
+  body.page-chat .main { gap:8px; }
+  .chat-side-head, .chat-head { padding:9px 12px; }
+  .chat-input { padding:8px; gap:6px; }
+}
 .an-reports { border-radius:12px; }
 .an-report-options { border-radius:14px; box-shadow:var(--ui-e4); }
 .an-kpis, .an-grid { gap:22px; }
@@ -382,6 +402,7 @@ body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28
 .topbar { border-radius:24px; }
 .td-main .td-sec, .td-card, .td-meta { border-color:transparent; border-radius:22px; box-shadow:none; }
 .card-head h3 > i, .st-label > i { border-radius:12px; box-shadow:none; }
+.card-head h3 > i::before, .st-label > i::before { width:17px; height:17px; }
 .input, select.input, textarea.input { background:var(--c-subtle); border-color:transparent; box-shadow:none; }
 .input:hover { border-color:var(--border-2); }
 .input:focus { border-color:var(--main-ink); }

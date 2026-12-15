@@ -26,9 +26,9 @@
                     <button type="button" class="btn btn-danger btn-sm" data-req-block><i class="fa-solid fa-ban"></i> مسدود کردن</button></div>
             </div>
             <form class="chat-input" id="chat-form" enctype="multipart/form-data">
-                <label class="dc-b202c6 btn btn-icon" title="ارسال فایل"><i class="fa-solid fa-paperclip"></i><input type="file" id="chat-file" class="hidden" accept=".png,.jpg,.jpeg,.pdf,.zip,.txt"></label>
-                <textarea class="input" id="chat-text" rows="1" placeholder="<?= e(ph('chat_message')) ?>" maxlength="2000"></textarea>
-                <button class="btn btn-primary btn-icon" aria-label="ارسال"><i class="fa-solid fa-paper-plane"></i></button>
+                <label class="btn btn-icon" title="پیوست فایل"><i class="fa-solid fa-paperclip" aria-hidden="true"></i><input type="file" id="chat-file" class="sr-only" aria-label="پیوست فایل" accept=".png,.jpg,.jpeg,.pdf,.zip,.txt"></label>
+                <textarea class="input" id="chat-text" rows="1" aria-label="متن پیام" placeholder="<?= e(ph('chat_message')) ?>" maxlength="2000"></textarea>
+                <button type="submit" class="btn btn-primary btn-icon" aria-label="ارسال"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
             </form>
         </div>
     </section>

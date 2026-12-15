@@ -1,5 +1,5 @@
 /* بررسی رابط در محیط آزمایشی مستقل؛ اطلاعات ورود از فایل محلی خوانده می‌شود. */
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const fixturePath = process.env.KARLIX_UI_FIXTURE;
@@ -16,32 +16,81 @@ assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Local serve
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('response', r => { if (r.status() >= 500) errors.push(`${r.status()} ${new URL(r.url()).pathname}`); });
+  const login = async target => {
+    await target.goto(base + '/login');
+    await target.locator('#l-mobile').fill(fixture.mobile);
+    await target.locator('#l-pass').fill(fixture.password);
+    await target.locator('#form-login button[type=submit]').click();
+    await target.waitForURL(u => !u.pathname.endsWith('/login'));
+  };
   try {
-    await page.goto(base + '/login');
-    await page.locator('#l-mobile').fill(fixture.mobile);
-    await page.locator('#l-pass').fill(fixture.password);
-    await page.locator('#form-login button[type=submit]').click();
-    await page.waitForURL(u => !u.pathname.endsWith('/login'));
+    await login(page);
     const routes = ['/dashboard', '/projects', '/tasks', '/calendar', '/notes', '/colleagues', '/profile', '/tokens', '/docs', '/chat', '/support'];
     if (fixture.project) routes.push('/board?project=' + fixture.project, '/projects/' + fixture.project + '/workflow', '/projects/' + fixture.project + '/analytics');
+    const sizes = [
+      { width: 320, height: 568 }, { width: 390, height: 844 },
+      { width: 667, height: 375 }, { width: 820, height: 1180 },
+      { width: 1024, height: 600 }, { width: 1440, height: 720 },
+      { width: 1920, height: 1080 },
+    ];
     let checks = 0;
-    for (const width of [390, 820, 1440]) {
-      await page.setViewportSize({ width, height: 1000 });
-      for (const route of routes) {
-        const response = await page.goto(base + route);
-        assert.equal(response.status(), 200, route);
+    for (const route of routes) {
+      const response = await page.goto(base + route);
+      assert.equal(response.status(), 200, route);
+      for (const size of sizes) {
+        await page.setViewportSize(size);
         for (const theme of ['violet-light', 'violet-dark']) {
           await page.evaluate(value => {
             document.documentElement.dataset.theme = value;
             document.documentElement.dataset.mode = value.endsWith('light') ? 'light' : 'dark';
             document.dispatchEvent(new CustomEvent('tk:theme'));
           }, theme);
-          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), `${width} ${theme} ${route}: overflow`);
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), `${size.width}×${size.height} ${theme} ${route}: overflow`);
           checks++;
         }
       }
     }
+    await page.goto(base + '/chat');
+    await page.locator('#contacts .contact').first().click();
+    const composerFits = () => {
+      const bottom = (visualViewport?.height || innerHeight) + (visualViewport?.offsetTop || 0);
+      const form = document.querySelector('#chat-form');
+      return form.getBoundingClientRect().bottom <= bottom - 1
+        && [...form.children].every(el => {
+          const box = el.getBoundingClientRect();
+          return box.height >= 44 && box.left >= 0 && box.right <= innerWidth;
+        });
+    };
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      assert(await page.evaluate(composerFits), `Chat composer fits ${size.width}×${size.height}`);
+    }
+    const touch = await browser.newContext({ ...devices['iPhone 13'], serviceWorkers: 'block' });
+    try {
+      const phone = await touch.newPage();
+      await login(phone);
+      await phone.goto(base + '/chat');
+      await phone.locator('#contacts .contact').first().tap();
+      const text = phone.locator('#chat-text');
+      await text.waitFor();
+      assert(!await text.evaluate(el => document.activeElement === el), 'Touch does not focus the editor when opening a conversation');
+      await text.tap();
+      await text.fill('نمونه\n'.repeat(20));
+      // کوچک‌شدن فضای دید مثل باز شدن صفحه‌کلید، با ارتفاع ثابت سند.
+      await phone.evaluate(() => {
+        Object.defineProperty(visualViewport, 'height', { configurable: true, value: 370 });
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      assert(await phone.evaluate(composerFits), 'Composer, attachment and send fit above the simulated keyboard');
+      await phone.locator('#chat-back').tap();
+      assert(await phone.locator('#contacts').isVisible(), 'Touch back returns to the conversation list');
+    } finally { await touch.close(); }
+    console.log('PASS chat composer on seven layouts and simulated mobile keyboard');
     await page.goto(base + '/dashboard');
+    assert(await page.locator('.dash-stats .st-label > i').evaluateAll(icons => icons.length === 4 && icons.every(icon => {
+      const glyph = getComputedStyle(icon, '::before'), tile = icon.getBoundingClientRect();
+      return glyph.maskImage !== 'none' && parseFloat(glyph.width) <= tile.width - 10;
+    })), 'Dashboard glyphs have room inside their tiles');
     assert(await page.evaluate(() => {
       const mount = document.createElement('section');
       mount.id = 'workspace-chart-regression'; document.body.appendChild(mount);

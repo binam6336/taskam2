@@ -1418,7 +1418,7 @@
   const nativeInterval = window.setInterval.bind(window);
   const pageScope = { on: false, listeners: [], intervals: [] };
   EventTarget.prototype.addEventListener = function (type, fn, opts) {
-    if (pageScope.on && (this === document || this === window)) pageScope.listeners.push([this, type, fn, opts]);
+    if (pageScope.on && (this === document || this === window || this === window.visualViewport)) pageScope.listeners.push([this, type, fn, opts]);
     return nativeAdd.call(this, type, fn, opts);
   };
   window.setInterval = function (...args) {

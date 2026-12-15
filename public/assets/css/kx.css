@@ -1045,7 +1045,6 @@ a.card.stat:hover { border-color: var(--border-2); background: var(--c-subtle); 
 /* ==========================================================================
    گفتگو (demo «Chat»)
    ========================================================================== */
-.chat { height: calc(100vh - var(--topbar-h)); }
 .chat-side { background: var(--c-card); border-inline-end: 0; border-left: 1px solid var(--border); }
 .chat-side-head { padding: 16px; }
 .contact { gap: 10px; padding: 10px 16px; border-bottom: 0; border-radius: 0; }

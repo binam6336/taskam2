@@ -40,6 +40,20 @@ document.addEventListener('tk:ready', () => {
   const withDays = (list, prevDay) => { let out = '', d = prevDay; list.forEach((m) => { const day = m.created_at.slice(0, 10); if (day !== d) { out += `<div class="day-sep" data-day="${day}">${E(dayLabel(day))}</div>`; d = day; } out += msgHtml(m); }); return out; };
   const atBottom = () => el.msgs.scrollHeight - el.msgs.scrollTop - el.msgs.clientHeight < 80;
   const toBottom = () => (el.msgs.scrollTop = el.msgs.scrollHeight);
+  // صفحه‌کلید مجازی ممکن است فقط فضای قابل دیدن را کوچک کند، بدون تغییر ارتفاع چیدمان.
+  const viewport = window.visualViewport;
+  const shell = root.closest('.app');
+  if (viewport && shell) {
+    const fit = () => {
+      const stick = cur && atBottom();
+      const height = viewport.scale === 1 && viewport.height < window.innerHeight - 1
+        ? Math.floor(viewport.height) + 'px' : '';
+      shell.style.setProperty('--chat-viewport-height', height);
+      if (stick) toBottom();
+    };
+    viewport.addEventListener('resize', fit);
+    fit();
+  }
 
   /* مخاطبان */
   const timeShort = (s) => (s ? TK.fa(s.slice(11, 16)) : '');
@@ -79,7 +93,7 @@ document.addEventListener('tk:ready', () => {
     const blk = c.has_blocked_me ? 'این کاربر شما را مسدود کرده است؛ امکان ارسال پیام ندارید.' : c.is_blocked_by_me ? 'شما این کاربر را مسدود کرده‌اید؛ برای ارسال پیام، مسدودی را بردارید.' : '';
     const req = blk ? null : c.chat_request;
     const lock = blk || (req === 'sent' ? 'پیام اول شما ارسال شد؛ تا وقتی این کاربر گفتگو را نپذیرد، امکان ارسال پیام دیگری ندارید.' : req === 'received' ? 'برای پاسخ دادن، اول گفتگو را بپذیرید.' : '');
-    form.style.display = c.is_bot ? 'none' : 'flex';
+    form.hidden = !!c.is_bot;
     form.classList.toggle('is-blocked', !!blk);
     form.classList.toggle('is-waiting', !blk && !!lock);
     el.text.dataset.ph ??= el.text.placeholder;
@@ -118,7 +132,8 @@ document.addEventListener('tk:ready', () => {
     if (r.status !== 'success') { el.msgs.innerHTML = `<div class="chat-empty">${E(r.message || 'خطا')}</div>`; return; }
     hasOlder = r.has_more_before; draw(r.messages, true);
     if (target) { const m = TK.qs(`.msg[data-id="${target}"]`, el.msgs); m?.scrollIntoView({ block: 'center' }); m?.classList.add('hl'); } else toBottom();
-    c.unread_count = 0; drawContacts(); statusLine(); if (!el.text.disabled) el.text.focus();
+    c.unread_count = 0; drawContacts(); statusLine();
+    if (!el.text.disabled && matchMedia('(pointer: fine)').matches) el.text.focus({ preventScroll: true });
   };
   const draw = (list, replace) => {
     if (!list.length) { if (replace) el.msgs.innerHTML = '<div class="chat-empty muted">هنوز پیامی نیست. اولین پیام را بفرستید 👋</div>'; return; }
