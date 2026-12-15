@@ -848,8 +848,8 @@ a.card.stat:hover { border-color: var(--border-2); background: var(--c-subtle); 
 .tf-head .btn-icon { border: 0; background: transparent; color: var(--muted); }
 .tf-more { display: block; margin: 18px 0 4px; }
 .tf-more::before, .tf-more::after { display: none; }
-.tf-more .more-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: var(--r); background: var(--c-subtle); color: var(--text); font-size: var(--fs-sm); cursor: pointer; }
-.tf-more .more-toggle:hover { background: var(--c-hover); }
+.tf-more .more-toggle { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border-block-start: 1px solid var(--border); background: transparent; color: var(--text); font-size: var(--fs-sm); cursor: pointer; }
+.tf-more .more-toggle:hover { background: color-mix(in srgb, var(--c-page) 95%, var(--muted)); }
 .tf-more .more-toggle:focus-visible { outline: 2px solid var(--focus-ring, var(--main)); outline-offset: 2px; }
 .tf-more .more-toggle i { width: auto; height: auto; background: none; font-size: 16px; color: var(--muted); transition: transform var(--dur); }
 .tf-more .more-toggle.open i { transform: rotate(180deg); }
