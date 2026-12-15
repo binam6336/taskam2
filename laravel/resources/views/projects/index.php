@@ -98,9 +98,9 @@ $this->scripts[] = 'projects';
             <button class="btn btn-ghost btn-sm" data-project="<?= e(pid('projects', $p)) ?>"><i class="fa-solid fa-gear"></i> مدیریت</button></div>
         <div class="pc-acts">
             <a class="btn btn-sm" href="<?= e(url('/board?project=' . pid('projects', $p))) ?>" title="بورد پروژه"><i class="fa-solid fa-table-columns"></i> بورد</a>
-            <?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a>
-                <?php if (\KarlixLaravel\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?><?php endif; ?>
+            <?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a><?php endif; ?>
             <a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project"></i> فرآیند</a>
+            <?php if (in_array('view_analytics', $p['perms'], true) && \KarlixLaravel\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?>
         </div>
     </div>
 <?php endforeach; ?>

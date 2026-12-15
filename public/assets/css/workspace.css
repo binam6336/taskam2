@@ -104,9 +104,9 @@ table tbody tr:hover { background:var(--c-hover); }
 .dash-insights .chart .axis { opacity:.45; }
 .dash-insights .chart text { fill:var(--muted); }
 .dash-chart-today { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 16px; border-radius:16px; background:var(--c-subtle); color:var(--muted); }
-.dash-chart-today span { display:flex; align-items:baseline; gap:12px; }
+.dash-chart-today > span:first-child { display:flex; align-items:baseline; gap:12px; }
 .dash-chart-today strong { color:var(--text); font-size:26px; line-height:1.25; }
-.dash-chart-today i { display:grid; place-items:center; width:36px; height:36px; border-radius:12px; background:var(--btn-grad); color:white; }
+.dash-chart-icon { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:var(--btn-grad); color:white; font-size:17px; }
 .dash-chart-today:hover { background:var(--c-hover); }
 .dash-ratio-card #ch-ratio { display:grid; align-items:center; gap:12px; margin-block:auto; min-width:0; }
 .dash-ratio-card .donut { width:min(172px,100%); height:auto; aspect-ratio:1; }
@@ -149,16 +149,24 @@ table tbody tr:hover { background:var(--c-hover); }
 .kx-portfolio b { font-size:26px; color:var(--main-ink); }
 .proj-grid { gap:24px; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); align-items:stretch; }
 .proj-grid:has(> .proj-card:only-child) { grid-template-columns:minmax(0,520px); }
-.proj-card { display:flex; flex-direction:column; padding:0; overflow:visible; box-shadow:var(--ui-e3); border-radius:26px; }
+.proj-card { display:flex; flex-direction:column; padding:0; overflow:visible; box-shadow:var(--ui-e3); border-radius:26px; container:project-card / inline-size; }
 .proj-card .pc-head { padding:22px 22px 14px; margin:0; }
 .proj-card .pc-desc { padding:0 22px; min-height:48px; line-height:1.9; }
 .proj-card .pc-prog, .proj-card .pc-stats { margin-inline:22px; }
 .proj-card > .progress { margin:8px 22px; width:auto; }
-.proj-card .pc-foot { padding:16px 22px; margin-top:auto; border-top:1px solid var(--border); background:var(--c-subtle); }
-.proj-card .pc-acts { padding:14px 18px; border-radius:0 0 22px 22px; background:var(--c-card); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.proj-card .pc-acts .btn { width:100%; justify-content:center; border-color:transparent; background:var(--c-subtle); border-radius:12px; min-height:40px; }
+.proj-card .pc-stats { margin-bottom:14px; }
+.proj-card .pc-foot { margin:auto 18px 0; padding:5px 9px; min-height:46px; border:0; border-radius:13px; background:var(--c-subtle); }
+.proj-card .pc-foot .btn { padding-inline:9px; background:var(--c-card); }
+.proj-card .pc-foot .btn:hover { background:var(--c-hover); }
+.proj-card .pc-acts { margin:0; padding:10px 18px 18px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); grid-template-columns:none; gap:6px; }
+.proj-card .pc-acts .btn { width:100%; min-width:0; justify-content:center; gap:5px; padding-inline:5px; border-color:transparent; background:var(--c-subtle); border-radius:12px; min-height:42px; white-space:nowrap; }
 .proj-card .pc-acts .btn:first-child { color:var(--main-ink); background:var(--c-sel); }
 .proj-card .pc-acts .btn:hover { background:var(--c-hover); color:var(--text); }
+@container project-card (max-width:340px) {
+  .proj-card .pc-foot { margin-inline:12px; }
+  .proj-card .pc-acts { padding-inline:12px; }
+  .proj-card .pc-acts:has(> .btn:nth-child(4)) .btn { flex-direction:column; gap:3px; padding:5px 2px; line-height:1.35; }
+}
 .proj-card .meeting-project-actions .btn-icon { border-color:transparent; background:var(--c-subtle); border-radius:10px; }
 /* کانبان: سطح ستون‌ها فرورفته و کارت‌ها برجسته؛ مختصات drag بدون transform */
 .kx-board-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 16px; }
@@ -372,7 +380,6 @@ body[data-layout="admin"] .kx-admin-overview .page-head { padding:0; border-radi
 body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28px; box-shadow:none; }
 .sidebar, .topbar { border-color:transparent; box-shadow:none; }
 .topbar { border-radius:24px; }
-.proj-card .pc-acts { border-radius:0 0 28px 28px; }
 .td-main .td-sec, .td-card, .td-meta { border-color:transparent; border-radius:22px; box-shadow:none; }
 .card-head h3 > i, .st-label > i { border-radius:12px; box-shadow:none; }
 .input, select.input, textarea.input { background:var(--c-subtle); border-color:transparent; box-shadow:none; }

@@ -83,7 +83,10 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
 <section class="grid dash-insights" aria-label="روند و وضعیت تسک‌ها">
     <?php // DATA-017: عنوان/زیرعنوان دقیق هر نمودار ?>
     <article class="card dash-trend-card"><div class="card-head"><h3><i class="fa-solid fa-chart-line"></i> تسک‌های تازه‌ی واگذارشده به من</h3><span class="xs faint">۷ روز اخیر، بر اساس روز ثبت</span></div><div class="chart" id="ch-trend"></div>
-        <a class="dash-chart-today" href="<?= e(url('/tasks?when=today')) ?>"><span>تسک‌های امروز <strong><?= e(fa_num($nToday)) ?></strong></span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></a>
+        <a class="dash-chart-today" href="<?= e(url('/tasks?when=today')) ?>">
+            <span>تسک‌های امروز <strong><?= e(fa_num($nToday)) ?></strong></span>
+            <span class="dash-chart-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
+        </a>
     </article>
     <article class="card dash-ratio-card"><div class="card-head"><h3><i class="fa-solid fa-bullseye"></i> نرخ تکمیل</h3><span class="xs faint">تسک‌هایی که مسئولشان من هستم</span></div>
         <div id="ch-ratio"></div>
