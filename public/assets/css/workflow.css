@@ -106,12 +106,14 @@
 .wf-role-footer [hidden] { display: none; }
 .wf-role-footer [value="cancel"] { background: var(--c-subtle); color: var(--text); }
 .wf-role-footer :is([value="save"], [data-wf-role-release-submit]) { margin-inline-start: auto; }
+.wf-settings-footer [value="save"] { margin-inline-start: 0; }
+.wf-settings-footer [value="cancel"] { margin-inline-start: auto; }
 .wf-role-footer [value="discard"] { margin-inline-start: auto; }
 .wf-role-footer [value="remove"] { color: var(--danger-ink); }
 .wf-role-footer .btn { min-height: 36px; }
 .wf-role-settings h3 { margin: 0 0 4px; }
 .wf-role-settings form > p { margin: 0; color: var(--muted); line-height: 1.8; }
-.wf-discard-dialog { width: min(390px, calc(100vw - 32px)); }
+.wf-discard-dialog { width: min(450px, calc(100vw - 32px)); }
 
 .wf-list-hint { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-xs); }
 [data-wf-role-statuses] > li { position: relative; display: flex; gap: 6px; align-items: stretch; }
@@ -149,6 +151,10 @@
 .wf-edit-dialog [data-wf-role-settings-fields] { overflow: auto; overscroll-behavior: contain; padding: 14px 18px; min-height: 0; }
 .wf-edit-section { padding: 10px 12px; border-radius: 13px; background: var(--c-subtle); border: 1px solid var(--border); min-width: 0; }
 .wf-edit-section > :is(h4,summary) { margin: 0; color: var(--text); font-weight: 700; font-size: 13px; }
+.wf-edit-section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.wf-edit-section-head h4 { margin: 0; font-size: 13px; }
+.wf-role-settings label.wf-select-all { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--main-ink); font-size: 12px; cursor: pointer; }
+.wf-select-all input { margin: 0; }
 .wf-edit-section > summary { cursor: pointer; }
 .wf-edit-fields { display: grid; gap: 8px; margin-block-start: 10px; }
 .wf-edit-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }

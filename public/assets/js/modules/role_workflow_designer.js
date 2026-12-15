@@ -138,12 +138,16 @@ document.addEventListener('tk:ready', () => {
     selectionLabel.hidden = !selected.size;
   };
   const discard = designer.querySelector('[data-wf-discard]');
-  const confirmDiscard = (message, { okText } = {}) => new Promise(resolve => {
+  const confirmDiscard = (message, { okText, onSave } = {}) => new Promise(resolve => {
     if (discard.open) { resolve(false); return; }
     discard.returnValue = 'stay';
     discard.querySelector('[data-wf-discard-message]').textContent = message;
     discard.querySelector('[value="discard"]').textContent = okText || 'کنار گذاشتن تغییرات';
-    discard.addEventListener('close', () => resolve(discard.returnValue === 'discard'), { once: true });
+    discard.querySelector('[value="save-exit"]').hidden = !onSave;
+    discard.addEventListener('close', () => {
+      if (discard.returnValue === 'save-exit' && onSave) onSave().then(resolve, () => resolve(false));
+      else resolve(discard.returnValue === 'discard');
+    }, { once: true });
     discard.showModal();
   });
   const formValues = dialog => JSON.stringify([...dialog.querySelectorAll('input, select, textarea')].map(input =>
@@ -169,7 +173,11 @@ document.addEventListener('tk:ready', () => {
     dialog.addEventListener('submit', close, true);
   }
   TK.leaveGuard = () => designer.isConnected && (dirty || dialogDirty(settings) || dialogDirty(release));
-  TK.leaveGuard.confirm = confirmDiscard;
+  TK.leaveGuard.confirm = (message, options) => confirmDiscard(message, {
+    ...options,
+    onSave: dirty && state.can_publish && !settings.open && !release.open && !saving
+      ? () => openRelease(publish, { exit: true }) : null,
+  });
   window.addEventListener('beforeunload', event => {
     if (!designer.isConnected || !TK.leaveGuard?.()) return;
     event.preventDefault();
@@ -391,9 +399,29 @@ document.addEventListener('tk:ready', () => {
       control(routing, 'نقطهٔ خروج خط', 'source_port', { choices: ports, value: item?.routing?.source || '' });
       control(routing, 'نقطهٔ ورود خط', 'target_port', { choices: ports, value: item?.routing?.target || '' });
       const group = section('نقش‌های مجاز', { columns: true });
-      for (const [id, label] of Object.entries(roleLabels)) {
-        control(group, label, 'role', { type: 'checkbox', value: id, checked: item?.roles.includes(id) });
-      }
+      const roles = Object.entries(roleLabels).map(([id, label]) =>
+        control(group, label, 'role', { type: 'checkbox', value: id, checked: item?.roles.includes(id) }));
+      const heading = group.previousElementSibling;
+      const header = document.createElement('header');
+      header.className = 'wf-edit-section-head';
+      heading.before(header);
+      const selectAll = document.createElement('input');
+      selectAll.type = 'checkbox';
+      const selectAllLabel = document.createElement('label');
+      selectAllLabel.className = 'wf-select-all';
+      selectAllLabel.append(selectAll, 'انتخاب همه');
+      header.append(heading, selectAllLabel);
+      const syncSelection = () => {
+        const selected = roles.filter(role => role.checked).length;
+        selectAll.checked = selected === roles.length;
+        selectAll.indeterminate = selected > 0 && selected < roles.length;
+      };
+      selectAll.addEventListener('change', () => {
+        roles.forEach(role => { role.checked = selectAll.checked; });
+        syncSelection();
+      });
+      roles.forEach(role => role.addEventListener('change', syncSelection));
+      syncSelection();
       const conditions = section('شرط‌های انتقال');
       control(conditions, 'فقط مسئول تسک', 'assignee_only', { type: 'checkbox', checked: item?.assignee_only });
       control(conditions, 'فقط درخواست‌دهندهٔ تسک', 'requester_only', { type: 'checkbox', checked: item?.requester_only });
@@ -1107,6 +1135,7 @@ document.addEventListener('tk:ready', () => {
 
   const releaseButton = release.querySelector('[data-wf-role-release-submit]');
   const publishDraft = async (control, draft, mapping) => {
+    if (saving) return false;
     saving = true;
     TK.busy(control, true);
     try {
@@ -1115,9 +1144,8 @@ document.addEventListener('tk:ready', () => {
       });
       if (!TK.ok(response)) {
         TK.toast(response.message, 'error');
-        return;
+        return false;
       }
-      if (release.open) release.close();
       const publication = response.data;
       state = { ...state, revision: publication.revision, active: publication.active !== null,
         previous: publication.previous, can_rollback: publication.can_rollback, draft: publication.active };
@@ -1126,65 +1154,71 @@ document.addEventListener('tk:ready', () => {
       dirty = false; selectedEdge = null; render();
       savedDraft = JSON.stringify(editedDraft); timeline.reset(snapshot());
       TK.toast('فرآیند با موفقیت ذخیره شد.', 'success');
+      if (release.open) release.close('published');
+      return true;
     } finally {
       saving = false;
       TK.busy(control, false); historyButtons();
     }
   };
-  const openRelease = async control => {
+  const openRelease = async (control, { exit = false } = {}) => {
+    if (control.disabled || saving || release.open) return false;
     const payload = JSON.stringify(editedDraft);
     TK.busy(control, true);
     result.textContent = 'در حال بررسی وضعیت تسک‌ها…';
+    let validation;
     try {
-      const validation = await TK.post(root.dataset.endpoint + '/validate', { draft: payload });
-      if (!TK.ok(validation)) {
-        result.textContent = validation.message;
-        return;
+      validation = await TK.post(root.dataset.endpoint + '/validate', { draft: payload });
+    } finally { TK.busy(control, false); }
+    const invalid = message => {
+      result.textContent = message;
+      if (exit) TK.toast(message, 'error');
+      return false;
+    };
+    if (!TK.ok(validation)) return invalid(validation.message);
+    if (JSON.stringify(editedDraft) !== payload) return invalid('پیش‌نویس هنگام بررسی تغییر کرد. دوباره ذخیره کنید.');
+    if (validation.data.revision !== state.revision) return invalid('نسخهٔ فرآیند تغییر کرده است. صفحه را تازه کنید.');
+
+    const checked = validation.data;
+    const destination = checked.draft.statuses.filter(status => status.enabled);
+    const ids = new Set(destination.map(status => status.id));
+    const mapping = release.querySelector('[data-wf-role-mapping]');
+    const lost = new Set([...checked.current_columns, ...Object.keys(checked.visible_counts)].filter(id => !ids.has(id)));
+    result.textContent = '';
+    if (exit && !lost.size) return publishDraft(control, checked.draft, {});
+    const affected = [...lost].reduce((count, status) => count + (checked.visible_counts[status] || 0), 0);
+    const impact = release.querySelector('[data-wf-role-impact]');
+    impact.hidden = !affected;
+    impact.textContent = affected ? TK.fa(affected) + ' تسک قابل مشاهده به تعیین مقصد نیاز دارند.' : '';
+    mapping.replaceChildren();
+    for (const from of lost) {
+      const row = document.createElement('label');
+      row.textContent = checked.current_labels[from] || from;
+      const select = document.createElement('select');
+      select.name = from;
+      select.className = 'input';
+      select.required = Boolean(checked.visible_counts[from]);
+      select.add(new Option('انتخاب مقصد کاری', ''));
+      for (const status of destination.filter(item => !['done', 'cancelled', 'review'].includes(item.id))) {
+        select.add(new Option(status.label, status.id));
       }
-      const checked = validation.data;
-      if (JSON.stringify(editedDraft) !== payload) {
-        result.textContent = 'پیش‌نویس هنگام بررسی تغییر کرد. دوباره ذخیره کنید.';
-        return;
-      }
-      if (checked.revision !== state.revision) {
-        result.textContent = 'نسخهٔ فرآیند تغییر کرده است. صفحه را تازه کنید.';
-        return;
-      }
-      const destination = checked.draft.statuses.filter(status => status.enabled);
-      const ids = new Set(destination.map(status => status.id));
-      const mapping = release.querySelector('[data-wf-role-mapping]');
-      const lost = new Set([...checked.current_columns, ...Object.keys(checked.visible_counts)].filter(id => !ids.has(id)));
-      const affected = [...lost].reduce((count, status) => count + (checked.visible_counts[status] || 0), 0);
-      const impact = release.querySelector('[data-wf-role-impact]');
-      impact.hidden = !affected;
-      impact.textContent = affected ? TK.fa(affected) + ' تسک قابل مشاهده به تعیین مقصد نیاز دارند.' : '';
-      mapping.replaceChildren();
-      for (const from of lost) {
-        const row = document.createElement('label');
-        row.textContent = checked.current_labels[from] || from;
-        const select = document.createElement('select');
-        select.name = from;
-        select.className = 'input';
-        select.required = Boolean(checked.visible_counts[from]);
-        select.add(new Option('انتخاب مقصد کاری', ''));
-        for (const status of destination.filter(item => !['done', 'cancelled', 'review'].includes(item.id))) {
-          select.add(new Option(status.label, status.id));
-        }
-        row.append(select);
-        mapping.append(row);
-      }
-      releaseForm.onsubmit = event => {
-        if (event.submitter?.value === 'cancel') return;
-        event.preventDefault();
-        if (releaseButton.disabled) return;
-        const choices = Object.fromEntries([...new FormData(releaseForm)].filter(([, to]) => to));
-        publishDraft(releaseButton, checked.draft, choices);
-      };
-      result.textContent = '';
-      openDialog(release);
-    } finally {
-      TK.busy(control, false);
+      row.append(select);
+      mapping.append(row);
     }
+    releaseForm.onsubmit = event => {
+      if (event.submitter?.value === 'cancel') return;
+      event.preventDefault();
+      if (releaseButton.disabled) return;
+      const choices = Object.fromEntries([...new FormData(releaseForm)].filter(([, to]) => to));
+      publishDraft(releaseButton, checked.draft, choices);
+    };
+    releaseButton.textContent = exit ? 'ذخیره و خروج' : 'ذخیره فرآیند';
+    release.returnValue = '';
+    const completion = exit ? new Promise(resolve => {
+      release.addEventListener('close', () => resolve(release.returnValue === 'published'), { once: true });
+    }) : false;
+    openDialog(release);
+    return completion;
   };
   publish.addEventListener('click', () => openRelease(publish));
   const lifecycle = new MutationObserver(() => { if (!designer.isConnected) { clearTimeout(zoomTimer); closeContext(); cancelConnection?.(); lifecycle.disconnect(); } });

@@ -65,10 +65,10 @@ $this->boot['roleWorkflow'] = $designer;
                     <p data-wf-settings-description hidden dir="auto"></p>
                 </header>
                 <div data-wf-role-settings-fields></div>
-                <div class="wf-role-footer">
+                <div class="wf-role-footer wf-settings-footer">
+                    <button class="btn btn-primary" type="submit" value="save">اعمال در پیش‌نویس</button>
                     <button class="btn btn-ghost" type="submit" value="cancel" formnovalidate>انصراف</button>
                     <button class="btn btn-ghost" type="submit" value="remove" formnovalidate hidden>حذف انتقال</button>
-                    <button class="btn btn-primary" type="submit" value="save">اعمال در پیش‌نویس</button>
                 </div>
             </form>
         </dialog>
@@ -78,6 +78,7 @@ $this->boot['roleWorkflow'] = $designer;
                 <p data-wf-discard-message></p>
                 <div class="wf-role-footer">
                     <button class="btn" type="submit" value="stay" autofocus>ادامه ویرایش</button>
+                    <button class="btn btn-primary" type="submit" value="save-exit" hidden>ذخیره و خروج</button>
                     <button class="btn btn-danger" type="submit" value="discard">خروج بدون ذخیره</button>
                 </div>
             </form>
