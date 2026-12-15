@@ -426,7 +426,7 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 .legend [data-k] { cursor: default; }
 .legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: .6rem; font-size: .8rem; color: var(--muted); } .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-inline-end: .35rem; }
 .progress { height: 8px; border-radius: 8px; background: var(--surface-3); overflow: hidden; } .progress > div { height: 100%; border-radius: 8px; background: var(--progress-grad); box-shadow: var(--glow); transition: width .6s; }
-.progress.yellow > div { background: linear-gradient(90deg, #d97706, var(--warn)); box-shadow: none; }
+.progress.yellow > div { background: linear-gradient(90deg, var(--warn-ink), var(--warn)); box-shadow: none; }
 .progress.red > div { background: linear-gradient(90deg, #dc2626, var(--danger)); box-shadow: none; }
 .progress.blue > div { background: var(--progress-grad); box-shadow: none; }
 /* صفحه‌ی تحلیل پروژه */
@@ -1069,7 +1069,7 @@ html[data-mode="light"] .desk.in-conv.list-open .desk-scrim { background: rgba(v
 .kb-board { --kb-col: 265px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(var(--kb-col), 1fr); gap: .8rem; overflow-x: auto; padding-bottom: .6rem; align-items: start; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
 .kb-col { --tone: var(--muted); display: flex; flex-direction: column; min-height: 220px; max-height: calc(100vh - var(--topbar-h) - 210px); background: var(--bg-2); border: 1px solid var(--border); border-top: 3px solid var(--tone); border-radius: var(--radius); scroll-snap-align: start; transition: border-color .15s, background .15s; }
 .kb-col.tone-info { --tone: var(--info); } .kb-col.tone-warn { --tone: var(--warn); } .kb-col.tone-danger { --tone: var(--danger); }
-.kb-col.tone-purple { --tone: #a78bfa; } .kb-col.tone-ok { --tone: var(--g-500); } .kb-col.tone-orange { --tone: #fb923c; }
+.kb-col.tone-purple { --tone: #a78bfa; } .kb-col.tone-ok { --tone: var(--g-500); } .kb-col.tone-orange { --tone: var(--rework-ink); }
 .kb-col.kb-over { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 8%, var(--bg-2)); }
 .kb-col-head { display: flex; align-items: center; gap: .6rem; padding: .75rem .85rem; border-bottom: 1px solid var(--border); }
 .kb-col-head > i { color: var(--tone); width: 1.1rem; text-align: center; }
@@ -1087,7 +1087,7 @@ html[data-mode="light"] .desk.in-conv.list-open .desk-scrim { background: rgba(v
 .kb-title { flex: 1; min-width: 0; font-weight: 700; font-size: .9rem; line-height: 1.6; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
 .kb-title:hover { color: var(--g-300); }
 .kb-reason { margin-top: .4rem; padding: .35rem .5rem; border-radius: 8px; font-size: .78rem; color: var(--danger); background: var(--danger-bg); overflow-wrap: anywhere; }
-.kb-reason.rework { color: #ea7a2c; background: rgba(251, 146, 60, .13); }
+.kb-reason.rework { color: var(--rework-ink); background: var(--rework-bg); }
 .kb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem; margin-top: .45rem; font-size: .75rem; color: var(--muted); }
 .kb-meta i { margin-inline-end: .15rem; }
 .kb-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; }
@@ -1429,7 +1429,7 @@ html[dir="ltr"] #tk-progress > i { transform-origin: left; }
 /* وضعیت بورد در جزئیات تسک و پنجره‌ی توضیح (TK.info) */
 .badge.board-st { --tone: var(--muted); color: var(--tone); border-color: color-mix(in srgb, var(--tone) 40%, transparent); background: color-mix(in srgb, var(--tone) 12%, transparent); }
 .badge.board-st.tone-info { --tone: var(--info); } .badge.board-st.tone-warn { --tone: var(--warn); } .badge.board-st.tone-danger { --tone: var(--danger); }
-.badge.board-st.tone-purple { --tone: #a78bfa; } .badge.board-st.tone-ok { --tone: var(--g-400); } .badge.board-st.tone-orange { --tone: #fb923c; }
+.badge.board-st.tone-purple { --tone: #a78bfa; } .badge.board-st.tone-ok { --tone: var(--g-400); } .badge.board-st.tone-orange { --tone: var(--rework-ink); }
 #tk-info .info-ico { width: 3.2rem; height: 3.2rem; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 1.35rem; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 #tk-info h3 { font-size: 1rem; }
 .kb-lock { color: var(--warn); } .kb-lock:hover { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
@@ -1489,7 +1489,7 @@ a.card.stat:hover { border-color: rgba(var(--accent-rgb), .5); transform: transl
 .qe-reason { display: flex; gap: .4rem; margin-top: .2rem; } .qe-reason[hidden] { display: none; }
 
 /* پیشخوان: تسک برگشته به بازبینی مسئول */
-.dash-rework-ico { background: rgba(251, 146, 60, .14); color: #fb923c; }
+.dash-rework-ico { background: var(--rework-bg); color: var(--rework-ink); }
 
 /* زمان انجام و یادآوری (TK.duepicker): امروز/فردا/پس‌فردا با ساعت‌های آماده + انتخاب دلخواه */
 .duepick .picker-val { gap: .55rem; }
@@ -1693,16 +1693,16 @@ html[data-mode="light"] .dp-row { background: var(--surface-0); }
 .t-chip.on { background: color-mix(in srgb, var(--g-500) 22%, transparent); border-color: var(--g-400); color: var(--g-300); }
 .t-chip .badge-count { margin-inline-start: .2rem; }
 .t-group { font-size: .78rem; font-weight: 700; color: var(--muted); padding: .55rem .3rem .2rem; letter-spacing: .02em; }
-.t-group-1 { color: var(--danger); } .t-group-2 { color: var(--warn); } .t-group-0 { color: #fb923c; }
+.t-group-1 { color: var(--danger); } .t-group-2 { color: var(--warn); } .t-group-0 { color: var(--rework-ink); }
 .t-group .badge { font-size: .68rem; padding: 0 .4rem; vertical-align: middle; }
-.badge.orange { background: rgba(251, 146, 60, .14); color: #fb923c; border-color: rgba(251, 146, 60, .35); }
+.badge.orange { background: var(--rework-bg); color: var(--rework-ink); border-color: color-mix(in srgb, var(--rework-ink) 35%, transparent); }
 .t-group-toggle { display: flex; align-items: center; gap: .4rem; width: 100%; background: none; border: 1px dashed var(--border); border-radius: 10px; margin-top: .4rem; padding: .45rem .6rem; cursor: pointer; font-family: inherit; text-align: right; color: var(--muted); }
 .t-group-toggle:hover { border-color: var(--g-400); color: var(--text); }
 .t-group-chev { margin-inline-start: auto; transition: transform .15s; }
 .t-group-toggle[aria-expanded="true"] .t-group-chev { transform: rotate(180deg); }
 .item.t-in-review { opacity: .78; }
-.item.t-rework { border-inline-start: 3px solid #fb923c; }
-.t-rework-why { font-size: .78rem; color: #fb923c; margin: .1rem 0 .2rem; overflow-wrap: anywhere; }
+.item.t-rework { border-inline-start: 3px solid var(--rework-ink); }
+.t-rework-why { font-size: .78rem; color: var(--rework-ink); margin: .1rem 0 .2rem; overflow-wrap: anywhere; }
 .dash-review-item { display: flex; align-items: center; gap: .5rem; } .dash-review-acts { flex: none; }
 .dash-flow-row { color: inherit; text-decoration: none; padding: .15rem 0; border-radius: 6px; }
 .dash-flow-row:hover b { color: var(--g-300); }
@@ -2025,9 +2025,9 @@ html[data-mode="light"] .note-btn { color: #4b5243; }
 /* ───── بورد اختصاصی هر پروژه (v6.1) ───── */
 /* پالت رنگ ستون‌ها (BoardConfig::TONES) برای ستون، نشان وضعیت و ویرایشگر */
 .tone-muted { --tone: var(--muted); } .tone-info { --tone: var(--info); } .tone-teal { --tone: #2dd4bf; } .tone-ok { --tone: var(--g-500); }
-.tone-warn { --tone: var(--warn); } .tone-orange { --tone: #fb923c; } .tone-red { --tone: #f87171; } .tone-pink { --tone: #f472b6; } .tone-purple { --tone: #a78bfa; }
+.tone-warn { --tone: var(--warn); } .tone-orange { --tone: var(--rework-ink); } .tone-red { --tone: #f87171; } .tone-pink { --tone: #f472b6; } .tone-purple { --tone: #a78bfa; }
 html[data-mode="light"] .tone-teal { --tone: #0f9488; } html[data-mode="light"] .tone-pink { --tone: #db2777; } html[data-mode="light"] .tone-red { --tone: #dc2626; }
-html[data-mode="light"] .tone-orange { --tone: #ea580c; } html[data-mode="light"] .tone-purple { --tone: #7c3aed; }
+html[data-mode="light"] .tone-orange { --tone: var(--rework-ink); } html[data-mode="light"] .tone-purple { --tone: #7c3aed; }
 .kb-col.tone-teal, .badge.board-st.tone-teal { --tone: #2dd4bf; } .kb-col.tone-red, .badge.board-st.tone-red { --tone: #f87171; }
 .kb-col.tone-pink, .badge.board-st.tone-pink { --tone: #f472b6; } .kb-col.tone-muted, .badge.board-st.tone-muted { --tone: var(--muted); }
 html[data-mode="light"] .kb-col.tone-teal, html[data-mode="light"] .badge.board-st.tone-teal { --tone: #0f9488; }
@@ -2393,7 +2393,7 @@ body:not([data-layout]) .toasts { left: 50%; transform: translateX(-50%); bottom
 .dc-33bdb4.dc-33bdb4 { stroke:var(--surface-3); }
 .dc-3ecf14.dc-3ecf14 { padding-inline-start:1.1rem;line-height:2; }
 .dc-3f9f96.dc-3f9f96 { min-width:0; }
-.dc-483f44.dc-483f44 { color:#fb923c; }
+.dc-483f44.dc-483f44 { color:var(--rework-ink); }
 .dc-48fbbf.dc-48fbbf { fill:var(--bg); }
 .dc-4a7f84.dc-4a7f84 { margin-inline-start:auto; }
 .dc-5e4c34.dc-5e4c34 { color:#a78bfa; }
@@ -2466,7 +2466,7 @@ p .ac-def { position: static; }
 
 /* v7.8: نوار «حساب غیرفعال (فقط مشاهده)» */
 .ro-bar { display: flex; align-items: center; gap: .6rem; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--warn-bg, rgba(251, 191, 36, .14)); color: var(--text); border: 1px solid rgba(217, 119, 6, .35); font-size: .85rem; }
-.ro-bar i { color: #d97706; }
+.ro-bar i { color: var(--warn-ink); }
 
 /* v7.8: انیمیشن جمع/باز شدن سایدبار (app.js → sbRailToggle: کلاس‌های sb-anim و sb-fade) */
 @media (min-width: 961px) {
@@ -2672,7 +2672,7 @@ html[data-mode="dark"] .wl,html[data-mode="dark"] .wl-host{
 .wl-pop-ex:empty{display:none}
 .wl-k{display:inline-block;border-radius:7px;padding:0 7px;font-size:11.5px;font-weight:700;background:var(--wl-soft)}
 .wl-k.p3{color:var(--wl-bd)}.wl-k.p2{color:var(--wl-p)}.wl-k.p1{color:var(--wl-mu)}
-.wl-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.wl-dot.ok{background:var(--wl-ok)}.wl-dot.wr{background:#f59e0b}.wl-dot.bd{background:var(--wl-bd)}
+.wl-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.wl-dot.ok{background:var(--wl-ok)}.wl-dot.wr{background:var(--warn)}.wl-dot.bd{background:var(--wl-bd)}
 
 /* ---------- summary ---------- */
 .wl-summary{display:flex;gap:10px;flex-wrap:wrap}

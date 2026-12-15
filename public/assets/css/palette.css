@@ -6,11 +6,12 @@ html[data-mode="dark"] {
   --text:#F7F4FD; --muted:#C6BED4; --faint:#AFA5BF; --border:#342E44; --border-2:#4B425E; --control-border:#796B91;
   --main:#A984FF; --main-ink:#C9AFFF; --acc:var(--main-ink); --accent-rgb:169,132,255;
   --btn-bg:#6944D5; --btn-bg-hover:#7449DA; --c-sel:#302548; --c-sel-strong:#413260;
-  --danger:#FF8B46; --danger-ink:#FFAA76; --danger-bg:#38281F;
-  --warn:#FFBD25; --warn-ink:#FFD16B; --warn-bg:#332C1D;
+  --danger:#E57A8C; --danger-ink:#F2A5B0; --danger-bg:#38232D;
+  --warn:#D6AC73; --warn-ink:#E8C994; --warn-bg:#342B25;
+  --rework-ink:#E6A0AE; --rework-bg:#392831;
   --info:#A984FF; --info-ink:#C9AFFF; --info-bg:#302548;
   --ok:#25B995; --ok-ink:#65DABC; --ok-bg:#153B35;
-  --chart-reviewed:#25B995; --chart-waiting:#F39758; --chart-open:#A984FF;
+  --chart-reviewed:#25B995; --chart-waiting:#D98A9D; --chart-open:#A984FF;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
   --ui-edge:#342E44; --focus-ring:#C9AFFF; --nav-grad:linear-gradient(115deg,#A984FF,#7655E4);
 }
@@ -20,11 +21,12 @@ html[data-mode="light"] {
   --text:#261E36; --muted:#514661; --faint:#625570; --border:#DAD1E5; --border-2:#C6B9D7; --control-border:#826F9D;
   --main:#6944D5; --main-ink:#5B34B3; --acc:var(--main-ink); --accent-rgb:105,68,213;
   --btn-bg:#6944D5; --btn-bg-hover:#5C37C5; --c-sel:#EEE8FC; --c-sel-strong:#E0D5F9;
-  --danger:#CB5C1F; --danger-ink:#A94712; --danger-bg:#FFF0E6;
-  --warn:#B17600; --warn-ink:#805600; --warn-bg:#FFF5D9;
+  --danger:#B23D59; --danger-ink:#96354E; --danger-bg:#FAE8EE;
+  --warn:#99652B; --warn-ink:#795225; --warn-bg:#F6EEE1;
+  --rework-ink:#8D3E55; --rework-bg:#F5E9EE;
   --info:#6944D5; --info-ink:#5B34B3; --info-bg:#EEE8FC;
   --ok:#13846D; --ok-ink:#126A59; --ok-bg:#E0F5EF;
-  --chart-reviewed:#13846D; --chart-waiting:#B95120; --chart-open:#6944D5;
+  --chart-reviewed:#13846D; --chart-waiting:#A94D65; --chart-open:#6944D5;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
   --ui-edge:#E0D9EB; --focus-ring:#5B34B3; --nav-grad:linear-gradient(115deg,#A984FF,#6944D5);
 }

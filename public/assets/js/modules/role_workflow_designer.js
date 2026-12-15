@@ -100,6 +100,30 @@ document.addEventListener('tk:ready', () => {
       ['انصراف'],
     ]);
   };
+  const element = (name, attributes) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    return el;
+  };
+  const canvasAction = (attrs, label, icon, activate) => {
+    const button = element('g', { ...attrs, class: 'wf-canvas-action', role: 'button', tabindex: 0, 'aria-label': label });
+    const title = element('title', {});
+    title.textContent = label;
+    button.append(element('rect', { x: -10, y: -10, width: 20, height: 20, rx: 5 }), title);
+    if (icon === 'edit') button.append(element('path', { d: 'M-5 5l1-4 6-6 3 3-6 6z M1-4l3 3' }));
+    else for (const cy of [-4, 0, 4]) button.append(element('circle', { cy, r: 1.15 }));
+    button.addEventListener('pointerdown', event => event.stopPropagation());
+    const trigger = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      activate(button);
+    };
+    button.addEventListener('click', trigger);
+    button.addEventListener('keydown', event => {
+      if (['Enter', ' '].includes(event.key)) trigger(event);
+    });
+    return button;
+  };
   diagram.addEventListener('contextmenu', event => { event.preventDefault(); if ([diagram, svg].includes(event.target)) closeContext(); }, true);
   // Programmatic focus/scroll during a menu click must not immediately dismiss it.
   diagram.addEventListener('wheel', closeContext, { passive: true });
@@ -277,13 +301,32 @@ document.addEventListener('tk:ready', () => {
   const editDraft = (kind, item, endpoints = null) => {
     if (!state.can_publish) return;
     settings.classList.remove('wf-permissions-dialog');
+    settings.classList.add('wf-edit-dialog');
     const draft = editedDraft;
     const isStatus = kind === 'status' || kind === 'gates';
     const fixedStatus = item && [draft.start, 'done', 'cancelled'].includes(item.id);
     const change = isStatus ? draft.statuses : draft.transitions;
     const settingsTitle = settings.querySelector('h3');
-    settingsTitle.textContent = isStatus ? 'تنظیم وضعیت' : 'تنظیم انتقال';
+    const statusName = id => draft.statuses.find(status => status.id === id)?.label || id;
+    settingsTitle.textContent = isStatus
+      ? (item ? 'ویرایش وضعیت · ' + item.label : 'وضعیت جدید')
+      : (item ? 'ویرایش انتقال' : 'انتقال جدید');
+    const description = settings.querySelector('[data-wf-settings-description]');
+    description.hidden = !item || isStatus;
+    description.textContent = item && !isStatus ? statusName(item.from) + ' ← ' + statusName(item.to) : '';
     fields.replaceChildren();
+    const section = (title, { columns = false, collapsible = false } = {}) => {
+      const box = document.createElement(collapsible ? 'details' : 'section');
+      box.className = 'wf-edit-section';
+      if (collapsible) box.open = true;
+      const heading = document.createElement(collapsible ? 'summary' : 'h4');
+      heading.textContent = title;
+      const body = document.createElement('div');
+      body.className = columns ? 'wf-edit-fields wf-edit-columns' : 'wf-edit-fields';
+      box.append(heading, body);
+      fields.append(box);
+      return body;
+    };
     const remove = settingsForm.querySelector('[value="remove"]');
     remove.hidden = kind === 'gates' || !item || (isStatus && [draft.start, 'done', 'cancelled'].includes(item.id));
     remove.textContent = isStatus ? 'حذف وضعیت' : 'حذف انتقال';
@@ -324,12 +367,14 @@ document.addEventListener('tk:ready', () => {
         fields.append(group);
       }
     } else if (isStatus) {
-      control(fields, 'عنوان', 'label', { value: item?.label, required: true }).maxLength = 80;
-      control(fields, 'رنگ', 'color', { type: 'color', value: item?.color ?? '#64748b' });
-      control(fields, 'فعال', 'enabled', { type: 'checkbox', checked: item?.enabled ?? true }).disabled = Boolean(fixedStatus);
+      const appearance = section('مشخصات کارت', { columns: true });
+      control(appearance, 'عنوان وضعیت', 'label', { value: item?.label, required: true }).maxLength = 80;
+      control(appearance, 'رنگ کارت', 'color', { type: 'color', value: item?.color ?? '#64748b' });
+      const behavior = section('رفتار وضعیت');
+      control(behavior, 'وضعیت فعال', 'enabled', { type: 'checkbox', checked: item?.enabled ?? true }).disabled = Boolean(fixedStatus);
       if (!['done', 'cancelled'].includes(item?.id)) {
-        control(fields, 'وضعیت شروع', 'start', { type: 'checkbox', checked: item?.id === draft.start }).disabled = item?.id === draft.start;
-        const independent = control(fields, 'وضعیت مستقل', 'independent', { type: 'checkbox', checked: item?.independent });
+        control(behavior, 'وضعیت شروع', 'start', { type: 'checkbox', checked: item?.id === draft.start }).disabled = item?.id === draft.start;
+        const independent = control(behavior, 'وضعیت مستقل', 'independent', { type: 'checkbox', checked: item?.independent });
         const help = document.createElement('small');
         help.className = 'wf-caption';
         help.textContent = 'تسک‌ها با مجوز جابه‌جایی از ستون‌های کاری وارد این وضعیت می‌شوند. این وضعیت نقطهٔ اتصال ورودی ندارد.';
@@ -338,22 +383,21 @@ document.addEventListener('tk:ready', () => {
     } else {
       const active = draft.statuses.filter(status => status.enabled);
       const choices = active.map(status => [status.id, status.label]);
-      control(fields, 'مبدأ', 'from', { choices, value: item?.from ?? endpoints?.from });
-      control(fields, 'مقصد', 'to', { choices: active.filter(status => !status.independent).map(status => [status.id, status.label]), value: item?.to ?? endpoints?.to });
+      const endpointsGroup = section('مبدأ و مقصد', { columns: true });
+      control(endpointsGroup, 'از وضعیت', 'from', { choices, value: item?.from ?? endpoints?.from });
+      control(endpointsGroup, 'به وضعیت', 'to', { choices: active.filter(status => !status.independent).map(status => [status.id, status.label]), value: item?.to ?? endpoints?.to });
+      const routing = section('مسیر و نقاط اتصال خط', { columns: true, collapsible: true });
       const ports = [['','خودکار'],['left','چپ'],['right','راست'],['top','بالا'],['bottom','پایین']];
-      control(fields, 'نقطهٔ خروج خط', 'source_port', { choices: ports, value: item?.routing?.source || '' });
-      control(fields, 'نقطهٔ ورود خط', 'target_port', { choices: ports, value: item?.routing?.target || '' });
-      const group = document.createElement('fieldset');
-      const legend = document.createElement('legend');
-      legend.textContent = 'نقش‌های مجاز';
-      group.append(legend);
+      control(routing, 'نقطهٔ خروج خط', 'source_port', { choices: ports, value: item?.routing?.source || '' });
+      control(routing, 'نقطهٔ ورود خط', 'target_port', { choices: ports, value: item?.routing?.target || '' });
+      const group = section('نقش‌های مجاز', { columns: true });
       for (const [id, label] of Object.entries(roleLabels)) {
         control(group, label, 'role', { type: 'checkbox', value: id, checked: item?.roles.includes(id) });
       }
-      fields.append(group);
-      control(fields, 'فقط مسئول تسک', 'assignee_only', { type: 'checkbox', checked: item?.assignee_only });
-      control(fields, 'فقط درخواست‌دهندهٔ تسک', 'requester_only', { type: 'checkbox', checked: item?.requester_only });
-      control(fields, 'دلیل الزامی', 'reason_required', { type: 'checkbox', checked: item?.reason_required });
+      const conditions = section('شرط‌های انتقال');
+      control(conditions, 'فقط مسئول تسک', 'assignee_only', { type: 'checkbox', checked: item?.assignee_only });
+      control(conditions, 'فقط درخواست‌دهندهٔ تسک', 'requester_only', { type: 'checkbox', checked: item?.requester_only });
+      control(conditions, 'دلیل الزامی', 'reason_required', { type: 'checkbox', checked: item?.reason_required });
     }
     settingsForm.onsubmit = async event => {
       const action = event.submitter?.value;
@@ -443,11 +487,6 @@ document.addEventListener('tk:ready', () => {
   const drawGraph = (draft) => {
     cancelConnection?.();
     cancelSelection?.();
-    const element = (name, attributes) => {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', name);
-      for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
-      return el;
-    };
     const nodes = arrange(draft);
     if (!nodes.size) return;
     for (const id of selected) if (!nodes.has(id)) selected.delete(id);
@@ -492,19 +531,27 @@ document.addEventListener('tk:ready', () => {
       const label = element('g',{class:'wf-direct-label',hidden:''});label.append(element('rect',{x:-66,y:-11,width:132,height:22,rx:7}),element('text',{'text-anchor':'middle',y:4}));label.lastChild.textContent='تکمیل مستقیم';
       const grip = element('g', { class: 'wf-edge-bend', tabindex: 0, role: 'button', 'data-wf-bend': id, 'aria-label': 'تغییر مسیر خط؛ با کلیدهای جهت یا کشیدن' });
       grip.append(element('circle', { r: 7 }), element('title', {})); grip.querySelector('title').textContent = 'برای تغییر مسیر بکشید؛ راست‌کلیک برای تنظیم انتقال';
-      const options = element('g', { class: 'wf-edge-options', tabindex: 0, role: 'button', 'data-wf-edge-menu': id, 'aria-label': 'منوی انتقال' });
-      options.append(element('circle', { r: 13 }));
-      const dots = element('text', { x: 0, y: 5, 'text-anchor': 'middle' }); dots.textContent = '⋮'; options.append(dots);
-      if (selectedEdge !== id || !state.can_publish) { grip.setAttribute('hidden',''); options.setAttribute('hidden',''); }
+      const options = canvasAction({ 'data-wf-edge-menu': id }, 'گزینه‌های انتقال', 'menu', button => {
+        const box = button.getBoundingClientRect();
+        edgeMenu({ clientX: box.left, clientY: box.bottom }, edge);
+      });
+      const edit = canvasAction({ 'data-wf-edge-edit': id }, 'ویرایش انتقال', 'edit', () => editDraft('edge', edge));
+      const hideControls = (item, hidden) => {
+        for (const control of [item.grip, item.options, item.edit]) control.toggleAttribute('hidden', hidden);
+      };
+      hideControls({ grip, options, edit }, selectedEdge !== id || !state.can_publish);
       const select = event => {
         event?.stopPropagation(); selectedEdge = id; highlight(id);
-        for (const item of paths) { const current = item.edge === edge; item.line.classList.toggle('is-selected', current); item.grip.toggleAttribute('hidden', !current || !state.can_publish); item.options.toggleAttribute('hidden', !current || !state.can_publish); item.label.toggleAttribute('hidden', current || item.hint?.kind!=='direct'); }
+        for (const item of paths) {
+          const current = item.edge === edge;
+          item.line.classList.toggle('is-selected', current);
+          hideControls(item, !current || !state.can_publish);
+          item.label.toggleAttribute('hidden', current || item.hint?.kind !== 'direct');
+        }
       };
       hit.addEventListener('click', select); hit.addEventListener('dblclick', event => { event.stopPropagation(); editDraft('edge', edge); });
       for (const target of [hit, grip, options]) target.addEventListener('contextmenu', event => { select(event); edgeMenu(event, edge); });
       hit.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(event); if (state.can_publish) editDraft('edge', edge); } });
-      const openEdgeMenu = event => { event.stopPropagation(); const box = options.getBoundingClientRect(); edgeMenu({ clientX: box.left, clientY: box.bottom }, edge); };
-      options.addEventListener('click', openEdgeMenu); options.addEventListener('keydown', event => { if (['Enter',' '].includes(event.key)) { event.preventDefault(); openEdgeMenu(event); } });
       grip.addEventListener('pointerdown', event => {
         if (!state.can_publish || event.button !== 0 || spaceHeld) return;
         event.preventDefault(); event.stopPropagation(); const original = edge.routing ? structuredClone(edge.routing) : null, pointer = event.pointerId;
@@ -521,7 +568,9 @@ document.addEventListener('tk:ready', () => {
         const current = edge.routing?.bend || paths.find(item => item.edge === edge).geometry.handle;
         edge.routing = { ...edge.routing, bend: { x: Math.max(0,Math.min(24000,current.x+delta[0])), y: Math.max(0,Math.min(24000,current.y+delta[1])) } }; markChanged(); redraw();
       });
-      lines.append(line, hit); handles.append(endpoint,label,grip, options); paths.push({ from, to, edge, line, hit, grip, options, endpoint, label, cancel, reverse });
+      lines.append(line, hit);
+      handles.append(endpoint, label, grip, options, edit);
+      paths.push({ from, to, edge, line, hit, grip, options, edit, endpoint, label, cancel, reverse });
     }
     const redraw = (dragging = false) => {
       const positions = [...nodes.values()], used = []; let maxX = 0, maxY = 0, minX = 0, minY = 0;
@@ -537,7 +586,8 @@ document.addEventListener('tk:ready', () => {
         const ends=[geometry.source,geometry.target];[...item.endpoint.children].forEach((circle,index)=>{circle.setAttribute('cx',ends[index].x);circle.setAttribute('cy',ends[index].y);});
         item.label.setAttribute('transform',`translate(${geometry.label.x} ${geometry.label.y})`);
         item.grip.setAttribute('transform', `translate(${geometry.handle.x} ${geometry.handle.y})`);
-        item.options.setAttribute('transform', `translate(${geometry.handle.x + 23} ${geometry.handle.y - 20})`);
+        item.options.setAttribute('transform', `translate(${geometry.handle.x + 15} ${geometry.handle.y - 20})`);
+        item.edit.setAttribute('transform', `translate(${geometry.handle.x - 15} ${geometry.handle.y - 20})`);
         for (const p of geometry.points) { minX = Math.min(minX, p.x - 28); minY = Math.min(minY, p.y - 28); maxX = Math.max(maxX, p.x + 48); maxY = Math.max(maxY, p.y + 48); }
       }
       minX = Math.min(minX, dragging ? canvasSize.minX || 0 : 0); minY = Math.min(minY, dragging ? canvasSize.minY || 0 : 0);
@@ -641,23 +691,23 @@ document.addEventListener('tk:ready', () => {
         'class': node.status.id === draft.start ? 'wf-status-node wf-start-node' : 'wf-status-node' });
       node.status.x ??= node.x;
       node.status.y ??= node.y;
-      const rect = element('rect', { width: 166, height: 48, rx: 12 });
+      const rect = element('rect', { width: 166, height: 48, rx: 13 });
       if (node.status.color) card.style.setProperty('--wf-status-color', node.status.color);
-      const label = element('text', { x: 75, y: 29, 'text-anchor': 'middle', direction: 'rtl' });
-      const limit = 14;
+      const labelX = state.can_publish ? 65 : 83;
+      const label = element('text', { x: labelX, y: 29, 'text-anchor': 'middle', direction: 'rtl' });
+      const limit = 18;
       const name = [...node.status.label];
       if (name.length <= limit) {
         label.textContent = node.status.label;
-      } else {
-        const split = name.slice(0, limit + 1).lastIndexOf(' ');
-        const first = split > 0 ? split : limit;
+      } else if (name.slice(0, limit + 1).includes(' ')) {
+        const first = name.slice(0, limit + 1).lastIndexOf(' ');
         const remainder = [...name.slice(first).join('').trim()];
-        const top = element('tspan', { x: 75, y: 20 });
-        const bottom = element('tspan', { x: 75, y: 37, class: 'wf-node-label-secondary' });
+        const top = element('tspan', { x: labelX, y: 20 });
+        const bottom = element('tspan', { x: labelX, y: 37, class: 'wf-node-label-secondary' });
         top.textContent = name.slice(0, first).join('');
         bottom.textContent = remainder.slice(0, limit).join('') + (remainder.length > limit ? '…' : '');
         label.append(top, bottom);
-      }
+      } else label.textContent = name.slice(0, limit - 1).join('') + '…';
       const title = element('title', {});
       title.textContent = node.status.label + (node.status.independent ? ' · وضعیت مستقل' : '');
       card.append(rect, label, title);
@@ -695,10 +745,14 @@ document.addEventListener('tk:ready', () => {
       };
       card.addEventListener('contextmenu', nodeMenu);
       if (state.can_publish) {
-        const options = element('g', { transform: 'translate(148 11)', class: 'wf-node-menu', role: 'button', tabindex: 0, 'data-wf-node-menu': node.status.id, 'aria-label': 'منوی وضعیت ' + node.status.label });
-        options.append(element('circle', { r: 10 })); const dots = element('text', { x: 0, y: 5, 'text-anchor': 'middle' }); dots.textContent = '⋮'; options.append(dots); card.append(options);
-        const open = event => { event.preventDefault(); event.stopPropagation(); const r = options.getBoundingClientRect(); nodeMenu({clientX:r.left, clientY:r.bottom}); };
-        options.addEventListener('pointerdown', event => event.stopPropagation()); options.addEventListener('click', open); options.addEventListener('keydown', event => { if (['Enter',' '].includes(event.key)) open(event); });
+        const edit = canvasAction({ transform: 'translate(123 24)', 'data-wf-node-edit': node.status.id },
+          'ویرایش وضعیت ' + node.status.label, 'edit', () => chooseNode(node.status));
+        const options = canvasAction({ transform: 'translate(146 24)', 'data-wf-node-menu': node.status.id },
+          'گزینه‌های وضعیت ' + node.status.label, 'menu', button => {
+            const box = button.getBoundingClientRect();
+            nodeMenu({ clientX: box.left, clientY: box.bottom });
+          });
+        card.append(edit, options);
       }
       const reposition = (x, y) => {
         node.x = node.status.x = Math.min(24000, Math.max(0, Math.round(x)));
@@ -711,7 +765,7 @@ document.addEventListener('tk:ready', () => {
       let moved = false;
       card.addEventListener('pointerdown', event => {
         moved = false;
-        if (!state.can_publish || event.target.closest('.wf-node-port,.wf-node-menu') || event.button !== 0 || event.ctrlKey || event.metaKey) return;
+        if (!state.can_publish || event.target.closest('.wf-node-port,.wf-canvas-action') || event.button !== 0 || event.ctrlKey || event.metaKey) return;
         const group = selected.has(node.status.id) ? [...selected].map(id => nodes.get(id)).filter(Boolean) : [node];
         drag = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY, origin: point(event),
           group: group.map(member => ({ member, x: member.x, y: member.y })) };
@@ -757,7 +811,7 @@ document.addEventListener('tk:ready', () => {
         reposition(node.x + delta[0], node.y + delta[1]);
       });
       card.addEventListener('click', event => {
-        if (!state.can_publish || moved || event.target.closest('.wf-node-port,.wf-node-menu')) return;
+        if (!state.can_publish || moved || event.target.closest('.wf-node-port,.wf-canvas-action')) return;
         if (event.ctrlKey || event.metaKey) {
           if (selected.has(node.status.id)) selected.delete(node.status.id);
           else selected.add(node.status.id);
@@ -921,20 +975,38 @@ document.addEventListener('tk:ready', () => {
     statuses.replaceChildren();
     edges.replaceChildren();
     const labels = new Map(editedDraft.statuses.map(status => [status.id, status.label]));
-    const row = (list, title, caption, edit) => {
+    const row = (list, title, caption, edit, index = null) => {
       const item = document.createElement('li');
       const body = document.createElement(state.can_publish ? 'button' : 'div');
+      body.className = 'wf-row-content';
       if (state.can_publish) {
         body.type = 'button';
+        body.setAttribute('aria-label', 'ویرایش ' + title);
         body.addEventListener('click', edit);
       }
+      if (index !== null) {
+        const number = document.createElement('span');
+        number.className = 'wf-row-index';
+        number.textContent = TK.fa(index + 1);
+        number.setAttribute('aria-hidden', 'true');
+        body.append(number);
+      }
+      const copy = document.createElement('span');
+      copy.className = 'wf-row-copy';
       const heading = document.createElement('strong');
       heading.textContent = title;
       const note = document.createElement('small');
-      body.append(heading);
+      copy.append(heading);
       if (caption) {
         note.textContent = caption;
-        body.append(note);
+        copy.append(note);
+      }
+      body.append(copy);
+      if (state.can_publish) {
+        const pencil = document.createElement('i');
+        pencil.className = 'fa-solid fa-pen wf-row-edit';
+        pencil.setAttribute('aria-hidden', 'true');
+        body.append(pencil);
       }
       item.append(body);
       list.append(item);
@@ -946,7 +1018,7 @@ document.addEventListener('tk:ready', () => {
         status.id === editedDraft.start && 'شروع',
         status.independent && 'مستقل',
       ].filter(Boolean).join(' · ');
-      const item = row(statuses, status.label, caption, () => editDraft('status', status));
+      const item = row(statuses, status.label, caption, () => editDraft('status', status), index);
       item.dataset.wfStatusRow = status.id;
       if (state.can_publish) statusGrip(item, status, index);
     }
@@ -977,6 +1049,8 @@ document.addEventListener('tk:ready', () => {
     const rules = structuredClone(editedDraft.permissions || defaults);
     const original = JSON.stringify(rules);
     fields.replaceChildren();
+    settings.classList.remove('wf-edit-dialog');
+    settings.querySelector('[data-wf-settings-description]').hidden = true;
     settings.classList.add('wf-permissions-dialog');
     settings.querySelector('h3').textContent = 'دسترسی‌های عملیاتی';
     settingsForm.querySelector('[value="remove"]').hidden = true;

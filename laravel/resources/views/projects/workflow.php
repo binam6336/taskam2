@@ -46,12 +46,12 @@ $this->boot['roleWorkflow'] = $designer;
                 </div>
                 <div class="wf-edge-legend" aria-label="راهنمای مسیرها"><span><i class="wf-legend-step" aria-hidden="true"></i> مسیر مرحله‌ای</span><span><i class="wf-legend-direct" aria-hidden="true"></i> تکمیل مستقیم</span></div>
                 <p class="wf-edge-summary" data-wf-edge-summary role="status" aria-live="polite">برای دیدن مبدأ، مقصد و نقش‌های مجاز، روی خط بروید یا آن را انتخاب کنید.</p>
-                <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید. برای انتخاب خط کلیک و برای تنظیم آن دوبار کلیک کنید. منوی سه‌نقطه در موبایل در دسترس است.<?php endif; ?></p>
+                <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> با مداد روی کارت، وضعیت را ویرایش کنید. برای ویرایش انتقال، خط را انتخاب کنید و مداد را بزنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید. برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید.<?php endif; ?></p>
                 <p class="wf-designer-feedback" data-wf-role-result role="status" aria-live="polite"></p>
             </div>
             <aside class="wf-designer-details" aria-label="جزئیات فرآیند">
-                <h2>وضعیت‌ها</h2>
-                <p class="wf-list-hint" id="wf-list-hint">ترتیب ستون‌های کانبان<?php if ($designer['can_publish']): ?> را با کشیدن دستگیره‌ها عوض کنید.<?php endif; ?></p>
+                <h2>ترتیب وضعیت‌ها</h2>
+                <p class="wf-list-hint" id="wf-list-hint"><?php if ($designer['can_publish']): ?> برای تغییر ترتیب، دستگیرهٔ هر ردیف را بکشید. مداد، تنظیمات را باز می‌کند.<?php else: ?>ترتیب نمایش ستون‌ها در کانبان<?php endif; ?></p>
                 <ul data-wf-role-statuses aria-describedby="wf-list-hint"></ul>
                 <output class="wf-sr-only" data-wf-order-status></output>
                 <h2>انتقال‌ها</h2>
@@ -60,12 +60,15 @@ $this->boot['roleWorkflow'] = $designer;
         </div>
         <dialog class="wf-role-settings" data-wf-role-settings aria-labelledby="wf-role-settings-title">
             <form method="dialog">
-                <h3 id="wf-role-settings-title"></h3>
+                <header class="wf-edit-heading">
+                    <h3 id="wf-role-settings-title"></h3>
+                    <p data-wf-settings-description hidden dir="auto"></p>
+                </header>
                 <div data-wf-role-settings-fields></div>
                 <div class="wf-role-footer">
-                    <button class="btn btn-danger" type="submit" value="cancel" formnovalidate>انصراف</button>
-                    <button class="btn" type="submit" value="remove" formnovalidate hidden>حذف انتقال</button>
-                    <button class="btn btn-primary" type="submit" value="save">ذخیره تغییرات</button>
+                    <button class="btn btn-ghost" type="submit" value="cancel" formnovalidate>انصراف</button>
+                    <button class="btn btn-ghost" type="submit" value="remove" formnovalidate hidden>حذف انتقال</button>
+                    <button class="btn btn-primary" type="submit" value="save">اعمال در پیش‌نویس</button>
                 </div>
             </form>
         </dialog>
