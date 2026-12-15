@@ -32,7 +32,7 @@ try {
         }
     }
     $image = imagecreatefrompng(BASE_PATH . '/public/assets/img/icon-maskable-512.png');
-    brandCheck((imagecolorat($image, 0, 0) & 0xFFFFFF) === 0x120E1E, 'حاشیه امن maskable زمینه ثابت برند را دارد');
+    brandCheck((imagecolorat($image, 0, 0) & 0xFFFFFF) === 0x0C1926, 'حاشیه امن maskable زمینهٔ سرمه‌ای مرجع را دارد');
     imagedestroy($image);
     $image = imagecreatefrompng(BASE_PATH . '/public/assets/img/badge-96.png');
     $opaque = 0; $transparent = 0;

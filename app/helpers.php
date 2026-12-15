@@ -244,7 +244,7 @@ function duration_fa(float $hours): string
 /** رنگ‌های ثابت نشان؛ پارامتر تم فقط برای سازگاری فراخوان‌های قدیمی پذیرفته می‌شود. */
 function logo_palette(string $theme): array
 {
-    return ['#A78BFA', '#6D4AFF', '#120E1E', '#120E1E', '#FCFBFF', 1];
+    return ['#9561FF', '#7956ED', '#0C1926', '#0C1926', '#9561FF', 1];
 }
 
 /** نسخه محتوایی برند؛ مستقل از تم و زمان کپی فایل‌ها روی هاست. */
@@ -283,7 +283,7 @@ function logo_svg(string $uid = '', ?string $theme = null, bool $bleed = false):
         $body = preg_replace('~^.*?<svg\b[^>]*>|</svg>\s*$~s', '', $raw);
     }
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">'
-        . ($bleed ? '<rect width="64" height="64" fill="#120E1E"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
+        . ($bleed ? '<rect width="64" height="64" fill="#0C1926"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
         . $body . ($bleed ? '</g>' : '') . '</svg>';
 }
 

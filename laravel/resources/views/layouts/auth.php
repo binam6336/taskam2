@@ -10,12 +10,8 @@ $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 
 <body class="auth-body">
 <?php /* v7.16 (دموی UI): دوستونه — پنل برند تیره (فقط دسکتاپ) + فرم */ ?>
 <main class="auth" id="main-content">
-    <section class="auth-brand<?= !empty($this->boot['loginVideo']) ? ' auth-brand-video' : '' ?>" aria-hidden="true">
-        <?php if (!empty($this->boot['loginVideo'])): ?>
-        <video class="auth-brand-media" autoplay muted loop playsinline preload="metadata" tabindex="-1" disablepictureinpicture>
-            <source src="<?= e(url('/assets/video/karlix-login-violet.mp4')) ?>" type="video/mp4">
-        </video>
-        <?php endif; ?>
+    <section class="auth-brand" aria-hidden="true">
+
         <div class="ab-inner"><span class="kx-auth-kicker">فضای کار تیم شما</span>
             <div class="ab-head"><?= brand_lockup_svg('fa') ?></div>
             <h2 class="ab-title">کارها را مرتب ببینید،<br>تیم را هماهنگ نگه دارید.</h2>

@@ -42,6 +42,44 @@ assert(['127.0.0.1', 'localhost'].includes(new URL(base).hostname), 'Local serve
       }
     }
     await page.goto(base + '/dashboard');
+    assert(await page.evaluate(() => {
+      const mount = document.createElement('section');
+      mount.id = 'workspace-chart-regression'; document.body.appendChild(mount);
+      const options = { labels: ['a','b','c','d','e'], series: [{ name: 'sample', data: [0,4,null,2,6] }] };
+      TK.charts.line(mount, { ...options, smooth: true });
+      const smooth = mount.querySelectorAll('path[d*=" C"][stroke]').length === 2
+        && mount.querySelectorAll('circle.pt').length === 4 && !mount.innerHTML.includes('NaN');
+      TK.charts.line(mount, options);
+      const defaultLine = mount.querySelectorAll('polyline').length === 2;
+      mount.remove(); return smooth && defaultLine;
+    }), 'Smooth chart preserves null gaps and data points; default charts remain linear');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const theme of ['violet-dark','violet-light','green-dark','green-light','momentum-dark','momentum-light']) {
+      await page.evaluate(value => {
+        document.documentElement.dataset.theme = value;
+        document.documentElement.dataset.mode = value.endsWith('light') ? 'light' : 'dark';
+      }, theme);
+      const failures = await page.evaluate(() => {
+        const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+        canvas.width = canvas.height = 1;
+        const rgba = color => { ctx.clearRect(0,0,1,1); ctx.fillStyle = color; ctx.fillRect(0,0,1,1); return [...ctx.getImageData(0,0,1,1).data].map((v,i) => i === 3 ? v/255 : v); };
+        const background = el => {
+          if (!el) return [255,255,255];
+          const color = rgba(getComputedStyle(el).backgroundColor);
+          if (color[3] === 1) return color.slice(0,3);
+          return background(el.parentElement).map((v,i) => color[i]*color[3] + v*(1-color[3]));
+        };
+        const luminance = color => color.slice(0,3).map(v => { v /= 255; return v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4; }).reduce((sum,v,i) => sum + v*[.2126,.7152,.0722][i], 0);
+        return [...document.querySelectorAll('.dash-date,.ph-text p,.st-label,.st-value,.st-meta,.tb-h,.sb-lbl,.card-head h3,.dash-period-head h4,.tr-title,.tr-meta .chip-s')]
+          .filter(el => el.offsetWidth && el.offsetHeight && el.textContent.trim()).flatMap(el => {
+            const style = getComputedStyle(el), a = luminance(rgba(style.color)), b = luminance(background(el));
+            const ratio = (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+            const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && parseInt(style.fontWeight) >= 700);
+            return ratio + .03 < (large ? 3 : 4.5) ? [{ text: el.textContent.trim().slice(0,60), ratio }] : [];
+          });
+      });
+      assert.deepEqual(failures, [], theme + ': key dashboard text contrast');
+    }
     await page.setViewportSize({ width: 390, height: 900 });
     await page.locator('[data-sidebar]').click();
     assert(await page.locator('#sidebar').evaluate(el => el.classList.contains('open')), 'Mobile navigation opens');

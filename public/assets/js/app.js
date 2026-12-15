@@ -750,9 +750,8 @@
   TK.afterSwap.push(TK.showFlash);
 
   /* ───── Charts (SVG) ───── */
-  // رنگ اول از تم فعال (--g-500) خوانده می‌شود تا نمودارها با تم روشن/تیره هماهنگ باشند
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--g-500').trim() || '#4ade80';
-  const C = [accent, '#60a5fa', '#fbbf24', '#f87171', '#c084fc', '#2dd4bf'];
+  // توکن‌های خوانای پالت مرجع در SVG و راهنما با تغییر تم نیز به‌روز می‌مانند.
+  const C = ['var(--main-ink)', 'var(--warn-ink)', 'var(--danger-ink)', 'var(--ok-ink)', 'var(--info-ink)', 'var(--muted)'];
   TK.leaveGuard = null;   // ماژول صفحه می‌تواند تابعی بگذارد که «تغییر ذخیره‌نشده هست؟» را برگرداند (با ترک صفحه خودکار برمی‌گردد)
   // نام دسترس‌پذیر نمودار (UI-007 v7.3): عنوان کارت والد + خلاصه‌ی عددی، در aria-label و <title> خود SVG
   const chartName = (el, label, summary) => {
@@ -774,7 +773,7 @@
     percents,
     /** نمودار خطی؛ مقدار null = بدون داده (خط قطع می‌شود). با هاور روی هر ستون، مقادیر آن نقطه نمایش داده می‌شود. */
     // connect: نقاط هر سری با خط به هم وصل شوند حتی اگر بینشان داده نباشد (مقایسه‌ی سرعت اعضا)
-    line(el, { labels, series, height = 220, max: fixedMax = null, suffix = '', connect = false, label = '', empty = 'هنوز داده‌ای برای این نمودار نیست', emptyZero = true }) {
+    line(el, { labels, series, height = 220, max: fixedMax = null, suffix = '', connect = false, smooth = false, label = '', empty = 'هنوز داده‌ای برای این نمودار نیست', emptyZero = true }) {
       if (!el) return;
       const anyVal = series.some((s) => s.data.some((v) => v !== null && v !== undefined && (!emptyZero || v !== 0)));
       if (!series.length || !anyVal) { emptyChart(el, empty); return; }
@@ -801,6 +800,14 @@
         g += `<defs><linearGradient id="lg${k}${el.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="${series.length > 2 ? '.12' : '.24'}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>`;
         segs.forEach((idx) => {
           const pts = idx.map((i) => `${x(i)},${y(s.data[i])}`).join(' ');
+          if (smooth && idx.length > 1) {
+            // کنترل‌ها بین دو مقدار می‌مانند؛ منحنی از نقاط واقعی عبور می‌کند و بیش‌جهش ندارد.
+            let curve = `M${x(idx[0])},${y(s.data[idx[0]])}`;
+            idx.slice(1).forEach((i, j) => { const prev = idx[j], mid = (x(prev) + x(i)) / 2; curve += ` C${mid},${y(s.data[prev])} ${mid},${y(s.data[i])} ${x(i)},${y(s.data[i])}`; });
+            if (!connect) g += `<path d="${curve} L${x(idx[idx.length - 1])},${y(0)} L${x(idx[0])},${y(0)} Z" fill="url(#lg${k}${el.id})"/>`;
+            g += `<path d="${curve}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+            return;
+          }
           if (idx.length > 1 && !connect) g += `<polygon points="${x(idx[0])},${y(0)} ${pts} ${x(idx[idx.length - 1])},${y(0)}" fill="url(#lg${k}${el.id})"/>`;
           g += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
         });

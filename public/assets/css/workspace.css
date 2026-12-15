@@ -332,8 +332,8 @@ body[data-layout="admin"] .kx-admin-overview .page-head { padding:0; border-radi
   .card, .proj-card { box-shadow:none; }
 }
 
-/* پالت اختصاصی داشبورد، مطابق تصویر مرجع ارسالی کاربر. */
-html[data-mode="dark"] body[data-layout="app"].page-dashboard {
+/* پالت مرجع سراسری برای پنل‌ها، ورود و مستندات. */
+html[data-mode="dark"] body, html[data-mode="dark"] body[data-layout] {
   --bg:#252C3E; --bg-2:#0C1926; --surface:#0C1926; --surface-0:#102232; --surface-2:#142B40; --surface-3:#1B354C;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
   --text:#F4F7FA; --muted:#AFBFCD; --faint:#96ADBF; --border:#263D50; --border-2:#3D596E; --control-border:#5A7890;
@@ -347,7 +347,7 @@ html[data-mode="dark"] body[data-layout="app"].page-dashboard {
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
   --ui-edge:#263D50; --focus-ring:#BCA0FF; --nav-grad:linear-gradient(115deg,#9561FF,#7956ED);
 }
-html[data-mode="light"] body[data-layout="app"].page-dashboard {
+html[data-mode="light"] body, html[data-mode="light"] body[data-layout] {
   --bg:#EDF1F6; --bg-2:#F9FBFD; --surface:#FFFFFF; --surface-0:#F9FBFD; --surface-2:#E6EDF4; --surface-3:#DBE5F0;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
   --text:#162A3C; --muted:#465E73; --faint:#526C81; --border:#CCD9E5; --border-2:#B3C5D6; --control-border:#68849C;
@@ -361,7 +361,56 @@ html[data-mode="light"] body[data-layout="app"].page-dashboard {
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
   --ui-edge:#D5DFE9; --focus-ring:#6541C8; --nav-grad:linear-gradient(115deg,#9561FF,#7956ED);
 }
+body {
+  --g-50:color-mix(in srgb,var(--main-ink) 5%,var(--c-card));
+  --g-100:color-mix(in srgb,var(--main-ink) 10%,var(--c-card));
+  --g-200:color-mix(in srgb,var(--main-ink) 25%,var(--c-card));
+  --g-300:color-mix(in srgb,var(--main-ink) 60%,var(--c-card));
+  --g-400:var(--main-ink); --g-500:var(--main); --g-600:var(--btn-bg);
+  --g-700:var(--btn-bg-hover); --g-800:var(--c-sel-strong); --g-900:var(--c-sel);
+}
 .page-dashboard .dash-stats .st-label > i { color:var(--main-ink); background:var(--c-sel); }
 .page-dashboard .dash-stats .stat:nth-child(2) .st-label > i { color:var(--danger-ink); background:var(--danger-bg); }
 .page-dashboard .dash-stats .stat:nth-child(3) .st-label > i { color:var(--warn-ink); background:var(--warn-bg); }
 .page-dashboard .dash-stats .stat:nth-child(4) .st-label > i { color:var(--ok-ink); background:var(--ok-bg); }
+
+/* تناسب اجزای مرجع؛ عمق از اختلاف سطح و نه هالهٔ نور ایجاد می‌شود. */
+body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28px; box-shadow:none; }
+.sidebar, .topbar { border-color:transparent; box-shadow:none; }
+.topbar { border-radius:24px; }
+.proj-card .pc-acts { border-radius:0 0 28px 28px; }
+.td-main .td-sec, .td-card, .td-meta { border-color:transparent; border-radius:22px; box-shadow:none; }
+.card-head h3 > i, .st-label > i { border-radius:12px; box-shadow:none; }
+.input, select.input, textarea.input { background:var(--c-subtle); border-color:transparent; box-shadow:none; }
+.input:hover { border-color:var(--border-2); }
+.input:focus { border-color:var(--main-ink); }
+.progress { height:9px; border-radius:999px; background:var(--c-subtle); }
+.progress > div { border-radius:999px; }
+.btn-ghost { border-color:transparent; }
+.tb-ib, .sb-icon-btn { color:var(--muted); }
+.auth-brand { background:#0C1926; }
+.auth-brand::after { display:none; }
+.ab-points li { border:0; border-radius:18px; background:var(--c-subtle); color:var(--text); }
+.auth-card .input { background:transparent; border-bottom-color:var(--border-2); }
+
+/* سه تأکید رنگیِ داخل مرجع، روی سطوح مشترک سرمه‌ای. */
+html[data-theme="green-dark"] body[data-layout], html[data-theme="green-dark"] body {
+  --main:#25B995; --main-ink:#65DABC; --acc:var(--main-ink); --accent-rgb:37,185,149;
+  --btn-bg:#0F6955; --btn-bg-hover:#147A62; --c-sel:#153B35; --c-sel-strong:#1C5148;
+  --chart-reviewed:#25B995; --focus-ring:#65DABC; --nav-grad:linear-gradient(115deg,#25B995,#13846D);
+}
+html[data-theme="green-light"] body[data-layout], html[data-theme="green-light"] body {
+  --main:#13846D; --main-ink:#126A59; --acc:var(--main-ink); --accent-rgb:19,132,109;
+  --btn-bg:#126A59; --btn-bg-hover:#0C594B; --c-sel:#E0F5EF; --c-sel-strong:#C5EBDD;
+  --chart-reviewed:#19A486; --focus-ring:#126A59; --nav-grad:linear-gradient(115deg,#25B995,#13846D);
+}
+html[data-theme="momentum-dark"] body[data-layout], html[data-theme="momentum-dark"] body {
+  --main:#FF8B46; --main-ink:#FFAA76; --acc:var(--main-ink); --accent-rgb:255,139,70;
+  --btn-bg:#973B0F; --btn-bg-hover:#A94712; --c-sel:#38281F; --c-sel-strong:#523527;
+  --chart-reviewed:#FF8B46; --focus-ring:#FFAA76; --nav-grad:linear-gradient(115deg,#FF8B46,#CB5C1F);
+}
+html[data-theme="momentum-light"] body[data-layout], html[data-theme="momentum-light"] body {
+  --main:#CB5C1F; --main-ink:#A94712; --acc:var(--main-ink); --accent-rgb:203,92,31;
+  --btn-bg:#9B410F; --btn-bg-hover:#85330A; --c-sel:#FFF0E6; --c-sel-strong:#FADAC5;
+  --chart-reviewed:#CB5C1F; --focus-ring:#A94712; --nav-grad:linear-gradient(115deg,#FF8B46,#CB5C1F);
+}
