@@ -252,7 +252,7 @@ body.page-chat .content, body.page-desk .content { max-width: none; padding: 0; 
 .btn-xs.btn-icon { width: 26px; }
 .btn-block { width: 100%; }
 .btn:disabled, .btn.disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; pointer-events: none; }
-.btn:focus-visible, .input:focus-visible { outline: 2px solid var(--focus-ring, var(--main)); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--focus-ring, var(--main)); outline-offset: 2px; }
 
 body[data-layout="app"] .btn:disabled, body[data-layout="app"] .btn.disabled, body[data-layout="app"] .btn[aria-disabled="true"] { opacity:1; color:var(--disabled-ink); background:var(--disabled-bg); border-color:var(--border); box-shadow:none; }
 
@@ -285,7 +285,6 @@ body[data-layout="app"] .btn:disabled, body[data-layout="app"] .btn.disabled, bo
 textarea.input { padding: 10px 12px; min-height: 96px; line-height: 1.8; }
 .input::placeholder { color: var(--faint); opacity: 1; }
 .input:hover, .rselect-btn:hover { border-color: var(--input-hover); }
-.input:focus, .rselect.open .rselect-btn { outline: none; border-color: var(--main); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18); }
 .input:disabled { background: var(--c-subtle); color: var(--faint); cursor: not-allowed; }
 select.input { appearance: none; padding-inline-end: 34px; cursor: pointer; background-repeat: no-repeat; background-size: 16px; background-position: left 10px center;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }

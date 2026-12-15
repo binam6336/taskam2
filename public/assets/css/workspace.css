@@ -55,9 +55,6 @@ html[data-mode="dark"] { --ui-e1:none; --ui-e2:0 2px 5px -2px rgb(0 0 0 / 16%); 
 .btn-sm { min-height:34px; }
 .btn:disabled, .btn[aria-disabled="true"] { box-shadow:none; }
 .input, select.input, textarea.input { border-radius:12px; border-color:var(--border-2); background:var(--c-input); box-shadow:var(--ui-inset); min-height:44px; padding:10px 12px; }
-.input:focus { border-color:var(--main-ink); }
-.input:focus, .rselect.open .rselect-btn { box-shadow:var(--ui-inset); }
-.input:focus-visible { outline:2px solid var(--main-ink); outline-offset:2px; }
 .td-steps li.cur span { box-shadow:none; }
 input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:var(--main-ink); }
 .check, .seg-radio label { min-height:40px; align-items:center; }
@@ -275,7 +272,6 @@ body.page-chat .content { min-height:0; flex:1 1 0; }
 .chat-input > label.btn:hover { background:var(--c-hover); color:var(--text); }
 .chat-input > label.btn:focus-within { outline:2px solid var(--focus-ring); outline-offset:2px; }
 .chat-input textarea.input { min-width:0; min-height:44px; max-height:min(140px,22vh); max-height:min(140px,calc(var(--chat-viewport-height,100dvh) * .22)); border-radius:13px; }
-.chat-input textarea.input:focus { outline:2px solid var(--focus-ring); outline-offset:-2px; border-color:transparent; box-shadow:none; }
 .chat-new-btn, .chat-new-btn:hover { background:var(--btn-grad); box-shadow:none; }
 .chat-msg, .desk-msg { border-radius:16px; }
 @media (max-width:860px), (max-height:520px) {
@@ -296,7 +292,6 @@ body.page-chat .content { min-height:0; flex:1 1 0; }
 .auth-form { padding:24px; }
 .auth-card { width:min(100%,460px); padding:32px; border:1px solid var(--border); border-radius:26px; background:var(--c-card); box-shadow:var(--ui-e3); }
 .auth-card .input { min-height:50px; border:1px solid var(--control-border); border-radius:14px; background:var(--c-input); box-shadow:none; padding:12px 14px; }
-.auth-card .input:focus { border-color:transparent; outline:2px solid var(--focus-ring); outline-offset:0; }
 .auth-card .pw-wrap .input { padding-left:48px; }
 .auth-card .pw-eye { left:8px; width:36px; height:36px; border-radius:10px; }
 .auth-card .field { margin-bottom:20px; }
@@ -405,7 +400,12 @@ body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28
 .card-head h3 > i::before, .st-label > i::before { width:17px; height:17px; }
 .input, select.input, textarea.input { background:var(--c-subtle); border-color:transparent; box-shadow:none; }
 .input:hover { border-color:var(--border-2); }
-.input:focus { border-color:var(--main-ink); }
+.input:focus { background-color:var(--input-focus-bg); border-color:transparent; outline:none; box-shadow:none; }
+.input.is-invalid { border-color:var(--danger); }
+.rselect.open .rselect-btn { background-color:var(--input-focus-bg); border-color:transparent; box-shadow:none; }
+@media (forced-colors:active) {
+  .input:focus-visible { outline:2px solid Highlight; outline-offset:2px; }
+}
 .progress { height:9px; border-radius:999px; background:var(--c-subtle); }
 .progress > div { border-radius:999px; }
 .btn-ghost { border-color:transparent; }

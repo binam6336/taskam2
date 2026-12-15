@@ -46,6 +46,7 @@ html[data-mode="light"] {
  --btn-grad:linear-gradient(105deg,#7851DC,#5940CB); --btn-grad-hover:var(--btn-bg-hover);
  --progress-grad:linear-gradient(90deg,var(--main),var(--main-ink));
  --input-hover:var(--control-border); --line:var(--border); --backdrop:rgb(12 9 19 / 68%);
+ --input-focus-bg:color-mix(in srgb,var(--c-hover) 84%,var(--main) 16%);
  --msg-mine:var(--c-sel); --tip-bg:var(--c-card); --impersonate-bg:var(--c-subtle);
  --docs-muted:var(--muted); --docs-faint:var(--faint); --info-strong:var(--info-ink);
  --shade-rgb:12,9,19; --shadow:none; --shadow-sm:none; --shadow-lg:0 12px 32px rgb(0 0 0 / 18%);
