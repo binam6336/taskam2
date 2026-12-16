@@ -36,3 +36,9 @@
 `public/assets/css/workspace.css`، `public/assets/js/modules/role_workflow_designer.js`، `tests/workflow/audit-driver.php`، `bin/test-dashboard-workflow-fixes.js`، `app/Services/PanelDocs.php`، `VERSION`، `docs/changes.md` و این گزارش.
 
 Graphify به علت محدودیت حجم پلن، ایندکس این مخزن را در دسترس نداشت؛ بررسی مستقیم کد و تست محلی انجام شد. Context Mode در ابزارهای نشست موجود نبود. Elis فقط برای برنامه‌ریزی بدون رزرو هزینه فراخوانی شد.
+
+## تکمیل دسترسی به دکمه — 9.14.13
+
+دکمهٔ متنی مستقل «حذف» مستقیم کنار هر ردیف در «ترتیب وضعیت‌ها» قرار گرفت؛ کاربر برای دسترسی به آن به منوی راست‌کلیک نیاز ندارد. دکمهٔ حذف وضعیت پایانی قابل دیدن ولی غیرفعال است. راهنمای فهرست و ظاهر دکمهٔ تأیید هم اصلاح شد.
+
+تست واقعی `bin/test-dashboard-workflow-fixes.js` موفق بود: دکمه در عرض‌های 390، 820 و 1440 و هر دو تم قابل دیدن، حداقل 44×44 و داخل عرض نمایشگر بود؛ کلیک مستقیم پنجرهٔ تأیید را باز کرد. حذف، نگاشت تسک موجود، انتشار HTTP، Reload، Undo/Redo و انتخاب شروع جایگزین نیز موفق بودند. PHP lint، node --check و git diff --check موفق شدند.

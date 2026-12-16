@@ -51,7 +51,7 @@ $this->boot['roleWorkflow'] = $designer;
             </div>
             <aside class="wf-designer-details" aria-label="جزئیات فرآیند">
                 <h2>ترتیب وضعیت‌ها</h2>
-                <p class="wf-list-hint" id="wf-list-hint"><?php if ($designer['can_publish']): ?> برای تغییر ترتیب، دستگیرهٔ هر ردیف را بکشید. مداد، تنظیمات را باز می‌کند.<?php else: ?>ترتیب نمایش ستون‌ها در کانبان<?php endif; ?></p>
+                <p class="wf-list-hint" id="wf-list-hint"><?php if ($designer['can_publish']): ?> برای تغییر ترتیب، دستگیرهٔ هر ردیف را بکشید. مداد، تنظیمات را باز می‌کند؛ دکمهٔ «حذف» کنار هر وضعیت است.<?php else: ?>ترتیب نمایش ستون‌ها در کانبان<?php endif; ?></p>
                 <ul data-wf-role-statuses aria-describedby="wf-list-hint"></ul>
                 <output class="wf-sr-only" data-wf-order-status></output>
                 <h2>انتقال‌ها</h2>

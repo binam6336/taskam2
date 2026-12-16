@@ -1084,7 +1084,19 @@ document.addEventListener('tk:ready', () => {
       ].filter(Boolean).join(' · ');
       const item = row(statuses, status.label, caption, () => editDraft('status', status), index);
       item.dataset.wfStatusRow = status.id;
-      if (state.can_publish) statusGrip(item, status, index);
+      if (state.can_publish) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'wf-status-delete';
+        remove.dataset.wfStatusDelete = status.id;
+        remove.textContent = 'حذف';
+        remove.setAttribute('aria-label', 'حذف وضعیت ' + status.label);
+        remove.disabled = ['done', 'cancelled'].includes(status.id);
+        remove.title = remove.disabled ? 'وضعیت پایانی قابل حذف نیست.' : 'حذف وضعیت ' + status.label;
+        remove.addEventListener('click', () => editDraft('delete-status', status));
+        item.append(remove);
+        statusGrip(item, status, index);
+      }
     }
     for (const edge of editedDraft.transitions) {
       const conditions = [
