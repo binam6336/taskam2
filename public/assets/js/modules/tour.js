@@ -4,11 +4,7 @@
   const boot = TK.boot().tour;
   if (!boot) return;
   const T = boot.texts || {}, pages = boot.pages || {};
-  const KEYS = ['dashboard','projects','tasks','board','calendar','subjects','texts','colleagues','chat','profile','support','tokens','workflow','project-detail','task-detail','search','usage','install','project-analysis','storage-files','board-picker','board-locked'];
-  const GLOBAL = KEYS.slice(0, 12), page = boot.page;
-  const match = /^p2:([0-9a-f]{1,6}):(-|\d{1,2})$/.exec(boot.state || '');
-  let mask = match ? parseInt(match[1],16) : ['done','skip'].includes(boot.state) ? (1 << KEYS.length)-1 : 0;
-  let global = match && match[2] !== '-' ? Number(match[2]) : null;
+  const page = boot.page;
   let ui = null, raf = 0, cur = null, saving = false, preparing = false, previousGuard = null;
   const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const find = selector => TK.qsa(selector).find(visible) || null;
@@ -30,7 +26,7 @@
   const save = async action => {
     const r = await TK.post('/tour',{action,page});
     if (!TK.ok(r)) { TK.toast(r?.message || 'ذخیرهٔ وضعیت آموزش انجام نشد؛ دوباره تلاش کنید.','error'); return false; }
-    return true;
+    return r;
   };
   const allowed = target => {
     if (preparing || !ui) return true;
@@ -66,11 +62,8 @@
   };
   const complete = async action => {
     if(saving)return;saving=true;
-    if(!(await save(action))){saving=false;return;}
-    mask |= 1 << KEYS.indexOf(page);
-    const next = action==='finish' && global!==null ? global+1 : null;
+    if(action==='skip' && !boot.restart && !(await save('skip'))){saving=false;return;}
     finish();saving=false;
-    if(next!==null && next<GLOBAL.length){const path=pages[GLOBAL[next]]?.path;if(path)await TK.visit(TK.url(path));}
   };
   const advance = () => {
     if(cur===null || saving || !valid(STEPS[cur]))return;
@@ -107,7 +100,7 @@
     ui.querySelector('.tour-body').innerHTML=`<div class="tour-step">${TK.fa(id+1)} / ${TK.fa(STEPS.length)}</div><p>${TK.esc(step.text||'')}</p><div class="tour-foot">${act(step)==='ok'?'<button type="button" class="btn btn-primary btn-sm" data-tour-ok>ادامه</button>':'<span class="tour-hint">'+(act(step)==='submit'?'فرم را بررسی کنید و «ثبت تسک» را بزنید.':'روی بخش مشخص‌شده کلیک کنید.')+'</span>'}<button type="button" class="tour-exit" data-tour-exit>رد کردن آموزش</button></div>`;
     const button=ui.querySelector('[data-tour-ok]');if(button)button.disabled=!valid(step);
     const start=performance.now();
-    const wait=()=>{if(!ui)return;const el=find(sel(step));if(!el){if(performance.now()-start>1600){if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}raf=requestAnimationFrame(wait);return;}
+    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}raf=requestAnimationFrame(wait);return;}
       el.scrollIntoView({block:'nearest'});pop.classList.add('in');track(el);
     };wait();
   };
@@ -167,9 +160,17 @@
   };
   document.addEventListener('tk:ready', async () => {
     if(!pages[page])return;
-    if(boot.restart){if(!(await save('begin')))return;global=0;const url=new URL(location.href);url.searchParams.delete('tour');history.replaceState(history.state,'',url);}
-    if(global!==null && GLOBAL[global]!==page && !(GLOBAL[global]==='board' && ['board-picker','board-locked'].includes(page))){const path=pages[GLOBAL[global]]?.path;if(path)TK.visit(TK.url(path));return;}
-    if(global===null && (mask & (1 << KEYS.indexOf(page))))return;
-    run(0);
+    const clicked = TK.consumeTourClick();
+    if (boot.restart) {
+      const url = new URL(location.href);
+      url.searchParams.delete('tour');
+      history.replaceState(history.state, '', url);
+      run(0);
+      return;
+    }
+    if (!clicked) return;
+    const currentBoot = document.getElementById('boot');
+    const response = await save('show');
+    if (response?.shown && currentBoot === document.getElementById('boot')) run(0);
   },{once:true});
 })();

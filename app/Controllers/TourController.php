@@ -7,31 +7,34 @@ use App\Core\Auth;
 use App\Core\Controller;
 use App\Core\DB;
 
-/** تور آموزشی پنل: پیشرفت مستقل هر صفحه و ادامهٔ تور سراسری با حفظ وضعیت قبلی حساب. */
+/** راهنمای پنل: ثبت اولین نمایش هر صفحه روی حساب تازه‌ثبت‌نام‌شده. */
 final class TourController extends Controller
 {
     public function update()
     {
         $action = $this->request->str('action', 12);
         $page = $this->request->str('page', 24);
-        if (!in_array($action, ['begin','finish','skip','stop'], true) || !in_array($page, \App\Services\TourProgress::PAGES, true)) {
+        if (!in_array($action, ['show', 'skip'], true) || !in_array($page, \App\Services\TourProgress::PAGES, true)) {
             $this->respond(false, 'وضعیت نامعتبر است.', '/dashboard');
             return;
         }
+        $shown = false;
         if (!Auth::isImpersonating()) {
-            DB::transaction(function () use ($action, $page): void {
+            $shown = DB::transaction(function () use ($action, $page): bool {
                 $row = DB::one('SELECT tour FROM users WHERE id = ? FOR UPDATE', [$this->uid()]);
-                $state = \App\Services\TourProgress::apply($row['tour'] ?? null, $action, $page);
+                $old = $row['tour'] ?? null;
+                $state = \App\Services\TourProgress::apply($old, $action, $page);
+                if ($state === $old) return false;
                 DB::update('users', ['tour' => $state], 'id = ?', [$this->uid()]);
+                return $action === 'show';
             });
         }
-        $this->respond(true, '', '/dashboard');
+        $this->respond(true, '', '/dashboard', ['shown' => $shown]);
     }
 
-    /** «تنظیمات ← آموزش» در سایدبار: شروع دوبارهٔ تور سراسری بدون پاک‌کردن آموزش‌های دیده‌شده */
+    /** باز کردن دستی راهنمای پیشخوان، بدون تغییر وضعیت آموزش خودکار. */
     public function start()
     {
-        // GET بدون اثر جانبی: فقط پیشخوان با درخواست شروع تور باز می‌شود (ذخیره‌ی وضعیت با POST /tour)
         $this->redirect('/dashboard?tour=start');
     }
 }

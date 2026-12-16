@@ -574,6 +574,7 @@ final class Authentication
             'last_name'     => $d['last_name'],
             'email'         => $d['email'] !== '' ? $d['email'] : null,
             'password_hash' => self::hash($d['password']),
+            'tour'          => \App\Services\TourProgress::NEW_ACCOUNT,
             'status'        => $d['status'] ?? 'pending',
             'role'          => $d['role'] ?? 'user',
             'admin_permissions' => $d['admin_permissions'] ?? null,

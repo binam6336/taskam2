@@ -12,9 +12,13 @@ $this->boot['live'] = ['scope' => $active, 'uid' => pid('users', $u)];
 $this->boot['clock'] = ['now' => time(), 'tz' => (int) date('Z')];   // v7.7: «امروز» در JS = تاریخ سرور (TK.jalali.now)
 // آموزش مستقل هر صفحه؛ پیشرفت حساب و متن‌های قابل ویرایش در پنل مدیر.
 $tourPage = $this->boot['tourPage'] ?? \App\Services\TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
-if (!Auth::isImpersonating() && in_array($tourPage, \App\Services\TourProgress::PAGES, true)) {
-    $this->boot['tour'] = ['state' => $u['tour'] ?? null, 'page' => $tourPage,
-        'restart' => ($_GET['tour'] ?? '') === 'start', 'texts' => \KarlixLaravel\Repositories\ContentModel::tour(),
+$tourState = \App\Services\TourProgress::decode($u['tour'] ?? null);
+$manualTour = ($_GET['tour'] ?? '') === 'start';
+$this->boot['tourAuto'] = !Auth::isImpersonating() && $tourState['automatic'];
+if (!Auth::isImpersonating() && in_array($tourPage, \App\Services\TourProgress::PAGES, true)
+    && ($manualTour || !\App\Services\TourProgress::seen($tourState, $tourPage))) {
+    $this->boot['tour'] = ['page' => $tourPage,
+        'restart' => $manualTour, 'texts' => \KarlixLaravel\Repositories\ContentModel::tour(),
         'pages' => require BASE_PATH . '/config/tour_pages.php'];
     $this->scripts[] = 'tour';
 }
