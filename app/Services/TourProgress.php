@@ -12,6 +12,7 @@ final class TourProgress
         if (preg_match('/^p3:([0-9a-f]{1,6})$/D', $value ?? '', $m)) {
             return ['mask' => hexdec($m[1]), 'automatic' => true];
         }
+        if ($value === null) return ['mask' => 0, 'automatic' => true];
         return ['mask' => (1 << count(self::PAGES)) - 1, 'automatic' => false];
     }
     public static function seen(array $s, string $page): bool
@@ -24,8 +25,7 @@ final class TourProgress
         $s = self::decode($old);
         $i = array_search($page, self::PAGES, true);
         if (!$s['automatic'] || $i === false) return $old;
-        if ($action === 'skip') return 'skip';
-        if ($action !== 'show' || self::seen($s, $page)) return $old;
+        if (!in_array($action, ['show','skip'], true) || self::seen($s, $page)) return $old;
         $mask = $s['mask'] | (1 << $i);
         return $mask === (1 << count(self::PAGES)) - 1 ? 'done' : 'p3:' . dechex($mask);
     }

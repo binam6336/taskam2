@@ -1,0 +1,21 @@
+/* ثبت‌نام و تورهای واقعی؛ فعال‌سازی/پاکسازی فقط برای دادهٔ جدید در دیتابیس _test. */
+const {chromium}=require('playwright'),assert=require('assert'),path=require('path'),fs=require('fs'),{execFileSync}=require('child_process');
+const base=process.env.LARAVEL_TEST_URL||'http://127.0.0.1:8094',php=process.env.PHP_BIN||'php',mobile='09987'+String(Math.floor(100000+Math.random()*900000)),password='Tour'+require('crypto').randomBytes(12).toString('hex')+'!';
+const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/redesign/driver.php'),JSON.stringify({action,mobile})],{encoding:'utf8'}));
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});let f;try{
+ const p=await b.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[],shown=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().endsWith('/tour')&&r.method()==='POST')shown.push(r.postData());});
+ await p.goto(base+'/login?tab=register');for(const [name,value]of Object.entries({first_name:'آموزش تست جدید',mobile,password,password_confirm:password}))await p.locator('#form-register [name='+name+']').fill(value);
+ await p.locator('#form-register [type=submit]').click({noWaitAfter:true});await p.waitForURL(u=>u.pathname.endsWith('/login')&&!u.searchParams.has('tab'));
+ f=driver('activate');assert.equal(f.tour,'p3:0','registration sets fresh per-page progress');assert(f.project,'sample project exists');
+ await p.locator('#form-login [name=mobile]').fill(mobile);await p.locator('#form-login [name=password]').fill(password);await p.locator('#form-login [type=submit]').click({noWaitAfter:true});await p.waitForURL(u=>u.pathname.endsWith('/dashboard'));
+ await p.locator('.tour-pop.in').waitFor();await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});assert.equal(driver('inspect').tour,'p3:1');
+ await p.reload();assert.equal(await p.locator('.tour').count(),0,'no dashboard replay');
+ // The first projects visit uses actual soft navigation; other direct routes exercise non-click entry.
+ await p.evaluate(()=>TK.visit(TK.url('/projects')));await p.locator('.tour-pop.in').waitFor();await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});assert.equal(driver('inspect').tour,'p3:3');
+ for(const route of ['/tasks','/board?project='+f.project,'/calendar','/notes','/projects/'+f.project+'/workflow','/projects/'+f.project+'/analytics']){
+  await p.goto(base+route);await p.locator('.tour-pop.in').waitFor();await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});await p.reload();assert.equal(await p.locator('.tour').count(),0,'does not repeat '+route);
+ }
+ // Another browser/session must read the same account history from the database.
+ const c=await b.newContext({serviceWorkers:'block'}),other=await c.newPage();await other.goto(base+'/login');await other.locator('#form-login [name=mobile]').fill(mobile);await other.locator('#form-login [name=password]').fill(password);await other.locator('#form-login [type=submit]').click({noWaitAfter:true});await other.waitForURL(u=>u.pathname.endsWith('/dashboard'));assert.equal(await other.locator('.tour').count(),0,'history shared across sessions');await c.close();
+ assert.deepEqual(errors,[]);console.log('PASS real registration + activation, first-login dashboard, independent first visits (8 pages), direct/soft navigation, skip isolation, reload and second session.');
+}finally{await b.close();if(f)driver('cleanup');}})().catch(e=>{console.error(e);process.exit(1);});

@@ -160,7 +160,6 @@
   };
   document.addEventListener('tk:ready', async () => {
     if(!pages[page])return;
-    const clicked = TK.consumeTourClick();
     if (boot.restart) {
       const url = new URL(location.href);
       url.searchParams.delete('tour');
@@ -168,7 +167,6 @@
       run(0);
       return;
     }
-    if (!clicked) return;
     const currentBoot = document.getElementById('boot');
     const response = await save('show');
     if (response?.shown && currentBoot === document.getElementById('boot')) run(0);

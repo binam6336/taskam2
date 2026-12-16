@@ -1458,23 +1458,6 @@
     && !(e && (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey));
   const linkOk = (a, e) => normalLink(a, e) && navUrl(a.href);
 
-  const tourClickKey = 'kx.tour.arrival';
-  const rememberTourClick = href => {
-    if (!TK.boot().tourAuto) return;
-    const url = new URL(href, location.href);
-    if (url.origin !== location.origin ||
-        (!url.pathname.startsWith(basePath + '/') && url.pathname !== basePath) ||
-        url.pathname + url.search === location.pathname + location.search) return;
-    try { sessionStorage.setItem(tourClickKey, JSON.stringify({ url: url.pathname + url.search, at: Date.now() })); } catch {}
-  };
-  TK.consumeTourClick = () => {
-    try {
-      const marker = JSON.parse(sessionStorage.getItem(tourClickKey));
-      sessionStorage.removeItem(tourClickKey);
-      return marker?.url === location.pathname + location.search && Date.now() - marker.at < 90000;
-    } catch { return false; }
-  };
-
   const cache = new Map();                                 // پیش‌گرفته‌ها: url → { t, p }
   const get = (url) => {
     const hit = cache.get(url);
@@ -1511,11 +1494,10 @@
     try { return await leavePrompt; } finally { leavePrompt = null; }
   };
 
-  TK.visit = async (href, { push = true, scroll = 0, checkedLeave = false, preserveBoard = false, tourClick = false } = {}) => {
+  TK.visit = async (href, { push = true, scroll = 0, checkedLeave = false, preserveBoard = false } = {}) => {
     const u = navUrl(href);
     if (!u || !document.body.dataset.layout) { location.href = href; return; }
     if (!checkedLeave && !(await canLeave())) return;
-    if (tourClick) rememberTourClick(u.href);
     const url = u.toString(), seq = ++navSeq;
     TK.progress.start();
     let out;
@@ -1569,9 +1551,9 @@
     rememberPageEntry();
     TK.on('click', 'a[href]', (e, a) => {
       if (!normalLink(a, e)) return;
-      if (!navUrl(a.href)) { if (e.isTrusted) rememberTourClick(a.href); return; }
+      if (!navUrl(a.href)) return;
       e.preventDefault();
-      TK.qs('.sidebar')?.classList.remove('open'); TK.qs('.overlay')?.classList.remove('show'); TK.visit(a.href, { tourClick: e.isTrusted });
+      TK.qs('.sidebar')?.classList.remove('open'); TK.qs('.overlay')?.classList.remove('show'); TK.visit(a.href);
     });
     // فرم‌های GET (جستجو و فیلترها) هم بدون بارگذاری
     TK.on('submit', 'form', (e, f) => {

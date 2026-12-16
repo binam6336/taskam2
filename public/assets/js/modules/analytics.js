@@ -1,7 +1,7 @@
 document.addEventListener('tk:ready', () => {
   const a = TK.boot().analytics; if (!a) return;
-  TK.charts.line(TK.qs('#ch-trend'), { labels: a.trend.labels, series: [{ name: 'ثبت‌شده', data: a.trend.created, color: 'var(--main-ink)' }, { name: 'تحویل‌شده', data: a.trend.done, color: 'var(--ok-ink)' }], empty: 'در ۱۴ روز اخیر تسکی ثبت یا تحویل نشده است' });
-  TK.charts.donut(TK.qs('#ch-prio'), { items: [{ label: 'زیاد', value: a.totals.high, color: '#f87171' }, { label: 'متوسط', value: a.totals.medium, color: '#fbbf24' }, { label: 'کم', value: a.totals.low, color: TK.charts.colors[0] }], center: TK.fa(a.totals.total), empty: 'هنوز تسکی در این پروژه ثبت نشده است' });
+  TK.charts.line(TK.qs('#ch-trend'), { labels: a.trend.labels, series: [{ name: 'ثبت‌شده', data: a.trend.created, color: 'var(--main-ink)' }, { name: 'تحویل‌شده', data: a.trend.done, color: 'var(--chart-reviewed)' }], empty: 'در ۱۴ روز اخیر تسکی ثبت یا تحویل نشده است' });
+  TK.charts.donut(TK.qs('#ch-prio'), { items: [{ label: 'زیاد', value: a.totals.high, color: 'var(--danger-ink)' }, { label: 'متوسط', value: a.totals.medium, color: 'var(--warn-ink)' }, { label: 'کم', value: a.totals.low, color: TK.charts.colors[0] }], center: TK.fa(a.totals.total), empty: 'هنوز تسکی در این پروژه ثبت نشده است' });
   if (a.subjects?.length) TK.charts.donut(TK.qs('#ch-subjects'), { items: a.subjects.map((s) => ({ label: s.label, value: s.value, color: s.color, pct: s.pct })), center: '<div>' + TK.fa(a.label_count ?? a.subjects.length) + '<div class="donut-l">لیبل</div></div>', showPct: true });
 
   /* ───── مقایسه‌ی سرعت ───── */

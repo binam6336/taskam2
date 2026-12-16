@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert'),{execFileSync}=require('child_process');
 const root=path.join(__dirname,'..'),php=process.env.PHP_BIN||'php';
 const run=d=>JSON.parse(execFileSync(php,['-n',path.join(root,'tests/tour/driver.php'),JSON.stringify(d)],{encoding:'utf8'}));
-const config=run({action:'config'}),states={a:"p3:0",b:null},posts=[];let user='a';
+const config=run({action:'config'}),states={a:"p3:0",b:"done"},posts=[];let user='a';
 const fixture=(url)=>{const u=new URL(url,'http://x'),page=Object.keys(config.pages).find(k=>config.pages[k].path===u.pathname)||'dashboard';return `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="base-url" content=""><link rel="stylesheet" href="/assets/css/app.css"><style>#main-content{margin-right:270px;width:calc(100% - 280px)}.sidebar{width:250px}#m-task .modal-box{width:500px;max-height:90vh;overflow:auto}@media(max-width:960px){#main-content{margin-right:0;width:100%}}</style></head><body data-layout="app">
 <script id="boot" type="application/json">${JSON.stringify({tourAuto:states[user]?.startsWith("p3:"),tour:{...config,page,restart:u.searchParams.has('tour')}})}</script>
 <button class="menu-btn">Menu</button><div class="overlay"></div><aside id="sidebar" class="sidebar"><a href="/projects" id="other">Projects</a><a href="/tasks" id="go-tasks">Tasks</a><a href="/dashboard" id="go-dash">Dashboard</a><a href="/notes" id="go-notes">Notes</a><button data-user-menu aria-expanded="false" aria-controls="sb-user-menu">Account</button><div id="sb-user-menu" hidden><a role="menuitem" href="/tour/start">Guide</a></div></aside><main id="main-content" class="content">
@@ -18,9 +18,9 @@ const server=http.createServer((req,res)=>{
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 try{const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);const base='http://127.0.0.1:'+server.address().port;
 const next=async()=>{await page.locator('[data-tour-ok]').click();await page.waitForTimeout(100);};
-await page.goto(base+'/dashboard');assert.equal(await page.locator('.tour').count(),0,'direct entry has no automatic tour');
-await page.goto(base+'/tasks');assert.equal(await page.locator('.tour').count(),0,'direct task URL has no automatic tour');
-await page.goto(base+'/dashboard');await page.locator('#go-tasks').click();await page.waitForURL('**/tasks');await page.locator('.tour-pop.in').waitFor();
+await page.goto(base+'/dashboard');await page.locator('.tour-pop.in').waitFor();for(let i=0;i<6;i++)await next();await page.locator('.tour').waitFor({state:'detached'});
+await page.reload();assert.equal(await page.locator('.tour').count(),0,'dashboard never replays');
+await page.goto(base+'/tasks');await page.locator('.tour-pop.in').waitFor();
 assert((await page.locator('.tour-step').innerText()).startsWith('\u06f1 /'));
 assert(posts.some(p=>p.page==='tasks'&&p.action==='show'));
 await page.evaluate(()=>document.querySelector('#other').click());assert(page.url().endsWith('/tasks'),'outside clicks blocked during the guide');
@@ -33,9 +33,9 @@ console.log('PASS active task walkthrough stays on the page and retains form gat
 await page.locator('#other').click();await page.waitForURL('**/projects');await page.locator('.tour-pop.in').waitFor();
 assert.equal((await page.locator('.tour-step').innerText()).trim(),'\u06f1 / \u06f4');
 await page.locator('[data-tour-exit]').click();await page.locator('.tour').waitFor({state:'detached'});
-await page.locator('#go-notes').click();await page.waitForURL('**/notes');assert.equal(await page.locator('.tour').count(),0,'skip stops other automatic guides');
+await page.locator('#go-notes').click();await page.waitForURL('**/notes');await page.locator('.tour-pop.in').waitFor();await page.locator('[data-tour-exit]').click();await page.locator('.tour').waitFor({state:'detached'});
 user='b';await page.goto(base+'/dashboard');await page.locator('#go-tasks').click();await page.waitForURL('**/tasks');assert.equal(await page.locator('.tour').count(),0,'older account has no automatic tour');
-await page.goto(base+'/dashboard?tour=start');await page.locator('.tour-pop.in').waitFor();for(let i=0;i<6;i++)await next();await page.locator('.tour').waitFor({state:'detached'});assert(page.url().endsWith('/dashboard'),'manual help does not go to another page');assert.equal(states.b,null);
-for(const width of [390,820]){states.b='p3:0';await page.setViewportSize({width,height:900});await page.goto(base+'/dashboard');await page.locator('#go-notes').evaluate(link=>document.querySelector('#main-content').prepend(link));await page.locator('#go-notes').click();await page.waitForURL('**/notes');await page.locator('.tour-pop.in').waitFor();const r=await page.locator('.tour-pop').boundingBox();assert(r.x>=0&&r.x+r.width<=width+1);await page.reload();assert.equal(await page.locator('.tour').count(),0,'an interrupted guide is not replayed');}
-assert.deepEqual(errors,[]);console.log('PASS click-only entry, one display per account and section, global skip, manual help and responsive popup');
+await page.goto(base+'/dashboard?tour=start');await page.locator('.tour-pop.in').waitFor();for(let i=0;i<6;i++)await next();await page.locator('.tour').waitFor({state:'detached'});assert(page.url().endsWith('/dashboard'),'manual help does not go to another page');assert.equal(states.b,"done");
+for(const width of [390,820]){states.b='p3:0';await page.setViewportSize({width,height:900});await page.goto(base+'/notes');await page.locator('.tour-pop.in').waitFor();const r=await page.locator('.tour-pop').boundingBox();assert(r.x>=0&&r.x+r.width<=width+1);await page.reload();assert.equal(await page.locator('.tour').count(),0,'an interrupted guide is not replayed');}
+assert.deepEqual(errors,[]);console.log('PASS direct first entry, one display per account/page, independent skip, manual help and responsive popup');
 }finally{await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;server.close();});

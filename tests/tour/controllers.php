@@ -33,7 +33,7 @@ namespace {
     foreach([KarlixLaravel\Http\Controllers\TourController::class,App\Controllers\TourController::class] as $class){
         TourTest\DB::$rows=[1=>null,2=>null];
         $call=function(array $args)use($class){$c=new $class(new TourTest\Request($args),1);$c->update();return $c->response['ok'];};
-        $check($call(['action'=>'finish','page'=>'dashboard','user_id'=>2]));
+        $check($call(['action'=>'show','page'=>'dashboard','user_id'=>2]));
         $check(TourTest\DB::$rows[2]===null);
         $check(App\Services\TourProgress::seen(App\Services\TourProgress::decode(TourTest\DB::$rows[1]),'dashboard'));
         $check($call(['action'=>'skip','page'=>'tasks']));
@@ -41,8 +41,8 @@ namespace {
         $check(App\Services\TourProgress::seen(App\Services\TourProgress::decode(TourTest\DB::$rows[1]),'tasks'));
         $before=TourTest\DB::$rows;
         $check(!$call(['action'=>'overwrite','page'=>'tasks']));$check(TourTest\DB::$rows===$before);
-        $check(!$call(['action'=>'finish','page'=>'unknown']));$check(TourTest\DB::$rows===$before);
-        TourTest\Auth::$impersonating=true;$check($call(['action'=>'finish','page'=>'projects']));$check(TourTest\DB::$rows===$before);TourTest\Auth::$impersonating=false;
+        $check(!$call(['action'=>'show','page'=>'unknown']));$check(TourTest\DB::$rows===$before);
+        TourTest\Auth::$impersonating=true;$check($call(['action'=>'show','page'=>'projects']));$check(TourTest\DB::$rows===$before);TourTest\Auth::$impersonating=false;
     }
     echo "PASS $checks real native/legacy controller assertions (isolated DB/Auth doubles; no integration DB)\n";
 }

@@ -15,12 +15,13 @@ foreach (array_reverse(P::PAGES) as $page) {
     $s = $next;
 }
 check($s === 'done');
-foreach ([null, 'skip', 'done', '2', 'p2:0:1'] as $old) {
+foreach (['skip', 'done', '2', 'p2:0:1'] as $old) {
     check(!P::decode($old)['automatic']);
     check(P::apply($old, 'show', 'tasks') === $old);
 }
 $s = P::apply(P::NEW_ACCOUNT, 'show', 'tasks');
 check(!P::seen(P::decode($s), 'projects'));
-check(P::apply($s, 'skip', 'tasks') === 'skip');
+check(P::apply($s, 'skip', 'tasks') === $s);
+$skipped=P::apply(P::NEW_ACCOUNT,'skip','projects');check(!P::seen(P::decode($skipped),'dashboard'));check(P::seen(P::decode($skipped),'projects'));check(P::decode(null)['automatic']);check(P::apply(null,'show','dashboard')==='p3:1');
 check(P::page('projects','/projects/abc/workflow')==='workflow');check(P::page('projects','/projects/abc/analysis')==='project-analysis');check(P::page('profile','/profile/storage/abc')==='storage-files');
 echo 'PASS '.$checks." tour progress assertions (pure state; no database)\n";
