@@ -17,6 +17,7 @@ if(($in['action']??'')==='fixture'){
  DB::insert('tasks',['user_id'=>$users['owner']['id'],'assignee_id'=>$users['target']['id'],'project_id'=>App\Core\Pid::id('projects',$projects['old']),'title'=>'وضعیت بازیابی‌شدهٔ قدیمی','board_status'=>'c_historical']);
  $private=DB::insert('tasks',['user_id'=>$users['owner']['id'],'project_id'=>App\Core\Pid::id('projects',$projects['B']),'title'=>'محرمانهٔ ممیزی','is_confidential'=>1]);$tasks['private']=pid('tasks',$private);
  $file='audit-'.bin2hex(random_bytes(12)).'.txt';file_put_contents(KarlixLaravel\Files\Uploader::dir('task_attachments').'/'.$file,'SYNTHETIC AUDIT FILE');DB::insert('task_attachments',['task_id'=>App\Core\Pid::id('tasks',$tasks['B']),'user_id'=>$users['owner']['id'],'file_name'=>'audit.txt','file_path'=>$file,'file_size'=>20]);
+ if (!empty($in['ui_bugs'])) DB::update('tasks', ['title'=>str_repeat('عنوان بسیار طولانی تسک آزمایشی ', 6), 'due_date'=>date('Y-m-d'), 'board_status'=>'todo'], 'pid=?', [$tasks['A']]);
  $users['actor']['read_token']=App\Models\TokenModel::create($users['actor']['id'],'Audit read',null,'read')['token'];
  echo json_encode(['users'=>$users,'projects'=>$projects,'tasks'=>$tasks,'file'=>$file]);
 }elseif(($in['action']??'')==='legacy_workflow_snapshots'){

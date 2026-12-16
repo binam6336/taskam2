@@ -311,12 +311,13 @@ document.addEventListener('tk:ready', () => {
     settings.classList.remove('wf-permissions-dialog');
     settings.classList.add('wf-edit-dialog');
     const draft = editedDraft;
-    const isStatus = kind === 'status' || kind === 'gates';
+    const deletingStatus = kind === 'delete-status';
+    const isStatus = kind === 'status' || kind === 'gates' || deletingStatus;
     const fixedStatus = item && [draft.start, 'done', 'cancelled'].includes(item.id);
     const change = isStatus ? draft.statuses : draft.transitions;
     const settingsTitle = settings.querySelector('h3');
     const statusName = id => draft.statuses.find(status => status.id === id)?.label || id;
-    settingsTitle.textContent = isStatus
+    settingsTitle.textContent = deletingStatus ? 'حذف وضعیت · ' + item.label : isStatus
       ? (item ? 'ویرایش وضعیت · ' + item.label : 'وضعیت جدید')
       : (item ? 'ویرایش انتقال' : 'انتقال جدید');
     const description = settings.querySelector('[data-wf-settings-description]');
@@ -336,7 +337,8 @@ document.addEventListener('tk:ready', () => {
       return body;
     };
     const remove = settingsForm.querySelector('[value="remove"]');
-    remove.hidden = kind === 'gates' || !item || (isStatus && [draft.start, 'done', 'cancelled'].includes(item.id));
+    remove.hidden = kind === 'gates' || !item || (isStatus && ['done', 'cancelled'].includes(item.id));
+    settingsForm.querySelector('[value="save"]').hidden = deletingStatus;
     remove.textContent = isStatus ? 'حذف وضعیت' : 'حذف انتقال';
     const control = (parent, title, name, options) => {
       const wrapper = document.createElement('label');
@@ -374,7 +376,7 @@ document.addEventListener('tk:ready', () => {
         }
         fields.append(group);
       }
-    } else if (isStatus) {
+    } else if (isStatus && !deletingStatus) {
       const appearance = section('مشخصات کارت', { columns: true });
       control(appearance, 'عنوان وضعیت', 'label', { value: item?.label, required: true }).maxLength = 80;
       control(appearance, 'رنگ کارت', 'color', { type: 'color', value: item?.color ?? '#64748b' });
@@ -388,7 +390,7 @@ document.addEventListener('tk:ready', () => {
         help.textContent = 'تسک‌ها با مجوز جابه‌جایی از ستون‌های کاری وارد این وضعیت می‌شوند. این وضعیت نقطهٔ اتصال ورودی ندارد.';
         independent.closest('label').append(help);
       }
-    } else {
+    } else if (!deletingStatus) {
       const active = draft.statuses.filter(status => status.enabled);
       const choices = active.map(status => [status.id, status.label]);
       const endpointsGroup = section('مبدأ و مقصد', { columns: true });
@@ -427,13 +429,47 @@ document.addEventListener('tk:ready', () => {
       control(conditions, 'فقط درخواست‌دهندهٔ تسک', 'requester_only', { type: 'checkbox', checked: item?.requester_only });
       control(conditions, 'دلیل الزامی', 'reason_required', { type: 'checkbox', checked: item?.reason_required });
     }
+    if (isStatus && kind !== 'gates' && item) {
+      const deletion = section(deletingStatus ? 'تأیید حذف از فرآیند' : 'حذف وضعیت');
+      const help = document.createElement('p');
+      help.className = 'wf-caption';
+      help.textContent = ['done', 'cancelled'].includes(item.id)
+        ? 'وضعیت‌های پایانی حفظ می‌شوند؛ عنوان و رنگ آن‌ها قابل ویرایش است.'
+        : 'این وضعیت و اتصال‌های ورودی و خروجی آن از پیش‌نویس حذف می‌شوند. مسیرهای لازم را دوباره وصل کنید. هنگام ذخیره، مقصد تسک‌های موجود را انتخاب خواهید کرد.';
+      deletion.append(help);
+      if (item.id === draft.start) {
+        control(deletion, 'برای حذف وضعیت شروع، ابتدا شروع جدید را انتخاب کنید', 'replacement_start', {
+          choices: [['', 'انتخاب وضعیت شروع جدید'], ...draft.statuses
+            .filter(status => status.enabled && ![item.id, 'done', 'cancelled'].includes(status.id))
+            .map(status => [status.id, status.label])],
+        });
+      }
+    }
     settingsForm.onsubmit = async event => {
       const action = event.submitter?.value;
       if (action === 'cancel') return;
       const data = new FormData(settingsForm);
       if (action === 'remove') {
-        change.splice(change.indexOf(item), 1);
-        if (isStatus) draft.transitions = draft.transitions.filter(edge => edge.from !== item.id && edge.to !== item.id);
+        event.preventDefault();
+        if (!item || (isStatus && ['done', 'cancelled'].includes(item.id))) return;
+        if (isStatus && item.id === draft.start) {
+          const replacement = settingsForm.elements.namedItem('replacement_start');
+          replacement.required = true;
+          const validReplacement = replacement.reportValidity();
+          replacement.required = false;
+          if (!validReplacement) return;
+          if (!draft.statuses.some(status => status.id === replacement.value && status.enabled && ![item.id, 'done', 'cancelled'].includes(status.id))) return;
+          draft.start = replacement.value;
+        }
+        const index = change.indexOf(item);
+        if (index < 0) return;
+        change.splice(index, 1);
+        if (isStatus) {
+          draft.transitions = draft.transitions.filter(edge => edge.from !== item.id && edge.to !== item.id);
+          selected.delete(item.id);
+        }
+        selectedEdge = null;
+        settings.close('removed');
       } else if (kind === 'gates') {
         item.entry_roles = data.getAll('entry_roles');
         item.exit_roles = data.getAll('exit_roles');
@@ -768,7 +804,7 @@ document.addEventListener('tk:ready', () => {
         const actions = [['ویرایش وضعیت', () => editDraft('status', node.status)], ['تنظیم دسترسی نقش‌ها', () => editDraft('gates', node.status)], ['ایجاد انتقال', () => editDraft('edge', null, { from: node.status.id })]];
         if (index > 0) actions.push(['ستون بورد · یک خانه جلوتر', () => reorderStatus(index, index - 1)]);
         if (index < draft.statuses.length - 1) actions.push(['ستون بورد · یک خانه عقب‌تر', () => reorderStatus(index, index + 1)]);
-        if (![draft.start, 'done', 'cancelled'].includes(node.status.id)) actions.push(['حذف وضعیت', () => { editDraft('status', node.status); settingsForm.querySelector('[value="remove"]').focus(); }, true]);
+        if (!['done', 'cancelled'].includes(node.status.id)) actions.push(['حذف وضعیت', () => editDraft('delete-status', node.status), true]);
         actions.push(['انصراف']); showContext(event, node.status.label, actions);
       };
       card.addEventListener('contextmenu', nodeMenu);
@@ -1082,6 +1118,7 @@ document.addEventListener('tk:ready', () => {
     settings.classList.add('wf-permissions-dialog');
     settings.querySelector('h3').textContent = 'دسترسی‌های عملیاتی';
     settingsForm.querySelector('[value="remove"]').hidden = true;
+    settingsForm.querySelector('[value="save"]').hidden = false;
     const wrap = document.createElement('div');
     wrap.className = 'wf-permission-matrix';
     const table = document.createElement('table');

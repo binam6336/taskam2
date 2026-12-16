@@ -110,7 +110,9 @@ table tbody tr:hover { background:var(--c-hover); }
 .dash-ratio-card .donut .seg.on { stroke-width:14; }
 .dash-ratio-card .legend { gap:8px; color:var(--muted); }
 .dash-main { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr); align-items:start; gap:24px; }
-.dash-col, .dash-side { min-width:0; display:grid; gap:24px; }
+.dash-col, .dash-side { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:24px; }
+.dash-col > *, .dash-side > * { min-width:0; }
+.page-dashboard .dash-suggest { max-width:none; }
 .dash-focus > .card-head { padding:20px 24px; margin:0; flex-wrap:wrap; }
 .dash-periods { margin:0; padding:10px 20px; background:var(--c-subtle); border-block:1px solid var(--border); }
 .dash-period { padding:18px 22px; border-bottom:1px solid var(--border); }
