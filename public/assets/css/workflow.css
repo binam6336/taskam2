@@ -285,3 +285,7 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 .wf-designer-details { min-width:0; }
 .wf-designer-details li > .wf-row-content { flex:1 1 0; width:auto; min-width:0; }
 .wf-settings-footer [value="remove"] { background:var(--danger-bg); border-color:var(--border); font-weight:700; }
+
+/* عملیات حذف در ابتدای منو است و بدون اسکرول دیده می‌شود. */
+.wf-context-actions[open] > button { display:block; min-height:40px; }
+.wf-context-actions[open] > button:disabled { color:var(--muted); cursor:not-allowed; }

@@ -19,14 +19,14 @@ const driver=data=>JSON.parse(execFileSync(php,[root+'/tests/workflow/audit-driv
  await p.setViewportSize({width:1440,height:1000});await p.goto(base+'/projects/'+f.projects.A+'/workflow');
  const dialog=p.locator('[data-wf-role-settings]'),undo=p.locator('[data-wf-undo]'),redo=p.locator('[data-wf-redo]');
  const positions=()=>p.locator('.wf-status-node').evaluateAll(ns=>Object.fromEntries(ns.map(n=>[n.dataset.status,n.getAttribute('transform')])));
- const menuDelete=async id=>{const button=p.locator(`[data-wf-node-menu="${id}"]`);await button.scrollIntoViewIfNeeded();await button.click();const menu=p.locator('.wf-context-actions[open]');await menu.waitFor();await menu.getByRole('button',{name:'حذف وضعیت',exact:true}).click();};
+ const menuDelete=async id=>{const button=p.locator(`[data-wf-node-menu="${id}"]`);await button.scrollIntoViewIfNeeded();await button.click();const menu=p.locator('.wf-context-actions[open]');await menu.waitFor();const remove=menu.getByRole('button',{name:'حذف وضعیت',exact:true});assert.equal(await menu.locator('button').first().textContent(),'حذف وضعیت');const visible=await remove.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return a.top>=b.top&&a.bottom<=b.bottom&&el.parentElement.scrollTop===0;});assert(visible,'delete is visible without scrolling');await remove.click();};
  await p.locator('[data-wf-status-row=todo] .wf-row-content').click();await dialog.locator('[name=label]').fill('در انتظار بررسی و تأیید مدیر واحد فنی');await dialog.locator('[value=save]').click();
  for(const width of [390,820,1440,1716])for(const mode of ['light','dark']){
   await p.setViewportSize({width,height:1000});await p.evaluate(mode=>{document.documentElement.dataset.mode=mode;document.documentElement.dataset.theme='violet-'+mode;},mode);
   assert.equal(await p.locator('[data-wf-status-delete]').count(),0,'no delete buttons in order list');
   const layout=await p.locator('[data-wf-role-statuses]').evaluate(el=>({fits:el.scrollWidth<=el.clientWidth+1,rows:[...el.children].every(row=>row.scrollWidth<=row.clientWidth+1),copy:[...el.querySelectorAll('.wf-row-copy')].every(copy=>copy.clientWidth>=60)}));assert.deepEqual(layout,{fits:true,rows:true,copy:true},width+' '+mode);
   await menuDelete('todo');assert(await dialog.locator('[value=remove]').isVisible());await dialog.locator('[value=cancel]').click();
-  const terminal=p.locator('[data-wf-node-menu=done]');await terminal.scrollIntoViewIfNeeded();await terminal.click();assert.equal(await p.locator('.wf-context-actions[open]').getByRole('button',{name:'حذف وضعیت',exact:true}).count(),0);await p.keyboard.press('Escape');
+  const terminal=p.locator('[data-wf-node-menu=done]');await terminal.scrollIntoViewIfNeeded();await terminal.click();assert(await p.locator('.wf-context-actions[open]').getByRole('button',{name:'حذف وضعیت',exact:true}).isDisabled());await p.keyboard.press('Escape');
  }
  await p.setViewportSize({width:1440,height:1000});
  const original=await positions();await menuDelete('todo');assert(await dialog.locator('[value=save]').isHidden());await dialog.locator('[value=cancel]').click();assert.equal(await p.locator('[data-status=todo]').count(),1,'cancel preserves status');

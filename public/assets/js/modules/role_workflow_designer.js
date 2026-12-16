@@ -77,9 +77,11 @@ document.addEventListener('tk:ready', () => {
     const menu = document.createElement('dialog'); activeMenu = menu;
     menu.className = 'wf-context-actions'; menu.setAttribute('aria-label', title);
     const heading = document.createElement('header'); heading.textContent = title; menu.append(heading);
-    for (const [label, action, danger] of actions) {
+    for (const [label, action, danger, disabled] of actions) {
       const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
       if (danger) button.className = 'wf-menu-danger';
+      button.disabled = Boolean(disabled);
+      if (disabled) button.title = 'وضعیت پایانی قابل حذف نیست؛ عنوان و رنگ آن قابل ویرایش است.';
       button.addEventListener('click', () => { menu.close(); action?.(); }); menu.append(button);
     }
     const position = () => {
@@ -801,10 +803,9 @@ document.addEventListener('tk:ready', () => {
       const nodeMenu = event => {
         if (!state.can_publish) return;
         const index = draft.statuses.indexOf(node.status);
-        const actions = [['ویرایش وضعیت', () => editDraft('status', node.status)], ['تنظیم دسترسی نقش‌ها', () => editDraft('gates', node.status)], ['ایجاد انتقال', () => editDraft('edge', null, { from: node.status.id })]];
+        const actions = [['حذف وضعیت', () => editDraft('delete-status', node.status), true, ['done', 'cancelled'].includes(node.status.id)], ['ویرایش وضعیت', () => editDraft('status', node.status)], ['تنظیم دسترسی نقش‌ها', () => editDraft('gates', node.status)], ['ایجاد انتقال', () => editDraft('edge', null, { from: node.status.id })]];
         if (index > 0) actions.push(['ستون بورد · یک خانه جلوتر', () => reorderStatus(index, index - 1)]);
         if (index < draft.statuses.length - 1) actions.push(['ستون بورد · یک خانه عقب‌تر', () => reorderStatus(index, index + 1)]);
-        if (!['done', 'cancelled'].includes(node.status.id)) actions.push(['حذف وضعیت', () => editDraft('delete-status', node.status), true]);
         actions.push(['انصراف']); showContext(event, node.status.label, actions);
       };
       card.addEventListener('contextmenu', nodeMenu);
