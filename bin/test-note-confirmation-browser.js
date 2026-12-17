@@ -1,0 +1,13 @@
+const {chromium}=require('playwright'),{execFileSync}=require('child_process'),assert=require('assert'),path=require('path');
+const root=path.join(__dirname,'..'),php=process.env.PHP_BIN||'php',base=process.env.LARAVEL_TEST_URL||'http://127.0.0.1:8094';assert(['127.0.0.1','localhost'].includes(new URL(base).hostname));
+const run=(file,data)=>JSON.parse(execFileSync(php,[root+'/'+file,JSON.stringify(data)])),f=run('tests/workflow/audit-driver.php',{action:'fixture'}),driver=action=>run('tests/security/audit-driver.php',{action,fixture:f});
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});try{
+ const s=driver('confirmation'),p=await b.newPage({serviceWorkers:'block'}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto(base+'/login');await p.locator('[name=mobile]').first().fill(f.users.actor.mobile);await p.locator('[name=password]').first().fill(f.users.actor.password);await p.locator('#form-login [type=submit]').click();await p.waitForURL(u=>!u.pathname.endsWith('/login'));
+ const open=async()=>{await p.goto(base+'/tasks');await p.evaluate(id=>TK.tasks.open(id),s.task);await p.locator('[data-ai-decision=confirm]').waitFor();};await open();
+ for(const width of [390,820,1440]){await p.setViewportSize({width,height:1000});const card=p.locator('.ai-confirmation');await card.scrollIntoViewIfNeeded();assert((await card.innerText()).includes('هنوز اجرا نشده'));assert.equal(driver('inspect_confirmation').confidential,0);assert(await card.evaluate(e=>e.scrollWidth<=e.clientWidth+1));}
+ await open();const button=p.locator('[data-ai-decision=confirm]');assert.equal(driver('inspect_confirmation').confidential,0,'reload/poll never executes');
+ const bad=await p.evaluate(async ({task,note})=>TK.post('/tasks/'+task+'/notes/'+note+'/karlix',{decision:'confirm',token:'0'.repeat(64)}),s);assert(!bad.status||bad.status!=='success');assert.equal(driver('inspect_confirmation').confidential,0);
+ const response=p.waitForResponse(r=>r.url().endsWith('/karlix')&&r.request().postData()?.includes('confirm'));await button.click();assert.equal((await response).status(),200);await p.locator('[data-ai-decision=confirm]').waitFor({state:'detached'});assert.equal(driver('inspect_confirmation').confidential,1);assert.deepEqual(errors,[]);
+ console.log('PASS real task preview in three widths, reload without execution, forged confirmation rejected and explicit AJAX confirmation applies once.');
+}finally{await b.close();run('tests/workflow/audit-driver.php',{action:'cleanup',users:f.users});}})().catch(e=>{console.error(e);process.exit(1);});

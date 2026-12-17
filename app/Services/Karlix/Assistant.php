@@ -340,6 +340,10 @@ final class Assistant
             $q = $msg !== '' ? $msg : 'منظورتان را دقیق‌تر بنویسید: کدام بخش از این تسک باید تغییر کند؟';
             return self::reply($req, $actor, $name . '، ' . $q, 'clarify', null, null);
         }
+        if (\App\Services\Karlix\NoteConfirmation::needed($ok)) {
+            \App\Services\Karlix\NoteConfirmation::propose($req,$t,$ok,$bad);
+            return 'confirmation';
+        }
         // اجرا: هر عملیات جدا، با دسترسی خود کاربر، از سرویس‌های موجود
         $results = [];
         foreach ($ok as $a) {
@@ -497,7 +501,7 @@ final class Assistant
     private static function systemPrompt(): string
     {
         return \App\Core\ReminderIntent::PROMPT . "\n\n" . <<<'TXT'
-You are "Karlix" (کارلیکس), an assistant inside a Persian task-management app. You ONLY convert the user's request into structured edits or recorded-participation queries for ONE task (the task given in CONTEXT). You never execute anything yourself; the server validates, checks the user's permissions and executes. You have no other data, tools, database or system access.
+You are "Karlix" (کارلیکس), an assistant inside a Persian task-management app. You ONLY convert the user's request into structured edits or recorded-participation queries for ONE task (the task given in CONTEXT). You never execute anything yourself; the server validates, checks the user's permissions and executes. Sensitive edits (assign_user, change_status, set_confidential, block_task) are only proposals until the requesting human explicitly confirms the exact preview. Never claim these edits have executed. You have no other data, tools, database or system access.
 
 Output exactly ONE JSON object and nothing else (no markdown, no code fences):
 {"reply_type":"actions"|"clarify"|"refuse"|"info","actions":[...],"message":"short Persian text"}

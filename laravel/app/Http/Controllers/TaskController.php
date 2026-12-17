@@ -144,6 +144,7 @@ final class TaskController extends Controller
             $n['is_ai'] = (int) $n['user_id'] === $bot;
             $n['ai_state'] = $ai[(int) $n['id']] ?? null;
             $n['ai_mine'] = $n['ai_state'] !== null && (int) $n['user_id'] === $uid;
+            $n['ai_confirmation'] = $n['ai_mine'] && $n['ai_state'] === 'confirmation' ? \App\Services\Karlix\NoteConfirmation::preview(\KarlixLaravel\Services\Karlix\Actions::class,$uid,(int)$t['id'],(int)$n['id']) : null;
             $n['id'] = Pid::row('task_notes', $n);
             unset($n['pid']);
             $n['author'] = full_name($n);
@@ -406,6 +407,13 @@ final class TaskController extends Controller
     /** اجرای درخواست کارلیکس روی یک یادداشت (فقط درخواست‌کننده؛ تکرارش امن است) */
     public function assistantRun(string $task, string $note)
     {
+        if ($this->request->has('decision')) {
+            $this->rateLimit('karlix_confirm', \App\Services\Karlix\NoteConfirmation::DECISIONS_PER_MINUTE);
+            $res = \App\Services\Karlix\NoteConfirmation::decide(\KarlixLaravel\Services\Karlix\Actions::class,$this->uid(),(int)$task,(int)$note,$this->request->str('decision',20),$this->request->str('token',100));
+            if (!$res['ok']) $this->fail($res['message'],$res['http']);
+            $this->ok('', ['state'=>$res['state']]);
+            return;
+        }
         // v7.26 (AI-08): پرسیدن وضعیت (هر ۲ ثانیه برای هر درخواست در انتظار) سقف جدا و بزرگ‌تری دارد؛ karlix_run فقط اجرای واقعی را می‌شمارد
         $this->rateLimit('karlix_poll', 150);
         \App\Core\Session::release();                       // v7.24: بقیه‌ی درخواست‌های کاربر پشت قفل نشست نمانند

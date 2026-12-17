@@ -480,6 +480,7 @@ document.addEventListener('tk:ready', () => {
         <div class="note-body" data-note-text data-raw="${E(n.note)}">${rich(n.note, names())}</div>
         <div>${(n.attachments || []).map((f) => fileChip(f, 'note')).join('')}</div>
         ${AI_WAIT[n.ai_state] ? `<div class="ai-state" role="status" data-ai-wait="${n.id}"><span class="avatar sm mn-ai-av" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>${AI_WAIT[n.ai_state]}<span class="ai-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>` : ''}
+        ${n.ai_confirmation ? `<section class="ai-confirmation card mt-2" aria-label="تأیید تغییرات پیشنهادی کارلیکس"><b>این تغییرات هنوز اجرا نشده‌اند</b><ul>${n.ai_confirmation.items.map(a=>`<li><strong>${E(a.label)}</strong>: ${E(a.detail)}</li>`).join('')}</ul>${n.ai_confirmation.expired || n.ai_confirmation.stale ? '<p>پیش‌نمایش منقضی یا تسک تغییر کرده است؛ دوباره درخواست دهید.</p>' : `<button type="button" class="btn btn-primary btn-sm" data-ai-decision="confirm" data-ai-note="${E(n.id)}" data-ai-token="${E(n.ai_confirmation.token)}">تأیید و اجرای تغییرات</button>`}<button type="button" class="btn btn-ghost btn-sm" data-ai-decision="cancel" data-ai-note="${E(n.id)}" data-ai-token="${E(n.ai_confirmation.token)}">لغو پیشنهاد</button></section>` : ''}
         <div class="flex gap-1 mt-1">${n.can_edit ? `<button class="btn btn-xs btn-ghost" data-edit-note="${n.id}"><i class="fa-solid fa-pen"></i> ویرایش</button>` : ''}</div>
       </div>
     </div>`;
@@ -858,6 +859,15 @@ document.addEventListener('tk:ready', () => {
       if (r.assistant) aiRun(currentId, r.assistant);
     }
   };
+
+  TK.on('click', '[data-ai-decision]', async (e,b) => {
+    TK.busy(b,true);
+    try {
+      const r=await TK.post('/tasks/'+currentId+'/notes/'+b.dataset.aiNote+'/karlix',{decision:b.dataset.aiDecision,token:b.dataset.aiToken});
+      if(!TK.ok(r)) TK.toast(r.message,'error');
+      await refresh();
+    } finally { TK.busy(b,false); }
+  });
 
   /* کارلیکس: اجرای درخواست بعد از ثبت یادداشت. پاسخ در همان یادداشت‌های تسک ثبت می‌شود؛ تا آماده شدن، هر ۲ ثانیه دوباره می‌پرسد
      (سرور هر درخواست را فقط یک بار اجرا می‌کند، پس تکرار امن است). */

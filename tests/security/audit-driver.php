@@ -8,7 +8,13 @@ set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMe
 $in=json_decode($argv[1]??'{}',true);$f=$in['fixture'];$actor=(int)$f['users']['actor']['id'];$owner=(int)$f['users']['owner']['id'];
 if(!str_starts_with((string)DB::value('SELECT mobile FROM users WHERE id=?',[$actor]),'099'))exit(1);
 $project=App\Core\Pid::id('projects',$f['projects']['B']);
-if(($in['action']??'')==='seed'){
+if(($in['action']??'')==='confirmation'){
+ $task=App\Core\Pid::id('tasks',$f['tasks']['A']);$note=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>'@کارلیکس تغییر حساس نیازمند تأیید']);$id=DB::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>'running']);
+ App\Services\Karlix\NoteConfirmation::propose(DB::one('SELECT * FROM ai_requests WHERE id=?',[$id]),DB::one('SELECT * FROM tasks WHERE id=?',[$task]),[['type'=>'set_confidential','enabled'=>true]],[]);
+ echo json_encode(['note'=>pid('task_notes',$note),'task'=>$f['tasks']['A']]);
+}elseif(($in['action']??'')==='inspect_confirmation'){
+ echo json_encode(['confidential'=>(int)DB::value('SELECT is_confidential FROM tasks WHERE pid=?',[$f['tasks']['A']])]);
+}elseif(($in['action']??'')==='seed'){
  DB::update('users',['task_quota_tier'=>'professional'],'id=?',[$actor]);
  $secret='WITHDRAWN-HTTP-'.bin2hex(random_bytes(6));DB::update('tasks',['title'=>$secret],'pid=?',[$f['tasks']['B']]);
  $c=BoardAgent::session($actor,null,$project,null,true);$id=BoardAgent::note($c,$secret,[['type'=>'text','segs'=>[['t'=>'s','v'=>$secret]]],['type'=>'table','title'=>$secret,'cols'=>['x'],'rows'=>[[$secret]]]]);

@@ -230,22 +230,29 @@ final class Uploader
 
     /**
      * اسکن ضدبدافزار اختیاری با ClamAV: VIRUS_SCAN=clamdscan (یا clamscan) در .env.
-     * خاموش (پیش‌فرض) = بدون اسکن؛ اگر اسکنر در دسترس نباشد آپلود رد نمی‌شود و خطا در لاگ ثبت می‌شود.
+     * خاموش و غیرالزامی = بدون اسکن؛ اسکن تنظیم‌شده یا الزامی فقط با نتیجهٔ سالم فایل را می‌پذیرد.
      */
     private static function virusScan(string $tmp): ?string
     {
         $bin = strtolower(trim((string) env('VIRUS_SCAN', '')));
-        if (!in_array($bin, ['clamdscan', 'clamscan'], true) || !function_exists('exec')) {
-            return null;
+        $required = filter_var(env('VIRUS_SCAN_REQUIRED', false), FILTER_VALIDATE_BOOLEAN);
+        if ($bin === '' && !$required) return null;
+        $unavailable = 'اسکن امنیتی فایل کامل نشد؛ فایل پذیرفته نشد. بعداً دوباره تلاش کنید.';
+        if (!in_array($bin, ['clamdscan','clamscan'], true) || !function_exists('exec')) {
+            Log::warning('files.virus_scan_unavailable');
+            return $unavailable;
         }
-        $out = [];
-        $code = 0;
-        @exec($bin . ' --no-summary ' . ($bin === 'clamdscan' ? '--fdpass ' : '') . escapeshellarg($tmp) . ' 2>&1', $out, $code);
-        if ($code === 1) {
-            return 'فایل آلوده تشخیص داده شد';
+        $out = []; $code = -1;
+        try {
+            @exec($bin . ' --no-summary ' . ($bin === 'clamdscan' ? '--fdpass ' : '') . escapeshellarg($tmp) . ' 2>&1', $out, $code);
+        } catch (\Throwable $e) {
+            Log::warning('files.virus_scan_failed', ['scanner'=>$bin]);
+            return $unavailable;
         }
+        if ($code === 1) return 'فایل آلوده تشخیص داده شد';
         if ($code !== 0) {
-            Log::warning('files.virus_scan_failed', ['scanner' => $bin, 'exit' => $code, 'output' => implode(' ', array_slice($out, 0, 3))]);
+            Log::warning('files.virus_scan_failed', ['scanner'=>$bin,'exit'=>$code]);
+            return $unavailable;
         }
         return null;
     }
