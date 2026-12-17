@@ -20,6 +20,7 @@ final class FileController extends Controller
             $this->abort(404, 'فایل یافت نشد.', 'NOT_FOUND');
         }
         if (!$this->allowed($type, basename($name), $uid)) {
+            if ($type === 'support_files') $this->abort(404, 'فایل یافت نشد.', 'NOT_FOUND');
             $this->abort(403, 'دسترسی به این فایل مجاز نیست.', 'FORBIDDEN');
         }
         // v7.3 سرعت: نشست زودتر آزاد می‌شود تا تصویرها و درخواست‌های هم‌زمان پشت قفل نشست نمانند
@@ -87,7 +88,7 @@ final class FileController extends Controller
             case 'support_files':
                 // صاحب تیکت، یا مدیر (نه در حالت ورود به‌جای کاربر)
                 $owner = DB::value('SELECT st.user_id FROM support_messages sm INNER JOIN support_tickets st ON st.id = sm.ticket_id WHERE sm.attachment = ? LIMIT 1', [$name]);
-                return $owner !== null && ((int) $owner === $uid || (Auth::isAdmin($this->user()) && !Auth::isImpersonating()));
+                return $owner !== null && ((int) $owner === $uid || (Auth::isAdmin($this->user()) && !Auth::isImpersonating() && in_array('support_view', \App\Core\AdminAccess::of($this->user()), true)));
             case 'task_attachments':
                 $t = DB::one('SELECT t.* FROM task_attachments a INNER JOIN tasks t ON t.id = a.task_id WHERE a.file_path = ? LIMIT 1', [$name]);
                 break;

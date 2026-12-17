@@ -171,7 +171,6 @@ final class Assistant
         try {
             $state = self::process($req, $actor);
         } catch (\Throwable $e) {
-            Log::error($e, 'karlix', ['request' => $id]);
             AiLog::failure(['feature' => 'task_note', 'user' => $actor, 'key' => self::key($req), 'attempt' => (int) $req['attempts'] + 1, 'error' => 'exception',
                 'prompt' => self::askOf($req), 'exception' => $e, 'context' => ['request' => $id, 'task' => (int) $req['task_id']]]);
             $state = self::fail($req, $actor, 'exception', 'هنگام اجرای درخواست خطای داخلی رخ داد.', null, true);

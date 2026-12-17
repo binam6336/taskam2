@@ -190,15 +190,24 @@ final class BoardAgent
             $id = DB::insert('ai_board_sessions', ['pid' => Pid::new(), 'user_id' => $uid, 'project_id' => $projectId, 'real_user_id' => $realUid]);
             $s = DB::one('SELECT * FROM ai_board_sessions WHERE id = ?', [$id]);
         }
-        return new BoardContext($uid, $realUid, $project, $s);
+        $context = new BoardContext($uid, $realUid, $project, $s);
+        $first = DB::value('SELECT blocks FROM ai_board_messages WHERE session_id=? ORDER BY id LIMIT 1', [(int) $s['id']]);
+        if (\App\Services\Karlix\StoredAccess::open($context, json_decode((string) $first, true) ?: []) === null) $context->session['title'] = null;
+        return $context;
     }
 
     /** فهرست گفتگوهای کاربر در این پروژه (تازه‌ترین اول) */
     public static function sessions(int $uid, int $projectId, int $limit = 50): array
     {
-        return array_map(static fn($s) => ['id' => $s['pid'], 'title' => $s['title'] ?: 'گفتگوی بدون عنوان', 'at' => jdate((string) $s['updated_at']), 'count' => (int) $s['n']],
-            DB::all("SELECT s.pid, s.title, s.updated_at, (SELECT COUNT(*) FROM ai_board_messages m WHERE m.session_id = s.id AND m.role = 'user') AS n
-                FROM ai_board_sessions s WHERE s.user_id = ? AND s.project_id = ? ORDER BY s.updated_at DESC, s.id DESC LIMIT " . $limit, [$uid, $projectId]));
+        $project = self::project($uid, $projectId);
+        if ($project === null) return [];
+        $out = [];
+        $scopeContext = new BoardContext($uid, null, $project, []);
+        foreach (DB::all('SELECT s.*, (SELECT blocks FROM ai_board_messages m WHERE m.session_id=s.id ORDER BY m.id LIMIT 1) AS scope_blocks, (SELECT COUNT(*) FROM ai_board_messages m WHERE m.session_id=s.id AND m.role=?) AS n FROM ai_board_sessions s WHERE s.user_id=? AND s.project_id=? ORDER BY s.updated_at DESC, s.id DESC LIMIT ' . max(1, min(50, $limit)), ['user', $uid, $projectId]) as $s) {
+            $allowed = \App\Services\Karlix\StoredAccess::open($scopeContext, json_decode((string) $s['scope_blocks'], true) ?: []) !== null;
+            $out[] = ['id' => $s['pid'], 'title' => $allowed && $s['title'] ? $s['title'] : 'گفتگوی بدون عنوان', 'at' => jdate((string) $s['updated_at']), 'count' => (int) $s['n']];
+        }
+        return $out;
     }
 
     /**
@@ -231,7 +240,8 @@ final class BoardAgent
         $states = BoardOps::states((int) $c->session['id']);
         $out = [];
         foreach ($rows as $r) {
-            $blocks = json_decode((string) $r['blocks'], true) ?: [];
+            $blocks = \App\Services\Karlix\StoredAccess::open($c, json_decode((string) $r['blocks'], true) ?: []);
+            if ($blocks === null) continue;
             foreach ($blocks as &$b) {
                 if (in_array($b['type'] ?? '', ['preview', 'create_preview'], true) && !empty($b['action'])) {
                     $st = $states[$b['action']] ?? ['status' => 'expired', 'id' => 0];
@@ -258,7 +268,7 @@ final class BoardAgent
     public static function note(BoardContext $c, string $content, array $blocks, array $tools = []): int
     {
         $id = DB::insert('ai_board_messages', ['session_id' => (int) $c->session['id'], 'role' => 'assistant', 'content' => mb_substr($content, 0, 4000),
-            'blocks' => json_encode($blocks, JSON_UNESCAPED_UNICODE), 'tools' => $tools ? json_encode($tools, JSON_UNESCAPED_UNICODE) : null, 'real_user_id' => $c->realUid]);
+            'blocks' => json_encode(\App\Services\Karlix\StoredAccess::seal($c, $blocks), JSON_UNESCAPED_UNICODE), 'tools' => $tools ? json_encode($tools, JSON_UNESCAPED_UNICODE) : null, 'real_user_id' => $c->realUid]);
         DB::run('UPDATE ai_board_sessions SET updated_at = NOW() WHERE id = ?', [(int) $c->session['id']]);
         return $id;
     }
@@ -311,13 +321,12 @@ final class BoardAgent
             }
             $c->selection = ['set' => $set !== null ? (int) $set['id'] : null, 'tasks' => $sel];
             $ctxLog = ['filters' => $c->filters, 'selection' => ['set' => $set !== null ? 'R' . $set['seq'] : null, 'count' => count($sel)]];
-            $mid = DB::insert('ai_board_messages', ['session_id' => $sid, 'role' => 'user', 'content' => $text, 'context' => json_encode($ctxLog, JSON_UNESCAPED_UNICODE), 'real_user_id' => $c->realUid, 'client_ref' => $ref]);
+            $mid = DB::insert('ai_board_messages', ['session_id' => $sid, 'role' => 'user', 'blocks' => json_encode(\App\Services\Karlix\StoredAccess::seal($c, [])), 'content' => $text, 'context' => json_encode($ctxLog, JSON_UNESCAPED_UNICODE), 'real_user_id' => $c->realUid, 'client_ref' => $ref]);
             if (empty($c->session['title'])) {
                 DB::run('UPDATE ai_board_sessions SET title = ? WHERE id = ?', [mb_substr($text, 0, 120), $sid]);
             }
             $msg = self::loop($c, $text, $set, $mid);
         } catch (\Throwable $e) {
-            Log::error($e, 'karlix', ['session' => $sid]);
             AiLog::failure(['feature' => 'board', 'user' => $c->uid, 'real_user' => $c->realUid, 'key' => isset($mid) ? 'board:' . $mid : null, 'error' => 'exception',
                 'message' => 'خطای داخلی هنگام پردازش', 'prompt' => $text, 'exception' => $e, 'context' => ['session' => $c->session['pid'], 'project' => $c->projectId]]);
             $msg = self::finish($c, self::CONNECT_ERROR . '؛ هیچ تغییری روی تسک‌ها اعمال نشد. کمی بعد دوباره امتحان کنید.', [], [], null, 'exception', 0);
@@ -341,7 +350,8 @@ final class BoardAgent
         $sid = (int) $c->session['id'];
         $m = DB::one("SELECT id, blocks, created_at FROM ai_board_messages WHERE session_id = ? AND role = 'assistant' AND client_ref = ? ORDER BY id DESC LIMIT 1", [$sid, $ref]);
         if ($m !== null) {
-            $blocks = json_decode((string) $m['blocks'], true);
+            $blocks = \App\Services\Karlix\StoredAccess::open($c, json_decode((string) $m['blocks'], true) ?: []);
+            if ($blocks === null) return ['state' => 'none'];
             return ['state' => 'done', 'reply' => ['id' => (int) $m['id'], 'role' => 'assistant', 'text' => '', 'blocks' => is_array($blocks) ? $blocks : [], 'at' => jdate((string) $m['created_at'])]];
         }
         $s = DB::one('SELECT progress, pending_ref, busy_at > (NOW() - INTERVAL ' . self::BUSY_SECONDS . ' SECOND) AS live FROM ai_board_sessions WHERE id = ?', [$sid]);
@@ -455,9 +465,6 @@ final class BoardAgent
                 // یادآوری قالب (مدل گاهی متن آزاد یا JSON ناقص می‌دهد) — حداکثر دو بار در هر پیام
                 $retries++;
                 Log::warning('karlix.board_bad_json', ['step' => $step, 'len' => strlen((string) $ai['content'])]);
-                if (getenv('KX_DEBUG_RAW')) {
-                    @file_put_contents((string) getenv('KX_DEBUG_RAW'), $ai['content'] . "\n----\n", FILE_APPEND);
-                }
                 $messages[] = ['role' => 'assistant', 'content' => mb_substr((string) $ai['content'], 0, 2000)];
                 $messages[] = ['role' => 'user', 'content' => 'FORMAT ERROR: reply again with exactly ONE valid JSON object as specified (tool_calls/done/message, or clarify, or refuse). No other text.'];
                 $step--;
@@ -596,7 +603,7 @@ final class BoardAgent
         $segs = self::segments($c, $text);
         $all = $segs ? array_merge([['type' => 'text', 'segs' => $segs] + ($error ? ['error' => true] : [])], $blocks) : $blocks;
         $id = DB::insert('ai_board_messages', ['session_id' => (int) $c->session['id'], 'role' => 'assistant', 'content' => mb_substr($text, 0, 4000),
-            'blocks' => json_encode($all, JSON_UNESCAPED_UNICODE), 'tools' => $log ? json_encode($log, JSON_UNESCAPED_UNICODE) : null,
+            'blocks' => json_encode(\App\Services\Karlix\StoredAccess::seal($c, $all), JSON_UNESCAPED_UNICODE), 'tools' => $log ? json_encode($log, JSON_UNESCAPED_UNICODE) : null,
             'model' => $model, 'tokens' => $tokens ?: null, 'error' => $error, 'real_user_id' => $c->realUid, 'client_ref' => self::$ref]);
         DB::run('UPDATE ai_board_sessions SET updated_at = NOW() WHERE id = ?', [(int) $c->session['id']]);
         Audit::log($c->uid, 'ai.board.message', ['session' => $c->session['pid'], 'project' => $c->projectId,
@@ -720,7 +727,7 @@ final class BoardAgent
             return self::res(false, 'مورد انتخاب‌شده در این بورد پیدا نشد.', 'NOT_FOUND', 404);
         }
         $args['ignore_board_filters'] = true;
-        $um = DB::insert('ai_board_messages', ['session_id' => (int) $c->session['id'], 'role' => 'user', 'content' => $label, 'context' => json_encode(['quick' => $kind]), 'real_user_id' => $c->realUid]);
+        $um = DB::insert('ai_board_messages', ['session_id' => (int) $c->session['id'], 'role' => 'user', 'blocks' => json_encode(\App\Services\Karlix\StoredAccess::seal($c, [])), 'content' => $label, 'context' => json_encode(['quick' => $kind]), 'real_user_id' => $c->realUid]);
         $r = BoardTools::listTasks($c, $args);
         $c->saveRefs();
         $text = fa_num($r['data']['total'] ?? 0) . ' تسک پیدا شد.';
@@ -789,10 +796,11 @@ final class BoardAgent
     /** چند نوبت قبلی همین گفتگو (کوتاه‌شده) + خلاصه‌ی ابزارها */
     private static function history(BoardContext $c): array
     {
-        $rows = array_reverse(DB::all('SELECT role, content, tools FROM ai_board_messages WHERE session_id = ? ORDER BY id DESC LIMIT 9', [(int) $c->session['id']]));
+        $rows = array_reverse(DB::all('SELECT role, content, tools, blocks FROM ai_board_messages WHERE session_id = ? ORDER BY id DESC LIMIT 9', [(int) $c->session['id']]));
         array_pop($rows);       // پیام فعلی کاربر جداگانه می‌آید
         $out = [];
         foreach ($rows as $r) {
+            if (\App\Services\Karlix\StoredAccess::open($c, json_decode((string) $r['blocks'], true) ?: []) === null) continue;
             $x = ['role' => $r['role'], 'text' => mb_substr((string) $r['content'], 0, 500)];
             $tools = json_decode((string) $r['tools'], true) ?: [];
             $sum = array_values(array_filter(array_map(static fn($t) => $t['summary'] ?? null, $tools)));

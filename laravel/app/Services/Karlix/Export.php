@@ -31,9 +31,9 @@ final class Export
         return $d;
     }
 
-    private static function sign(string $pid, int $exp, int $uid): string
+    private static function sign(string $pid, int $exp, int $uid, string $scope): string
     {
-        return hash_hmac('sha256', $pid . '|' . $exp . '|' . $uid, 'ai-export|' . (string) env('APP_KEY', 'taskam'));
+        return hash_hmac('sha256', $pid . '|' . $exp . '|' . $uid . '|' . $scope, 'ai-export|' . (string) env('APP_KEY', 'taskam'));
     }
 
     /** پاک‌سازی: فایل‌های منقضی و ردیف‌های قدیمی‌تر از ۷ روز (حداکثر ساعتی یک بار) */
@@ -146,20 +146,25 @@ final class Export
             'kind' => $kind, 'format' => $format, 'file' => $file, 'name' => $name, 'size' => strlen($body), 'expires_at' => date('Y-m-d H:i:s', $exp)]);
         Audit::log($c->uid, 'ai.board.export', ['project' => $c->projectId, 'kind' => $kind, 'format' => $format, 'export' => $pid] + ($c->realUid ? ['real_user_id' => $c->realUid] : []));
         return ['ok' => true, 'block' => ['type' => 'export', 'format' => $format, 'name' => $name, 'title' => $title, 'size' => strlen($body),
-            'url' => url('/board/ai/download?f=' . $pid . '&e=' . $exp . '&s=' . self::sign($pid, $exp, $c->uid)), 'expires' => date('Y-m-d H:i:s', $exp),
+            'url' => url('/board/ai/download?f=' . $pid . '&e=' . $exp . '&s=' . self::sign($pid, $exp, $c->uid, \App\Services\Karlix\StoredAccess::stamp($c))), 'expires' => date('Y-m-d H:i:s', $exp),
             'expires_fa' => fa_num(self::minutes()) . ' دقیقه']];
     }
 
     /** دانلود: امضا، انقضا و صاحب فایل بررسی می‌شود. خروجی [path, name, format] یا null */
     public static function resolve(string $pid, int $exp, string $sig, int $uid): ?array
     {
-        if (!Pid::valid($pid) || $exp < time() || !hash_equals(self::sign($pid, $exp, $uid), $sig)) {
+        if (!Pid::valid($pid) || $exp < time()) {
             return null;
         }
         $r = DB::one('SELECT * FROM ai_exports WHERE pid = ? AND user_id = ? AND expires_at > NOW()', [$pid, $uid]);
         if ($r === null || (string) $r['file'] === '') {
             return null;
         }
+        $project = BoardAgent::project($uid, (int) $r['project_id']);
+        $session = DB::one('SELECT * FROM ai_board_sessions WHERE id=? AND user_id=? AND project_id=?', [(int) $r['session_id'], $uid, (int) $r['project_id']]);
+        if ($project === null || $session === null) return null;
+        $context = new BoardContext($uid, null, $project, $session);
+        if (!hash_equals(self::sign($pid, $exp, $uid, \App\Services\Karlix\StoredAccess::stamp($context)), $sig)) return null;
         $path = self::dir() . '/' . basename((string) $r['file']);
         if (!is_file($path)) {
             return null;

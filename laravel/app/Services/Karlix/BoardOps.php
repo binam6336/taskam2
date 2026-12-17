@@ -521,7 +521,7 @@ final class BoardOps
         try {
             $out = $act['kind'] === 'create_tasks' ? self::runCreate($c, $payload, $edits) : self::runBulk($c, $payload);
         } catch (\Throwable $e) {
-            Log::error($e, 'karlix', ['action' => (int) $act['id']]);
+            AiLog::failure(['feature' => 'board', 'user' => $c->uid, 'error' => 'exception', 'exception' => $e]);
             $out = ['results' => [], 'undo' => [], 'ok' => 0, 'fail' => 0, 'error' => 'exception'];
         }
         $c->refresh();
@@ -558,10 +558,10 @@ final class BoardOps
             $id = (int) $p['id'];
             $c->refresh();
             $t = $c->task($id);
-            $title = $t !== null ? (string) $t['title'] : (string) DB::value('SELECT title FROM tasks WHERE id = ?', [$id]);
+            $title = $t !== null ? (string) $t['title'] : '';
             $link = ['t' => 'task', 'id' => pid('tasks', $id), 'tok' => $t['share_token'] ?? '', 'v' => $title];
             if ($t === null) {
-                $results[] = ['task' => $link, 'ok' => false, 'text' => 'دیگر در بورد شما نیست یا مسدود شده است.'];
+                $results[] = ['ok' => false, 'text' => 'دیگر در بورد شما نیست یا مسدود شده است.'];
                 $fail++;
                 continue;
             }
@@ -698,10 +698,11 @@ final class BoardOps
         $ok = $fail = 0;
         foreach (json_decode((string) $act["undo"], true) ?: [] as $u) {
             $id = (int) $u['id'];
-            $raw = TaskModel::raw($id);
+            $c->refresh();
+            $raw = $c->task($id);
             $link = ['t' => 'task', 'id' => pid('tasks', $id), 'tok' => (string) ($raw['share_token'] ?? ''), 'v' => (string) ($raw['title'] ?? 'تسک')];
             if ($raw === null) {
-                $results[] = ['task' => $link, 'ok' => false, 'text' => 'تسک دیگر وجود ندارد.'];
+                $results[] = ['ok' => false, 'text' => 'تسک دیگر وجود ندارد.'];
                 $fail++;
                 continue;
             }

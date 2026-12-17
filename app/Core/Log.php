@@ -367,9 +367,10 @@ final class Log
             $root = (defined('STORAGE_PATH') ? STORAGE_PATH : dirname(__DIR__, 2) . '/storage') . '/logs';
             $dir = $section === null ? $root : $root . '/' . $section;
             if (!is_dir($dir)) {
-                @mkdir($dir, 0750, true);
+                @mkdir($dir, $section === 'AI' ? 0700 : 0750, true);
             }
             @file_put_contents($dir . '/' . date('Y-m-d') . '.log', $text, FILE_APPEND | LOCK_EX);
+            if ($section === 'AI') { @chmod($dir, 0700); @chmod($dir . '/' . date('Y-m-d') . '.log', 0600); }
             self::rotate($root);
         } catch (Throwable $x) {
             // بی‌صدا
@@ -389,16 +390,21 @@ final class Log
         $days = (int) env('LOG_RETENTION_DAYS', 30);
         $flag = $root . '/.cleaned';
         $today = date('Y-m-d');
-        if ($days <= 0 || @file_get_contents($flag) === $today) {
+        if (@file_get_contents($flag) === $today) {
             return;
         }
         @file_put_contents($flag, $today, LOCK_EX);
         $cut = date('Y-m-d', strtotime('-' . $days . ' days'));
         foreach (array_merge(glob($root . '/*.log') ?: [], glob($root . '/*/*.log') ?: []) as $f) {
-            if (preg_match('/(\d{4}-\d{2}-\d{2})\.log$/', $f, $m) && $m[1] < $cut) {
+            if (preg_match('/(\d{4}-\d{2}-\d{2})\.log$/', $f, $m) && (dirname($f) === $root . '/AI' ? $m[1] < date('Y-m-d', strtotime('-' . self::aiRetentionDays() . ' days')) : ($days > 0 && $m[1] < $cut))) {
                 @unlink($f);
             }
         }
+    }
+
+    public static function aiRetentionDays(): int
+    {
+        return max(1, min(30, (int) env('AI_LOG_RETENTION_DAYS', 7)));
     }
 
     public static function retentionDays(): int

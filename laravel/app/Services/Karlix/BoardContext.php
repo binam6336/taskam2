@@ -165,6 +165,7 @@ final class BoardContext
     /** بعد از تغییر تسک‌ها دوباره خوانده شود */
     public function refresh(): void
     {
+        \App\Services\Karlix\StoredAccess::forget($this);
         $this->universe = null;
     }
 

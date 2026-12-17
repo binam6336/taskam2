@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli')exit(1);
+require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Karlix\{BoardAgent,Export};
+if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
+set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n");exit(1);});
+$in=json_decode($argv[1]??'{}',true);$f=$in['fixture'];$actor=(int)$f['users']['actor']['id'];$owner=(int)$f['users']['owner']['id'];
+if(!str_starts_with((string)DB::value('SELECT mobile FROM users WHERE id=?',[$actor]),'099'))exit(1);
+$project=App\Core\Pid::id('projects',$f['projects']['B']);
+if(($in['action']??'')==='seed'){
+ DB::update('users',['task_quota_tier'=>'professional'],'id=?',[$actor]);
+ $secret='WITHDRAWN-HTTP-'.bin2hex(random_bytes(6));DB::update('tasks',['title'=>$secret],'pid=?',[$f['tasks']['B']]);
+ $c=BoardAgent::session($actor,null,$project,null,true);$id=BoardAgent::note($c,$secret,[['type'=>'text','segs'=>[['t'=>'s','v'=>$secret]]],['type'=>'table','title'=>$secret,'cols'=>['x'],'rows'=>[[$secret]]]]);
+ DB::run('UPDATE ai_board_messages SET client_ref=? WHERE id=?',['ABCDEF0123456789',$id]);$e=Export::make($c,'board','csv');
+ $ticket=DB::insert('support_tickets',['user_id'=>$owner,'subject'=>'Security HTTP fixture']);$name=bin2hex(random_bytes(16)).'.txt';
+ file_put_contents(KarlixLaravel\Files\Uploader::dir('support_files').'/'.$name,'SYNTHETIC SUPPORT FILE');DB::insert('support_messages',['ticket_id'=>$ticket,'sender_id'=>$owner,'message'=>'test','attachment'=>$name]);
+ echo json_encode(['secret'=>$secret,'session'=>$c->session['pid'],'download'=>$e['block']['url'],'support'=>$name]);
+}elseif($in['action']==='revoke'){DB::update('tasks',['is_confidential'=>1],'pid=?',[$f['tasks']['B']]);echo '{}';
+}elseif($in['action']==='admin'){DB::update('users',['role'=>'admin','admin_role'=>'internal','admin_permissions'=>json_encode($in['allowed']?['support_view']:[])],'id=?',[$actor]);echo '{}';
+}elseif($in['action']==='remove_member'){DB::update('users',['role'=>'user','admin_role'=>null,'admin_permissions'=>null],'id=?',[$actor]);DB::run('DELETE FROM project_members WHERE project_id=? AND user_id=?',[$project,$actor]);echo '{}';
+}elseif($in['action']==='cleanup'){
+ foreach(DB::column('SELECT file FROM ai_exports WHERE user_id=?',[$actor])as$file)@unlink(STORAGE_PATH.'/app/ai-exports/'.basename($file));
+ foreach(DB::column('SELECT attachment FROM support_messages WHERE ticket_id IN (SELECT id FROM support_tickets WHERE user_id=?)',[$owner])as$name)if(preg_match('/^[a-f0-9]{32}\.txt$/',(string)$name))@unlink(KarlixLaravel\Files\Uploader::dir('support_files').'/'.$name);
+ echo '{}';
+}

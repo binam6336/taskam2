@@ -412,7 +412,7 @@ CREATE TABLE `ai_board_messages` (
   `session_id`   INT UNSIGNED NOT NULL,
   `role`         VARCHAR(12) NOT NULL               COMMENT 'user | assistant',
   `content`      TEXT NULL                          COMMENT 'متن پیام کاربر یا متن ساده‌ی پاسخ دستیار (با توکن‌های [[task:T1]])',
-  `blocks`       MEDIUMTEXT NULL                    COMMENT 'JSON بلوک‌های نمایشی پاسخ (متن، جدول تسک، آمار، پیش‌نمایش، نتیجه، خروجی)',
+  `blocks`       MEDIUMTEXT NULL                    COMMENT 'JSON بلوک‌ها با مهر دامنه دسترسی؛ بدون مهر معتبر دوباره نمایش داده نمی‌شود',
   `tools`        TEXT NULL                          COMMENT 'JSON ابزارهای فراخوانی‌شده (نام، پارامترهای معتبر، خلاصه‌ی نتیجه) برای ممیزی و زمینه‌ی نوبت بعد',
   `context`      TEXT NULL                          COMMENT 'JSON زمینه‌ی پیام کاربر: فیلترهای بورد، مجموعه و تسک‌های انتخاب‌شده',
   `model`        VARCHAR(64) NULL DEFAULT NULL,
