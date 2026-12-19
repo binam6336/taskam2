@@ -95,7 +95,7 @@ $badges['notifs'] = $tbNotifs;
         <p class="nt-prefs-note">پیام‌ها همچنان در گفتگو دریافت می‌شوند؛ این گزینه‌ها فقط نوتیف را کنترل می‌کنند.</p>
         <p class="nt-prefs-status" data-notif-save-status role="status" aria-live="polite"></p>
     </div>
-    <div class="nt-foot"><button type="button" class="btn btn-ghost btn-sm" id="notif-btn" aria-label="فعال‌سازی اعلان این دستگاه"><i class="fa-regular fa-bell" aria-hidden="true"></i> <span>فعال‌سازی اعلان این دستگاه</span></button></div>
+    <div class="nt-foot"><button type="button" class="btn btn-ghost btn-sm" id="notif-btn" aria-label="بررسی نوتیف"><i class="fa-regular fa-bell" aria-hidden="true"></i> <span>بررسی نوتیف</span></button></div>
 </div>
 <div class="modal meeting-invite-modal" id="m-meeting-incoming" role="dialog" aria-modal="true" aria-labelledby="meeting-incoming-title"><div class="modal-box"><div class="modal-head"><h3 id="meeting-incoming-title">به جلسه دعوت شده‌اید</h3><button type="button" class="btn btn-ghost btn-icon" data-close aria-label="بستن">×</button></div><div class="modal-body" data-meeting-incoming-body></div></div></div>
 <div id="meeting-invitations" class="meeting-invitations" aria-live="polite" hidden></div>

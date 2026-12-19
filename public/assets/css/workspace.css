@@ -512,3 +512,13 @@ body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28
 .nt-prefs-note { font-size:11px; color:var(--muted); line-height:1.9; margin:12px 0 0; }
 .nt-prefs-status { min-height:20px; font-size:11px; color:var(--main-ink); margin:4px 0; }
 @media(prefers-reduced-motion:reduce) { .nt-preferences fieldset,.nt-toggle input[role=switch],.nt-toggle input[role=switch]::before { transition:none; } }
+
+/* تاج نوع حساب بیرون از محتوای قابل تعویض آواتار است تا هنگام آپلود باقی بماند. */
+.profile-tier-avatar { position:relative; flex:none; isolation:isolate; }
+[data-account-tier="normal"] { --account-metal:#ad7040; --account-metal-edge:#69401e; }
+[data-account-tier="special"] { --account-metal:#b9c3d0; --account-metal-edge:#58677a; }
+[data-account-tier="professional"] { --account-metal:#e7b638; --account-metal-edge:#84600c; }
+.profile-tier-crown { position:absolute; top:-11px; inset-inline-end:-3px; z-index:1; display:grid; place-items:center; width:30px; height:27px; color:var(--account-metal); pointer-events:none; filter:drop-shadow(0 1px 0 var(--account-metal-edge)) drop-shadow(0 2px 3px #0005); transform:rotate(14deg); }
+.profile-tier-crown i { font-size:23px; }
+.profile-tier-badge { border:1px solid var(--account-metal); background:var(--bg); color:var(--text); }
+@media (max-width:600px) { .profile-head .profile-tier-avatar > .avatar.lg { width:76px; height:76px; font-size:1.7rem; } }

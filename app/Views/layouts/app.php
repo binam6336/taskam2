@@ -92,7 +92,7 @@ $badges['notifs'] = $tbNotifs;
         <p class="nt-prefs-note">پیام‌ها همچنان در گفتگو دریافت می‌شوند؛ این گزینه‌ها فقط نوتیف را کنترل می‌کنند.</p>
         <p class="nt-prefs-status" data-notif-save-status role="status" aria-live="polite"></p>
     </div>
-    <div class="nt-foot"><button type="button" class="btn btn-ghost btn-sm" id="notif-btn" aria-label="فعال‌سازی اعلان این دستگاه"><i class="fa-regular fa-bell" aria-hidden="true"></i> <span>فعال‌سازی اعلان این دستگاه</span></button></div>
+    <div class="nt-foot"><button type="button" class="btn btn-ghost btn-sm" id="notif-btn" aria-label="بررسی نوتیف"><i class="fa-regular fa-bell" aria-hidden="true"></i> <span>بررسی نوتیف</span></button></div>
 </div>
 <div class="qa">
     <button type="button" class="btn btn-primary qa-fab" aria-label="ثبت سریع تسک" title="ثبت سریع تسک" data-quick-task><i class="fa-solid fa-bolt"></i></button>

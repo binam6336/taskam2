@@ -2,6 +2,8 @@
 $this->bodyClass = trim($this->bodyClass . ' kx-profile');
 /** @var array $u @var array $stats @var array|null $sessions */
 $name = full_name($u);
+$accountTier = isset(\App\Services\AccountCategory::TIERS[$u['task_quota_tier'] ?? '']) ? $u['task_quota_tier'] : 'normal';
+$accountLabel = \App\Services\AccountCategory::TIERS[$accountTier];
 $creatorEnv = \App\Core\Creator::isId((int)$u['id']);
 $this->scripts[] = 'profile';
 ?>
@@ -28,9 +30,12 @@ $this->boot['aiUsage'] = $ai;
         <section class="pf-pane" id="pf-profile" data-pf-pane="profile" aria-labelledby="pf-h-profile">
             <h2 class="pf-h" id="pf-h-profile"><i class="fa-solid fa-user"></i> پروفایل</h2>
 <div class="card mb-2"><div class="profile-head">
-    <label class="avatar lg av-pick" id="av-preview" for="av-file" title="انتخاب تصویر پروفایل"><?php if ($u['avatar']): ?><img loading="lazy" decoding="async" src="<?= e(avatar_url($u['avatar'])) ?>" alt=""><?php else: ?><?= e(initial($name)) ?><?php endif; ?></label>
+    <div class="profile-tier-avatar" data-account-tier="<?= e($accountTier) ?>">
+        <label class="avatar lg av-pick" id="av-preview" for="av-file" title="انتخاب تصویر پروفایل"><?php if ($u['avatar']): ?><img loading="lazy" decoding="async" src="<?= e(avatar_url($u['avatar'])) ?>" alt=""><?php else: ?><?= e(initial($name)) ?><?php endif; ?></label>
+        <span class="profile-tier-crown" role="img" aria-label="<?= e('حساب '.$accountLabel) ?>" title="<?= e('حساب '.$accountLabel) ?>"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>
+    </div>
     <div class="grow"><h2 class="dc-1386d5"><?= e($name) ?></h2><div class="dc-f6e3d7 muted ltr"><?= e(fa_num((string) $u['mobile'])) ?></div>
-        <div class="flex gap-1 mt-1 wrap"><span class="badge green"><?= $u['role'] === 'admin' ? 'مدیر' : 'کاربر' ?></span><span class="chip"><i class="fa-solid fa-list-check"></i> <?= e(fa_num($stats['tasks'])) ?> تسک</span><span class="chip"><i class="fa-solid fa-users"></i> <?= e(fa_num($stats['colleagues'])) ?> همکار</span><span class="chip"><i class="fa-solid fa-diagram-project"></i> <?= e(fa_num($stats['projects'])) ?> پروژه</span></div></div>
+        <div class="flex gap-1 mt-1 wrap"><span class="badge profile-tier-badge" data-account-tier="<?= e($accountTier) ?>"><?= e($accountLabel) ?></span><span class="chip"><i class="fa-solid fa-list-check"></i> <?= e(fa_num($stats['tasks'])) ?> تسک</span><span class="chip"><i class="fa-solid fa-users"></i> <?= e(fa_num($stats['colleagues'])) ?> همکار</span><span class="chip"><i class="fa-solid fa-diagram-project"></i> <?= e(fa_num($stats['projects'])) ?> پروژه</span></div></div>
     <?php // انتخاب تصویر با آیکون (یا کلیک روی خود آواتار)؛ بعد از انتخاب، خودکار بارگذاری می‌شود ?>
     <form method="post" action="<?= e(url('/profile/avatar')) ?>" enctype="multipart/form-data" data-ajax class="flex gap-1 wrap items-center" id="f-avatar"><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
         <label class="btn btn-sm file-pick av-pick-btn" title="انتخاب تصویر پروفایل" aria-label="انتخاب تصویر پروفایل"><i class="fa-solid fa-camera"></i> تصویر پروفایل<input type="file" name="avatar" accept="image/*" id="av-file" hidden></label>

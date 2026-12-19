@@ -1147,30 +1147,41 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) TK.live.poll(); });
   }
 
-  /* مجوز اعلان مرورگر: دکمه‌ی زنگ بالای صفحه */
-  let bell = TK.qs('#notif-btn');
+  /* بررسی اعلان: کسب مجوز در صورت نیاز و ارسال تست در همان کلیک. */
+  let bell = TK.qs('#notif-btn'), testingNotification = false;
   const paintBell = () => {
     if (!bell) return;
-    const supported = 'Notification' in window, p = supported ? Notification.permission : 'denied';
+    const p = 'Notification' in window ? Notification.permission : 'denied';
     bell.dataset.state = p;
-    bell.querySelector('i').className = p === 'granted' ? 'fa-solid fa-bell' : p === 'denied' ? 'fa-solid fa-bell-slash' : 'fa-regular fa-bell';
-    bell.title = p === 'granted' ? 'اعلان‌های مرورگر فعال است (کلیک: اعلان آزمایشی)' : p === 'denied' ? 'اعلان‌ها مسدود است' : 'فعال‌سازی اعلان مرورگر';
+    bell.querySelector('i').className = p === 'denied' ? 'fa-solid fa-bell-slash' : 'fa-solid fa-bell';
+    bell.title = 'بررسی نوتیف';
   };
   paintBell();
   TK.afterSwap.push(() => { bell = TK.qs('#notif-btn'); paintBell(); });
   TK.on('click', '#notif-btn', async () => {
+    if (testingNotification || (TK.notificationAllowed && !TK.notificationAllowed('test'))) return;
     if (!('Notification' in window)) return TK.toast('مرورگر شما از اعلان پشتیبانی نمی‌کند.', 'warning');
     if (Notification.permission === 'denied') return TK.toast('اعلان‌ها در مرورگر مسدود است؛ از آیکن قفل کنار آدرس، اعلان‌ها را «مجاز» کنید.', 'warning', 7000);
-    if (TK.pwa.pushSupported()) {
-      const r = await TK.pwa.enablePush(); paintBell();
-      if (!r.ok) return TK.toast(r.msg, 'warning', 7000);
-      const t = await TK.post('/push/test'); return TK.toast(TK.ok(t) ? 'اعلان‌ها فعال است؛ یک اعلان آزمایشی ارسال شد.' : r.msg, 'success');
+    testingNotification = true;
+    if (bell) bell.disabled = true;
+    try {
+      if (TK.pwa.pushSupported()) {
+        const r = await TK.pwa.enablePush(); paintBell();
+        if (!r.ok) return TK.toast(r.msg, 'warning', 7000);
+        const t = await TK.post('/push/test');
+        return TK.toast(t.message, TK.ok(t) ? 'success' : 'error', 7000);
+      }
+      if (Notification.permission === 'default') {
+        const permission = await Notification.requestPermission(); paintBell();
+        if (permission !== 'granted') return TK.toast('اجازه‌ی اعلان داده نشد.', 'warning');
+      }
+      await TK.notify({ title: 'اعلان آزمایشی کارلیکس', body: 'اعلان‌های این دستگاه فعال است.', url: '', kind: 'test' });
+    } catch {
+      TK.toast('بررسی اعلان ناموفق بود؛ دوباره تلاش کنید.', 'error');
+    } finally {
+      testingNotification = false;
+      if (bell) bell.disabled = !TK.notificationAllowed('test');
     }
-    if (Notification.permission === 'default') {
-      const p = await Notification.requestPermission(); paintBell();
-      return TK.toast(p === 'granted' ? 'اعلان‌های مرورگر فعال شد.' : 'اجازه‌ی اعلان داده نشد.', p === 'granted' ? 'success' : 'warning');
-    }
-    TK.notify({ title: 'پیام جدید – کارلیکس', body: 'اعلان‌های مرورگر فعال است ✅', url: '' });
   });
   /* ───── نوار بالا v7.15: زنگ اعلان‌ها (NotificationCenter = پیام‌های ربات)، منوی «ایجاد»، تغییر روشن/تیره ─────
      همه با delegation (نوار بالا با هر جابه‌جایی نرم دوباره ساخته می‌شود). متن اعلان‌ها فقط با textContent درج می‌شود. */
@@ -1276,7 +1287,7 @@
 
   if (boot.live && 'Notification' in window && Notification.permission === 'default' && !sessionStorage.getItem('tk_notif_hint')) {
     sessionStorage.setItem('tk_notif_hint', '1');
-    setTimeout(() => TK.toast('برای دریافت اعلان پیام جدید و یادآوری تسک روی دستگاه، زنگ بالای صفحه را باز کنید و «فعال‌سازی اعلان این دستگاه» را بزنید.', 'info', 7000), 1500);
+    setTimeout(() => TK.toast('برای دریافت اعلان پیام جدید و یادآوری تسک روی دستگاه، زنگ بالای صفحه را باز کنید و «بررسی نوتیف» را بزنید.', 'info', 7000), 1500);
   }
 
   /* ───── دکمه‌ی × پاک‌کردن جستجو ─────
