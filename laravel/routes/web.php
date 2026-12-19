@@ -2615,4 +2615,6 @@ return array (
       1 => 'csrf',
     ),
   ),
+  array('path'=>'/notifications/preferences','method'=>'GET','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\NotificationController','preferences'),'mw'=>array('panel')),
+  array('path'=>'/notifications/preferences','method'=>'POST','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\NotificationController','savePreferences'),'mw'=>array('panel','csrf')),
 );

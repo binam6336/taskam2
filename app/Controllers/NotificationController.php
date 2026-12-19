@@ -6,9 +6,21 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Services\NotificationCenter;
 
-/** زنگ «اعلان‌ها»ی نوار بالا (v7.15): فهرست و خوانده‌شدن اعلان‌ها (پیام‌های ربات، NotificationCenter). */
+/** تنظیمات اطلاع‌رسانی حساب؛ مسیرهای قدیمی فهرست برای سازگاری حفظ شده‌اند. */
 final class NotificationController extends Controller
 {
+    public function preferences(): void
+    {
+        $uid=(int)$this->user()['id'];
+        $this->json(['status'=>'success','preferences'=>\App\Services\NotificationPreferences::get($uid)]);
+    }
+    public function savePreferences(): void
+    {
+        $key=$this->request->str('key',30);$value=$this->request->str('enabled',8);
+        if(!array_key_exists($key,\App\Services\NotificationPreferences::DEFAULTS)||!in_array($value,['0','1'],true))$this->json(['status'=>'error','message'=>'تنظیم اطلاع‌رسانی معتبر نیست.'],422);
+        $this->json(['status'=>'success','preferences'=>\App\Services\NotificationPreferences::set((int)$this->user()['id'],$key,$value==='1')]);
+    }
+
     /** GET /notifications/feed?before=<pid> */
     public function feed(): void
     {

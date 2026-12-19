@@ -130,7 +130,7 @@ final class Push
      */
     public static function toUser(int $uid, array $n, bool $now = false): void
     {
-        if ($uid <= 0 || !self::enabled()) {
+        if ($uid <= 0 || !\App\Services\NotificationPreferences::allows($uid,(string)($n['kind']??'system')) || !self::enabled()) {
             return;
         }
         self::$queue[] = [$uid, $n];
@@ -195,6 +195,7 @@ final class Push
     /** @return int تعداد دستگاه‌هایی که پیام را پذیرفتند */
     private static function deliver(int $uid, array $n): int
     {
+        if (!\App\Services\NotificationPreferences::allows($uid,(string)($n['kind']??'system'))) return 0;
         $subs = array_values(array_filter(DB::all('SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?', [$uid]),
             static fn($s) => self::allowedEndpoint((string) $s['endpoint'])));   // اشتراک‌های قدیمیِ میزبان غیرمجاز ارسال نمی‌شوند
         if (!$subs) {
@@ -298,9 +299,15 @@ final class Push
         if (!self::enabled()) {
             return 0;
         }
+        $rules=[];
+        foreach(DB::column("SELECT DISTINCT ps.user_id FROM push_subscriptions ps JOIN users u ON u.id=ps.user_id WHERE u.status='active'")as$uid){
+            $rule=\App\Services\NotificationPreferences::reminderSql((int)$uid);
+            if($rule!=='0=1')$rules[]='(t.assignee_id='.(int)$uid.' AND ('.$rule.'))';
+        }
+        if(!$rules)return 0;
         $rows = DB::all("SELECT t.id, t.pid, t.title, t.description, t.assignee_id, t.share_token, t.due_date, t.due_time,
                 t.reminder_every, t.reminder_unit, t.notified_at, p.title AS project_title FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
-            WHERE " . \App\Core\ReminderSchedule::eligible() . " AND t.assignee_id IN (SELECT ps.user_id FROM push_subscriptions ps
+            WHERE (" . implode(' OR ',$rules) . ") AND " . \App\Core\ReminderSchedule::eligible() . " AND t.assignee_id IN (SELECT ps.user_id FROM push_subscriptions ps
                 INNER JOIN users ru ON ru.id = ps.user_id WHERE ru.status = 'active')
             ORDER BY COALESCE(t.notified_at, TIMESTAMP(t.due_date, COALESCE(t.due_time, '00:00:00'))), t.id LIMIT 200");
         $sent = 0;
@@ -310,7 +317,7 @@ final class Push
             $sent++;
             $tok = $t['share_token'] ?: \App\Models\TaskModel::ensureShareToken((int) $t['id']);
             $body = trim(($t['project_title'] ? 'پروژه: ' . $t['project_title'] . ' • ' : '') . 'مهلت: ' . jdate($t['due_date'] . ' 00:00:00', false) . ($t['due_time'] ? ' ساعت ' . fa_num(substr((string) $t['due_time'], 0, 5)) : '') . ($t['description'] ? ' • ' . mb_substr(trim((string) $t['description']), 0, 120) : ''));
-            self::toUser((int) $t['assignee_id'], ['title' => '⏰ یادآوری وظیفه – ' . $t['title'], 'body' => $body, 'url' => 'tasks?task=' . $tok, 'tag' => 'task' . pid('tasks', $t['id']), 'kind' => 'due']);
+            self::toUser((int) $t['assignee_id'], ['title' => '⏰ یادآوری وظیفه – ' . $t['title'], 'body' => $body, 'url' => 'tasks?task=' . $tok, 'tag' => 'task' . pid('tasks', $t['id']), 'kind' => \App\Services\NotificationPreferences::reminderKind($t)]);
         }
         return $sent;
     }

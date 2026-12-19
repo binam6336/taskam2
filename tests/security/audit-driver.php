@@ -8,7 +8,14 @@ set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMe
 $in=json_decode($argv[1]??'{}',true);$f=$in['fixture'];$actor=(int)$f['users']['actor']['id'];$owner=(int)$f['users']['owner']['id'];
 if(!str_starts_with((string)DB::value('SELECT mobile FROM users WHERE id=?',[$actor]),'099'))exit(1);
 $project=App\Core\Pid::id('projects',$f['projects']['B']);
-if(($in['action']??'')==='confirmation'){
+if(($in['action']??'')==='notification_messages'){
+ $baseline=KarlixLaravel\Repositories\ChatModel::create($owner,$actor,'Preference baseline');
+ KarlixLaravel\Repositories\ChatModel::create(KarlixLaravel\Repositories\UserModel::botId(),$actor,'SYNTHETIC KARLIX MESSAGE');
+ KarlixLaravel\Repositories\ChatModel::create($owner,$actor,'SYNTHETIC COLLEAGUE MESSAGE');
+ echo json_encode(['baseline'=>pid('chat_messages',$baseline)]);
+}elseif(($in['action']??'')==='notification_inspect'){
+ echo json_encode(['actor'=>App\Services\NotificationPreferences::get($actor),'owner'=>App\Services\NotificationPreferences::get($owner),'messages'=>(int)DB::value('SELECT COUNT(*) FROM chat_messages WHERE receiver_id=?',[$actor])]);
+}elseif(($in['action']??'')==='confirmation'){
  $task=App\Core\Pid::id('tasks',$f['tasks']['A']);$note=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>'@کارلیکس تغییر حساس نیازمند تأیید']);$id=DB::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>'running']);
  App\Services\Karlix\NoteConfirmation::propose(DB::one('SELECT * FROM ai_requests WHERE id=?',[$id]),DB::one('SELECT * FROM tasks WHERE id=?',[$task]),[['type'=>'set_confidential','enabled'=>true]],[]);
  echo json_encode(['note'=>pid('task_notes',$note),'task'=>$f['tasks']['A']]);

@@ -979,7 +979,8 @@
   }
 
   /** اعلان از داخل صفحه: از طریق service worker (الزامی در کروم اندروید)، وگرنه Notification ساده، وگرنه toast */
-  TK.notify = async ({ title, body = '', url = '', tag = '' }) => {
+  TK.notify = async ({ title, body = '', url = '', tag = '', kind = 'test' }) => {
+    if(TK.notificationAllowed && !TK.notificationAllowed(kind))return;
     const go = () => { window.focus(); if (url) location.href = url; };
     if ('Notification' in window && Notification.permission === 'granted') {
       const reg = await TK.pwa.ready();
@@ -1091,8 +1092,10 @@
       const last = ls.get(KEY);
       const params = { scope: live.scope || '' };
       if (last === null) params.baseline = 1; else params.last_msg = last;
+      const noticeVersion=TK.notificationVersion||0;
       const r = await TK.get('/live/poll', params);
       if (!r || r.status !== 'success') return;
+      if(r.notification_preferences && noticeVersion===(TK.notificationVersion||0))TK.notificationPreferences?.(r.notification_preferences);
       // متن صفحه‌خوان کنار شمارنده‌ی سایدبار («، n مورد»)
       const sbSr = (b, v) => { const sr = b.nextElementSibling; if (sr?.classList.contains('sb-sr')) sr.textContent = v ? '، ' + TK.fa(v) + ' مورد' : ''; };
       Object.entries(r.counts || {}).forEach(([k, v]) => TK.qsa(`[data-badge="${k}"]`).forEach((b) => { b.textContent = TK.fa(v); b.classList.toggle('zero', !v); sbSr(b, v); }));
@@ -1106,11 +1109,11 @@
       if (navigator.setAppBadge && r.counts && 'chat' in r.counts) { try { r.counts.chat ? navigator.setAppBadge(r.counts.chat) : navigator.clearAppBadge(); } catch { /* */ } }
       if (r.msg_base !== null && r.msg_base !== undefined) ls.set(KEY, String(r.msg_base));
       (r.messages || []).forEach((m) => {
-        ls.set(KEY, String(m.id));                                          // نشانگر = شناسه‌ی عمومی آخرین پیام
+        if (r.msg_base == null) ls.set(KEY, String(m.id));                   // نشانگر = شناسه‌ی عمومی آخرین پیام
         if (ls.get('tk_msg_n_' + m.id)) return;                             // تب دیگری قبلاً اعلان داده
         ls.set('tk_msg_n_' + m.id, '1');
         if (TK.state.chatUser === m.sender && document.hasFocus() && !document.hidden) return;   // همین گفتگو باز است
-        TK.notify({ title: m.title, body: m.body, url: m.url, tag: 'msg-' + m.sender });
+        TK.notify({ title: m.title, body: m.body, url: m.url, tag: 'msg-' + m.sender, kind:m.kind||'system' });
       });
       // هر نوبت ابتدا در سرور اتمیک گرفته می‌شود؛ تب دیگر یا Push همان نوبت را دوباره نمی‌فرستد.
       const dueNew = (r.due || []).filter((t) => t.reminder_ref);
@@ -1118,7 +1121,7 @@
         const ack = await TK.post('/notifications/ack', { ids: dueNew.map((t) => t.id), refs: JSON.stringify(Object.fromEntries(dueNew.map((t) => [t.id, t.reminder_ref]))) });
         if (TK.ok(ack)) {
           const claimed = new Set((ack.claimed || []).map(String));
-          dueNew.filter((t) => claimed.has(String(t.id))).forEach((t) => TK.notify({ title: t.title, body: t.body, url: t.url, tag: 'task-' + t.id }));
+          dueNew.filter((t) => claimed.has(String(t.id))).forEach((t) => TK.notify({ title: t.title, body: t.body, url: t.url, tag: 'task-' + t.id, kind:t.kind||'due' }));
         }
       }
       // v7.23: تلاش مجدد خودکار کارلیکس وقتی صفحه‌ی تسک باز نیست (نتیجه در یادداشت‌های تسک و در صورت خطای نهایی پیام کارلیکس در گفتگو)
@@ -1171,101 +1174,44 @@
   });
   /* ───── نوار بالا v7.15: زنگ اعلان‌ها (NotificationCenter = پیام‌های ربات)، منوی «ایجاد»، تغییر روشن/تیره ─────
      همه با delegation (نوار بالا با هر جابه‌جایی نرم دوباره ساخته می‌شود). متن اعلان‌ها فقط با textContent درج می‌شود. */
-  const NT_IC = { meeting: 'fa-phone', mention: 'fa-at', rework: 'fa-rotate-left', review: 'fa-hourglass-half', reassign: 'fa-arrow-right-arrow-left', assign: 'fa-list-check', note: 'fa-comment-dots', security: 'fa-shield-halved', info: 'fa-bell' };
-  const nt = { open: false, items: [], more: false, bot: '', busy: false, seq: 0, back: null };
-  const ntEl = (sel) => TK.qs('#nt-panel ' + (sel || '')) || (sel ? null : TK.qs('#nt-panel'));
-  const ntCount = (n) => {
-    TK.qsa('[data-badge="notifs"]').forEach((b) => { b.textContent = TK.fa(n); b.classList.toggle('zero', !n); });
-    const btn = TK.qs('#nt-btn'); if (btn) btn.setAttribute('aria-label', 'اعلان‌ها' + (n ? '، ' + TK.fa(n) + ' خوانده‌نشده' : ''));
-    const c = ntEl('[data-nt-cnt]'); if (c) c.textContent = n ? TK.fa(n) + ' خوانده‌نشده' : '';
-    const all = ntEl('[data-nt-all]'); if (all) all.hidden = !n;
+  const nt = {open:false,prefs:null,busy:false,version:0};
+  const ntEl = sel => TK.qs('#nt-panel' + (sel?' '+sel:''));
+  TK.ntCount = () => {}; // زنگ اکنون تنظیمات است؛ پیام‌های ربات در گفتگو می‌مانند.
+  const ntPaint = () => {
+    if(!nt.prefs)return;
+    TK.qsa('[data-notif-key]',ntEl()).forEach(input=>{input.checked=!!nt.prefs[input.dataset.notifKey];input.disabled=nt.busy;});
+    const group=ntEl('[data-notif-options]');if(group)group.disabled=nt.busy||!nt.prefs.enabled;
+    const device=ntEl('#notif-btn');if(device)device.disabled=nt.busy||!nt.prefs.enabled;
   };
-  TK.ntCount = ntCount;
-  const ntRow = (x) => {
-    const li = document.createElement('li'); li.className = 'nt-it' + (x.is_read ? '' : ' unread');
-    const a = document.createElement('a'); a.className = 'nt-a'; a.href = x.url || TK.url('/chat?user=' + encodeURIComponent(nt.bot)); a.dataset.ntId = x.id;
-    if (x.task_id) a.dataset.ntTask = x.task_id;
-    if (x.meeting_id) a.setAttribute('data-no-nav', '');
-    const ic = document.createElement('span'); ic.className = 'nt-ic nt-' + x.kind; ic.setAttribute('aria-hidden', 'true');
-    const i = document.createElement('i'); i.className = 'fa-solid ' + (NT_IC[x.kind] || NT_IC.info); ic.appendChild(i);
-    const tx = document.createElement('span'); tx.className = 'nt-tx';
-    const b = document.createElement('b'); b.textContent = x.title; tx.appendChild(b);
-    if (x.body) { const p = document.createElement('span'); p.className = 'nt-body'; p.textContent = x.body; tx.appendChild(p); }
-    if (x.action_label) { const action = document.createElement('strong'); action.className = 'nt-meeting-action'; action.textContent = x.action_label; tx.appendChild(action); }
-    const w = document.createElement('small'); w.textContent = x.when; tx.appendChild(w);
-    a.append(ic, tx);
-    if (!x.is_read) { const s = document.createElement('span'); s.className = 'sr-only'; s.textContent = '(خوانده‌نشده)'; a.appendChild(s); }
-    li.appendChild(a); return li;
-  };
-  const ntRender = (r) => {
-    const list = ntEl('[data-nt-list]'); if (!list) return;
-    list.replaceChildren(...nt.items.map(ntRow)); list.setAttribute('aria-busy', 'false');
-    if (!nt.items.length) {
-      const li = document.createElement('li'); li.className = 'nt-empty';
-      li.innerHTML = '<i class="fa-regular fa-bell" aria-hidden="true"></i><b>اعلانی ندارید</b><span>واگذاری تسک، منشن، درخواست بررسی و برگشت برای اصلاح اینجا نمایش داده می‌شود.</span>';
-      list.appendChild(li);
-    }
-    const more = ntEl('[data-nt-more]'); if (more) more.hidden = !nt.more;
-    const req = ntEl('[data-nt-req]');
-    if (req && r && r.requests) {
-      const parts = [];
-      if (r.requests.colleagues) parts.push(['/colleagues?tab=requests', 'fa-user-plus', TK.fa(r.requests.colleagues) + ' درخواست همکاری در انتظار شما']);
-      if (r.requests.projects) parts.push(['/projects', 'fa-diagram-project', TK.fa(r.requests.projects) + ' دعوت به پروژه در انتظار شما']);
-      req.replaceChildren(...parts.map(([u, icn, t]) => { const a = document.createElement('a'); a.href = TK.url(u); a.className = 'nt-req-a'; const i = document.createElement('i'); i.className = 'fa-solid ' + icn; i.setAttribute('aria-hidden', 'true'); const s = document.createElement('span'); s.textContent = t; a.append(i, s); return a; }));
-      req.hidden = !parts.length;
-    }
-  };
-  const ntLoad = async (append = false) => {
-    if (nt.busy) return; nt.busy = true; const my = ++nt.seq;
-    const list = ntEl('[data-nt-list]'); if (list && !append) list.setAttribute('aria-busy', 'true');
-    const r = await TK.get('/notifications/feed', append && nt.items.length ? { before: nt.items[nt.items.length - 1].id } : {});
-    nt.busy = false; if (my !== nt.seq) return;
-    if (!TK.ok(r)) { if (list) { list.setAttribute('aria-busy', 'false'); const li = document.createElement('li'); li.className = 'nt-empty'; li.textContent = r.message || 'دریافت اعلان‌ها ممکن نشد.'; list.replaceChildren(li); } return; }
-    nt.items = append ? nt.items.concat(r.items) : r.items; nt.more = r.has_more; nt.bot = r.bot;
-    const chat = ntEl('[data-nt-chat]'); if (chat) chat.href = TK.url('/chat?user=' + encodeURIComponent(r.bot));
-    ntRender(r); ntCount(r.unread);
-  };
+  const ntInit = () => {nt.open=false;nt.version++;TK.notificationVersion=(TK.notificationVersion||0)+1;try{nt.prefs=JSON.parse(ntEl()?.dataset.notificationPreferences||'null');}catch{nt.prefs=null;}ntPaint();};
+  TK.notificationAllowed = kind => {if(!nt.prefs)return true;if(!nt.prefs.enabled)return false;const key={due:'reminders',overdue:'overdue',chat:'colleagues',test:'enabled'}[kind]||'karlix';return !!nt.prefs[key];};
+  TK.notificationPreferences = preferences => {if(!nt.busy){nt.prefs=preferences;ntPaint();}};
   const ntPlace = () => {
-    const p = ntEl(), b = TK.qs('#nt-btn'); if (!p || !b) return;
-    const r = b.getBoundingClientRect();
-    p.style.setProperty('--nt-top', (r.bottom + 8) + 'px');
-    p.style.setProperty('--nt-left', Math.max(8, Math.min(r.left + r.width / 2 - p.offsetWidth / 2, window.innerWidth - p.offsetWidth - 8)) + 'px');
+    const p=ntEl(),button=TK.qs('#nt-btn');if(!p||!button)return;
+    const r=button.getBoundingClientRect();p.style.setProperty('--nt-top',(r.bottom+8)+'px');
+    p.style.setProperty('--nt-left',Math.max(8,Math.min(r.left+r.width/2-p.offsetWidth/2,innerWidth-p.offsetWidth-8))+'px');
   };
-  const ntClose = (focus = true) => {
-    const p = ntEl(); if (!p || p.hidden) return;
-    p.hidden = true; nt.open = false; TK.qs('#nt-btn')?.setAttribute('aria-expanded', 'false');
-    if (focus) TK.qs('#nt-btn')?.focus();
+  const ntClose = (focus=true) => {const p=ntEl();if(!p||p.hidden)return;p.hidden=true;nt.open=false;TK.qs('#nt-btn')?.setAttribute('aria-expanded','false');if(focus)TK.qs('#nt-btn')?.focus();};
+  const ntOpen = async () => {
+    const p=ntEl();if(!p)return;tbMenuClose(false);p.hidden=false;nt.open=true;TK.qs('#nt-btn')?.setAttribute('aria-expanded','true');ntPaint();ntPlace();ntEl('[data-nt-close]')?.focus({preventScroll:true});
+    const version=nt.version,revision=TK.notificationVersion,r=await TK.get('/notifications/preferences');
+    if(version===nt.version&&revision===TK.notificationVersion&&TK.ok(r)&&!nt.busy){nt.prefs=r.preferences;ntPaint();}
   };
-  const ntOpen = () => {
-    const p = ntEl(); if (!p) return;
-    tbMenuClose(false);
-    p.hidden = false; nt.open = true; TK.qs('#nt-btn')?.setAttribute('aria-expanded', 'true'); ntPlace();
-    ntEl('[data-nt-close]')?.focus({ preventScroll: true });
-    ntLoad();
-  };
-  TK.on('click', '#nt-btn', (e) => { e.stopPropagation(); if (nt.open) ntClose(); else ntOpen(); });
-  TK.on('click', '[data-nt-close]', () => ntClose());
-  TK.on('click', '[data-nt-more]', () => ntLoad(true));
-  TK.on('click', '[data-nt-all]', async () => {
-    const r = await TK.post('/notifications/read', { all: '1' });
-    if (!TK.ok(r)) return TK.toast(r.message, 'error');
-    nt.items.forEach((x) => { x.is_read = true; }); ntRender(); ntCount(r.unread); TK.toast('همه‌ی اعلان‌ها خوانده شد.', 'success');
+  TK.on('click','#nt-btn',e=>{e.stopPropagation();if(nt.open)ntClose();else ntOpen();});
+  TK.on('click','[data-nt-close]',()=>ntClose());
+  TK.on('change','[data-notif-key]',async(e,input)=>{
+    if(nt.busy)return;const version=nt.version,key=input.dataset.notifKey,enabled=input.checked,previous=nt.prefs;
+    TK.notificationVersion=(TK.notificationVersion||0)+1;nt.prefs={...nt.prefs,[key]:enabled};
+    nt.busy=true;ntPaint();const status=ntEl('[data-notif-save-status]');if(status)status.textContent='در حال ذخیره…';
+    try{const r=await TK.post('/notifications/preferences',{key,enabled:enabled?'1':'0'});
+      if(version!==nt.version)return;
+      if(TK.ok(r)){nt.prefs=r.preferences;if(status)status.textContent='ذخیره شد';}else{nt.prefs=previous;if(status)status.textContent='ذخیره نشد';TK.toast(r.message,'error');}
+    }finally{nt.busy=false;ntPaint();}
   });
-  TK.on('click', '.nt-a', (e, a) => {
-    const x = nt.items.find((i) => i.id === a.dataset.ntId);
-    if (x && !x.is_read) { x.is_read = true; TK.post('/notifications/read', { id: x.id }).then((r) => { if (TK.ok(r)) ntCount(r.unread); }); }
-    // تسک: در صفحه‌ای که پنجره‌ی جزئیات دارد همان‌جا باز می‌شود؛ وگرنه لینک /tasks?task=… (ناوبری نرم)
-    if (a.dataset.ntTask && TK.tasks && TK.qs('#m-detail')) {
-      e.preventDefault(); ntClose(false);
-      const t = document.createElement('a'); t.hidden = true; t.dataset.openTask = a.dataset.ntTask; document.body.appendChild(t); t.click(); t.remove();
-      return;
-    }
-    ntClose(false);
-  });
-  document.addEventListener('pointerdown', (e) => { if (nt.open && !e.target.closest('#nt-panel, #nt-btn')) ntClose(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nt.open) { e.preventDefault(); ntClose(); } });
-  window.addEventListener('resize', () => { if (nt.open) ntPlace(); }, { passive: true });
-  TK.afterSwap.push(() => { nt.open = false; nt.seq++; });
+  document.addEventListener('pointerdown',e=>{if(nt.open&&!e.target.closest('#nt-panel,#nt-btn'))ntClose(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nt.open){e.preventDefault();ntClose();}});
+  window.addEventListener('resize',()=>{if(nt.open)ntPlace();},{passive:true});
+  ntInit();TK.afterSwap.push(ntInit);
 
   // منوهای بازشو (v7.16): «ایجاد» در نوار بالا و منوی حساب پایین سایدبار — دکمه [aria-haspopup=menu][aria-controls] + div.tb-menu
   const MENU_BTN = '.tb-create-btn, [data-user-menu]';
@@ -1330,7 +1276,7 @@
 
   if (boot.live && 'Notification' in window && Notification.permission === 'default' && !sessionStorage.getItem('tk_notif_hint')) {
     sessionStorage.setItem('tk_notif_hint', '1');
-    setTimeout(() => TK.toast('برای دریافت اعلان پیام جدید و یادآوری تسک روی دستگاه، زنگ بالای صفحه را باز کنید و «اعلان مرورگر» را بزنید.', 'info', 7000), 1500);
+    setTimeout(() => TK.toast('برای دریافت اعلان پیام جدید و یادآوری تسک روی دستگاه، زنگ بالای صفحه را باز کنید و «فعال‌سازی اعلان این دستگاه» را بزنید.', 'info', 7000), 1500);
   }
 
   /* ───── دکمه‌ی × پاک‌کردن جستجو ─────

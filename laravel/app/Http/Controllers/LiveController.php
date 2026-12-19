@@ -56,11 +56,13 @@ final class LiveController extends Controller
             $bid = (int) DB::value('SELECT COALESCE(MAX(id), 0) FROM chat_messages WHERE receiver_id = ? AND sender_id <> receiver_id', [$uid]);
             $base = $bid > 0 ? pid('chat_messages', $bid) : '';
         } else {
-            $rows = DB::all('SELECT cm.id, cm.sender_id, cm.receiver_id, cm.message, cm.attachment_name, u.first_name, u.last_name, u.mobile
+            $rows = DB::all('SELECT cm.id, cm.sender_id, cm.receiver_id, cm.message, cm.attachment_name, u.first_name, u.last_name, u.mobile, u.is_bot
                                FROM chat_messages cm INNER JOIN users u ON u.id = cm.sender_id
                               WHERE cm.receiver_id = ? AND cm.sender_id <> cm.receiver_id AND cm.is_read = 0 AND cm.id > ?
                               ORDER BY cm.id ASC LIMIT 5', [$uid, $after]);
             foreach ($rows as $r) {
+                $base = pid('chat_messages', $r['id']); // دریافت پیام و نشانگر مستقل از نوتیف است.
+                if (!\App\Services\NotificationPreferences::allows($uid, !empty($r['is_bot']) ? 'system' : 'chat')) continue;
                 $plain = (string) ChatModel::open($r['message'], (int) $r['sender_id'], (int) $r['receiver_id']);
                 $text = trim((string) preg_replace('/\[\[(?:task|call):[a-f0-9]+\]\]/i', '', $plain));
                 if ($text === '' && !empty($r['attachment_name'])) {
@@ -69,6 +71,7 @@ final class LiveController extends Controller
                 $messages[] = [
                     'id'     => pid('chat_messages', $r['id']),
                     'sender' => pid('users', $r['sender_id']),
+                    'kind' => !empty($r['is_bot']) ? 'system' : 'chat',
                     'title'  => 'پیام جدید – ' . full_name($r),
                     'body'   => self::clip($text, 160),
                     'url'    => url('/chat?user=' . pid('users', $r['sender_id'])),
@@ -84,6 +87,7 @@ final class LiveController extends Controller
             $due[] = [
                 'id'    => pid('tasks', $t),
                 'reminder_ref' => $t['reminder_ref'],
+                'kind' => \App\Services\NotificationPreferences::reminderKind($t),
                 'title' => 'یادآوری وظیفه – ' . $t['title'],
                 'body'  => $desc !== '' ? $desc : 'زمان انجام این وظیفه فرا رسیده است.',
                 'url'   => url('/tasks?task=' . $tok),
@@ -111,6 +115,7 @@ final class LiveController extends Controller
             'due'      => $due,
             'msg_base' => $base,
             'karlix'   => $karlix,
+            'notification_preferences' => \App\Services\NotificationPreferences::get($uid),
         ]);
     }
 

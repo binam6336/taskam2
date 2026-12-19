@@ -271,8 +271,9 @@ final class TaskModel
         $rows = DB::all("SELECT t.id, t.pid, t.title, t.description, t.due_date, t.due_time, t.share_token,
                 t.assignee_id, t.reminder_every, t.reminder_unit, t.notified_at, p.title AS project_title
             FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
-            WHERE " . self::mine($uid) . ' AND ' . \App\Core\ReminderSchedule::eligible() . "
+            WHERE " . self::mine($uid) . ' AND (' . \App\Services\NotificationPreferences::reminderSql($uid) . ') AND ' . \App\Core\ReminderSchedule::eligible() . "
             ORDER BY COALESCE(t.notified_at, TIMESTAMP(t.due_date, COALESCE(t.due_time, '00:00:00'))), t.id LIMIT 50", [$uid]);
+        $rows = array_values(array_filter($rows, static fn($task) => \App\Services\NotificationPreferences::allows($uid, \App\Services\NotificationPreferences::reminderKind($task))));
         foreach ($rows as &$row) { $row['reminder_ref'] = \App\Core\ReminderSchedule::ref($row); }
         return $rows;
     }
@@ -285,7 +286,7 @@ final class TaskModel
         foreach ($ids as $id) {
             $row = DB::one('SELECT t.id, t.pid, t.assignee_id, t.due_date, t.due_time, t.reminder_every, t.reminder_unit, t.notified_at
                 FROM tasks t WHERE t.id = ? AND t.assignee_id = ?', [$id, $uid]);
-            if (!$row || ($refs !== null && (!is_string($refs[pid('tasks', $row)] ?? null)
+            if (!$row || !\App\Services\NotificationPreferences::allows($uid, \App\Services\NotificationPreferences::reminderKind($row)) || ($refs !== null && (!is_string($refs[pid('tasks', $row)] ?? null)
                 || !hash_equals(\App\Core\ReminderSchedule::ref($row), $refs[pid('tasks', $row)])))) { continue; }
             $same = []; $params = [$id, $uid];
             foreach (['due_date', 'due_time', 'reminder_every', 'reminder_unit', 'notified_at'] as $field) {

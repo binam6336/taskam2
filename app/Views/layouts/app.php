@@ -60,7 +60,7 @@ $badges['notifs'] = $tbNotifs;
             <?php require __DIR__ . '/../partials/topbar_search.php'; ?>
             <div class="tb-acts">
                 <button type="button" class="tb-ib tb-hide-sm" data-theme-toggle aria-pressed="<?= $tbDark ? 'true' : 'false' ?>" aria-label="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $tbDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>
-                <button type="button" class="tb-ib" id="nt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nt-panel" aria-label="اعلان‌ها<?= $tbNotifs ? '، ' . e(fa_num($tbNotifs)) . ' خوانده‌نشده' : '' ?>" title="اعلان‌ها"><i class="fa-regular fa-bell" aria-hidden="true"></i><span class="tb-ind badge-count<?= $tbNotifs ? '' : ' zero' ?>" data-badge="notifs" aria-hidden="true"><?= e(fa_num($tbNotifs)) ?></span></button>
+                <button type="button" class="tb-ib" id="nt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nt-panel" aria-label="تنظیمات اطلاع‌رسانی" title="تنظیمات اطلاع‌رسانی"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
                 <a class="tb-ib tb-chat" href="<?= e(url('/chat')) ?>" aria-label="ورود به گفتگو" title="گفتگو"><i class="fa-solid fa-comments" aria-hidden="true"></i></a>
                 <div class="tb-create">
                     <button type="button" class="btn btn-primary tb-create-btn" aria-label="ایجاد" aria-haspopup="menu" aria-expanded="false" aria-controls="tb-create-menu"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="tb-hide-sm">ایجاد</span></button>
@@ -79,11 +79,20 @@ $badges['notifs'] = $tbNotifs;
         <main class="content" id="main-content" tabindex="-1"><?= $content ?></main>
     </div>
 </div>
-<div class="nt-panel" id="nt-panel" role="dialog" aria-modal="false" aria-labelledby="nt-title" hidden>
-    <div class="nt-head"><b id="nt-title">اعلان‌ها</b><span class="nt-cnt" data-nt-cnt></span><button type="button" class="btn btn-ghost btn-sm" data-nt-all hidden>خواندن همه</button><button type="button" class="tb-ib nt-x" data-nt-close aria-label="بستن اعلان‌ها"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
-    <div class="nt-req" data-nt-req hidden></div>
-    <ul class="nt-list" data-nt-list aria-live="polite" aria-busy="true"></ul>
-    <div class="nt-foot"><button type="button" class="btn btn-ghost btn-sm" data-nt-more hidden>اعلان‌های قدیمی‌تر</button><a class="btn btn-ghost btn-sm" data-nt-chat href="<?= e(url('/chat')) ?>">همه در گفتگوی ربات</a><button type="button" class="btn btn-ghost btn-sm" id="notif-btn" aria-label="اعلان مرورگر"><i class="fa-regular fa-bell" aria-hidden="true"></i> <span>اعلان مرورگر</span></button></div>
+<?php $noticePreferences = \App\Services\NotificationPreferences::get((int)$u['id']); ?>
+<div class="nt-panel nt-preferences" id="nt-panel" role="dialog" aria-modal="false" aria-labelledby="nt-title" data-notification-preferences="<?= e(json_encode($noticePreferences)) ?>" hidden>
+    <div class="nt-head"><b id="nt-title">تنظیمات اطلاع‌رسانی</b><button type="button" class="tb-ib nt-x" data-nt-close aria-label="بستن تنظیمات اطلاع‌رسانی"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    <div class="nt-prefs-body">
+        <label class="nt-toggle nt-toggle-master"><span><b>وضعیت کلی اطلاع‌رسانی</b><small>کنترل همهٔ نوتیف‌ها در تمام دستگاه‌ها</small></span><input type="checkbox" role="switch" data-notif-key="enabled" <?= $noticePreferences['enabled']?'checked':'' ?>></label>
+        <fieldset data-notif-options <?= !$noticePreferences['enabled']?'disabled':'' ?>><legend class="sr-only">نوع اطلاع‌رسانی</legend>
+        <?php foreach (['reminders'=>'اطلاع‌رسانی یادآوری تسک','overdue'=>'اطلاع‌رسانی یادآوری تأخیر','colleagues'=>'اطلاع‌رسانی پیام‌های همکاران','karlix'=>'اطلاع‌رسانی پیام‌های کارلیکس'] as $key=>$label): ?>
+            <label class="nt-toggle"><span><?= e($label) ?></span><input type="checkbox" role="switch" data-notif-key="<?= e($key) ?>" <?= $noticePreferences[$key]?'checked':'' ?>></label>
+        <?php endforeach; ?>
+        </fieldset>
+        <p class="nt-prefs-note">پیام‌ها همچنان در گفتگو دریافت می‌شوند؛ این گزینه‌ها فقط نوتیف را کنترل می‌کنند.</p>
+        <p class="nt-prefs-status" data-notif-save-status role="status" aria-live="polite"></p>
+    </div>
+    <div class="nt-foot"><button type="button" class="btn btn-ghost btn-sm" id="notif-btn" aria-label="فعال‌سازی اعلان این دستگاه"><i class="fa-regular fa-bell" aria-hidden="true"></i> <span>فعال‌سازی اعلان این دستگاه</span></button></div>
 </div>
 <div class="qa">
     <button type="button" class="btn btn-primary qa-fab" aria-label="ثبت سریع تسک" title="ثبت سریع تسک" data-quick-task><i class="fa-solid fa-bolt"></i></button>
