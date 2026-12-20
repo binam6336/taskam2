@@ -285,7 +285,7 @@ document.addEventListener('tk:ready', () => {
         <span class="avatar sm" title="${E(t.assignee || 'بدون مسئول')}">${t.assignee_avatar ? `<img loading="lazy" decoding="async" src="${E(t.assignee_avatar)}" alt="">` : E(TK.initial(t.assignee || '؟'))}</span>
         <div class="grow"><a class="bold" href="${E(t.url)}" data-open-task="${t.id}">${E(t.title)}</a>
           <div class="xs muted">${t.project ? `<i class="fa-solid fa-diagram-project"></i> ${E(t.project)} • ` : ''}آرشیو: ${E(t.archived_fa)}${t.completed_fa ? ` • انجام: ${E(t.completed_fa)}` : ''}</div></div>
-        ${t.can_restore ? `<button type="button" class="btn btn-sm" data-kb-restore="${t.id}" title="بازگرداندن به انجام‌شده"><i class="fa-solid fa-rotate-left"></i> بازگردانی</button>` : ''}
+        ${t.can_restore ? `<button type="button" class="btn btn-sm" data-kb-restore="${t.id}" data-restore-status="${E(t.restore_status || 'done')}" title="بازگرداندن به وضعیت پیش از آرشیو"><i class="fa-solid fa-rotate-left"></i> بازگردانی</button>` : ''}
       </div>`).join('') || '<div class="empty small">موردی در آرشیو نیست.</div>';
   };
   const archLoad = async () => {
@@ -299,7 +299,7 @@ document.addEventListener('tk:ready', () => {
   TK.qs('#kb-arch-q')?.addEventListener('input', archRender);
   TK.on('click', '[data-kb-restore]', async (e, b) => {
     TK.busy(b, true);
-    const r = await TK.post('/board/tasks/' + b.dataset.kbRestore + '/move', { status: 'done' });
+    const r = await TK.post('/board/tasks/' + b.dataset.kbRestore + '/move', { status: b.dataset.restoreStatus || 'done' });
     TK.toast(r?.message || 'خطا', TK.ok(r) ? 'success' : 'error');
     if (TK.ok(r)) { archItems = archItems.filter((t) => String(t.id) !== b.dataset.kbRestore); archRender(); TK.reload(); } else TK.busy(b, false);
   });

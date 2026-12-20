@@ -106,7 +106,8 @@ final class BoardController extends Controller
             'project' => $t['project_title'], 'assignee' => $t['assignee_id'] ? full_name($t, 'assignee_') : null,
             'assignee_avatar' => $t['assignee_id'] ? avatar_url($t['assignee_avatar']) : null,
             'archived_fa' => jdate((string) $t['archived_at']), 'completed_fa' => $t['completed_at'] ? jdate((string) $t['completed_at']) : null,
-            'can_restore' => in_array('done', $t['moves'], true),
+            'can_restore' => $t['moves'] !== [],
+            'restore_status' => $t['moves'][0] ?? null,
         ], $res['cards']);
         $this->ok('', ['total' => $res['total'], 'items' => $items]);
     }

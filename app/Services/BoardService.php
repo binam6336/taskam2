@@ -12,7 +12,7 @@ use App\Models\TaskModel;
  * ماهیت ثابت دارند. «done» با is_completed همگام است.
  * دیدن کارت‌ها: Access::canBoardView (پیش‌فرض نقش‌ها: همه‌ی تسک‌های پروژه)؛ جستجو در بورد روی همه‌ی تسک‌های پروژه است.
  * جابه‌جایی: مجوز یک‌گزینه‌ای «تغییر وضعیت» (آزاد بین ستون‌ها) + «تکمیل تسک» برای تأیید/برگشت/بازکردن (Access::boardTargets).
- * آرشیو: تسک انجام‌شده با archived_at؛ ستون جدا بعد از «انجام‌شده». فقط نمایش برد را مرتب می‌کند و روی خود تسک
+ * آرشیو: تسک انجام‌شده یا کنسل‌شده با archived_at؛ ستون جدا بعد از «انجام‌شده». فقط نمایش برد را مرتب می‌کند و روی خود تسک
  * (انجام‌شدن، لیست‌ها، گزارش‌ها) اثری ندارد؛ پس هر کسی که کارت را در برد می‌بیند می‌تواند آرشیو/بازگردانی کند.
  */
 final class BoardService
@@ -179,14 +179,14 @@ final class BoardService
         return $t;
     }
 
-    /** مقصدهای مجاز کارت: مراحل طبق دسترسی برد + آرشیو (از انجام‌شده) / بازگشت به انجام‌شده (از آرشیو) */
+    /** مقصدهای مجاز کارت: مراحل طبق دسترسی برد + آرشیو (از انجام‌شده یا کنسل‌شده) / بازگشت به وضعیت پیش از آرشیو */
     private static function targets(array $t, int $uid, string $st): array
     {
         if ($st === 'archived') {
-            return self::canArchive($t, $uid) ? ['done'] : [];
+            return self::canArchive($t, $uid) ? [self::status(array_replace($t, ['archived_at' => null]))] : [];
         }
         $out = Access::boardTargets($t, $uid, $st, array_keys(self::cols($t)));
-        if ($st === 'done' && self::canArchive($t, $uid)) {
+        if (in_array($st, ['done', 'cancelled'], true) && self::canArchive($t, $uid)) {
             $out[] = 'archived';
         }
         return $out;
@@ -519,7 +519,7 @@ final class BoardService
             $status = $returnTo !== '' ? $returnTo : BoardConfig::start((int) $t['project_id']);
             if (!in_array($status, array_column(BoardConfig::returnTargets((int) $t['project_id']), 'key'), true)) return self::res(false, 'ستون مقصد برگشت معتبر نیست.', 'RETURN_TARGET_INVALID', 422);
         }
-        if ($t !== null && ProjectWorkflow::handles($t) && (in_array($status, ['review','done'], true) || self::status($t)==='review' || (self::status($t)==='done' && $status!=='archived'))) {
+        if ($t !== null && empty($t['archived_at']) && $status !== 'archived' && ProjectWorkflow::handles($t) && (in_array($status, ['review','done'], true) || self::status($t)==='review' || (self::status($t)==='done' && $status!=='archived'))) {
             return ProjectWorkflow::act($actor, $id, 'move', $status, $reason, $categories);
         }
         if (!isset(self::cols($t)[$status]) && $status !== 'archived') {
@@ -529,17 +529,17 @@ final class BoardService
             return self::res(false, 'این تسک مسدود شده است؛ ابتدا مسدودی آن را بردارید.', 'TASK_BLOCKED', 409);
         }
         $from = self::status($t);
-        // آرشیو: فقط از «انجام‌شده» به آرشیو و از آرشیو به «انجام‌شده»
+        // آرشیو بدون تغییر وضعیت اصلی؛ بازگردانی فقط به همان وضعیت قبلی مجاز است.
         if ($status === 'archived' || $from === 'archived') {
             if ($from === $status) {
-                return self::res(true, 'تسک همین حالا در آرشیو است.', '', 200, ['id' => $id, 'status' => $status, 'is_completed' => true]);
+                return self::res(true, 'تسک همین حالا در آرشیو است.', '', 200, ['id' => $id, 'status' => $status, 'is_completed' => (bool) $t['is_completed']]);
             }
             if (!in_array($status, self::targets($t, $actor, $from), true)) {
-                return self::res(false, $from === 'archived' ? 'تسک آرشیوشده فقط به «انجام‌شده» برمی‌گردد.' : 'فقط تسک‌های انجام‌شده آرشیو می‌شوند.', 'FORBIDDEN', 403);
+                return self::res(false, $from === 'archived' ? 'تسک آرشیوشده فقط به وضعیت پیش از آرشیو برمی‌گردد.' : 'فقط تسک‌های انجام‌شده یا کنسل‌شده آرشیو می‌شوند.', 'FORBIDDEN', 403);
             }
             DB::run('UPDATE tasks SET archived_at = ' . ($status === 'archived' ? 'NOW()' : 'NULL') . ', board_moved_at = NOW() WHERE id = ?', [$id]);
             TaskHistory::log($id, $actor, $status === 'archived' ? 'archived' : 'unarchived');
-            return self::res(true, $status === 'archived' ? 'تسک به آرشیو منتقل شد.' : 'تسک از آرشیو به «انجام‌شده» برگشت.', '', 200, ['id' => $id, 'status' => $status, 'is_completed' => true]);
+            return self::res(true, $status === 'archived' ? 'تسک به آرشیو منتقل شد.' : 'تسک از آرشیو به وضعیت قبلی برگشت.', '', 200, ['id' => $id, 'status' => $status, 'is_completed' => (bool) $t['is_completed']]);
         }
         if ($from === $status) {
             return self::res(true, 'تسک همین حالا در «' . self::lbl($t, $status) . '» است.', '', 200, ['id' => $id, 'status' => $status, 'is_completed' => $status === 'done']);
