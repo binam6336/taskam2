@@ -1125,7 +1125,18 @@
         }
       }
       // v7.23: تلاش مجدد خودکار کارلیکس وقتی صفحه‌ی تسک باز نیست (نتیجه در یادداشت‌های تسک و در صورت خطای نهایی پیام کارلیکس در گفتگو)
-      (r.karlix || []).forEach((k) => { if (!TK.karlixBusy?.has(String(k.note))) TK.post('/tasks/' + k.task + '/notes/' + k.note + '/karlix', {}); });
+      (r.karlix || []).forEach(async k => {
+        const busy = TK.karlixBusy || (TK.karlixBusy = new Set()), key = String(k.note);
+        if (busy.has(key)) return;
+        busy.add(key);
+        try {
+          const result = await TK.post('/tasks/' + k.task + '/notes/' + k.note + '/karlix', {});
+          if (TK.ok(result) && !['pending','running'].includes(result.state)) {
+            if (TK.tasks?.syncAssistant) await TK.tasks.syncAssistant(k.task);
+            else await TK.live.refresh();
+          }
+        } finally { busy.delete(key); }
+      });
       if (r.sig) {
         if (TK.live.sig !== null && r.sig !== TK.live.sig && !TK.live.skip && !TK.live.busy) TK.live.refresh();
         TK.live.skip = false;

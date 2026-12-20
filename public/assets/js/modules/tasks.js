@@ -824,19 +824,30 @@ document.addEventListener('tk:ready', () => {
     }).join('') : '<div class="faint small">تاریخچه‌ای ثبت نشده است.</div>';
   };
 
+  let detailRequest = 0;
   const open = async (id) => {
+    const request = ++detailRequest; currentId = id;
     detail.innerHTML = '<div class="center muted">در حال بارگذاری…</div>';
     TK.modal.open('m-detail');
     const r = await TK.get('/tasks/' + id);
+    if (request !== detailRequest || String(currentId) !== String(id)) return;
     if (!TK.ok(r)) { TK.modal.close('m-detail'); return TK.toast(r.message || 'خطا', 'error'); }
     render(r.task);
     aiResume(r.task);
   };
-  const refresh = async () => { const r = await TK.get('/tasks/' + currentId); if (TK.ok(r)) render(r.task); };
+  const refresh = async () => {
+    const id = currentId, request = ++detailRequest;
+    const r = await TK.get('/tasks/' + id);
+    if (request === detailRequest && String(currentId) === String(id) && TK.ok(r)) render(r.task);
+  };
+  const syncAssistant = async id => {
+    const detailRefresh = String(currentId) === String(id) && TK.qs('#m-detail.open') ? refresh() : Promise.resolve();
+    await Promise.all([detailRefresh, TK.live?.refresh?.(true)]);
+  };
 
   TK.on('click', '[data-open-task]', (e, t) => { e.preventDefault(); open(t.dataset.openTask); });
   // برای صفحه‌های دیگر (تقویم): باز کردن فرم تسک جدید/ویرایش و جزئیات
-  TK.tasks = { openNew, openEdit, open };   // عنوان کارت برد هم لینک است (باز کردن در تب جدید)
+  TK.tasks = { openNew, openEdit, open, syncAssistant };   // عنوان کارت برد هم لینک است (باز کردن در تب جدید)
   if (cfg.shared) { render(cfg.shared); TK.modal.open('m-detail'); }
   // پیشخوان: بعد از بستن جزئیات، باکس‌ها (منشن دیده‌شده، تسک انجام‌شده) تازه شوند
   if (cfg.context === 'dashboard') TK.qs('#m-detail').addEventListener('tk:close', () => TK.reload());
@@ -863,9 +874,10 @@ document.addEventListener('tk:ready', () => {
   TK.on('click', '[data-ai-decision]', async (e,b) => {
     TK.busy(b,true);
     try {
-      const r=await TK.post('/tasks/'+currentId+'/notes/'+b.dataset.aiNote+'/karlix',{decision:b.dataset.aiDecision,token:b.dataset.aiToken});
+      const taskId = currentId;
+      const r=await TK.post('/tasks/'+taskId+'/notes/'+b.dataset.aiNote+'/karlix',{decision:b.dataset.aiDecision,token:b.dataset.aiToken});
       if(!TK.ok(r)) TK.toast(r.message,'error');
-      await refresh();
+      await syncAssistant(taskId);
     } finally { TK.busy(b,false); }
   });
 
@@ -888,12 +900,11 @@ document.addEventListener('tk:ready', () => {
         if (!TK.ok(r)) { if (r._http !== 429) { final = true; TK.toast(r.message || 'اجرای درخواست کارلیکس ناموفق بود.', 'error'); break; } }
         else if (r.state !== 'pending' && r.state !== 'running') {
           final = true;
-          if (String(currentId) === String(taskId) && TK.qs('#m-detail.open')) await refresh();
+          await syncAssistant(taskId);
           if (r.state === 'done') TK.toast('کارلیکس درخواست را انجام داد.', 'success');
           else if (r.state === 'partial') TK.toast('کارلیکس بخشی از درخواست را انجام داد؛ جزئیات در یادداشت‌ها.', 'warning', 6000);
           else if (r.state === 'failed' || r.state === 'error') TK.toast('کارلیکس نتوانست درخواست را انجام دهد؛ توضیح در یادداشت‌ها.', 'error', 6000);
           else TK.toast('کارلیکس پاسخ داد.', 'info');
-          TK.live?.refresh?.();
           break;
         }
         // AI-08: فاصله‌ی پرسیدن با تعداد درخواست‌های در انتظار همین صفحه بیشتر می‌شود؛ 429 = کمی بیشتر صبر

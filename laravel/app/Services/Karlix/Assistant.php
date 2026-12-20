@@ -455,6 +455,16 @@ final class Assistant
         $assignee = $t['assignee_id'] !== null ? DB::one('SELECT first_name, last_name FROM users WHERE id = ?', [(int) $t['assignee_id']]) : null;
         $label = $t['subject_id'] !== null ? (string) DB::value('SELECT title FROM subjects WHERE id = ?', [(int) $t['subject_id']]) : null;
         $st = BoardService::statusOf($t);
+        $targets = $pid !== null ? BoardService::taskState($t,$uid)['targets'] : [];
+        // فهرست انتقال ستون با عمل «انجام شد» یکی نیست؛ همان مجوزهای deliver را منعکس کن.
+        $directCompletion = $pid === null ? Access::canTask($t,$uid,'complete') : (
+            \KarlixLaravel\Services\RoleWorkflowRelease::active($pid) === null &&
+            !\KarlixLaravel\Services\ProjectWorkflow::handles($t) && Access::canDeliver($t,$uid) && Access::canApprove($t,$uid) &&
+            \KarlixLaravel\Services\BoardTransitions::allowed($pid,$uid,$st,'done')
+        );
+        if ($directCompletion && empty($t['blocked_at']) && empty($t['archived_at']) && !in_array($st,['done','cancelled','archived'],true) && !in_array('done',array_column($targets,'key'),true)) {
+            $targets[] = ['key'=>'done','label'=>$pid ? BoardConfig::label($pid,'done') : 'انجام‌شده','reason_required'=>false];
+        }
         $task = [
             'title' => (string) $t['title'],
             'description' => $t['description'] !== null ? mb_substr((string) $t['description'], 0, 1500) : null,
@@ -482,7 +492,7 @@ final class Assistant
                 'role'=>\KarlixLaravel\Services\RoleWorkflowRelease::role((int)$pid,$uid),
                 'start_status'=>$pid?BoardConfig::start($pid):null,
                 'current_status'=>$st,
-                'allowed_targets'=>BoardService::taskState($t,$uid)['targets'],
+                'allowed_targets'=>$targets,
                 'administrative_override'=>\KarlixLaravel\Services\RoleWorkflowRelease::isCeo((int)$pid,$uid),
                 'can_edit_info'=>Access::canTask($t,$uid,'edit_info'),'can_reassign'=>Access::canTask($t,$uid,'reassign'),
                 'requires_reopen_destination'=>in_array($st,['done','cancelled'],true),
@@ -517,7 +527,7 @@ Output exactly ONE JSON object and nothing else (no markdown, no code fences):
 {"reply_type":"actions"|"clarify"|"refuse"|"info","actions":[...],"message":"short Persian text"}
 
 WORKFLOW is the current project's authoritative workflow context, not a global template. STATUSES contains this project's real keys and labels; WORKFLOW.allowed_targets contains this user's currently permitted destinations from TASK.status. Role names alone never grant an unlisted transition. The CEO administrative_override applies only to THIS project and is still validated/audited by the server.
-For «انجام شد/تکمیل/مرحله بعد», use done only if it is an allowed target. Otherwise follow the named permitted stage, or clarify when there are multiple possible destinations; never invent review/supervisor stages or claim completion after a partial transition. For «کنسل/لغو», use cancelled only if allowed; this is different from soft blocking. For «بازگردان/فعال کن» on done/cancelled, ask for a destination unless the user named a valid allowed status; never default to review. If reason_required is true, ask for the reason instead of inventing one. If a target is absent from allowed_targets, explain the restriction without proposing a bypass. Describe each status using its real project label.
+«تسک تکمیله»، «تموم شد»، «کارش انجام شد» and «تسک را تکمیل کن» are requests to mark this task done, not requests to edit its title or description. Propose change_status with status done when allowed, retaining human confirmation. For «انجام شد/تکمیل/مرحله بعد», use done only if it is an allowed target. Otherwise follow the named permitted stage, or clarify when there are multiple possible destinations; never invent review/supervisor stages or claim completion after a partial transition. For «کنسل/لغو», use cancelled only if allowed; this is different from soft blocking. For «بازگردان/فعال کن» on done/cancelled, ask for a destination unless the user named a valid allowed status; never default to review. If reason_required is true, ask for the reason instead of inventing one. If a target is absent from allowed_targets, explain the restriction without proposing a bypass. Describe each status using its real project label.
 Allowed actions (anything else is forbidden):
 - {"type":"update_title","value":"new title"}
 - {"type":"update_description","value":"text","mode":"replace"|"append"}
