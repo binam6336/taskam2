@@ -7,10 +7,20 @@ const db=mode=>JSON.parse(execFileSync(php,['-r',`require $argv[1].'/app/bootstr
 (async()=>{let browser;try{
  db('prepare');browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const p=await browser.newPage({serviceWorkers:'block'}),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base+'/login');await p.locator('[name=mobile]').first().fill(f.users.actor.mobile);await p.locator('[name=password]').first().fill(f.users.actor.password);await p.locator('#form-login [type=submit]').click();await p.waitForURL(u=>!u.pathname.endsWith('/login'));
- await p.goto(base+'/board?project='+f.projects.A);const card=p.locator('#kb-task-'+f.tasks.A);await card.waitFor();assert((await card.getAttribute('data-moves')).split(' ').includes('archived'));
- await card.focus();await card.press('Enter');await p.locator('[data-kb-to=archived]').click();await p.waitForFunction(id=>document.querySelector('#kb-task-'+id)?.closest('[data-col]')?.dataset.col==='archived',f.tasks.A);
- assert.equal(db('inspect').board_status,'cancelled');assert.equal(db('inspect').is_completed,0);assert(db('inspect').archived_at);
- await p.locator('[data-kb-archive-more]').click();const restore=p.locator('[data-kb-restore="'+f.tasks.A+'"]');await restore.waitFor();assert.equal(await restore.getAttribute('data-restore-status'),'cancelled');await restore.click();
- await p.waitForFunction(id=>document.querySelector('#kb-task-'+id)?.closest('[data-col]')?.dataset.col==='cancelled',f.tasks.A);assert.deepEqual(db('inspect'),{board_status:'cancelled',is_completed:0,archived_at:null});assert.deepEqual(errors,[]);
- console.log('PASS real browser: cancelled card archive option, AJAX archive, archive dialog restore to cancelled, persistent database state, no console errors.');
+ const cycle=async (page,touch=false)=>{
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/board?project='+f.projects.A);const card=page.locator('#kb-task-'+f.tasks.A);await card.waitFor();assert((await card.getAttribute('data-moves')).split(' ').includes('archived'));
+  let posts=0,navigations=0;page.on('request',r=>{if(r.url().endsWith('/board/tasks/'+f.tasks.A+'/move')&&r.method()==='POST')posts++;});page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations++;});
+  const button=card.locator('[data-kb-archive-task]');assert(await button.isVisible());
+  if(touch)await button.tap();else await button.click();
+  await page.waitForFunction(id=>document.querySelector('#kb-task-'+id)?.closest('[data-col]')?.dataset.col==='archived',f.tasks.A);
+  assert.equal(posts,1,'one archive request');assert.equal(navigations,0,'archive uses AJAX');assert.equal(await page.locator('#m-detail.open').count(),0,'archive does not open task details');
+  assert.equal(db('inspect').board_status,'cancelled');assert.equal(db('inspect').is_completed,0);assert(db('inspect').archived_at);
+  await page.locator('[data-kb-archive-more]').click();const restore=page.locator('[data-kb-restore="'+f.tasks.A+'"]');await restore.waitFor();assert.equal(await restore.getAttribute('data-restore-status'),'cancelled');await restore.click();
+  await page.waitForFunction(id=>document.querySelector('#kb-task-'+id)?.closest('[data-col]')?.dataset.col==='cancelled',f.tasks.A);assert.deepEqual(db('inspect'),{board_status:'cancelled',is_completed:0,archived_at:null});assert.deepEqual(errors,[]);
+ };
+ await p.setViewportSize({width:1440,height:1000});await cycle(p);
+ for(const width of [390,820]){const context=await browser.newContext({hasTouch:true,viewport:{width,height:1000},storageState:await p.context().storageState(),serviceWorkers:'block'});const page=await context.newPage();page.setDefaultTimeout(15000);await cycle(page,true);await context.close();}
+ assert.deepEqual(errors,[]);
+ console.log('PASS real browser: direct cancelled-card archive button at 1440px and touch at 390/820px, one AJAX archive request per click/tap, archive dialog restore to cancelled, persistent database state, no console errors.');
 }finally{await browser?.close();run({action:'cleanup',users:f.users});}})().catch(e=>{console.error(e);process.exit(1)});

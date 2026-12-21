@@ -222,6 +222,13 @@ document.addEventListener('tk:ready', () => {
     if (card.querySelector('.kb-menu')) closeMenu();
     else showMoveMenu(card);
   });
+  TK.on('click', '[data-kb-archive-task]', (e, b) => {
+    e.preventDefault();
+    const card = b.closest('.kb-card');
+    if (!card || card.classList.contains('kb-saving')) return;
+    closeMenu();
+    request(card, 'archived');
+  });
   TK.on('click', '[data-kb-to]', (e, b) => { const card = b.closest('.kb-card'); closeMenu(); request(card, b.dataset.kbTo); });
   document.addEventListener('click', (e) => { if (!e.target.closest('.kb-menu, [data-kb-menu], #kb-board .kb-card')) closeMenu(); });
 
