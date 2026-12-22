@@ -239,12 +239,16 @@ final class Agnes
     private static function post(string $payload): array
     {
         $retryAfter = 0;
-        $ch = curl_init(self::url());
+        // اتصال فقط در همین درخواست PHP برای مراحل بعدی دوباره استفاده می‌شود.
+        static $ch = null;
+        $ch ??= curl_init();
         curl_setopt_array($ch, [
+            CURLOPT_URL => self::url(),
             CURLOPT_POST => true,
+            CURLOPT_ENCODING => '',
             CURLOPT_POSTFIELDS => $payload,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . self::key(), 'Content-Type: application/json', 'Accept: application/json'],
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . self::key(), 'Content-Type: application/json', 'Accept: application/json', 'Expect:'],
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_TIMEOUT => self::timeout(),
             CURLOPT_FOLLOWLOCATION => false,
@@ -262,7 +266,7 @@ final class Agnes
         $body = curl_exec($ch);
         $errno = curl_errno($ch);
         $http = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-        curl_close($ch);
+        // handle تا پایان همین درخواست زنده است تا DNS/TLS/HTTP connection دوباره مصرف شود.
         if ($errno !== 0 || $body === false) {
             return ['body' => '', 'http' => $http, 'error' => $errno === CURLE_OPERATION_TIMEDOUT ? 'timeout' : 'network', 'retry_after' => 0];
         }

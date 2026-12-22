@@ -311,17 +311,22 @@ final class Assistant
         }
         $ctx = self::context($t, $actor);
         $real = PHP_SAPI === 'cli' ? null : \App\Core\Auth::realUser();     // اجراکننده‌ی سمت سرور نشست ندارد
-        $ai = Agnes::chat([
-            ['role' => 'system', 'content' => self::systemPrompt()],
-            ['role' => 'user', 'content' => self::userPrompt($ctx, $ask, $taskId)],
-        ], 700, ['user' => $actor, 'feature' => 'task_note', 'key' => self::key($req), 'prompt' => $ask, 'attempt' => (int) $req['attempts'] + 1,
-            'real_user' => $real !== null && (int) $real['id'] !== $actor ? (int) $real['id'] : null]);
-        DB::run('UPDATE ai_requests SET model = ?, tokens = ? WHERE id = ?', [Agnes::model(), $ai['tokens'], (int) $req['id']]);
-        if (!$ai['ok']) {
-            // متن خطا یا پایان سهمیه (Quota) — بدون جزئیات فنی؛ خطای موقت تا RETRIES بار خودکار دوباره امتحان می‌شود (لاگ در Agnes)
-            return self::fail($req, $actor, (string) $ai['error'], (string) $ai['message'], null, true);
+        $plan = \App\Core\TaskCompletionIntent::plan($ask, $ctx['workflow']['allowed_targets']);
+        if ($plan === null) {
+            $ai = Agnes::chat([
+                ['role' => 'system', 'content' => self::systemPrompt()],
+                ['role' => 'user', 'content' => self::userPrompt($ctx, $ask, $taskId)],
+            ], 700, ['user' => $actor, 'feature' => 'task_note', 'key' => self::key($req), 'prompt' => $ask, 'attempt' => (int) $req['attempts'] + 1,
+                'real_user' => $real !== null && (int) $real['id'] !== $actor ? (int) $real['id'] : null]);
+            DB::run('UPDATE ai_requests SET model = ?, tokens = ? WHERE id = ?', [Agnes::model(), $ai['tokens'], (int) $req['id']]);
+            if (!$ai['ok']) {
+                // متن خطا یا پایان سهمیه (Quota) — بدون جزئیات فنی؛ خطای موقت تا RETRIES بار خودکار دوباره امتحان می‌شود (لاگ در Agnes)
+                return self::fail($req, $actor, (string) $ai['error'], (string) $ai['message'], null, true);
+            }
+            $plan = self::parse($ai['content']);
+        } else {
+            DB::run('UPDATE ai_requests SET model = ?, tokens = 0 WHERE id = ?', ['local-intent', (int) $req['id']]);
         }
-        $plan = self::parse($ai['content']);
         if ($plan === null) {
             AiLog::failure(['feature' => 'task_note', 'user' => $actor, 'key' => self::key($req), 'attempt' => (int) $req['attempts'] + 1, 'error' => 'bad_json',
                 'prompt' => $ask, 'response' => (string) $ai['content'], 'context' => ['request' => (int) $req['id'], 'task' => $taskId, 'tokens' => $ai['tokens']]]);
@@ -547,7 +552,7 @@ Allowed actions (anything else is forbidden):
 
 Rules:
 - «این تسک رو محرمانه کن»، «خصوصیش کن»، «دسترسی عمومی این تسک رو ببند» => set_confidential enabled true; «از محرمانگی خارجش کن» => false. This is task confidentiality, NOT a project permission or board column. Never change viewers or task description to imitate confidentiality.
-- «تسک رو مسدود کن»، «این کار را بلاک کن» => block_task. It keeps the data and hides it from normal lists; do NOT use change_status, archive, delete or colleague blocking. Apply this last if other edits were explicitly requested. Blocking is different from confidential. For an unclear request like «ببندش», ask which one is intended.
+- «تسک رو مسدود کن»، «این کار را بلاک کن» => block_task. It keeps the data and hides it from normal lists; do NOT use change_status, archive, delete or colleague blocking. Apply this last if other edits were explicitly requested. Blocking is different from confidential. «اکی شده، ببند تسک رو» / «اوکی شده، تسک رو ببند» means completion via change_status done when permitted, NOT block_task. For an unclear request like «ببندش» without completion context, ask which one is intended.
 - «چه کسایی روی این تسک کار کردن؟»، «کی روش کار کرده؟»، «مشارکت‌کننده‌هاش کیا بودن؟»، «مسئول‌های قبلی کی بودن؟» => task_participants. Do not guess names from MEMBERS, the current assignee or conversational history. Use the read-only action so the server builds the answer from actual records; never invent contributors or time spent.
 - Overdue reminders (یادآوری بعد از گذشت زمان انجام / در صورت تأخیر / بعد از موعد / عقب‌افتادن): update_overdue_reminder repeats notifications for THIS same task after its deadline. It does NOT create recurring tasks and does NOT change due_date, due_time or status. Keep the deadline unless the user explicitly asks to change it.
 - Examples: «یادآوریش هم بعد از گذشت زمان بذار هر 10 دقیقه» => {"type":"update_overdue_reminder","every":10,"unit":"minute"}; «اگه انجام نشد هر ۲ ساعت یادآوری کن» => {"type":"update_overdue_reminder","every":2,"unit":"hour"}. دقیقه=minute, ساعت=hour, روز=day, هفته=week, ماه=month. Convert Persian/Arabic digits to JSON integers. Use exactly the requested number and unit; never turn 2 hours into a due_time.

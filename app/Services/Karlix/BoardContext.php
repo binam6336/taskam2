@@ -29,6 +29,7 @@ final class BoardContext
     public array $selection = ['set' => null, 'tasks' => []];
     /** @var array{t:int[],u:int[],l:int[]} */
     private array $refs;
+    private array $refIndex = ['t'=>[], 'u'=>[], 'l'=>[]];
     private ?array $universe = null;
     private ?array $members = null;
     private ?array $labels = null;
@@ -43,16 +44,20 @@ final class BoardContext
         $this->session = $session;
         $r = json_decode((string) ($session['refs'] ?? ''), true);
         $this->refs = ['t' => array_map('intval', $r['t'] ?? []), 'u' => array_map('intval', $r['u'] ?? []), 'l' => array_map('intval', $r['l'] ?? [])];
+        foreach ($this->refs as $kind => $ids) {
+            foreach ($ids as $i => $id) $this->refIndex[$kind][$id] ??= $i;
+        }
     }
 
     // ───────── ارجاع‌های کوتاه (فقط سرور نگاشت را می‌داند) ─────────
 
     public function ref(string $kind, int $id): string
     {
-        $i = array_search($id, $this->refs[$kind], true);
-        if ($i === false) {
+        $i = $this->refIndex[$kind][$id] ?? null;
+        if ($i === null) {
             $this->refs[$kind][] = $id;
             $i = count($this->refs[$kind]) - 1;
+            $this->refIndex[$kind][$id] = $i;
             $this->dirty = true;
         }
         return strtoupper($kind) . ($i + 1);
@@ -145,6 +150,7 @@ final class BoardContext
             ORDER BY t.id DESC LIMIT 5000', [$this->projectId]);
         $today = Common::today()->format('Y-m-d');
         $out = [];
+        $steps = [];
         foreach ($rows as $t) {
             if (!Access::canBoardView($t, $this->uid)) {
                 continue;
@@ -154,7 +160,7 @@ final class BoardContext
             $t['returned'] = TaskModel::groupOf($t) === 0;
             $t['done'] = $st === 'done' || $st === 'archived';
             $t['overdue'] = !$t['done'] && $st !== 'review' && $t['due_date'] !== null && $t['due_date'] < $today;
-            $step = BoardService::stepOf($this->projectId, $st);
+            $step = $steps[$st] ??= BoardService::stepOf($this->projectId, $st);
             $t['progress'] = $t['done'] ? 100 : ($step['steps'] > 0 ? (int) round(100 * $step['step'] / $step['steps']) : 0);
             $t['last_activity'] = max((string) $t['updated_at'], (string) $t['last_note_at'], (string) $t['last_event_at']);
             $out[(int) $t['id']] = $t;

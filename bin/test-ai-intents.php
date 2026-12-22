@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
-require dirname(__DIR__).'/app/bootstrap.php';$native=!in_array('--legacy',$argv,true);if($native)require BASE_PATH.'/laravel/bootstrap/app.php';
+require dirname(__DIR__).'/app/bootstrap.php';$native=!in_array('--legacy',$argv,true);require BASE_PATH.'/laravel/bootstrap/app.php';
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 final class IntentModelFixture {
     public static array $plan=[];public static array $messages=[];
@@ -10,13 +10,14 @@ final class IntentModelFixture {
 }
 $ns=$native?'KarlixLaravel\\Services\\':'App\\Services\\';$db=$native?KarlixLaravel\Database\DB::class:App\Core\DB::class;$tasks=$native?KarlixLaravel\Repositories\TaskModel::class:App\Models\TaskModel::class;
 class_alias(IntentModelFixture::class,$ns.'Karlix\\Agnes');$assistant=$ns.'Karlix\\Assistant';$actions=$ns.'Karlix\\Actions';$agent=$ns.'Karlix\\BoardAgent';$ops=$ns.'Karlix\\BoardOps';$context=$ns.'Karlix\\BoardContext';$access=$ns.'Access';$boardConfig=$ns.'BoardConfig';
+set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 $n=0;function intentCheck(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);++$GLOBALS['n'];echo "PASS $msg\n";}
 $db::pdo()->beginTransaction();try{
  $users=[];foreach(['owner','member','past','outsider'] as $role)$users[$role]=$db::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>$role,'password_hash'=>'fixture','status'=>'active']);
  [$owner,$member,$past,$outsider]=array_values($users);$p=$db::insert('projects',['user_id'=>$owner,'title'=>'زمان‌بندی هوش مصنوعی','priority_type'=>'percent']);
  foreach([$member,$past] as $uid)$db::insert('project_members',['project_id'=>$p,'user_id'=>$uid,'permissions'=>'["view"]','task_permissions'=>'["notes"]','board_view_users'=>'"all"']);
  $task=$db::insert('tasks',['project_id'=>$p,'user_id'=>$owner,'assignee_id'=>$member,'title'=>'تسک محرمانه آزمایشی']);
- $execute=static function(array $plan,int $actor,string $ask='پرسش')use($db,$task,$assistant){IntentModelFixture::$plan=$plan;$note=$db::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>'@کارلیکس '.$ask]);$db::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>'pending']);$r=$assistant::run($actor,$task,$note,null,true);$reply=$db::one('SELECT * FROM ai_requests WHERE note_id=?',[$note]);return [$r['data']['state'],(string)$db::value('SELECT note FROM task_notes WHERE id=?',[$reply['reply_note_id']])];};
+ $execute=static function(array $plan,int $actor,string $ask='پرسش')use($db,$task,$assistant,$actions){IntentModelFixture::$plan=$plan;$note=$db::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>'@کارلیکس '.$ask]);$db::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>'pending']);$r=$assistant::run($actor,$task,$note,null,true);if($r['data']['state']==='confirmation'){$preview=App\Services\Karlix\NoteConfirmation::preview($actions,$actor,$task,$note);$decision=App\Services\Karlix\NoteConfirmation::decide($actions,$actor,$task,$note,'confirm',$preview['token']);$r['data']['state']=$decision['state'];}$reply=$db::one('SELECT * FROM ai_requests WHERE note_id=?',[$note]);return [$r['data']['state'],(string)$db::value('SELECT note FROM task_notes WHERE id=?',[$reply['reply_note_id']])];};
  $plan=static fn($type,$extra=[])=>['reply_type'=>'actions','actions'=>[['type'=>$type]+$extra],'message'=>''];
  [$state]=$execute($plan('set_confidential',['enabled'=>true]),$member,'این تسک رو محرمانه کن');intentCheck($state==='failed'&&!(int)$tasks::raw($task)['is_confidential'],'مدل نمی‌تواند مجوز محرمانگی سازنده را به عضو بدهد');
  $db::insert('task_viewers',['task_id'=>$task,'user_id'=>$past,'added_by'=>$owner]);

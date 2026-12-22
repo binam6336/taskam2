@@ -293,11 +293,13 @@
 
   /** پیگیری یک پیام تا پاسخ؛ post = Promise درخواست اصلی (یا null برای ادامه‌ی پیام قبلی بعد از باز شدن دوباره‌ی پنل) */
   const track = (ref, session, post) => new Promise((resolve) => {
-    let over = false, postDead = !post, misses = 0, timer = 0;
+    let over = false, postDead = !post, misses = 0, timer = 0, polls = 0, checking = false;
     const end = (v) => { if (over) return; over = true; clearTimeout(timer); resolve(v); };
     const tick = async () => {
-      if (over) return;
+      if (over || checking) return;
+      checking = true;
       const r = await TK.get('/board/ai/status', { project, session, ref });
+      checking = false;
       if (over) return;
       if (r.status === 'success') {
         if (r.state === 'done') return end({ reply: r.reply });
@@ -305,15 +307,19 @@
         // none: تا وقتی درخواست اصلی باز است طبیعی است (هنوز به سرور نرسیده)؛ بعد از قطع آن یعنی پاسخی در راه نیست
         else if (postDead && ++misses >= 2) return end({ error: CONNECT_ERR });
       } else if (postDead && ++misses >= 4) return end({ error: CONNECT_ERR });
-      timer = setTimeout(tick, 1500);
+      // پاسخ POST مستقیم بدون تأخیر نمایش داده می‌شود؛ status فقط پشتیبان قطع اتصال است.
+      timer = setTimeout(tick, post && !postDead ? Math.min(6000, 1500 * ++polls) : 1500);
     };
     timer = setTimeout(tick, post ? 1200 : 0);
     if (post) post.then((r) => {
+      if (over) return;
       if (r.status === 'success') return end({ reply: r.reply });
       // خطای واقعی درخواست (سهمیه، سقف، پیام خالی، پیام قبلی در حال پردازش، …) همان پیام سرور؛
       // قطع اتصال / 5xx / Timeout پراکسی: پردازش شاید هنوز در سرور ادامه دارد ⇐ ادامه با status
       if (r._http && r._http >= 400 && r._http < 500 && r._http !== 408 && r.code) return end({ error: r.message || CONNECT_ERR });
       postDead = true;
+      clearTimeout(timer);
+      timer = setTimeout(tick, 0);
     });
   });
 
