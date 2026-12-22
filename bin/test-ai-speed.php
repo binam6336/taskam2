@@ -5,6 +5,7 @@ function speedCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeExcept
 use App\Core\TaskCompletionIntent as I;
 $targets=[['key'=>'done']];
 speedCheck(I::plan('اکی شده، ببند تسک رو',$targets)!==null,'explicit completion recognized');
+speedCheck(I::plan('تکمیل کن تسک رو',$targets)!==null&&I::plan('تکمیل کن تسک رو',[])===null,'explicit complete obeys workflow targets');
 foreach(['ببندش','اکی نشده ببند تسک رو','اکی شده ببند تسک رو ولی اول تاریخش رو عوض کن','اکی شده ببند تسک رو؟','متن رو بنویس: اکی شده ببند تسک رو']as$ask)speedCheck(I::plan($ask,$targets)===null,'ambiguous/compound/quoted text uses model: '.$ask);
 speedCheck(I::plan('اکی شده ببند تسک رو',[])===null,'no fast completion without allowed done');
 foreach(['App','KarlixLaravel']as$ns){

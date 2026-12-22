@@ -480,6 +480,7 @@ document.addEventListener('tk:ready', () => {
         <div class="note-body" data-note-text data-raw="${E(n.note)}">${rich(n.note, names())}</div>
         <div>${(n.attachments || []).map((f) => fileChip(f, 'note')).join('')}</div>
         ${AI_WAIT[n.ai_state] ? `<div class="ai-state" role="status" data-ai-wait="${n.id}"><span class="avatar sm mn-ai-av" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>${AI_WAIT[n.ai_state]}<span class="ai-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>` : ''}
+        ${n.ai_mine && n.ai_state === 'confirmation' && !n.ai_confirmation ? '<div class="ai-state" role="alert">پیشنهاد کارلیکس منتظر تأیید است، اما دریافت پیش‌نمایش ممکن نشد؛ صفحه را دوباره باز کنید یا با مدیر تماس بگیرید. هیچ تغییری اجرا نشده است.</div>' : ''}
         ${n.ai_confirmation ? `<section class="ai-confirmation card mt-2" aria-label="تأیید تغییرات پیشنهادی کارلیکس"><b>این تغییرات هنوز اجرا نشده‌اند</b><ul>${n.ai_confirmation.items.map(a=>`<li><strong>${E(a.label)}</strong>: ${E(a.detail)}</li>`).join('')}</ul>${n.ai_confirmation.expired || n.ai_confirmation.stale ? '<p>پیش‌نمایش منقضی یا تسک تغییر کرده است؛ دوباره درخواست دهید.</p>' : `<button type="button" class="btn btn-primary btn-sm" data-ai-decision="confirm" data-ai-note="${E(n.id)}" data-ai-token="${E(n.ai_confirmation.token)}">تأیید و اجرای تغییرات</button>`}<button type="button" class="btn btn-ghost btn-sm" data-ai-decision="cancel" data-ai-note="${E(n.id)}" data-ai-token="${E(n.ai_confirmation.token)}">لغو پیشنهاد</button></section>` : ''}
         <div class="flex gap-1 mt-1">${n.can_edit ? `<button class="btn btn-xs btn-ghost" data-edit-note="${n.id}"><i class="fa-solid fa-pen"></i> ویرایش</button>` : ''}</div>
       </div>
@@ -904,7 +905,11 @@ document.addEventListener('tk:ready', () => {
           if (r.state === 'done') TK.toast('کارلیکس درخواست را انجام داد.', 'success');
           else if (r.state === 'partial') TK.toast('کارلیکس بخشی از درخواست را انجام داد؛ جزئیات در یادداشت‌ها.', 'warning', 6000);
           else if (r.state === 'failed' || r.state === 'error') TK.toast('کارلیکس نتوانست درخواست را انجام دهد؛ توضیح در یادداشت‌ها.', 'error', 6000);
-          else TK.toast('کارلیکس پاسخ داد.', 'info');
+          else if (r.state === 'confirmation') {
+            TK.toast('پیشنهاد آماده است؛ برای تکمیل، «تأیید و اجرای تغییرات» زیر کامنت را بزنید.', 'info', 7000);
+            if (String(currentId) === String(taskId)) TK.qs('#note-' + CSS.escape(String(noteId)) + ' .ai-confirmation', detail)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+          else TK.toast('کارلیکس پاسخ داد؛ توضیح در یادداشت‌های تسک است.', 'info');
           break;
         }
         // AI-08: فاصله‌ی پرسیدن با تعداد درخواست‌های در انتظار همین صفحه بیشتر می‌شود؛ 429 = کمی بیشتر صبر

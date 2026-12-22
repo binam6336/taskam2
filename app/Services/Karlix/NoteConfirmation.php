@@ -18,17 +18,39 @@ final class NoteConfirmation
         $keys=['title','description','project_id','assignee_id','subject_id','board_status','is_completed','is_confidential','blocked_at','due_date','due_time','priority','priority_percent','workflow_state'];
         return hash('sha256',json_encode([array_intersect_key($task,array_flip($keys)),DB::value('SELECT note FROM task_notes WHERE id=?',[$note])],JSON_THROW_ON_ERROR));
     }
+    /** کلید تأیید مستقل است؛ نبود APP_KEY نباید پیشنهاد را بی‌صدا پنهان کند. */
+    private static function signingKey(): ?string {
+        $key=(string)env('APP_KEY','');
+        if($key!=='')return $key;
+        $dir=BASE_PATH.'/storage/app';
+        if(!is_dir($dir)&&!@mkdir($dir,0700,true)&&!is_dir($dir))return null;
+        $file=$dir.'/ai-confirmation.key';
+        $mask=umask(0077);
+        try{$handle=@fopen($file,'c+b');}finally{umask($mask);}
+        if(!$handle)return null;
+        try{
+            if(!flock($handle,LOCK_EX))return null;
+            $key=trim((string)stream_get_contents($handle,256));
+            if($key===''){
+                $key=bin2hex(random_bytes(32));rewind($handle);
+                if(fwrite($handle,$key)!==strlen($key)||!fflush($handle))return null;
+                @chmod($file,0600);
+            }
+            return preg_match('/^[a-f0-9]{64}$/D',$key)?$key:null;
+        }finally{flock($handle,LOCK_UN);fclose($handle);}
+    }
     private static function token(array $req, array $proposal): string {
-        return hash_hmac('sha256',json_encode([(int)$req['id'],(int)$req['user_id'],(int)$req['task_id'],(int)$req['note_id'],$proposal],JSON_THROW_ON_ERROR),(string)env('APP_KEY'));
+        return hash_hmac('sha256',json_encode([(int)$req['id'],(int)$req['user_id'],(int)$req['task_id'],(int)$req['note_id'],$proposal],JSON_THROW_ON_ERROR),self::signingKey() ?? throw new \RuntimeException('AI confirmation signing key unavailable'));
     }
     public static function propose(array $req, array $task, array $actions, array $bad): void {
+        if(self::signingKey()===null)throw new \RuntimeException('AI confirmation signing key unavailable');
         $p=['actions'=>$actions,'bad'=>$bad,'expires'=>time()+self::TTL,'nonce'=>bin2hex(random_bytes(16)),'fingerprint'=>self::fingerprint($task,(int)$req['note_id'])];
         DB::run("UPDATE ai_requests SET status='confirmation', actions=?, retry_at=NULL WHERE id=? AND status='running'",[json_encode($p,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),(int)$req['id']]);
     }
     public static function preview(string $actionsClass,int $actor,int $task,int $note): ?array {
         $req=DB::one("SELECT * FROM ai_requests WHERE user_id=? AND task_id=? AND note_id=? AND status='confirmation'",[$actor,$task,$note]);
         [$model,$access]=self::classes($actionsClass);$t=$model::raw($task);
-        if (!$req || !$t || !DB::value("SELECT 1 FROM users WHERE id=? AND status='active' AND is_bot=0",[$actor]) || $t['blocked_at'] || !$access::canTask($t,$actor,'view') || !$access::canTask($t,$actor,'notes') || !(string)env('APP_KEY')) return null;
+        if (!$req || !$t || !DB::value("SELECT 1 FROM users WHERE id=? AND status='active' AND is_bot=0",[$actor]) || $t['blocked_at'] || !$access::canTask($t,$actor,'view') || !$access::canTask($t,$actor,'notes') || self::signingKey()===null) return null;
         $p=json_decode((string)$req['actions'],true);if(!is_array($p)||!isset($p['actions'],$p['fingerprint'],$p['expires']))return null;
         $board=(str_starts_with($actionsClass,'KarlixLaravel\\')?'KarlixLaravel\\Services\\BoardConfig':'App\\Services\\BoardConfig');
         $items=[];
