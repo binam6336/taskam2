@@ -8,7 +8,7 @@ final class NoteConfirmation
 {
     public const TTL = 900;
     public const DECISIONS_PER_MINUTE = 30;
-    private const SENSITIVE = ['assign_user','change_status','set_confidential','block_task'];
+    private const SENSITIVE = ['assign_user','set_confidential','block_task'];
     public static function needed(array $actions): bool { return (bool) array_intersect(array_column($actions,'type'), self::SENSITIVE); }
     private static function classes(string $actions): array {
         $native = str_starts_with($actions, 'KarlixLaravel\\');

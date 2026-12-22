@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Core;
 
-/** مسیر محلی فقط برای دستور مستقل و صریح تکمیل؛ پیشنهاد همچنان نیازمند تأیید و مجوز سرویس است. */
+/** مسیر محلی فقط برای دستور مستقل و صریح تکمیل؛ اجرا همچنان تابع مجوز و فرآیند سرویس است. */
 final class TaskCompletionIntent
 {
     public static function plan(string $text, array $targets): ?array
