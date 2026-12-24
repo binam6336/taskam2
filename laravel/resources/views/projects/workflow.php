@@ -16,8 +16,10 @@ $this->boot['workflowTemplates'] = \KarlixLaravel\Services\WorkflowTemplates::al
     </header>
     <section class="wf-role-editor" data-wf-role-designer aria-label="طراح فرآیند">
         <div class="wf-designer-bar">
-            <div class="wf-designer-state"><span class="badge" data-wf-role-state></span></div>
+            <div class="wf-designer-state"><span class="wf-studio-mark" aria-hidden="true"><i class="fa-solid fa-diagram-project"></i></span><strong>ویرایشگر فرآیند</strong><span class="badge" data-wf-role-state></span></div>
             <div class="wf-designer-actions">
+                <button type="button" class="btn btn-sm" data-wf-inspector aria-expanded="true" aria-controls="wf-inspector"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span>جزئیات</span></button>
+                <button type="button" class="btn btn-sm" data-wf-fullscreen aria-pressed="false"><i class="wf-fullscreen-icon" aria-hidden="true"></i> <span>تمام‌صفحه</span></button>
                 <button type="button" class="btn btn-sm btn-primary" data-wf-role-publish hidden><i class="fa-solid fa-check" aria-hidden="true"></i> ذخیره فرآیند</button>
             </div>
         </div>
@@ -51,7 +53,7 @@ $this->boot['workflowTemplates'] = \KarlixLaravel\Services\WorkflowTemplates::al
                 <p class="wf-designer-hint">برای حرکت بوم، Space را نگه دارید و بکشید.<?php if ($designer['can_publish']): ?> با مداد روی کارت، وضعیت را ویرایش کنید. برای ویرایش انتقال، خط را انتخاب کنید و مداد را بزنید. برای اتصال، خروجی یک کارت را به ورودی کارت بعدی بکشید. برای انتخاب گروهی، از فضای خالی کادر بکشید یا با Ctrl روی کارت‌ها کلیک کنید.<?php endif; ?></p>
                 <p class="wf-designer-feedback" data-wf-role-result role="status" aria-live="polite"></p>
             </div>
-            <aside class="wf-designer-details" aria-label="جزئیات فرآیند">
+            <aside id="wf-inspector" class="wf-designer-details" aria-label="جزئیات فرآیند">
                 <h2>ترتیب وضعیت‌ها</h2>
                 <p class="wf-list-hint" id="wf-list-hint"><?php if ($designer['can_publish']): ?> برای تغییر ترتیب، دستگیرهٔ هر ردیف را بکشید. مداد، تنظیمات را باز می‌کند. حذف وضعیت از منوی سه‌نقطهٔ کارت روی بوم انجام می‌شود.<?php else: ?>ترتیب نمایش ستون‌ها در کانبان<?php endif; ?></p>
                 <ul data-wf-role-statuses aria-describedby="wf-list-hint"></ul>

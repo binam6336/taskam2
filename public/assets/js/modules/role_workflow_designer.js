@@ -186,6 +186,30 @@ document.addEventListener('tk:ready', () => {
     event.preventDefault();
     event.returnValue = '';
   });
+  const fullscreenButton = designer.querySelector('[data-wf-fullscreen]');
+  const inspectorButton = designer.querySelector('[data-wf-inspector]');
+  const setInspector = visible => {
+    designer.classList.toggle('is-inspector-hidden', !visible);
+    inspectorButton.setAttribute('aria-expanded', String(visible));
+  };
+  setInspector(innerWidth > 800);
+  inspectorButton.addEventListener('click', () => setInspector(designer.classList.contains('is-inspector-hidden')));
+  const setFullscreen = active => {
+    cancelDrag?.(); cancelConnection?.(); cancelSelection?.(); closeContext();
+    const left = diagram.scrollLeft, top = diagram.scrollTop;
+    designer.classList.toggle('is-studio-fullscreen', active);
+    document.documentElement.classList.toggle('wf-studio-open', active);
+    fullscreenButton.setAttribute('aria-pressed', String(active));
+    fullscreenButton.querySelector('span').textContent = active ? 'خروج از تمام‌صفحه' : 'تمام‌صفحه';
+    fullscreenButton.querySelector('i').className = 'wf-fullscreen-icon';
+    diagram.scrollLeft = left; diagram.scrollTop = top;
+    fullscreenButton.focus({ preventScroll: true });
+  };
+  fullscreenButton.addEventListener('click', () => setFullscreen(!designer.classList.contains('is-studio-fullscreen')));
+  document.addEventListener('keydown', event => {
+    if (!designer.isConnected || event.defaultPrevented || event.key !== 'Escape' || cancelDrag || cancelConnection || settings.open || release.open || templateDialog.open || activeMenu?.open) return;
+    if (designer.classList.contains('is-studio-fullscreen')) { event.preventDefault(); setFullscreen(false); }
+  });
   let zoom = null;
   let canvasSize = { width: 610, height: 245 };
   let spaceHeld = false;
@@ -790,7 +814,7 @@ document.addEventListener('tk:ready', () => {
         'class': node.status.id === draft.start ? 'wf-status-node wf-start-node' : 'wf-status-node' });
       node.status.x ??= node.x;
       node.status.y ??= node.y;
-      const rect = element('rect', { width: 166, height: 48, rx: 13 });
+      const rect = element('rect', { width: 166, height: 48, rx: 7 });
       if (node.status.color) card.style.setProperty('--wf-status-color', node.status.color);
       const labelX = state.can_publish ? 65 : 83;
       const label = element('text', { x: labelX, y: 29, 'text-anchor': 'middle', direction: 'rtl' });
@@ -809,11 +833,13 @@ document.addEventListener('tk:ready', () => {
       } else label.textContent = name.slice(0, limit - 1).join('') + '…';
       const title = element('title', {});
       title.textContent = node.status.label + (node.status.independent ? ' · وضعیت مستقل' : '');
-      card.append(rect, label, title);
+      const accent = element('g', { class: 'wf-node-accent', 'aria-hidden': 'true' });
+      accent.append(element('rect', { x: 156, y: 9, width: 3, height: 30, rx: 1.5 }));
+      card.append(rect, accent, label, title);
       if (state.can_publish) {
         const makePort = (x, kind) => {
           const port = element('g', { transform: `translate(${x} 24)`, class: `wf-node-port wf-node-port-${kind}` });
-          port.append(element('circle', { r: 12, class: 'wf-port-hit' }), element('circle', { r: 5, class: 'wf-port-dot' }));
+          port.append(element('circle', { r: 12, class: 'wf-port-hit' }), element('rect', { x: -4.5, y: -4.5, width: 9, height: 9, rx: 2, class: 'wf-port-dot' }));
           card.append(port);
           return port;
         };
@@ -1292,7 +1318,7 @@ document.addEventListener('tk:ready', () => {
     return completion;
   };
   publish.addEventListener('click', () => openRelease(publish));
-  const lifecycle = new MutationObserver(() => { if (!designer.isConnected) { clearTimeout(zoomTimer); closeContext(); cancelConnection?.(); lifecycle.disconnect(); } });
+  const lifecycle = new MutationObserver(() => { if (!designer.isConnected) { clearTimeout(zoomTimer); closeContext(); cancelConnection?.(); document.documentElement.classList.remove('wf-studio-open'); lifecycle.disconnect(); } });
   lifecycle.observe(document.body, { childList: true });
   render();
   savedDraft = JSON.stringify(editedDraft); timeline = new KxWorkflowCanvas.History(snapshot()); historyButtons();
