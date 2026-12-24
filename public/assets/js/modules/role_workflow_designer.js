@@ -18,6 +18,7 @@ document.addEventListener('tk:ready', () => {
   const settingsForm = settings.querySelector('form');
   const fields = settings.querySelector('[data-wf-role-settings-fields]');
   const release = designer.querySelector('[data-wf-role-release]');
+  const templateDialog = designer.querySelector('[data-wf-template-dialog]');
   const releaseForm = release.querySelector('form');
   let state = initial;
   let editedDraft = structuredClone(initial.draft);
@@ -34,7 +35,7 @@ document.addEventListener('tk:ready', () => {
   const undoButton = designer.querySelector('[data-wf-undo]'), redoButton = designer.querySelector('[data-wf-redo]');
   const snapshot = () => ({ draft: structuredClone(editedDraft), view: { zoom, left: diagram.scrollLeft, top: diagram.scrollTop, secondary: secondary.checked }, selected: [...selected] });
   const historyButtons = () => {
-    const locked = saving || settings.open || release.open || Boolean(activeMenu?.open);
+    const locked = saving || settings.open || release.open || templateDialog.open || Boolean(activeMenu?.open);
     undoButton.disabled = locked || !timeline?.past.length;
     redoButton.disabled = locked || !timeline?.future.length;
   };
@@ -59,7 +60,7 @@ document.addEventListener('tk:ready', () => {
     historyButtons();
   };
   const travel = forward => {
-    if (!state.can_publish || saving || settings.open || release.open) return;
+    if (!state.can_publish || saving || settings.open || release.open || templateDialog.open) return;
     if (cancelDrag) { cancelDrag(); return; }
     clearTimeout(zoomTimer);
     if (historyQueued || viewChanged || JSON.stringify(editedDraft) !== JSON.stringify(timeline.present.draft)) commitHistory();
@@ -68,7 +69,7 @@ document.addEventListener('tk:ready', () => {
   undoButton.addEventListener('click', () => travel(false)); redoButton.addEventListener('click', () => travel(true));
   document.addEventListener('keydown', event => {
     if (!designer.isConnected || event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey ||
-        event.target.closest?.('input,textarea,select,[contenteditable="true"]') || settings.open || release.open || activeMenu?.open) return;
+        event.target.closest?.('input,textarea,select,[contenteditable="true"]') || settings.open || release.open || templateDialog.open || activeMenu?.open) return;
     if (event.key.toLowerCase() !== 'z' && event.key.toLowerCase() !== 'y') return;
     event.preventDefault(); travel(event.shiftKey || event.key.toLowerCase() === 'y');
   });
@@ -317,6 +318,7 @@ document.addEventListener('tk:ready', () => {
     const isStatus = kind === 'status' || kind === 'gates' || deletingStatus;
     const fixedStatus = item && [draft.start, 'done', 'cancelled'].includes(item.id);
     const change = isStatus ? draft.statuses : draft.transitions;
+    let createdId = null;
     const settingsTitle = settings.querySelector('h3');
     const statusName = id => draft.statuses.find(status => status.id === id)?.label || id;
     settingsTitle.textContent = deletingStatus ? 'حذف وضعیت · ' + item.label : isStatus
@@ -509,7 +511,7 @@ document.addEventListener('tk:ready', () => {
         else {
           row.x = 24;
           row.y = Math.min(24000, Math.max(0, ...change.map(status => status.y ?? 0)) + 96);
-          change.push(row);
+          change.push(row); createdId = id;
           settings.close();
         }
         if (!row.enabled) draft.transitions = draft.transitions.filter(edge => edge.from !== id && edge.to !== id);
@@ -532,12 +534,43 @@ document.addEventListener('tk:ready', () => {
       }
       markChanged();
       render();
+      if (createdId) {
+        selected.clear(); selected.add(createdId); updateSelection();
+        const node = svg.querySelector('[data-status="' + CSS.escape(createdId) + '"]');
+        if (node) { const r = node.getBoundingClientRect(), box = diagram.getBoundingClientRect(); diagram.scrollLeft += r.left + r.width / 2 - box.left - box.width / 2; diagram.scrollTop += r.top + r.height / 2 - box.top - box.height / 2; }
+        result.textContent = 'وضعیت ساخته شد؛ مسیر خروجی آن را به مرحلهٔ بعد وصل کنید و سپس فرآیند را ذخیره کنید.';
+      }
     };
     const submit = settingsForm.onsubmit;
     openDialog(settings);
   };
   const chooseNode = status => editDraft('status', status);
   toolBar.querySelector('[data-wf-add-status]').addEventListener('click', () => editDraft('status'));
+  const templateList = templateDialog.querySelector('[data-wf-template-list]');
+  for (const template of TK.boot().workflowTemplates || []) {
+    const card = document.createElement('button'); card.type = 'button'; card.className = 'wf-template-card'; card.dataset.wfTemplate = template.id;
+    const icon = document.createElement('i'); icon.className = 'fa-solid ' + template.icon; icon.setAttribute('aria-hidden', 'true');
+    const title = document.createElement('strong'); title.textContent = template.title;
+    const description = document.createElement('span'); description.textContent = template.description;
+    const path = document.createElement('span'); path.className = 'wf-template-path';
+    for (const status of template.draft.statuses.filter(status => status.id !== 'cancelled')) {
+      const step = document.createElement('span'); step.textContent = status.label; path.append(step);
+    }
+    const action = document.createElement('b'); action.textContent = 'استفاده از این فرآیند';
+    card.append(icon, title, description, path, action); templateList.append(card);
+    card.addEventListener('click', () => {
+      if (!state.can_publish || saving) return;
+      if (historyQueued || viewChanged) commitHistory();
+      closeContext(); cancelConnection?.(); cancelDrag?.(); cancelSelection?.();
+      editedDraft = { ...editedDraft, ...structuredClone(template.draft) };
+      selected.clear(); selectedEdge = null; markChanged(); render(); templateDialog.close();
+      result.textContent = 'پیش‌نویس «' + template.title + '» آماده شد؛ می‌توانید آن را ویرایش یا واگرد کنید و سپس ذخیره کنید.';
+    });
+  }
+  toolBar.querySelector('[data-wf-templates]').addEventListener('click', () => { if (state.can_publish && !saving) openDialog(templateDialog); });
+  templateDialog.querySelector('[data-wf-template-close]').addEventListener('click', () => templateDialog.close());
+  templateDialog.addEventListener('close', historyButtons);
+
   toolBar.querySelector('[data-wf-arrange-states]').addEventListener('click', () => {
     for (const status of editedDraft.statuses) {
       delete status.x;

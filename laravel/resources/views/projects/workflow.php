@@ -3,6 +3,7 @@ $this->bodyClass = trim($this->bodyClass . ' kx-workflow');
 $this->scripts[] = 'workflow_canvas';
 $this->scripts[] = 'role_workflow_designer';
 $this->boot['roleWorkflow'] = $designer;
+$this->boot['workflowTemplates'] = \KarlixLaravel\Services\WorkflowTemplates::all();
 ?>
 <section class="wf wf-designer" id="workflow" data-endpoint="<?= e(url('/projects/' . $project['id'] . '/workflow')) ?>" aria-labelledby="wf-title">
     <nav class="wf-crumb" aria-label="مسیر صفحه">
@@ -27,7 +28,8 @@ $this->boot['roleWorkflow'] = $designer;
                         <button type="button" class="btn btn-sm" data-wf-undo disabled title="Ctrl+Z"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> واگرد</button>
                         <button type="button" class="btn btn-sm" data-wf-redo disabled title="Ctrl+Shift+Z"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> ازنو</button>
                     </div>
-                    <button type="button" class="btn btn-sm" data-wf-add-status aria-label="افزودن وضعیت" title="افزودن وضعیت">+</button>
+                    <button type="button" class="btn btn-sm" data-wf-add-status aria-label="ایجاد وضعیت" title="ایجاد وضعیت جدید"><i class="fa-solid fa-plus" aria-hidden="true"></i> ایجاد وضعیت</button>
+                    <button type="button" class="btn btn-sm" data-wf-templates aria-haspopup="dialog"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> فرآیندهای پیشنهادی</button>
                     <button type="button" class="btn btn-sm" data-wf-permissions>دسترسی‌های عملیاتی</button>
                     <button type="button" class="btn btn-sm" data-wf-arrange-states>مرتب‌سازی بوم</button>
                 </div>
@@ -58,6 +60,11 @@ $this->boot['roleWorkflow'] = $designer;
                 <ul data-wf-role-edges></ul>
             </aside>
         </div>
+        <dialog class="wf-role-settings wf-template-dialog" data-wf-template-dialog aria-labelledby="wf-template-title">
+            <header class="wf-template-heading"><div><h3 id="wf-template-title">یک مسیر برای شروع انتخاب کنید</h3><p>الگو را انتخاب کنید و سپس وضعیت‌ها و انتقال‌ها را متناسب با تیم خود تغییر دهید.</p></div><button type="button" class="btn btn-ghost btn-icon" data-wf-template-close aria-label="بستن پیشنهادها"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+            <p class="wf-template-note">انتخاب الگو فقط پیش‌نویس بوم را عوض می‌کند و قابل واگرد است. مجوزهای عملیاتی اعضا حفظ می‌شوند. برای اعمال، فرآیند را ذخیره کنید؛ مقصد تسک‌های وضعیت‌های حذف‌شده هنگام ذخیره مشخص می‌شود.</p>
+            <div class="wf-template-grid" data-wf-template-list></div>
+        </dialog>
         <dialog class="wf-role-settings" data-wf-role-settings aria-labelledby="wf-role-settings-title">
             <form method="dialog">
                 <header class="wf-edit-heading">

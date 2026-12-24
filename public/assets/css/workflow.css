@@ -289,3 +289,15 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 /* عملیات حذف در ابتدای منو است و بدون اسکرول دیده می‌شود. */
 .wf-context-actions[open] > button { display:block; min-height:40px; }
 .wf-context-actions[open] > button:disabled { color:var(--muted); cursor:not-allowed; }
+
+/* پیشنهادهای قابل ویرایش فرآیند */
+.wf-template-dialog { width:min(940px,calc(100vw - 24px)); max-height:85dvh; padding:24px; }
+.wf-template-heading { display:flex; align-items:start; justify-content:space-between; gap:16px; }
+.wf-template-heading h3 { margin:0 0 8px; }.wf-template-heading p,.wf-template-note { color:var(--muted); line-height:1.9; font-size:.8rem; }
+.wf-template-note { padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); }
+.wf-template-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.wf-template-card { display:flex; flex-direction:column; gap:10px; align-items:start; text-align:start; border:1px solid var(--border); border-radius:16px; background:var(--surface); color:var(--text); padding:18px; font:inherit; cursor:pointer; min-width:0; }
+.wf-template-card:hover,.wf-template-card:focus-visible { border-color:var(--main); outline:2px solid var(--main); outline-offset:2px; }
+.wf-template-card>i,.wf-template-card>b { color:var(--main-ink); }.wf-template-card>span { font-size:.78rem; line-height:1.8; color:var(--muted); }
+.wf-template-path { display:flex; flex-wrap:wrap; gap:6px; }.wf-template-path>span { padding:3px 8px; border:1px solid var(--border); border-radius:8px; }.wf-template-path>span:not(:last-child)::after { content:' ←'; color:var(--main-ink); }
+@media(max-width:600px) { .wf-template-grid { grid-template-columns:minmax(0,1fr); }.wf-template-dialog { padding:16px; }.wf-designer-tools>[data-wf-add-status],.wf-designer-tools>[data-wf-templates] { min-height:44px; } }
