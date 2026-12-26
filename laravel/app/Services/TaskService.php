@@ -873,14 +873,21 @@ final class TaskService
         $project = (int) ($task['project_id'] ?? 0);
         $activeGraph = RoleWorkflowRelease::active($project);
         if ($activeGraph !== null) {
-            $keys = Access::boardTargets($task, $uid, $st, BoardConfig::keys($project));
-            $edges = RoleWorkflowRelease::targets($activeGraph, $task, $uid, $st);
-            $out['approve'] = $st === 'review' && in_array('done', $keys, true);
-            $out['deliver'] = $st !== 'done' && in_array('review', $keys, true);
-            $out['approve_direct'] = false;
+            $state = BoardService::taskState($task, $uid);
+            $targets = $state['targets'];
+            $forward = array_values(array_filter($targets, static fn(array $target): bool => $target['key'] !== 'cancelled'));
+            $terminal = in_array($st, ['done', 'cancelled', 'archived'], true);
+            $direct = !$terminal && (!empty($state['can_override'])
+                ? in_array('done', array_column($targets, 'key'), true)
+                : count($forward) === 1 && !$forward[0]['reason_required']);
+            $out['approve'] = $st === 'review' && in_array('done', array_column($targets, 'key'), true);
+            $out['deliver'] = $direct;
+            $out['approve_direct'] = $direct && (!empty($state['can_override']) || $forward[0]['key'] === 'done');
             $out['withdraw'] = $out['rework'] = false;
-            $out['tick'] = ($out['deliver'] && !$edges['review']['reason_required'])
-                || ($out['approve'] && !$edges['done']['reason_required']);
+            $out['tick'] = $targets !== [];
+            $out['tick_select'] = $out['tick'] && !$direct;
+            $out['tick_label'] = $direct ? (!empty($state['can_override']) ? 'تکمیل تسک' : 'انتقال به «' . $forward[0]['label'] . '»') : 'انتخاب وضعیت از فرآیند تسک';
+            $out['tick_lock'] = $state['lock'] ?: 'در وضعیت فعلی انتقال مجازی برای شما در فرآیند این پروژه وجود ندارد.';
             $out['status'] = $st;
             return $out;
         }
