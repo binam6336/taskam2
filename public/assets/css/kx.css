@@ -1447,3 +1447,5 @@ html[data-mode="light"]{--board-sky:#755395;--board-cyan:#147866;--board-indigo:
 .td-status-select>span { overflow-wrap:anywhere; }.td-status-select>i:last-child { font-size:.65rem; color:var(--muted); }
 .td-st .td-status-select:is(:hover,.on) { border-color:var(--main); background:var(--c-sel); }.td-st .td-status-select:focus-visible { outline:2px solid var(--main); outline-offset:2px; }
 @media(pointer:coarse) { .td-st .td-status-select { min-height:44px; } }
+
+.task-checklist-item { display:flex; align-items:flex-start; gap:9px; padding:7px 0; white-space:normal; cursor:pointer; }.task-checklist-item input { accent-color:var(--main); width:17px; height:17px; flex-shrink:0; margin-top:3px; }.task-checklist-item>span { min-width:0; overflow-wrap:anywhere; }.task-checklist-item.is-checked>span { text-decoration:line-through; color:var(--muted); }.task-checklist-item:has(input:disabled) { cursor:default; }.task-checklist-item input:focus-visible { outline:2px solid var(--main); outline-offset:3px; }

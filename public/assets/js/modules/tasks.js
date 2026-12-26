@@ -88,7 +88,7 @@ document.addEventListener('tk:ready', () => {
 
   /* ───── متن غنی: لینک‌های عنوان‌دار [عنوان](url)، لینک خام و منشن ───── */
   const LINK_RE = /\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/g;
-  const rich = (text, names = []) => {
+  const richInline = (text, names = []) => {
     const src = String(text || ''); let out = '', last = 0, m;
     // منشن فقط روی بخش‌های متنی (نه داخل HTML لینک‌های ساخته‌شده) اعمال می‌شود
     const list = [...new Set(names.filter(Boolean).map(E))].sort((a, b) => b.length - a.length);
@@ -105,6 +105,24 @@ document.addEventListener('tk:ready', () => {
     return out;
   };
 
+  const rich = (text, names = [], checklist = null) => String(text || '').split(/\r\n|\n|\r/).map((line, index) => {
+    const match = line.match(/^\s*[-*] \[([ xX])\] (.+)$/);
+    if (!match) return richInline(line, names);
+    return `<label class="task-checklist-item${match[1].toLowerCase()==='x'?' is-checked':''}"><input type="checkbox" ${match[1].toLowerCase()==='x'?'checked':''} ${checklist?.can?'':'disabled'} data-task-checklist data-scope="${checklist?.scope||''}" data-note="${E(checklist?.note||'')}" data-line="${index}"><span>${richInline(match[2], names)}</span></label>`;
+  }).join('\n');
+  const insertChecklist = (ta) => {
+    if (!ta || ta.disabled || ta.readOnly) return;
+    const start=ta.selectionStart, end=ta.selectionEnd, chosen=ta.value.slice(start,end);
+    const content=chosen?chosen.split('\n').map(line=>'- [ ] '+line).join('\n'):'- [ ] ';
+    const prefix=start&&ta.value[start-1]!=='\n'?'\n':'';
+    ta.setRangeText(prefix+content,start,end,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-checklist-add]');if(!b)return;e.preventDefault();const area=b.closest('form,.note-edit')?.querySelector(b.dataset.checklistAdd==='description'?'textarea[name="description"]':'textarea');insertChecklist(area);});
+  document.addEventListener('keydown',e=>{
+    const ta=e.target;if(e.key!=='Enter'||e.ctrlKey||e.metaKey||e.shiftKey||!ta.matches?.('#f-task textarea[name="description"],#f-note textarea,.note-edit textarea')||ta.selectionStart!==ta.selectionEnd)return;
+    const start=ta.value.lastIndexOf('\n',ta.selectionStart-1)+1, line=ta.value.slice(start,ta.selectionStart), match=line.match(/^(\s*[-*] \[[ xX]\] )(.*)$/);
+    if(!match)return;e.preventDefault();if(match[2].trim())ta.setRangeText('\n- [ ] ',ta.selectionStart,ta.selectionEnd,'end');else ta.setRangeText('',start,ta.selectionStart,'end');ta.dispatchEvent(new Event('input',{bubbles:true}));
+  });
   /* ───── انتخابگرها ───── */
   const mk = (name, options, placeholder, square) => TK.rselect(TK.qs(`[data-rselect="${name}"]`, form), { name, options, placeholder, square });
   const rs = {
@@ -477,7 +495,7 @@ document.addEventListener('tk:ready', () => {
       ${n.is_ai ? '<span class="avatar sm mn-ai-av" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>' : `<span class="avatar sm">${n.avatar_url ? `<img loading="lazy" decoding="async" src="${E(n.avatar_url)}" alt="">` : E(TK.initial(n.author))}</span>`}
       <div class="grow">
         <div class="flex between gap-2"><b class="small">${E(n.is_ai ? 'کارلیکس' : n.author)}${n.is_ai ? '<span class="ai-badge">دستیار هوش مصنوعی</span>' : ''}</b><span class="xs faint">${E(n.created_fa)}${n.updated_at ? ' (ویرایش‌شده)' : ''}</span></div>
-        <div class="note-body" data-note-text data-raw="${E(n.note)}">${rich(n.note, names())}</div>
+        <div class="note-body" data-note-text data-raw="${E(n.note)}">${rich(n.note, names(), {scope:'note',note:n.id,can:n.can_edit})}</div>
         <div>${(n.attachments || []).map((f) => fileChip(f, 'note')).join('')}</div>
         ${AI_WAIT[n.ai_state] ? `<div class="ai-state" role="status" data-ai-wait="${n.id}"><span class="avatar sm mn-ai-av" aria-hidden="true"><i class="fa-solid fa-brain"></i></span>${AI_WAIT[n.ai_state]}<span class="ai-dots" aria-hidden="true"><span></span><span></span><span></span></span></div>` : ''}
         ${n.ai_mine && n.ai_state === 'confirmation' && !n.ai_confirmation ? '<div class="ai-state" role="alert">پیشنهاد کارلیکس منتظر تأیید است، اما دریافت پیش‌نمایش ممکن نشد؛ صفحه را دوباره باز کنید یا با مدیر تماس بگیرید. هیچ تغییری اجرا نشده است.</div>' : ''}
@@ -721,14 +739,14 @@ document.addEventListener('tk:ready', () => {
       <div class="td-grid">
       <div class="td-main">
       <section class="td-sec"><h3 class="td-h"><i class="fa-solid fa-file"></i> شرح تسک</h3>
-        ${t.description ? `<div class="note-body td-desc">${rich(t.description)}</div>` : '<div class="faint small">توضیحی برای این تسک نوشته نشده است.</div>'}</section>
+        ${t.description ? `<div class="note-body td-desc">${rich(t.description, [], {scope:'description',can:t.can.edit_info})}</div>` : '<div class="faint small">توضیحی برای این تسک نوشته نشده است.</div>'}</section>
       <section class="td-sec"><div class="td-h-row"><h3 class="td-h"><i class="fa-solid fa-paperclip"></i> پیوست‌ها <span class="cnt">${F(t.files.length)}</span></h3>
         ${t.can.edit_info ? `<form id="f-task-upload" class="file-pick-row" enctype="multipart/form-data"><span class="file-pick-names faint small" data-file-names></span><label class="btn btn-ghost btn-sm file-pick" title="افزودن فایل به پیوست‌ها"><i class="fa-solid fa-upload"></i> افزودن فایل<input type="file" name="attachments[]" multiple hidden data-auto-upload></label></form>` : ''}</div>
         <div id="task-files" class="td-files">${t.files.length ? t.files.map((f) => fileChip(f, 'task')).join('') : '<span class="faint small">پیوستی وجود ندارد.</span>'}</div></section>
       <section class="td-sec">
         <h3 class="td-notes-heading">یادداشت‌ها و گزارش پیشرفت <span class="cnt">${F(t.notes.length)}</span></h3>
       ${t.can.notes ? `<form id="f-note" class="td-compose" enctype="multipart/form-data"><textarea class="input" name="note" rows="3" data-mention-ta placeholder="${E(TK.ph('task_note', 'یادداشت یا گزارش پیشرفت… (برای منشن @ بنویسید یا از دکمه‌ی @ استفاده کنید)'))}"></textarea>
-        <div class="td-compose-bar file-pick-row"><button class="btn btn-primary btn-sm">ثبت یادداشت</button>
+        <div class="td-compose-bar file-pick-row"><button type="button" class="btn btn-ghost btn-sm" data-checklist-add="note"><i class="fa-solid fa-list-check"></i> چک‌لیست</button><button class="btn btn-primary btn-sm">ثبت یادداشت</button>
           <button type="button" class="btn btn-ghost btn-icon btn-sm mention-btn" data-mention title="منشن کردن اعضای پروژه یا کارلیکس" aria-label="منشن" aria-haspopup="listbox"><i class="fa-solid fa-at"></i></button>
           <label class="btn btn-ghost btn-icon btn-sm file-pick" title="پیوست فایل به یادداشت" aria-label="پیوست فایل"><i class="fa-solid fa-paperclip"></i><input type="file" name="attachments[]" multiple hidden></label>
           <span class="file-pick-names faint small grow" data-file-names></span><span class="td-kbd" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ثبت</span></div></form>` : ''}
@@ -1024,6 +1042,17 @@ document.addEventListener('tk:ready', () => {
     ta.setSelectionRange(s + text.length, s + text.length);
     mnUpdate(ta, { at: s, len: text.length, text });
   };
+  detail.addEventListener('change',async e=>{
+    const box=e.target.closest('[data-task-checklist]');if(!box)return;
+    const id=currentId, scope=box.dataset.scope, note=current.notes.find(n=>String(n.id)===box.dataset.note), text=scope==='description'?current.description:note?.note;
+    if(typeof text!=='string')return;
+    const group=box.closest('.note-body'), controls=[...group.querySelectorAll('[data-task-checklist]')], disabled=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);
+    try{const r=await TK.post('/tasks/'+id+'/checklist',{scope,note:box.dataset.note,line:box.dataset.line,checked:box.checked?'1':'0',expected:text});
+      if(!TK.ok(r)){box.checked=!box.checked;TK.toast(r.message||'ذخیرهٔ چک‌لیست انجام نشد.','error');return;}
+      if(String(currentId)===String(id)){if(scope==='description')current.description=r.text;else{const n=current.notes.find(n=>String(n.id)===box.dataset.note);if(n)n.note=r.text;group.dataset.raw=r.text;}}
+      box.closest('label').classList.toggle('is-checked',box.checked);
+    }finally{controls.forEach((x,i)=>x.disabled=disabled[i]);}
+  });
   detail.addEventListener('input', (e) => { if (e.target.matches('textarea[data-mention-ta]') && !e.isComposing) mnUpdate(e.target); });
   detail.addEventListener('compositionend', (e) => { if (e.target.matches('textarea[data-mention-ta]')) mnUpdate(e.target); });
   detail.addEventListener('keydown', (e) => {
@@ -1134,7 +1163,7 @@ document.addEventListener('tk:ready', () => {
     }
     if (b.dataset.editNote) {
       const box = TK.qs('#note-' + b.dataset.editNote), p = box.querySelector('[data-note-text]'), old = p.dataset.raw;
-      p.innerHTML = `<div class="note-edit"><textarea class="input" rows="3" data-mention-ta>${E(old)}</textarea></div><div class="flex gap-1 mt-1"><button class="btn btn-sm btn-primary" data-save-note="${b.dataset.editNote}">ذخیره</button><button class="btn btn-sm" data-cancel-note>انصراف</button></div>`;
+      p.innerHTML = `<div class="note-edit"><button type="button" class="btn btn-ghost btn-sm" data-checklist-add="note">افزودن چک‌لیست</button><textarea class="input" rows="3" data-mention-ta>${E(old)}</textarea></div><div class="flex gap-1 mt-1"><button class="btn btn-sm btn-primary" data-save-note="${b.dataset.editNote}">ذخیره</button><button class="btn btn-sm" data-cancel-note>انصراف</button></div>`;
       linkify(p.querySelector('textarea'));
     }
     if (b.dataset.saveNote) { const ta = b.closest('.note').querySelector('textarea'); const r = await TK.post('/notes/' + b.dataset.saveNote + '/update', { note: ta.value, mentions: mentionIds(ta.value) }); TK.toast(r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) refresh(); }

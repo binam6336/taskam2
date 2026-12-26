@@ -2617,4 +2617,5 @@ return array (
   ),
   array('path'=>'/notifications/preferences','method'=>'GET','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\NotificationController','preferences'),'mw'=>array('panel')),
   array('path'=>'/notifications/preferences','method'=>'POST','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\NotificationController','savePreferences'),'mw'=>array('panel','csrf')),
+  array('path'=>'/tasks/{task}/checklist','method'=>'POST','regex'=>'#^/tasks/(?P<task>[^/]+)/checklist$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\TaskController','checklist'),'mw'=>array('panel','csrf')),
 );

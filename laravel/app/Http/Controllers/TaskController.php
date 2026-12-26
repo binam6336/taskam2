@@ -424,6 +424,17 @@ final class TaskController extends Controller
         $this->ok('', (array) $res['data']);
     }
 
+    public function checklist(string $task)
+    {
+        $this->rateLimit('task_checklist',120);
+        $line=$this->request->input('line');$checked=$this->request->input('checked');
+        if(!is_scalar($line)||!preg_match('/^\d{1,5}$/D',(string)$line)||!in_array($checked,['0','1',0,1],true))$this->fail('مورد چک‌لیست معتبر نیست.',422);
+        $expected=$this->request->input('expected');if(!is_string($expected)||mb_strlen($expected)>20000)$this->fail('مورد چک‌لیست معتبر نیست.',422);
+        $note=$this->request->str('note',12);
+        $r=\KarlixLaravel\Services\TaskChecklist::toggle($this->uid(),(int)$task,$this->request->str('scope',20),$note!==''?Pid::id('task_notes',$note):null,(int)$line,(string)$checked==='1',$expected);
+        $this->ok('', $r);
+    }
+
     public function updateNote(string $id)
     {
         $res = TaskService::updateNote($this->uid(), (int) $id, $this->request->str('note', 5000), array_map('intval', $this->request->arr('mentions')));
