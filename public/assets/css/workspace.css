@@ -321,6 +321,11 @@ body.page-chat .content { min-height:0; flex:1 1 0; }
   .dash-side .dash-wait { grid-column:1 / -1; }
   .td-grid { grid-template-columns:minmax(0,1fr) 260px; gap:16px; padding:16px; }
 }
+/* فضای کافی برای متن چک‌لیست و یادداشت در جزئیات تسک روی تبلت */
+@media(min-width:761px) and (max-width:900px) {
+  .td-grid { grid-template-columns:minmax(0,1fr); }
+  .td-side { position:static; order:-1; }
+}
 @media(max-width:1000px) {
   .sidebar { top:8px; bottom:8px; right:8px; width:min(290px,86vw); transform:translateX(calc(100% + 16px)); }
   .sidebar.open { transform:none; }

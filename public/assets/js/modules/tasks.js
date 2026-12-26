@@ -749,7 +749,7 @@ document.addEventListener('tk:ready', () => {
       <section class="td-sec">
         <h3 class="td-notes-heading">یادداشت‌ها و گزارش پیشرفت <span class="cnt">${F(t.notes.length)}</span></h3>
       ${t.can.notes ? `<form id="f-note" class="td-compose" enctype="multipart/form-data"><textarea class="input" name="note" rows="3" data-mention-ta placeholder="${E(TK.ph('task_note', 'یادداشت یا گزارش پیشرفت… (برای منشن @ بنویسید یا از دکمه‌ی @ استفاده کنید)'))}"></textarea>
-        <div class="td-compose-bar file-pick-row"><button type="button" class="btn btn-ghost btn-sm" data-checklist-add="note"><i class="fa-solid fa-list-check"></i> چک‌لیست</button><button class="btn btn-primary btn-sm">ثبت یادداشت</button>
+        <div class="td-compose-bar file-pick-row"><button type="button" class="btn btn-ghost btn-sm checklist-icon-btn" data-checklist-add="note" aria-label="افزودن چک‌لیست" title="افزودن چک‌لیست"><i class="fa-solid fa-list-check" aria-hidden="true"></i></button><button class="btn btn-primary btn-sm">ثبت یادداشت</button>
           <button type="button" class="btn btn-ghost btn-icon btn-sm mention-btn" data-mention title="منشن کردن اعضای پروژه یا کارلیکس" aria-label="منشن" aria-haspopup="listbox"><i class="fa-solid fa-at"></i></button>
           <label class="btn btn-ghost btn-icon btn-sm file-pick" title="پیوست فایل به یادداشت" aria-label="پیوست فایل"><i class="fa-solid fa-paperclip"></i><input type="file" name="attachments[]" multiple hidden></label>
           <span class="file-pick-names faint small grow" data-file-names></span><span class="td-kbd" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> ثبت</span></div></form>` : ''}
@@ -1037,7 +1037,7 @@ document.addEventListener('tk:ready', () => {
   // دکمه‌ی @: یک «@» در محل نشانگر می‌گذارد و همان فهرست را باز می‌کند (با Esc یا کلیک بیرون برداشته می‌شود)
   const mnFromButton = () => {
     const source = TK.qs('#f-note textarea', detail);
-    const ta = source?.hidden ? (TK.qs('#f-note .checklist-compose-row:last-child input[type=text]',detail) || source) : source;
+    const ta = source?.hidden ? (TK.qs('#f-note .checklist-compose-row:last-of-type input[type=text]',detail) || source) : source;
     if (!ta) return;
     if (mn && mn.ta === ta) return mnClose(true);
     ta.focus();
@@ -1169,7 +1169,7 @@ document.addEventListener('tk:ready', () => {
     }
     if (b.dataset.editNote) {
       const box = TK.qs('#note-' + b.dataset.editNote), p = box.querySelector('[data-note-text]'), old = p.dataset.raw;
-      p.innerHTML = `<div class="note-edit"><button type="button" class="btn btn-ghost btn-sm" data-checklist-add="note">افزودن چک‌لیست</button><textarea class="input" rows="3" data-mention-ta>${E(old)}</textarea></div><div class="flex gap-1 mt-1"><button class="btn btn-sm btn-primary" data-save-note="${b.dataset.editNote}">ذخیره</button><button class="btn btn-sm" data-cancel-note>انصراف</button></div>`;
+      p.innerHTML = `<div class="note-edit"><textarea class="input" rows="3" data-mention-ta>${E(old)}</textarea><div class="checklist-toolbar"><button type="button" class="btn btn-ghost btn-sm checklist-icon-btn" data-checklist-add="note" aria-label="افزودن چک‌لیست" title="افزودن چک‌لیست"><i class="fa-solid fa-list-check" aria-hidden="true"></i></button></div></div><div class="flex gap-1 mt-1"><button class="btn btn-sm btn-primary" data-save-note="${b.dataset.editNote}">ذخیره</button><button class="btn btn-sm" data-cancel-note>انصراف</button></div>`;
       linkify(p.querySelector('textarea'));
     }
     if (b.dataset.saveNote) { const ta = b.closest('.note').querySelector('textarea'); const r = await TK.post('/notes/' + b.dataset.saveNote + '/update', { note: ta.value, mentions: mentionIds(ta.value) }); TK.toast(r.message, TK.ok(r) ? 'success' : 'error'); if (TK.ok(r)) refresh(); }

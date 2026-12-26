@@ -6,7 +6,11 @@ document.addEventListener('tk:ready',()=>{
   const mount=(ta,force=false)=>{
     let state=editors.get(ta);
     if(!force&&!parse(ta.value).some(row=>row.check)){if(state){state.box.remove();editors.delete(ta);}ta.hidden=false;return;}
-    if(state&&state.last===ta.value){state.box.querySelectorAll('input,button').forEach(el=>el.disabled=ta.disabled||ta.readOnly);return;}
+    if(state&&state.last===ta.value){
+      // ریست فرم، کنترل‌های دیداری را هم پاک می‌کند؛ مقدارشان از متن اصلی بازگردانده شود.
+      state.box.querySelectorAll('.checklist-compose-row').forEach((line,index)=>{const row=state.rows[index],input=line.querySelector('input[type=text]'),check=line.querySelector('input[type=checkbox]');if(input.value!==row.text)input.value=row.text;if(check)check.checked=!!row.done;line.classList.toggle('is-checked',!!row.done);});
+      state.box.querySelectorAll('input,button').forEach(el=>el.disabled=ta.disabled||ta.readOnly);return;
+    }
     if(!state){const box=document.createElement('div');box.className='checklist-composer';box.setAttribute('role','group');box.setAttribute('aria-label','ویرایش متن و چک‌لیست');ta.after(box);state={box,rows:[],last:null};editors.set(ta,state);}
     state.rows=parse(ta.value);ta.hidden=true;
     const save=()=>{state.last=serialize(state.rows);ta.value=state.last;ta.dispatchEvent(new Event('input',{bubbles:true}));};
@@ -15,7 +19,7 @@ document.addEventListener('tk:ready',()=>{
       state.rows.forEach((row,index)=>{
         const line=document.createElement('div');line.className='checklist-compose-row'+(row.done?' is-checked':'');
         if(row.check){const check=document.createElement('input');check.type='checkbox';check.checked=!!row.done;check.disabled=ta.disabled||ta.readOnly;check.setAttribute('aria-label','انجام‌شدن مورد '+(index+1));check.addEventListener('change',()=>{row.done=check.checked;line.classList.toggle('is-checked',row.done);save();});line.append(check);}
-        const input=document.createElement('input');input.type='text';if(ta.hasAttribute('data-mention-ta'))input.setAttribute('data-mention-ta','');input.value=row.text;input.placeholder=row.check?'متن مورد چک‌لیست':'متن';input.setAttribute('aria-label',row.check?'متن مورد چک‌لیست':'متن');input.disabled=ta.disabled||ta.readOnly;
+        const input=document.createElement('input');input.type='text';input.className='input';if(ta.hasAttribute('data-mention-ta'))input.setAttribute('data-mention-ta','');input.value=row.text;input.placeholder=row.check?'متن مورد چک‌لیست':'متن';input.setAttribute('aria-label',row.check?'متن مورد چک‌لیست':'متن');input.disabled=ta.disabled||ta.readOnly;
         input.addEventListener('input',()=>{row.text=input.value;save();});
         input.addEventListener('keydown',e=>{
           if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&document.querySelector('#mn-pop:not([hidden])'))return;
@@ -26,6 +30,7 @@ document.addEventListener('tk:ready',()=>{
         input.addEventListener('paste',e=>{const text=e.clipboardData?.getData('text/plain');if(!text?.includes('\n'))return;e.preventDefault();const lines=(input.value.slice(0,input.selectionStart)+text+input.value.slice(input.selectionEnd)).split(/\r?\n/);state.rows.splice(index,1,...lines.map(text=>({check:row.check,done:false,text})));save();paint(index+lines.length-1);});
         line.append(input);const remove=document.createElement('button');remove.type='button';remove.className='btn btn-ghost btn-xs';remove.textContent='×';remove.setAttribute('aria-label','حذف این خط');remove.disabled=ta.disabled||ta.readOnly;remove.addEventListener('click',()=>{state.rows.splice(index,1);if(!state.rows.length)state.rows.push({check:false,text:''});save();if(!state.rows.some(r=>r.check)){mount(ta);ta.focus();}else paint(Math.min(index,state.rows.length-1));});line.append(remove);state.box.append(line);
       });
+      const add=document.createElement('button');add.type='button';add.className='checklist-compose-add';add.disabled=ta.disabled||ta.readOnly;add.setAttribute('aria-label','افزودن مورد چک‌لیست');add.innerHTML='<i class="fa-solid fa-plus" aria-hidden="true"></i><span>چک‌لیست: افزودن مورد جدید…</span>';add.addEventListener('click',()=>TK.checklistEditor.add(ta));state.box.append(add);
       if(focus!==undefined){const input=state.box.children[focus]?.querySelector('input[type=text]');input?.focus();input?.setSelectionRange(input.value.length,input.value.length);}
     };
     state.last=ta.value;state.paint=paint;paint();
