@@ -112,6 +112,7 @@ document.addEventListener('tk:ready', () => {
   }).join('\n');
   const insertChecklist = (ta) => {
     if (!ta || ta.disabled || ta.readOnly) return;
+    if (TK.checklistEditor) return TK.checklistEditor.add(ta);
     const start=ta.selectionStart, end=ta.selectionEnd, chosen=ta.value.slice(start,end);
     const content=chosen?chosen.split('\n').map(line=>'- [ ] '+line).join('\n'):'- [ ] ';
     const prefix=start&&ta.value[start-1]!=='\n'?'\n':'';
@@ -339,6 +340,7 @@ document.addEventListener('tk:ready', () => {
     dp.set(opts.date || ''); tp.set(''); due.recurrence.set(null); due.reminders.set(null);     // پیش‌فرض: بدون تاریخ (در تقویم: روز انتخاب‌شده)
     setupForm('تسک جدید', '/tasks', true); setMore(false);
     TK.qs('#prio-pct').classList.add('hidden'); setPrioMode(projType(pid));
+    TK.checklistEditor?.syncAll();
     TK.modal.open(modal);
   };
   TK.qs('#btn-new-task')?.addEventListener('click', () => openNew());
@@ -375,6 +377,7 @@ document.addEventListener('tk:ready', () => {
     editSaver = saver;
     Object.entries(editGroups()).forEach(([key, value]) => editSaver.seed(key, value));
     editSaver.status('تغییرها خودکار ذخیره می‌شوند', 'idle');
+    TK.checklistEditor?.syncAll();
     TK.modal.open(modal);
   };
   TK.on('click', '[data-edit-task]', (e, t) => openEdit(JSON.parse(t.dataset.editTask)));
@@ -1029,10 +1032,12 @@ document.addEventListener('tk:ready', () => {
     const pos = mn.start + ins.length;
     mn.btn = null; mnClose();
     ta.focus(); ta.setSelectionRange(pos, pos);
+    if(ta.matches('.checklist-compose-row input'))ta.dispatchEvent(new Event('input',{bubbles:true}));
   };
   // دکمه‌ی @: یک «@» در محل نشانگر می‌گذارد و همان فهرست را باز می‌کند (با Esc یا کلیک بیرون برداشته می‌شود)
   const mnFromButton = () => {
-    const ta = TK.qs('#f-note textarea', detail);
+    const source = TK.qs('#f-note textarea', detail);
+    const ta = source?.hidden ? (TK.qs('#f-note .checklist-compose-row:last-child input[type=text]',detail) || source) : source;
     if (!ta) return;
     if (mn && mn.ta === ta) return mnClose(true);
     ta.focus();
@@ -1040,6 +1045,7 @@ document.addEventListener('tk:ready', () => {
     const text = (before && !/\s$/.test(before) ? ' ' : '') + '@';
     ta.value = before + text + ta.value.slice(e);
     ta.setSelectionRange(s + text.length, s + text.length);
+    if(ta.matches('.checklist-compose-row input'))ta.dispatchEvent(new Event('input',{bubbles:true}));
     mnUpdate(ta, { at: s, len: text.length, text });
   };
   detail.addEventListener('change',async e=>{
@@ -1053,8 +1059,8 @@ document.addEventListener('tk:ready', () => {
       box.closest('label').classList.toggle('is-checked',box.checked);
     }finally{controls.forEach((x,i)=>x.disabled=disabled[i]);}
   });
-  detail.addEventListener('input', (e) => { if (e.target.matches('textarea[data-mention-ta]') && !e.isComposing) mnUpdate(e.target); });
-  detail.addEventListener('compositionend', (e) => { if (e.target.matches('textarea[data-mention-ta]')) mnUpdate(e.target); });
+  detail.addEventListener('input', (e) => { if (e.target.matches('[data-mention-ta]') && !e.isComposing) mnUpdate(e.target); });
+  detail.addEventListener('compositionend', (e) => { if (e.target.matches('[data-mention-ta]')) mnUpdate(e.target); });
   detail.addEventListener('keydown', (e) => {
     if (!mn || e.target !== mn.ta || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const n = mn.items.length;

@@ -30,6 +30,7 @@ $this->boot['tasks'] = [
     'me' => (int) ($me['id'] ?? 0),
     'context' => $context ?? 'tasks',
 ];
+$this->scripts[] = 'checklist_editor';
 $this->scripts[] = 'tasks';
 ?>
 <!-- ایجاد / ویرایش -->
@@ -40,7 +41,7 @@ $this->scripts[] = 'tasks';
             <div class="modal-head tf-head"><span class="td-chip" aria-hidden="true"><i class="fa-solid fa-list-check"></i></span><div class="td-ttl"><h3 id="task-modal-title">تسک جدید</h3><small>اطلاعات تسک را وارد کنید</small></div><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
             <div class="modal-body tf-body">
                 <div class="field" data-tour="title"><label>عنوان <span class="req" aria-hidden="true">*</span></label><input class="input" name="title" maxlength="255" required placeholder="<?= e(ph('task_title')) ?>"></div>
-                <div class="field" data-tour="desc"><label>توضیحات</label><textarea class="input" name="description" rows="3" data-linkify placeholder="<?= e(ph('task_desc')) ?>"></textarea></div>
+                <div class="field" data-tour="desc"><label>توضیحات</label><div class="checklist-toolbar"><button type="button" class="btn btn-sm" data-checklist-add="description"><i class="fa-solid fa-list-check" aria-hidden="true"></i> افزودن چک‌لیست</button></div><textarea class="input" name="description" rows="3" data-linkify placeholder="<?= e(ph('task_desc')) ?>"></textarea></div>
                 <?php if (!$projects): ?>
                 <div class="alert warning"><i class="fa-solid fa-triangle-exclamation"></i><div>برای ثبت تسک، پروژه اجباری است. <a href="<?= e(url('/projects')) ?>">ساخت پروژه</a></div></div>
                 <?php endif; ?>
