@@ -543,7 +543,7 @@ document.addEventListener('tk:ready', () => {
   };
 
   let qePop = null;
-  const qeClose = () => { qePop?._saver?.flush(); qePop?._observer?.disconnect(); qePop?.remove(); qePop = null; TK.qsa('.qe-chip.on', detail).forEach((x) => x.classList.remove('on')); };
+  const qeClose = (restore = false) => { const trigger = qePop?._trigger; qePop?._saver?.flush(); qePop?._observer?.disconnect(); qePop?.remove(); qePop = null; TK.qsa('.qe-chip.on', detail).forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-expanded','false'); }); if (restore === true && trigger?.isConnected) trigger.focus({preventScroll:true}); };
   const qeSave = async (url, data, btn) => {
     TK.busy(btn, true);
     const r = url.endsWith('/update') ? await writeTask(currentId, data) : await TK.post(url, data);
@@ -557,10 +557,11 @@ document.addEventListener('tk:ready', () => {
     const t = current, key = chip.dataset.qe;
     if (qePop && chip.classList.contains('on')) return qeClose();
     qeClose();
-    chip.classList.add('on');
+    chip.classList.add('on'); chip.setAttribute('aria-expanded','true');
     const row = chip.closest('.qe-row');
     qePop = document.createElement('div');
-    qePop.className = 'qe-pop';
+    qePop.className = 'qe-pop'; qePop._trigger = chip;
+    if (key === 'status') { qePop.setAttribute('role','dialog'); qePop.setAttribute('aria-label','تغییر وضعیت بورد'); }
     let body = '';
     if (key === 'priority') {
       if (t.priority_type === 'percent') {
@@ -591,6 +592,7 @@ document.addEventListener('tk:ready', () => {
       panelRoot.style.top = Math.max(12, Math.min(innerHeight - panelRoot.offsetHeight - 12, rect.bottom + 8)) + 'px';
     };
     const observer = new ResizeObserver(placeQuick); observer.observe(panelRoot); panelRoot._observer = observer; placeQuick();
+    if (key === 'status') panelRoot.querySelector('[data-qe-status]')?.focus({preventScroll:true});
     if (key === 'due') {
       const picker = TK.duepicker(TK.qs('[data-qe-due]', qePop), { dateName: 'qe_due_date', timeName: 'qe_due_time', recurrence: true, reminders: true, inline: true });
       picker.date.set(t.due_date || ''); picker.time.set(t.due_time || ''); picker.recurrence.set(t.recurrence); picker.reminders.set(t);
@@ -644,7 +646,7 @@ document.addEventListener('tk:ready', () => {
   });
   // بستن پنجره‌ی کوچک با کلیک بیرون یا Escape (لیست باز تاریخ/ساعت داخل خود پنجره است)
   document.addEventListener('click', (e) => { if (qePop && document.contains(e.target) && !e.target.closest('.qe-pop, [data-qe]')) qeClose(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && qePop) { e.stopPropagation(); qeClose(); } }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && qePop) { e.stopPropagation(); qeClose(true); } }, true);
   TK.qs('#m-detail')?.addEventListener('tk:close', qeClose);
 
   /* منوی ⋮ جزئیات تسک: مسدود کردن (به‌جای حذف) / رفع مسدودی */
@@ -736,7 +738,7 @@ document.addEventListener('tk:ready', () => {
       <aside class="td-side">
         <section class="td-card"><div class="td-card-h"><b>وضعیت</b>${flow.length && b.step ? `<span class="faint xs">مرحله‌ی ${F(b.step)} از ${F(flow.length)}</span>` : `<span class="faint xs">${F(pct)}٪</span>`}</div>
           ${stepsHtml}
-          <div class="td-st">${b ? `<i class="fa-solid ${E(b.icon)}" aria-hidden="true"></i> ${E(b.label)}` : (t.is_completed ? 'انجام‌شده' : 'در جریان')}</div>
+          <div class="td-st">${b && b.targets?.length ? `<button type="button" class="qe-chip td-status-select" data-qe="status" data-detail-status-select aria-haspopup="dialog" aria-expanded="false" aria-label="تغییر وضعیت بورد؛ وضعیت فعلی: ${E(b.label)}" title="تغییر وضعیت بورد"><i class="fa-solid ${E(b.icon)}" aria-hidden="true"></i><span>${E(b.label)}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>` : b ? `<i class="fa-solid ${E(b.icon)}" aria-hidden="true"></i> ${E(b.label)}` : (t.is_completed ? 'انجام‌شده' : 'در جریان')}</div>
           <div class="td-acts">${acts}</div>
         </section>
         <section class="td-card td-props qe-row"><div class="td-props-head"><b>جزئیات تسک</b><small>برای ویرایش روی هر مورد بزنید</small></div>

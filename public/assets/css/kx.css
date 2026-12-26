@@ -1441,3 +1441,9 @@ html[data-mode="light"]{--board-sky:#755395;--board-cyan:#147866;--board-indigo:
 /* آرشیو مستقیم کارت کنسل‌شده، بدون وابستگی به منوی انتقال */
 #kb-board .kb-archive-task { flex-shrink: 0; min-height: 32px; white-space: nowrap; }
 @media (pointer: coarse) { #kb-board .kb-archive-task { min-height: 44px; } }
+
+/* انتخاب مستقیم وضعیت از کارت مراحل تسک */
+.td-st .td-status-select { display:inline-flex; align-items:center; gap:7px; min-height:36px; max-width:100%; padding:6px 10px; border:1px solid var(--border); border-radius:9px; background:var(--c-subtle); color:var(--text); font:inherit; cursor:pointer; }
+.td-status-select>span { overflow-wrap:anywhere; }.td-status-select>i:last-child { font-size:.65rem; color:var(--muted); }
+.td-st .td-status-select:is(:hover,.on) { border-color:var(--main); background:var(--c-sel); }.td-st .td-status-select:focus-visible { outline:2px solid var(--main); outline-offset:2px; }
+@media(pointer:coarse) { .td-st .td-status-select { min-height:44px; } }
