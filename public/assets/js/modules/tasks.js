@@ -113,10 +113,7 @@ document.addEventListener('tk:ready', () => {
   const insertChecklist = (ta) => {
     if (!ta || ta.disabled || ta.readOnly) return;
     if (TK.checklistEditor) return TK.checklistEditor.add(ta);
-    const start=ta.selectionStart, end=ta.selectionEnd, chosen=ta.value.slice(start,end);
-    const content=chosen?chosen.split('\n').map(line=>'- [ ] '+line).join('\n'):'- [ ] ';
-    const prefix=start&&ta.value[start-1]!=='\n'?'\n':'';
-    ta.setRangeText(prefix+content,start,end,'end');ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));
+    ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+'- [ ] ';ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));
   };
   document.addEventListener('click',e=>{const b=e.target.closest('[data-checklist-add]');if(!b)return;e.preventDefault();const area=b.closest('form,.note-edit')?.querySelector(b.dataset.checklistAdd==='description'?'textarea[name="description"]':'textarea');insertChecklist(area);});
   document.addEventListener('keydown',e=>{
@@ -1032,12 +1029,12 @@ document.addEventListener('tk:ready', () => {
     const pos = mn.start + ins.length;
     mn.btn = null; mnClose();
     ta.focus(); ta.setSelectionRange(pos, pos);
-    if(ta.matches('.checklist-compose-row input'))ta.dispatchEvent(new Event('input',{bubbles:true}));
+    if(ta.closest('.checklist-composer'))ta.dispatchEvent(new Event('input',{bubbles:true}));
   };
   // دکمه‌ی @: یک «@» در محل نشانگر می‌گذارد و همان فهرست را باز می‌کند (با Esc یا کلیک بیرون برداشته می‌شود)
   const mnFromButton = () => {
     const source = TK.qs('#f-note textarea', detail);
-    const ta = source?.hidden ? (TK.qs('#f-note .checklist-compose-row:last-of-type input[type=text]',detail) || source) : source;
+    const ta = source?.hidden ? (TK.checklistEditor?.target(source) || source) : source;
     if (!ta) return;
     if (mn && mn.ta === ta) return mnClose(true);
     ta.focus();
@@ -1045,7 +1042,7 @@ document.addEventListener('tk:ready', () => {
     const text = (before && !/\s$/.test(before) ? ' ' : '') + '@';
     ta.value = before + text + ta.value.slice(e);
     ta.setSelectionRange(s + text.length, s + text.length);
-    if(ta.matches('.checklist-compose-row input'))ta.dispatchEvent(new Event('input',{bubbles:true}));
+    if(ta.closest('.checklist-composer'))ta.dispatchEvent(new Event('input',{bubbles:true}));
     mnUpdate(ta, { at: s, len: text.length, text });
   };
   detail.addEventListener('change',async e=>{
