@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Services\Karlix;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /** پیشنهاد مدل مجوز اجرا نیست؛ تصمیم کاربر به درخواست، طرح و نسخهٔ تسک گره می‌خورد. */
 final class NoteConfirmation
@@ -93,7 +93,7 @@ final class NoteConfirmation
             $text="نتیجهٔ تغییرات تأییدشده:\n".implode("\n",array_map(static fn($r)=>($r['ok']?'✓ ':'✗ ').$r['label'].': '.$r['text'],$results));
             $bot=\App\Models\UserModel::botId();$nid=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$bot,'note'=>$text]);
             DB::run('UPDATE ai_requests SET status=?, actions=?, reply_note_id=?, finished_at=NOW() WHERE id=?',[$state,json_encode($results,JSON_UNESCAPED_UNICODE),$nid,$req['id']]);
-            \App\Core\Audit::log($actor,'ai.note.confirm',['task'=>$task,'note'=>$note,'request'=>$req['id'],'state'=>$state]);
+            \KarlixLaravel\Shared\Core\Audit::log($actor,'ai.note.confirm',['task'=>$task,'note'=>$note,'request'=>$req['id'],'state'=>$state]);
             return ['ok'=>true,'state'=>$state];
         });
     }

@@ -17,7 +17,7 @@ final class ReminderModelFixture
     public static function chat(array $messages, int $maxTokens = 700, array $meta = []): array
     {
         if (!str_contains($messages[0]['content'], 'update_overdue_reminder') || !str_contains($messages[0]['content'], 'clear_overdue_reminder')
-            || !str_contains($messages[0]['content'], 'هر 10 دقیقه') || !str_contains($messages[0]['content'], 'هر ۲ ساعت') || !str_contains($messages[0]['content'], \App\Core\ReminderIntent::PROMPT)) {
+            || !str_contains($messages[0]['content'], 'هر 10 دقیقه') || !str_contains($messages[0]['content'], 'هر ۲ ساعت') || !str_contains($messages[0]['content'], \KarlixLaravel\Shared\Core\ReminderIntent::PROMPT)) {
             throw new RuntimeException('پرامپت تنظیم یادآوری را به مدل معرفی نکرده است');
         }
         preg_match('/CONTEXT:\n(.*?)\n\nREQUEST/s', $messages[1]['content'], $m);
@@ -28,7 +28,7 @@ final class ReminderModelFixture
 $prefix = $native ? 'KarlixLaravel\\Services\\Karlix\\' : 'App\\Services\\Karlix\\';
 class_alias(ReminderModelFixture::class, $prefix . 'Agnes');
 $actions = $prefix . 'Actions'; $assistant = $prefix . 'Assistant';
-$db = $native ? KarlixLaravel\Database\DB::class : App\Core\DB::class;
+$db = $native ? KarlixLaravel\Database\DB::class : KarlixLaravel\Database\DB::class;
 $tasks = $native ? KarlixLaravel\Repositories\TaskModel::class : App\Models\TaskModel::class;
 $checks = 0;
 function aiReminderCheck(bool $ok, string $label): void
@@ -70,7 +70,7 @@ try {
         [3, 'day', 'بعد از موعد هر ۳ روز'], [1, 'week', 'هر هفته یادآوری کن'], [1, 'month', 'در صورت تأخیر هر ماه یادآوری کن']] as [$every, $unit, $ask]) {
         [$state, $reply] = $execute($ask, $plan([['type' => 'update_overdue_reminder', 'every' => $every, 'unit' => $unit]]), $owner);
         $row = $tasks::raw($task);
-        aiReminderCheck($state === 'done' && (int) $row['reminder_every'] === (int) App\Core\Validate::digits((string) $every) && $row['reminder_unit'] === $unit, 'ثبت و تأیید واقعی بازه ' . $unit);
+        aiReminderCheck($state === 'done' && (int) $row['reminder_every'] === (int) KarlixLaravel\Shared\Core\Validate::digits((string) $every) && $row['reminder_unit'] === $unit, 'ثبت و تأیید واقعی بازه ' . $unit);
         aiReminderCheck(str_contains($reply, 'یادآوری پس از گذشت موعد') && $row['due_date'] === $original['due_date'] && $row['due_time'] === $original['due_time']
             && $row['notified_at'] === $original['notified_at'] && $row['recurrence_id'] === null, 'پاسخ واقعی بدون تغییر موعد، ساخت نوبت تسک یا ریست اعلان ' . $unit);
     }
@@ -109,7 +109,7 @@ try {
     $row = $tasks::raw($task);
     aiReminderCheck($state === 'done' && $row['due_date'] === $mainDate && $row['due_time'] === '10:00:00' && (int) $row['reminder_every'] === 2 && $row['reminder_unit'] === 'hour', 'یادآوری با اشاره به تأخیر فقط بازه بعد از موعد را تغییر می‌دهد');
     $board = new ReflectionMethod($prefix . 'BoardAgent', 'systemPrompt');
-    aiReminderCheck(str_contains($board->invoke(null), \App\Core\ReminderIntent::PROMPT) && str_contains($board->invoke(null), 'do not substitute due_date/due_time'), 'پرامپت بورد هم واژگان مشترک و منع جایگزینی تاریخ به‌جای تأخیر را دارد');
+    aiReminderCheck(str_contains($board->invoke(null), \KarlixLaravel\Shared\Core\ReminderIntent::PROMPT) && str_contains($board->invoke(null), 'do not substitute due_date/due_time'), 'پرامپت بورد هم واژگان مشترک و منع جایگزینی تاریخ به‌جای تأخیر را دارد');
     echo "OK $checks checks (" . ($native ? 'Laravel' : 'legacy') . "); local model fixture, no external AI call\n";
 } finally {
     if ($db::pdo()->inTransaction()) { $db::pdo()->rollBack(); }

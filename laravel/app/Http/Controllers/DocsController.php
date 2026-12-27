@@ -80,7 +80,7 @@ final class DocsController extends Controller
             if (\KarlixLaravel\Auth\Captcha::enabled() && !\KarlixLaravel\Auth\Captcha::verify($this->request->str('captcha', 20))) {
                 $this->fail('کد امنیتی اشتباه است؛ کد جدید را وارد کنید.');
             }
-            $mobile = \App\Core\Creator::loginName($this->request->str('mobile', 100));
+            $mobile = \KarlixLaravel\Shared\Core\Creator::loginName($this->request->str('mobile', 100));
             $pass = (string) $this->request->input('password', '');
             if ($mobile === null || $pass === '' || strlen($pass) > 200) {
                 $this->fail('شماره موبایل یا رمز عبور اشتباه است.');
@@ -97,7 +97,7 @@ final class DocsController extends Controller
             $this->fail('حساب کاربری شما فعال نیست.', 403);
         }
         $uid = (int) $u['id'];
-        if (!\App\Core\Throttle::attempt('swagger_token', (string) $uid, 10, 3600)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('swagger_token', (string) $uid, 10, 3600)) {
             $this->fail('تعداد ساخت توکن تست زیاد است؛ کمی بعد دوباره تلاش کنید.', 429);
         }
         $name = 'Swagger (تست API)';
@@ -106,7 +106,7 @@ final class DocsController extends Controller
             $this->fail('حداکثر ' . fa_num(\KarlixLaravel\Repositories\TokenModel::MAX_PER_USER) . ' توکن مجاز است؛ از پنل ← توکن‌های API یکی را حذف کنید.');
         }
         $t = \KarlixLaravel\Repositories\TokenModel::create($uid, $name, date('Y-m-d H:i:s', time() + 86400), $u['status'] === 'active' ? 'write' : 'read');
-        \App\Core\Audit::log($uid, 'token_created', ['id' => $t['id'], 'via' => 'swagger']);
+        \KarlixLaravel\Shared\Core\Audit::log($uid, 'token_created', ['id' => $t['id'], 'via' => 'swagger']);
         $this->ok('توکن تست یک‌روزه ساخته شد و در Swagger اعمال شد.', ['token' => $t['token'], 'name' => full_name($u), 'expires_in_hours' => 24]);
     }
 

@@ -23,7 +23,7 @@ try {
  [$owner,$member,$outsider]=$ids;
  $p=DB::insert('projects',['user_id'=>$owner,'title'=>'جلسهٔ پروژهٔ آزمایشی']);
  DB::insert('project_members',['project_id'=>$p,'user_id'=>$member,'permissions'=>'[]']);
- $s=new MeetingService(new InviteCloudFixture());$meeting=$s->create($p,$owner,'audio');$mid=App\Core\Pid::id('project_meetings',$meeting['id']);
+ $s=new MeetingService(new InviteCloudFixture());$meeting=$s->create($p,$owner,'audio');$mid=KarlixLaravel\Shared\Core\Pid::id('project_meetings',$meeting['id']);
  $s->invite($mid,$owner,[pid('users',$member)]);
  $invites=$s->invitations($member);
  verifyFix(count($invites)===1 && $invites[0]['host_name']==='میزبان' && $invites[0]['project_title']==='جلسهٔ پروژهٔ آزمایشی','دعوت پیشخوان با نام میزبان و پروژه');

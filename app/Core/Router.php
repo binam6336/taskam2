@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 namespace App\Core;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Shared\Core\Request;
+use KarlixLaravel\Shared\Core\HttpException;
 
 /** روتر ساده با پارامتر {name}، میدلور و گروه‌بندی. */
 final class Router

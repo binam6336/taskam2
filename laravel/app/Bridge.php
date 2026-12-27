@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace KarlixLaravel;
 
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\Request;
 use App\Core\Router;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Application;
@@ -23,8 +23,11 @@ use KarlixLaravel\Http\Response;
 /** ورودی بک‌اند کاربر؛ هیچ handler کاربری به روتر یا Controller قدیمی ارسال نمی‌شود. */
 final class Bridge
 {
+    private static ?Application $instance = null;
+
     public static function application(): Application
     {
+        if (self::$instance !== null) return self::$instance;
         $routes = require dirname(__DIR__) . '/routes/panel.php';
         $app = Application::configure(basePath: dirname(__DIR__))
             ->withRouting(using: static function () use ($routes): void {
@@ -34,10 +37,10 @@ final class Bridge
                     if (!str_starts_with($path, '/api/')) {
                         foreach ($routes as $route) {
                             if (preg_match($route['regex'], $path)) {
-                                throw new \App\Core\HttpException(405, 'متد درخواست مجاز نیست.', 'METHOD_NOT_ALLOWED');
+                                throw new \KarlixLaravel\Shared\Core\HttpException(405, 'متد درخواست مجاز نیست.', 'METHOD_NOT_ALLOWED');
                             }
                         }
-                        throw new \App\Core\HttpException(404, 'صفحه‌ی مورد نظر یافت نشد.', 'NOT_FOUND');
+                        throw new \KarlixLaravel\Shared\Core\HttpException(404, 'صفحه‌ی مورد نظر یافت نشد.', 'NOT_FOUND');
                     }
                     ApiAuth::cors();
                     Response::noContent();
@@ -60,7 +63,7 @@ final class Bridge
             })
             ->withCommands([RecoverOccurrences::class, SendReminders::class, AIWorker::class])
             ->withExceptions(static function (Exceptions $exceptions): void {
-                $exceptions->dontReport([CompletedResponse::class, \App\Core\HttpException::class]);
+                $exceptions->dontReport([CompletedResponse::class, \KarlixLaravel\Shared\Core\HttpException::class]);
                 $exceptions->render(static fn (\Throwable $error) => ExceptionRenderer::render($error));
             })
             ->create();
@@ -84,10 +87,10 @@ final class Bridge
             'prefix' => '',
         ]);
         // یک PDO برای تراکنش‌های دامنه، audit و نشست مشترک؛ اتصال جداگانه برای قفل سهمیه حفظ می‌شود.
-        $app['db']->connection('karlix')->setPdo(\App\Core\DB::pdo());
+        $app['db']->connection('karlix')->setPdo(\KarlixLaravel\Database\DB::connection());
         date_default_timezone_set((string) env('APP_TIMEZONE', 'Asia/Tehran'));
-        \App\Core\ErrorHandler::register();
-        return $app;
+        \KarlixLaravel\Shared\Core\ErrorHandler::register();
+        return self::$instance = $app;
     }
 
     public static function dispatch(Router $catalog, Request $panel): void
@@ -98,7 +101,7 @@ final class Bridge
                 \KarlixLaravel\Services\Push::sweepDue();
                 \KarlixLaravel\Services\Push::flush();
             } catch (\Throwable $error) {
-                \App\Core\ErrorHandler::log($error);
+                \KarlixLaravel\Shared\Core\ErrorHandler::log($error);
             }
         });
         $kernel = $app->make(Kernel::class);

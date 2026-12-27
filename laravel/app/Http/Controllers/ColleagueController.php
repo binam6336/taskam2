@@ -5,8 +5,8 @@ namespace KarlixLaravel\Http\Controllers;
 
 use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Services\ColleagueService;
 
 final class ColleagueController extends Controller
@@ -43,7 +43,7 @@ final class ColleagueController extends Controller
             }
             $members = array_map('intval', \KarlixLaravel\Database\DB::column('SELECT user_id FROM project_members WHERE project_id = ?', [$pid]));
             $out[] = ['id' => pid('projects', $pid), 'title' => $p['title'], 'image' => project_image_url($p['profile_image'] ?? null),
-                'members' => $members, 'pending' => \App\Core\Pid::many('users', \KarlixLaravel\Repositories\ProjectModel::pendingUserIds($pid)), 'full' => count($members) >= (int) $p['max_members']];
+                'members' => $members, 'pending' => \KarlixLaravel\Shared\Core\Pid::many('users', \KarlixLaravel\Repositories\ProjectModel::pendingUserIds($pid)), 'full' => count($members) >= (int) $p['max_members']];
         }
         return $out;
     }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Validate;
-use App\Core\ReminderSchedule;
+use KarlixLaravel\Shared\Core\Validate;
+use KarlixLaravel\Shared\Core\ReminderSchedule;
 use KarlixLaravel\Repositories\TaskModel;
 use KarlixLaravel\Services\BoardConfig;
 use KarlixLaravel\Services\BoardService;

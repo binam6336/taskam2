@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 final class ColleagueService
 {
@@ -56,7 +56,7 @@ final class ColleagueService
                 $ok = array_keys(self::approvedIds($uid));
                 $mobile = $ok ? "CASE WHEN u.id IN (" . implode(',', array_map('intval', $ok)) . ") THEN u.mobile ELSE '' END" : "''";
             }
-            [$qs, $qp] = \App\Core\Search::sql(["CONCAT(u.first_name, ' ', u.last_name)", $mobile], $q);
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(["CONCAT(u.first_name, ' ', u.last_name)", $mobile], $q);
             $w .= ' AND ' . $qs;
             $p = array_merge($p, $qp);
         }
@@ -215,7 +215,7 @@ final class ColleagueService
      */
     public static function block(int $uid, int $target): array
     {
-        if (!\App\Core\Throttle::attempt('colleague_block', (string) $uid, self::BLOCK_PER_HOUR, 3600)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('colleague_block', (string) $uid, self::BLOCK_PER_HOUR, 3600)) {
             return [false, 'تعداد مسدودسازی‌ها در یک ساعت بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید.', 'RATE_LIMITED'];
         }
         if ($target <= 0 || $target === $uid) {
@@ -265,7 +265,7 @@ final class ColleagueService
         if ($targetId <= 0 || $targetId === $uid) {
             return [false, 'شناسه‌ی همکار نامعتبر است.', ''];
         }
-        if (!\App\Core\Throttle::attempt('colleague_add', (string) $uid, 20, 3600)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('colleague_add', (string) $uid, 20, 3600)) {
             return [false, 'تعداد درخواست‌های همکاری زیاد است؛ یک ساعت بعد دوباره تلاش کنید.', ''];
         }
         return DB::transaction(static function () use ($uid, $targetId): array {
@@ -299,7 +299,7 @@ final class ColleagueService
         }
         // طرف مقابل خودش قبلاً من را همکار کرده (همکاری تأییدشده): رضایتش معلوم است، مستقیم اضافه می‌شود
         if (DB::value('SELECT 1 FROM colleagues c WHERE c.user_id = ? AND c.colleague_user_id = ? AND ' . Access::approvedSql('c'), [$targetId, $uid])) {
-            DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\App\Core\Pid::new(), $uid, $targetId]);
+            DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\KarlixLaravel\Shared\Core\Pid::new(), $uid, $targetId]);
             DB::run("DELETE FROM colleague_requests WHERE requester_id = ? AND target_id = ? AND status = 'pending'", [$uid, $targetId]);
             return [true, 'همکار به لیست شما اضافه شد.', 'added'];
         }
@@ -314,7 +314,7 @@ final class ColleagueService
         if ($theirs > 0) {
             [$ok, $message, $code] = self::respondLocked($theirs, $uid, true);
             if (!$ok) return [false, $message, $code];
-            DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\App\Core\Pid::new(), $uid, $targetId]);
+            DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\KarlixLaravel\Shared\Core\Pid::new(), $uid, $targetId]);
             DB::run("DELETE FROM colleague_requests WHERE requester_id = ? AND target_id = ? AND status = 'pending'", [$uid, $targetId]);
             return [true, 'همکار به لیست شما اضافه شد.', 'added'];
         }
@@ -352,7 +352,7 @@ final class ColleagueService
         if (!$exists && !\App\Services\AccountCategory::canAddColleague(DB::pdo(), $requester)) {
             return [false, 'سقف همکاران حساب درخواست‌دهنده پر است.', 'quota'];
         }
-        DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\App\Core\Pid::new(), $requester, $uid]);
+        DB::run("INSERT IGNORE INTO colleagues (pid, user_id, colleague_user_id, permissions) VALUES (?, ?, ?, '[]')", [\KarlixLaravel\Shared\Core\Pid::new(), $requester, $uid]);
         DB::run("UPDATE colleague_requests SET status = 'accepted', resolved_at = NOW() WHERE id = ?", [$requestId]);
         return [true, 'درخواست همکاری تأیید شد.', ''];
     }

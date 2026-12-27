@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
 $native = in_array('--laravel', $argv, true);
 if ($native) { require BASE_PATH . '/laravel/bootstrap/app.php'; }
-$testDB = $native ? \KarlixLaravel\Database\DB::class : \App\Core\DB::class;
+$testDB = $native ? \KarlixLaravel\Database\DB::class : \KarlixLaravel\Database\DB::class;
 $testR = $native ? \KarlixLaravel\Services\TaskRecurrence::class : \App\Services\TaskRecurrence::class;
 $testAccess = $native ? \KarlixLaravel\Services\Access::class : \App\Services\Access::class;
 

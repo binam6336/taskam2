@@ -5,7 +5,7 @@ namespace KarlixLaravel\Http\Controllers;
 
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Http\Controllers\Controller;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 use KarlixLaravel\Services\Karlix\Agnes;
 use KarlixLaravel\Services\Karlix\BoardAgent;
 use KarlixLaravel\Services\Karlix\BoardContext;
@@ -104,7 +104,7 @@ final class BoardAiController extends Controller
         $f = json_decode((string) $this->request->input('filters', ''), true);
         $s = json_decode((string) $this->request->input('selection', ''), true);
         // v7.24: قفل نشست پیش از فراخوانی طولانی مدل آزاد می‌شود تا درخواست‌های دیگر همین کاربر (وضعیت پردازش، poll، بورد) معطل نمانند
-        \App\Core\Session::release();
+        \KarlixLaravel\Shared\Core\Session::release();
         $this->out(BoardAgent::message($c, (string) $this->request->input('text', ''), is_array($f) ? $f : [], is_array($s) ? $s : [], (string) $this->request->input('ref', '')));
     }
 

@@ -3,8 +3,8 @@ if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
 $native = in_array('--laravel', $argv, true);
 if ($native) { require BASE_PATH . '/laravel/bootstrap/app.php'; }
-$testDB = $native ? \KarlixLaravel\Database\DB::class : \App\Core\DB::class;
-$testUploader = $native ? \KarlixLaravel\Files\Uploader::class : \App\Core\Uploader::class;
+$testDB = $native ? \KarlixLaravel\Database\DB::class : \KarlixLaravel\Database\DB::class;
+$testUploader = $native ? \KarlixLaravel\Files\Uploader::class : \KarlixLaravel\Files\Uploader::class;
 $testS = $native ? \KarlixLaravel\Services\StorageQuota::class : \App\Services\StorageQuota::class;
 
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }

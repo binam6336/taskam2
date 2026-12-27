@@ -29,7 +29,7 @@ final class BoardController extends Controller
         $ids = array_map(static fn($p) => (int) $p['id'], $projects);
         $pid = (int) ($q['project'] ?? 0);
         // ?task=<id>: آمدن از جزئیات تسک؛ بورد پروژه‌ی همان تسک و کارتش برجسته
-        $focus = (int) \App\Core\Pid::id('tasks', (string) ($q['task'] ?? ''));
+        $focus = (int) \KarlixLaravel\Shared\Core\Pid::id('tasks', (string) ($q['task'] ?? ''));
         $ft = $focus > 0 ? TaskModel::raw($focus) : null;
         if ($ft === null || !BoardService::canSee($ft, $uid) || empty($ft['project_id'])) {
             if ($focus > 0) {
@@ -70,7 +70,7 @@ final class BoardController extends Controller
     private function pickList(int $uid, array $projects): array
     {
         $ids = array_map(static fn($p) => (int) $p['id'], $projects);
-        $open = $ids ? array_column(\App\Core\DB::all('SELECT project_id, COUNT(*) n FROM tasks WHERE project_id IN (' . \App\Core\DB::in($ids) . ') AND is_completed = 0 AND blocked_at IS NULL AND archived_at IS NULL GROUP BY project_id', $ids), 'n', 'project_id') : [];
+        $open = $ids ? array_column(\KarlixLaravel\Database\DB::all('SELECT project_id, COUNT(*) n FROM tasks WHERE project_id IN (' . \KarlixLaravel\Database\DB::in($ids) . ') AND is_completed = 0 AND blocked_at IS NULL AND archived_at IS NULL GROUP BY project_id', $ids), 'n', 'project_id') : [];
         return array_map(static fn($p) => ['id' => pid('projects', $p), 'title' => (string) $p['title'], 'image' => project_image_url($p['profile_image'] ?? null),
             'open' => (int) ($open[(int) $p['id']] ?? 0), 'url' => url('/board?project=' . pid('projects', $p))], $projects);
     }
@@ -153,6 +153,6 @@ final class BoardController extends Controller
     public function move(string $id)
     {
         $res = BoardService::move($this->uid(), (int) $id, $this->request->str('status', 24), $this->request->str('reason', 255));
-        $this->respond($res['ok'], $res['message'], '/board', $res['ok'] ? \App\Core\Pid::tag((array) $res['data'], 'tasks') : []);
+        $this->respond($res['ok'], $res['message'], '/board', $res['ok'] ? \KarlixLaravel\Shared\Core\Pid::tag((array) $res['data'], 'tasks') : []);
     }
 }

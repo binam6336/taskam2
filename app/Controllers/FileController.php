@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Auth;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Core\Controller;
-use App\Core\DB;
-use App\Core\Uploader;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Files\Uploader;
 use App\Services\Access;
 use App\Services\TaskService;
 
@@ -90,7 +90,7 @@ final class FileController extends Controller
             case 'support_files':
                 // صاحب تیکت، یا مدیر (نه در حالت ورود به‌جای کاربر)
                 $owner = DB::value('SELECT st.user_id FROM support_messages sm INNER JOIN support_tickets st ON st.id = sm.ticket_id WHERE sm.attachment = ? LIMIT 1', [$name]);
-                return $owner !== null && ((int) $owner === $uid || (Auth::isAdmin($this->user()) && !Auth::isImpersonating() && in_array('support_view', \App\Core\AdminAccess::of($this->user()), true)));
+                return $owner !== null && ((int) $owner === $uid || (Auth::isAdmin($this->user()) && !Auth::isImpersonating() && in_array('support_view', \KarlixLaravel\Shared\Core\AdminAccess::of($this->user()), true)));
             case 'task_attachments':
                 $t = DB::one('SELECT t.id, t.user_id, t.assignee_id, t.project_id FROM task_attachments a INNER JOIN tasks t ON t.id = a.task_id WHERE a.file_path = ? LIMIT 1', [$name]);
                 break;

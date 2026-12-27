@@ -3,18 +3,18 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Http\Controllers;
 
-use App\Core\Audit;
+use KarlixLaravel\Shared\Core\Audit;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Throttle;
 use KarlixLaravel\Files\Uploader;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Repositories\TokenModel;
 use KarlixLaravel\Repositories\UserModel;
 use KarlixLaravel\Services\TaskService;
-use App\Core\DbSessionHandler;
-use App\Core\Session;
+use KarlixLaravel\Shared\Core\DbSessionHandler;
+use KarlixLaravel\Shared\Core\Session;
 
 final class ProfileController extends Controller
 {
@@ -55,7 +55,7 @@ final class ProfileController extends Controller
 
     public function updateInfo()
     {
-        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
         $this->denyImpersonation('/profile');
         $u = $this->user();
         $r = $this->request;
@@ -77,7 +77,7 @@ final class ProfileController extends Controller
 
     public function updatePassword()
     {
-        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
         $this->denyImpersonation('/profile');
         $u = $this->user();
         $r = $this->request;
@@ -131,7 +131,7 @@ final class ProfileController extends Controller
 
     public function avatar()
     {
-        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         $f = $this->request->file('avatar');
         if ($f === null) {
@@ -148,7 +148,7 @@ final class ProfileController extends Controller
 
     public function removeAvatar()
     {
-        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         Uploader::delete('avatars', $u['avatar']);
         DB::update('users', ['avatar' => null], 'id = ?', [(int) $u['id']]);
@@ -157,7 +157,7 @@ final class ProfileController extends Controller
 
     public function privacy()
     {
-        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         $r = $this->request;
         DB::update('users', [
@@ -174,7 +174,7 @@ final class ProfileController extends Controller
         if (!isset(themes()[$theme])) {
             $this->respond(false, 'تم انتخاب‌شده معتبر نیست.', '/profile');
         }
-        setcookie(THEME_COOKIE, $theme, ['expires' => time() + 365 * 86400, 'path' => \App\Core\Session::cookiePath(), 'secure' => \App\Core\Session::isHttps(), 'httponly' => false, 'samesite' => 'Lax']);
+        setcookie(THEME_COOKIE, $theme, ['expires' => time() + 365 * 86400, 'path' => \KarlixLaravel\Shared\Core\Session::cookiePath(), 'secure' => \KarlixLaravel\Shared\Core\Session::isHttps(), 'httponly' => false, 'samesite' => 'Lax']);
         $_COOKIE[THEME_COOKIE] = $theme;
         $this->respond(true, 'تم «' . themes()[$theme]['title'] . '» اعمال شد.', '/profile', ['theme' => $theme]);
     }
@@ -182,7 +182,7 @@ final class ProfileController extends Controller
     /** «امنیت تسک‌ها»: چه کسانی تسک‌های من را با لینک اشتراکی ببینند. */
     public function taskSecurity()
     {
-        if(\App\Core\Creator::protectedId($this->uid()))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/profile');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
         $u = $this->user();
         $v = $this->request->str('task_link_access', 20);
         if (!array_key_exists($v, TaskService::LINK_ACCESS)) {

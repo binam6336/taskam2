@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Repositories\SupportModel;
 use KarlixLaravel\Repositories\TextModel;
 

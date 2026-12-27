@@ -2,10 +2,10 @@
 declare(strict_types=1);
 namespace App\Services;
 
-use App\Core\Crypto;
-use App\Core\ContentCipher;
-use App\Core\DB;
-use App\Core\HttpException;
+use KarlixLaravel\Shared\Core\Crypto;
+use KarlixLaravel\Shared\Core\ContentCipher;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\HttpException;
 
 /** دفتر پنل‌های جانبی؛ هر ردیف مستقل و تمام محتوای آن با کلید موجود رمزگذاری می‌شود. */
 final class SidePanels

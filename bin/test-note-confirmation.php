@@ -2,7 +2,7 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;use App\Services\Karlix\NoteConfirmation as C;
-if(in_array('--empty-app-key',$argv,true)){$f=tempnam(sys_get_temp_dir(),'ai-key-test-');file_put_contents($f,"APP_KEY=\n");App\Core\Env::load($f);unlink($f);}
+if(in_array('--empty-app-key',$argv,true)){$f=tempnam(sys_get_temp_dir(),'ai-key-test-');file_put_contents($f,"APP_KEY=\n");KarlixLaravel\Shared\Core\Env::load($f);unlink($f);}
 
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});

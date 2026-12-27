@@ -12,7 +12,7 @@ $connection = LaravelDB::connection('karlix');
 $uid = DB::insert('users', ['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'آزمون سازگاری','password_hash'=>'fixture','status'=>'active']);
 $new = static fn(string $title) => DB::insert('texts',['id'=>bin2hex(random_bytes(8)).'_'.bin2hex(random_bytes(4)),'user_id'=>$uid,'title'=>$title,'content'=>'محتوای آزمون']);
 $count = static fn() => (int) DB::value('SELECT COUNT(*) FROM texts WHERE user_id=?',[$uid]);
-$flag = STORAGE_PATH . '/cache/schema-' . \App\Core\Schema::VERSION;
+$flag = STORAGE_PATH . '/cache/schema-' . \KarlixLaravel\Shared\Core\Schema::VERSION;
 $previous = is_file($flag) ? file_get_contents($flag) : null;
 try {
     $committed = false;
@@ -89,7 +89,7 @@ try {
     file_put_contents($flag,'compatibility-fixture');
     ExceptionRenderer::render(new \RuntimeException('fixture private failure'));
     compatibilityCheck(is_file($flag),'خطای عمومی نشانه مهاجرت سالم را حذف نمی‌کند');
-    $response=ExceptionRenderer::render(new \App\Core\HttpException(403,'دسترسی به این بخش مجاز نیست.','FORBIDDEN'));
+    $response=ExceptionRenderer::render(new \KarlixLaravel\Shared\Core\HttpException(403,'دسترسی به این بخش مجاز نیست.','FORBIDDEN'));
     compatibilityCheck($response->getStatusCode()===403 && is_file($flag),'قرارداد خطاهای دسترسی حفظ می‌شود');
 } finally {
     if ($connection->transactionLevel()) $connection->rollBack(0);

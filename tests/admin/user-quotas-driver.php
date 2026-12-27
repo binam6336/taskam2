@@ -2,8 +2,11 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
-use App\Core\{DB, Pid, Uploader};
-use App\Services\{StorageQuota, AccountCategory};
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Files\Uploader;
+use App\Services\StorageQuota;
+use App\Services\AccountCategory;
 use App\Services\Karlix\Quota;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 $args = json_decode($argv[1] ?? '{}', true);

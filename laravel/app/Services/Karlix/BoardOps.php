@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Services\Karlix;
 
-use App\Core\Audit;
+use KarlixLaravel\Shared\Core\Audit;
 use KarlixLaravel\Database\DB;
-use App\Core\Log;
-use App\Core\Pid;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Log;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Repositories\TaskModel;
 use KarlixLaravel\Services\Access;
 use KarlixLaravel\Services\BlockService;

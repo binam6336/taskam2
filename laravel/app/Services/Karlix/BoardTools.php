@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 use KarlixLaravel\Services\Access;
 use KarlixLaravel\Services\TaskAnalytics;
 use KarlixLaravel\Services\TaskHistory;

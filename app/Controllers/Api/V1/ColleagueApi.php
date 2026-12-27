@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Core\ApiController;
-use App\Core\DB;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Services\ColleagueService;
 
 final class ColleagueApi extends ApiController

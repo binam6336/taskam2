@@ -1,6 +1,6 @@
 <?php
 /**
- * تنظیمات ← امنیت: لاگ ورود مدیران به پنل کاربر (App\Core\AdminLog::present).
+ * تنظیمات ← امنیت: لاگ ورود مدیران به پنل کاربر (KarlixLaravel\Shared\Core\AdminLog::present).
  * @var array $items @var int $total @var int $pg @var int $pages @var int $per @var array $perOptions @var array $kinds @var string $kind
  * @var array $admins @var array $targets @var string $adminSel @var string $userSel
  */

@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Auth;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Core\Controller;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 use App\Services\Karlix\Agnes;
 use App\Services\Karlix\BoardAgent;
 use App\Services\Karlix\BoardContext;
@@ -104,7 +104,7 @@ final class BoardAiController extends Controller
         $f = json_decode((string) $this->request->input('filters', ''), true);
         $s = json_decode((string) $this->request->input('selection', ''), true);
         // v7.24: قفل نشست پیش از فراخوانی طولانی مدل آزاد می‌شود تا درخواست‌های دیگر همین کاربر (وضعیت پردازش، poll، بورد) معطل نمانند
-        \App\Core\Session::release();
+        \KarlixLaravel\Shared\Core\Session::release();
         $this->out(BoardAgent::message($c, (string) $this->request->input('text', ''), is_array($f) ? $f : [], is_array($s) ? $s : [], (string) $this->request->input('ref', '')));
     }
 
@@ -122,7 +122,7 @@ final class BoardAiController extends Controller
         $this->rateLimit('board_ai_read', 60);
         $c = $this->ctx();
         $pid = (string) ($this->request->query['set'] ?? '');
-        $set = Pid::valid($pid) ? \App\Core\DB::one('SELECT * FROM ai_result_sets WHERE pid = ? AND session_id = ?', [$pid, (int) $c->session['id']]) : null;
+        $set = Pid::valid($pid) ? \KarlixLaravel\Database\DB::one('SELECT * FROM ai_result_sets WHERE pid = ? AND session_id = ?', [$pid, (int) $c->session['id']]) : null;
         if ($set === null) {
             $this->fail('این لیست پیدا نشد.', 404);
         }

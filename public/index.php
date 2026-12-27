@@ -65,9 +65,9 @@ register_shutdown_function(function () use ($root) {
     }
     $line = '[' . date('Y-m-d H:i:s') . '] ' . $e['message'] . ' in ' . $e['file'] . ':' . $e['line'] . "\n";
     // لاگ تفکیک‌شده (storage/logs/<بخش>/تاریخ.log)؛ اگر خود کلاس لاگ در دسترس نبود، پوشه‌ی system
-    if (class_exists('App\\Core\\Log', false) || (is_file($root . '/app/Core/Log.php') && function_exists('env'))) {
+    if (class_exists('KarlixLaravel\\Shared\\Core\\Log', false) || (is_file($root . '/app/Core/Log.php') && function_exists('env'))) {
         try {
-            App\Core\Log::fatal($e);
+            KarlixLaravel\Shared\Core\Log::fatal($e);
         } catch (Throwable $x) {
             @mkdir($root . '/storage/logs/system', 0750, true);
             @file_put_contents($root . '/storage/logs/system/' . date('Y-m-d') . '.log', $line, FILE_APPEND);

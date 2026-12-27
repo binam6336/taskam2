@@ -5,9 +5,9 @@ require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/boot
 if(!str_ends_with((string)env('DB_NAME'),'_test')){http_response_code(404);exit;}
 header('Content-Type: application/json');if($_SERVER['REQUEST_METHOD']==='GET'){echo '{}';exit;}
 $mode=(string)($_POST['mode']??'error');$settings=['VIRUS_SCAN'=>$mode==='missing'?'':'clamscan','VIRUS_SCAN_REQUIRED'=>'true'];
-$r=new ReflectionProperty(App\Core\Env::class,'vars');$vars=$r->getValue();foreach($settings as$k=>$v)$vars[$k]=$v;$r->setValue(null,$vars);
+$r=new ReflectionProperty(KarlixLaravel\Shared\Core\Env::class,'vars');$vars=$r->getValue();foreach($settings as$k=>$v)$vars[$k]=$v;$r->setValue(null,$vars);
 putenv('KX_SCAN_TEST_EXIT='.(['clean'=>'0','infected'=>'1','error'=>'2'][$mode]??'2'));
-$class=($_POST['engine']??'')==='legacy'?App\Core\Uploader::class:KarlixLaravel\Files\Uploader::class;
+$class=($_POST['engine']??'')==='legacy'?KarlixLaravel\Files\Uploader::class:KarlixLaravel\Files\Uploader::class;
 $db=KarlixLaravel\Database\DB::class;$uid=$db::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'Upload scanner fixture','status'=>'active','password_hash'=>'fixture']);
 $dir=$class::dir('task_attachments');$before=count(glob($dir.'/kx_security_test_*')?:[]);
 $res=$class::saveAttachment($_FILES['attachment'],'task_attachments','kx_security_test',$class::ATTACH_TYPES,$class::ATTACH_MAX,$uid);$stored=false;

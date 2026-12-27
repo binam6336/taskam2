@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Services;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /** قواعد جابه‌جاییِ همان پروژه؛ null = رفتار آزاد قدیمی، [] = هیچ انتقالی. */
 final class BoardTransitions

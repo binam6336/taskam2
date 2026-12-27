@@ -4,7 +4,11 @@ if (PHP_SAPI!=='cli') exit;
 require dirname(__DIR__).'/app/bootstrap.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\{Access,WorkflowGraph as G,ProjectWorkflow as W,TaskService as T,BoardService as B};
+use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\WorkflowGraph as G;
+use KarlixLaravel\Services\ProjectWorkflow as W;
+use KarlixLaravel\Services\TaskService as T;
+use KarlixLaravel\Services\BoardService as B;
 use KarlixLaravel\Repositories\TaskModel;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) exit(1);
 function checkGraph(bool $ok,string $msg):void { if(!$ok)throw new RuntimeException($msg);echo "PASS $msg\n"; }
@@ -55,7 +59,7 @@ try {
  $single=DB::insert('projects',['user_id'=>$ids['creator'],'title'=>'پروژه یک نفره']);$singleEditor=G::editor($single,$ids['creator']);checkGraph(count($singleEditor['suggestions'])===1&&$singleEditor['graph']['nodes'][$pid['creator']]['next']==='done','پروژه یک‌نفره تنها پیشنهاد واقعی تکمیل مستقیم دارد');
  $suggest=G::editor($project,$ids['creator']);checkGraph(count($suggest['suggestions'])===3&&count(array_filter($suggest['suggestions'],static fn($p)=>$p['recommended']))===1,'تیم چندنقشی سه پیشنهاد و یک پیشنهاد متناسب با بورد دارد');
  $dense=BoardConfigFixture();DB::update('projects',['board_config'=>json_encode($dense)],'id=?',[$project]);\KarlixLaravel\Services\BoardConfig::flush($project);$simpler=G::editor($project,$ids['creator']);checkGraph($simpler['suggestions'][array_search(true,array_column($simpler['suggestions'],'recommended'))]['id']==='team','با ساده‌شدن بورد، پیشنهاد پیش‌فرض واقعاً از چندمرحله‌ای به تیمی تغییر می‌کند');
- $large=[];for($i=0;$i<101;$i++)$large[\App\Core\Pid::new()]=['role'=>'member','next'=>'done','x'=>80+($i%3)*300,'y'=>80+intdiv($i,3)*170];checkGraph(G::valid(['nodes'=>$large]),'گراف ۱۰۱ کارت با ظرفیت پروژه و اندازه ستون سازگار است');
+ $large=[];for($i=0;$i<101;$i++)$large[\KarlixLaravel\Shared\Core\Pid::new()]=['role'=>'member','next'=>'done','x'=>80+($i%3)*300,'y'=>80+intdiv($i,3)*170];checkGraph(G::valid(['nodes'=>$large]),'گراف ۱۰۱ کارت با ظرفیت پروژه و اندازه ستون سازگار است');
  foreach (G::editor($project,$ids['creator'])['suggestions'] as $plan) {
   $arranged=G::arrange($plan['nodes']);checkGraph($arranged===$plan['nodes'],'پیشنهاد '.$plan['id'].' با چیدمان مرتب همسان و پایدار است');
   foreach ($arranged as $id=>$n) { if ($n['next'] && $n['next']!=='done') checkGraph($n['y']+143<$arranged[$n['next']]['y'],'مقصد '.$plan['id'].' پایین‌تر از تحویل‌دهنده است'); }

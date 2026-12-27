@@ -2,12 +2,12 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n");exit(1);});
-function scanEnv(string $k,string $v):void{putenv($k.'='.$v);$_ENV[$k]=$v;$r=new ReflectionProperty(App\Core\Env::class,'vars');$vars=$r->getValue();$vars[$k]=$v;$r->setValue(null,$vars);}
+function scanEnv(string $k,string $v):void{putenv($k.'='.$v);$_ENV[$k]=$v;$r=new ReflectionProperty(KarlixLaravel\Shared\Core\Env::class,'vars');$vars=$r->getValue();$vars[$k]=$v;$r->setValue(null,$vars);}
 function scanCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS $label\n";}
 $dir=sys_get_temp_dir().'/karlix-scanner-'.bin2hex(random_bytes(6));mkdir($dir,0700);$oldPath=(string)getenv('PATH');$oldScan=(string)env('VIRUS_SCAN','');$oldReq=(string)env('VIRUS_SCAN_REQUIRED','false');
 try{
  file_put_contents($dir.'/clamscan',"#!/bin/sh\nexit \"\${KX_SCAN_TEST_EXIT:-0}\"\n");chmod($dir.'/clamscan',0700);scanEnv('PATH',$dir.':'.$oldPath);
- foreach(['App\\Core\\Uploader','KarlixLaravel\\Files\\Uploader']as$class){$scan=new ReflectionMethod($class,'virusScan');
+ foreach(['KarlixLaravel\\Files\\Uploader','KarlixLaravel\\Files\\Uploader']as$class){$scan=new ReflectionMethod($class,'virusScan');
   scanEnv('VIRUS_SCAN','');scanEnv('VIRUS_SCAN_REQUIRED','false');scanCheck($scan->invoke(null,$dir.'/file.txt')===null,"$class explicit optional/disabled policy");
   scanEnv('VIRUS_SCAN_REQUIRED','true');scanCheck(is_string($scan->invoke(null,$dir.'/file.txt')),"$class required scanner cannot be absent");
   scanEnv('VIRUS_SCAN','clamscan');scanEnv('VIRUS_SCAN_REQUIRED','false');

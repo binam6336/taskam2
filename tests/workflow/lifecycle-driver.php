@@ -4,12 +4,15 @@ if(PHP_SAPI!=='cli')exit(1);
 $payload=json_decode($argv[1]??'{}',true);
 // Reuse guarded synthetic users and cleanup; this helper never targets a production database.
 ob_start();require __DIR__.'/audit-driver.php';$base=ob_get_clean();
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\{Access,RoleWorkflow,RoleWorkflowRelease as W,BoardConfig};
+use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\RoleWorkflow;
+use KarlixLaravel\Services\RoleWorkflowRelease as W;
+use KarlixLaravel\Services\BoardConfig;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 if(($payload['action']??'')==='fixture'){
  $f=json_decode($base,true);
  foreach(['ceo','unit'] as $name){$password='Fixture'.bin2hex(random_bytes(8));$uid=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'آزمایش '.$name,'status'=>'active','password_hash'=>password_hash($password,PASSWORD_DEFAULT),'tour'=>'done']);$f['users'][$name]=['id'=>$uid,'pid'=>pid('users',$uid),'password'=>$password,'mobile'=>DB::value('SELECT mobile FROM users WHERE id=?',[$uid]),'token'=>App\Models\TokenModel::create($uid,'Lifecycle fixture',null)['token']];}
- foreach(['A','B'] as $key){$p=App\Core\Pid::id('projects',$f['projects'][$key]);foreach(['ceo'=>'admin','unit'=>'unit_manager','staff'=>'supervisor'] as $name=>$role){[$t,$pr,$b,$all]=Access::rolePackage($role);$fields=['permissions'=>json_encode($pr),'task_permissions'=>json_encode($t),'board_permissions'=>json_encode($b),'board_view_users'=>'"all"'];if($name==='staff')DB::update('project_members',$fields,'project_id=? AND user_id=?',[$p,$f['users'][$name]['id']]);else DB::insert('project_members',$fields+['project_id'=>$p,'user_id'=>$f['users'][$name]['id']]);}
+ foreach(['A','B'] as $key){$p=KarlixLaravel\Shared\Core\Pid::id('projects',$f['projects'][$key]);foreach(['ceo'=>'admin','unit'=>'unit_manager','staff'=>'supervisor'] as $name=>$role){[$t,$pr,$b,$all]=Access::rolePackage($role);$fields=['permissions'=>json_encode($pr),'task_permissions'=>json_encode($t),'board_permissions'=>json_encode($b),'board_view_users'=>'"all"'];if($name==='staff')DB::update('project_members',$fields,'project_id=? AND user_id=?',[$p,$f['users'][$name]['id']]);else DB::insert('project_members',$fields+['project_id'=>$p,'user_id'=>$f['users'][$name]['id']]);}
   Access::forgetProjectRoles();$draft=RoleWorkflow::defaults();$draft['permissions']=RoleWorkflow::defaultPermissions();
   if($key==='B'){$draft['start']='plan';$draft['statuses']=array_map(fn($id)=>['id'=>$id,'label'=>['plan'=>'برنامه‌ریزی','supervisor_wait'=>'در انتظار تأیید سرپرست','doing'=>'در حال انجام','final_check'=>'بررسی نهایی','done'=>'انجام‌شده','cancelled'=>'کنسل‌شده'][$id],'enabled'=>true],['plan','supervisor_wait','doing','final_check','done','cancelled']);$draft['transitions']=[];foreach([['plan','supervisor_wait',['expert']],['supervisor_wait','doing',['supervisor']],['doing','final_check',['expert','supervisor']],['final_check','done',['supervisor']],['doing','cancelled',['supervisor']],['cancelled','plan',['supervisor']],['done','doing',['supervisor']]] as [$from,$to,$roles])$draft['transitions'][]=['from'=>$from,'to'=>$to,'roles'=>$roles];$draft['permissions']['unit_manager']=['view'=>'visible'];$draft['statuses'][0]['exit_roles']=['expert'];}
   $current=W::publication($p);W::publish($p,$f['users'][$key==='A'?'actor':'owner']['id'],$current['revision'],$draft,false,$key==='B'?['planning'=>'plan','todo'=>'plan','backlog'=>'plan']:[]);

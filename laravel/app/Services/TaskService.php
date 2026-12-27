@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Repositories\NoteModel;
 use KarlixLaravel\Repositories\ProjectModel;
 use KarlixLaravel\Repositories\SubjectModel;
@@ -88,7 +88,7 @@ final class TaskService
             $time = null;
         }
 
-        $reminder = \App\Core\ReminderSchedule::validate($in, null, $due);
+        $reminder = \KarlixLaravel\Shared\Core\ReminderSchedule::validate($in, null, $due);
         if (is_string($reminder)) { return self::err($reminder, 'REMINDER_INVALID'); }
 
         $repeat = TaskRecurrence::validate($in, null, $due);
@@ -133,8 +133,8 @@ final class TaskService
             \App\Services\OpenTaskQuota::lockAccount(DB::pdo(), $quotaOwner);
             $project=DB::one('SELECT id,blocked_at FROM projects WHERE id=? FOR UPDATE',[$projectId]);
             RoleWorkflowRelease::publication($projectId);BoardConfig::flush($projectId);Access::forgetProjectRoles();
-            if (!$project || $project['blocked_at'] || !Access::isProjectMember($projectId,$actor) || !Access::isProjectMember($projectId,$assignee)) throw new \App\Core\HttpException(403,'پروژه‌ی انتخاب‌شده معتبر نیست یا عضو آن نیستید.','FORBIDDEN');
-            if (RoleWorkflowRelease::active($projectId)!==null && (RoleWorkflowRelease::role($projectId,$actor)==='guest' || !RoleWorkflowRelease::allowsOperation($projectId,$actor,'create_task',['user_id'=>$actor,'assignee_id'=>$assignee]))) throw new \App\Core\HttpException(403,'اجازهٔ ساخت تسک در این پروژه را ندارید.','FORBIDDEN');
+            if (!$project || $project['blocked_at'] || !Access::isProjectMember($projectId,$actor) || !Access::isProjectMember($projectId,$assignee)) throw new \KarlixLaravel\Shared\Core\HttpException(403,'پروژه‌ی انتخاب‌شده معتبر نیست یا عضو آن نیستید.','FORBIDDEN');
+            if (RoleWorkflowRelease::active($projectId)!==null && (RoleWorkflowRelease::role($projectId,$actor)==='guest' || !RoleWorkflowRelease::allowsOperation($projectId,$actor,'create_task',['user_id'=>$actor,'assignee_id'=>$assignee]))) throw new \KarlixLaravel\Shared\Core\HttpException(403,'اجازهٔ ساخت تسک در این پروژه را ندارید.','FORBIDDEN');
 
             \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), $quotaOwner);
             $id = TaskModel::create([
@@ -173,7 +173,7 @@ final class TaskService
         foreach ($projects as $p) {
             $pid = (int) $p['id'];
             $mem = array_values(array_unique(array_merge([(int) $p['user_id']], $members[$pid] ?? [])));
-            $out[] = ['id' => \App\Core\Pid::of('projects', $pid), 'title' => $p['title'], 'members' => $mem, 'can_assign' => Access::canAssignOnCreate($pid, $uid)];
+            $out[] = ['id' => \KarlixLaravel\Shared\Core\Pid::of('projects', $pid), 'title' => $p['title'], 'members' => $mem, 'can_assign' => Access::canAssignOnCreate($pid, $uid)];
             foreach ($mem as $m) {
                 $people[$m] = true;
             }
@@ -186,10 +186,10 @@ final class TaskService
             if ((int) $r['id'] !== $uid && Access::isBlockedBetween($uid, (int) $r['id'])) {
                 continue;
             }
-            $list[] = ['id' => \App\Core\Pid::of('users', $r['id']), 'name' => full_name($r) . ((int) $r['id'] === $uid ? ' (خودم)' : ''), 'avatar' => avatar_url($r['avatar']), 'me' => (int) $r['id'] === $uid];
+            $list[] = ['id' => \KarlixLaravel\Shared\Core\Pid::of('users', $r['id']), 'name' => full_name($r) . ((int) $r['id'] === $uid ? ' (خودم)' : ''), 'avatar' => avatar_url($r['avatar']), 'me' => (int) $r['id'] === $uid];
         }
         usort($list, static fn($a, $b) => ($b['me'] <=> $a['me']) ?: strcmp($a['name'], $b['name']));
-        return ['projects' => $out, 'people' => $list, 'default_project' => \App\Core\Pid::of('projects', (int) self::defaultProject($uid, $ids))];
+        return ['projects' => $out, 'people' => $list, 'default_project' => \KarlixLaravel\Shared\Core\Pid::of('projects', (int) self::defaultProject($uid, $ids))];
     }
 
     /** پروژه‌ی پیش‌فرض ثبت سریع: آخرین پروژه‌ای که کاربر در آن تسک ساخته (اگر هنوز عضو است)، وگرنه اولین پروژه */
@@ -304,7 +304,7 @@ final class TaskService
         $effectiveDue = array_key_exists('due_date', $set) ? $set['due_date'] : $t['due_date'];
         $reminderInput = $in;
         if ($effectiveDue === null && !$has('reminder_every')) { $reminderInput['reminder_every'] = ''; }
-        $reminder = \App\Core\ReminderSchedule::validate($reminderInput, $t, $effectiveDue);
+        $reminder = \KarlixLaravel\Shared\Core\ReminderSchedule::validate($reminderInput, $t, $effectiveDue);
         if (is_string($reminder)) { return self::err($reminder, 'REMINDER_INVALID'); }
         foreach ($reminder as $field => $value) {
             $old = $field === 'reminder_every' && $t[$field] !== null ? (int) $t[$field] : $t[$field];
@@ -800,7 +800,7 @@ final class TaskService
     {
         $isCreator = (int) $t['user_id'] === $uid || RoleWorkflowRelease::isCeo((int)$t['project_id'],$uid);
         $ids = array_map('intval', DB::column('SELECT user_id FROM task_viewers WHERE task_id = ?', [(int) $t['id']]));
-        $people = static fn(array $rows) => array_map(static fn($u) => ['id' => \App\Core\Pid::of('users', (int) $u['id']), 'name' => $u['name'], 'avatar' => $u['avatar']], $rows);
+        $people = static fn(array $rows) => array_map(static fn($u) => ['id' => \KarlixLaravel\Shared\Core\Pid::of('users', (int) $u['id']), 'name' => $u['name'], 'avatar' => $u['avatar']], $rows);
         $viewers = $ids ? array_map(static fn($u) => ['id' => (int) $u['id'], 'name' => full_name($u), 'avatar' => avatar_url($u['avatar'])],
             DB::all('SELECT id, first_name, last_name, avatar FROM users WHERE id IN (' . DB::in($ids) . ')', $ids)) : [];
         $cand = $isCreator && $t['project_id'] !== null
@@ -852,8 +852,8 @@ final class TaskService
         if ($task !== null && !empty($task['is_confidential'])) {
             $rows = array_values(array_filter($rows, static fn($u) => Access::canSeeConfidential($task, (int) $u['id'])));
         }
-        \App\Core\Pid::prime('users', array_column($rows, 'id'));
-        return array_map(static fn($u) => ['id' => \App\Core\Pid::of('users', $u['id'])] + $u, $rows);
+        \KarlixLaravel\Shared\Core\Pid::prime('users', array_column($rows, 'id'));
+        return array_map(static fn($u) => ['id' => \KarlixLaravel\Shared\Core\Pid::of('users', $u['id'])] + $u, $rows);
     }
 
     public static function effective(array $task, int $uid): array

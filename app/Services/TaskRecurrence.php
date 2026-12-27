@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\Validate;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Models\TaskModel;
 
 /** تنظیمات مشترک سری + صدور حداکثر یک جانشین برای هر نوبت، مستقل از وضعیت نوبت قبلی. */
@@ -214,7 +214,7 @@ final class TaskRecurrence
                 try {
                     if (self::generate((int) $id, $horizon) !== null) { ++$count; ++$progress; }
                     else { DB::run('UPDATE task_recurrences SET updated_at = NOW() WHERE current_task_id = ?', [(int) $id]); }
-                } catch (\Throwable $e) { \App\Core\Log::error($e, 'tasks', ['step' => 'recurrence', 'task' => (int) $id]); }
+                } catch (\Throwable $e) { \KarlixLaravel\Shared\Core\Log::error($e, 'tasks', ['step' => 'recurrence', 'task' => (int) $id]); }
                 if ($count >= $limit || microtime(true) >= $end) { break; }
             }
         } while ($progress > 0 && $count < $limit && microtime(true) < $end);

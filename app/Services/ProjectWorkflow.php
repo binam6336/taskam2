@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Services;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Models\TaskModel;
 
 /** مسیر تأیید پروژه؛ تنظیم تازه فقط روی تحویل تازه اثر دارد. نقش‌ها از دسترسی همان پروژه خوانده می‌شوند. */

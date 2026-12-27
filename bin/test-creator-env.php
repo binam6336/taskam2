@@ -2,9 +2,11 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
 require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use App\Core\{Creator,Env,Request};
+use KarlixLaravel\Shared\Core\Creator;
+use KarlixLaravel\Shared\Core\Env;
+use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Database\DB;
-use App\Core\Auth as Legacy;
+use KarlixLaravel\Auth\Authentication as Legacy;
 use KarlixLaravel\Auth\Authentication as Native;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $_SERVER['REMOTE_ADDR']='127.0.0.1';$_SERVER['HTTP_USER_AGENT']='Creator test';$_SERVER['REQUEST_URI']='/login';$_SERVER['REQUEST_METHOD']='POST';

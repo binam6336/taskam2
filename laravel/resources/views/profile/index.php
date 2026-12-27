@@ -4,7 +4,7 @@ $this->bodyClass = trim($this->bodyClass . ' kx-profile');
 $name = full_name($u);
 $accountTier = isset(\App\Services\AccountCategory::TIERS[$u['task_quota_tier'] ?? '']) ? $u['task_quota_tier'] : 'normal';
 $accountLabel = \App\Services\AccountCategory::TIERS[$accountTier];
-$creatorEnv = \App\Core\Creator::isId((int)$u['id']);
+$creatorEnv = \KarlixLaravel\Shared\Core\Creator::isId((int)$u['id']);
 $this->scripts[] = 'profile';
 ?>
 <?php
@@ -26,7 +26,7 @@ $this->boot['aiUsage'] = $ai;
         <?php if ($k === 'personal'): ?><span class="pf-sep" aria-hidden="true"></span><?php endif; ?>
         <?php endforeach; ?>
     </nav>
-    <div class="pf-panes"><?php if ($creatorEnv): ?><p class="hint card"><?= e(\App\Core\Creator::ENV_MESSAGE) ?></p><?php endif; ?>
+    <div class="pf-panes"><?php if ($creatorEnv): ?><p class="hint card"><?= e(\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE) ?></p><?php endif; ?>
         <section class="pf-pane" id="pf-profile" data-pf-pane="profile" aria-labelledby="pf-h-profile">
             <h2 class="pf-h" id="pf-h-profile"><i class="fa-solid fa-user"></i> پروفایل</h2>
 <div class="card mb-2"><div class="profile-head">

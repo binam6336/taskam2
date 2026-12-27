@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 // نیازمند دیتابیس توسعه و proc_open؛ فقط داده‌های ساخته‌شده‌ی همین آزمون باقی‌مانده‌زدایی می‌شوند.
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
-use App\Core\Auth;
-use App\Core\DB;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Database\DB;
 use App\Services\BoardService;
 use App\Services\TaskRecurrence;
 use App\Services\TaskService;

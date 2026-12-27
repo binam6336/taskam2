@@ -5,7 +5,7 @@
 <div class="modal" id="m-utasks"><div class="modal-box lg">
     <div class="modal-head"><h3><i class="fa-solid fa-list-check"></i> <span id="ut-title">تسک‌ها</span></h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="modal-body" id="ut-body"></div></div></div>
-<?php if (\App\Core\Auth::adminCan('manage_ai_usage') || \App\Core\Auth::adminCan('manage_storage')): ?>
+<?php if (\KarlixLaravel\Auth\Authentication::adminCan('manage_ai_usage') || \KarlixLaravel\Auth\Authentication::adminCan('manage_storage')): ?>
 <div class="modal" id="m-ud-quota"><div class="modal-box">
     <form method="post" id="f-ud-quota"><?= csrf_field() ?>
         <div class="modal-head"><h3 id="ud-quota-title">ویرایش سهمیهٔ کاربر</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>

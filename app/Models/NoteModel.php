@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\DB;
-use App\Core\Uploader;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Files\Uploader;
 
 /** یادداشت‌ها و پیوست‌های تسک/یادداشت. */
 final class NoteModel
@@ -75,7 +75,7 @@ final class NoteModel
                 continue;
             }
             $id = DB::insert($table, [$col => $parentId, 'user_id' => $uid, 'file_name' => $r['original'], 'file_path' => $r['name'], 'file_size' => $r['size'], 'file_ext' => $r['ext'], 'file_mime' => $r['mime']]);
-            $saved[] = ['id' => \App\Core\Pid::of($table, $id), 'file_name' => $r['original'], 'file_size' => $r['size'], 'file_ext' => $r['ext']];
+            $saved[] = ['id' => \KarlixLaravel\Shared\Core\Pid::of($table, $id), 'file_name' => $r['original'], 'file_size' => $r['size'], 'file_ext' => $r['ext']];
         }
         return [$saved, $errors];
     }

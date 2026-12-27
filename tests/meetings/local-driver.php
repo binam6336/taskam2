@@ -18,7 +18,7 @@ class LocalCloud extends KarlixLaravel\Services\Meetings\LiveKitClient {
  }
 }
 use KarlixLaravel\Database\DB;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 $s=new KarlixLaravel\Services\Meetings\MeetingService(new LocalCloud());
 $args=json_decode($argv[1]??'{}',true);
 try{
@@ -53,4 +53,4 @@ try{
   default=>throw new RuntimeException('unknown action'),
  };
  echo json_encode(['success'=>true,'status'=>'success','data'=>$r],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
-}catch(App\Core\HttpException $e){echo json_encode(['status'=>'error','success'=>false,'message'=>$e->getMessage(),'error_code'=>$e->errorCode,'http'=>$e->status],JSON_UNESCAPED_UNICODE);}
+}catch(KarlixLaravel\Shared\Core\HttpException $e){echo json_encode(['status'=>'error','success'=>false,'message'=>$e->getMessage(),'error_code'=>$e->errorCode,'http'=>$e->status],JSON_UNESCAPED_UNICODE);}

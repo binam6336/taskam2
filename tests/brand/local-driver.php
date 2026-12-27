@@ -4,7 +4,7 @@ if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 $input = json_decode($argv[1] ?? '{}', true);
 if (($input['action'] ?? '') === 'fixture') {

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /**
  * ستون‌های بورد هر پروژه (v6.1).

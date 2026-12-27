@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/app/bootstrap.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 if(PHP_SAPI!=='cli'||!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 $n=0;

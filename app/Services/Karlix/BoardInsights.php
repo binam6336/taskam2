@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services\Karlix;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Services\ReviewService;
 use App\Services\TaskAnalytics;
 use App\Services\WorkloadService;
@@ -112,7 +112,7 @@ final class BoardInsights
         if (WorkloadService::canView($c->projectId, $c->uid)) {
             try {
                 foreach (WorkloadService::computeLoads(WorkloadService::build($c->projectId, $c->uid)) as $l) {
-                    $id = \App\Core\Pid::id('users', (string) $l['member']['id']);
+                    $id = \KarlixLaravel\Shared\Core\Pid::id('users', (string) $l['member']['id']);
                     if ($id !== null && isset($rows[$id])) {
                         $rows[$id]['capacity_pct'] = (int) $l['pct'];
                     }

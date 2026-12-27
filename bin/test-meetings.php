@@ -7,7 +7,7 @@ require BASE_PATH . '/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Services\Meetings\MeetingService;
 use KarlixLaravel\Services\Meetings\LiveKitClient;
-use App\Core\HttpException;
+use KarlixLaravel\Shared\Core\HttpException;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 final class MeetingTestCloud extends LiveKitClient
 {
@@ -44,13 +44,13 @@ try {
     DB::insert('project_members', ['project_id' => $p, 'user_id' => $other, 'permissions' => '[]']);
     denied(fn() => $s->create($p, $member, 'audio'), 403, 'عضو عادی سازندهٔ جلسه نیست');
     denied(fn() => $s->create($p, $other, 'audio'), 403, 'مدیر پروژهٔ دیگر در این پروژه اختیار ندارد');
-    $created = $s->create($p, $host, 'video'); $id = App\Core\Pid::id('project_meetings', $created['id']);
+    $created = $s->create($p, $host, 'video'); $id = KarlixLaravel\Shared\Core\Pid::id('project_meetings', $created['id']);
     verify($created['status'] === 'waiting', 'ساخت جلسهٔ تصویری در انتظار شروع');
     verify($s->create($p, $host, 'audio')['id'] === $created['id'], 'فقط یک جلسهٔ باز برای پروژه');
     denied(fn() => $s->state($id, $stranger), 404, 'شناسهٔ جلسه دسترسی بیگانه نمی‌سازد');
     $h = $s->join($id, $host); $hostClaims = claims($h['token']);
     verify($hostClaims['video']['canPublishSources'] === ['microphone','camera','screen_share','screen_share_audio'] && !isset($hostClaims['video']['roomAdmin']), 'توکن میزبان فقط رسانه دارد و مجوز مدیریت Cloud به مرورگر نمی‌رود');
-    verify($hostClaims['exp'] - $hostClaims['iat'] === App\Core\LiveKitConfig::TOKEN_SECONDS, 'توکن کوتاه‌عمر و مختص Room');
+    verify($hostClaims['exp'] - $hostClaims['iat'] === KarlixLaravel\Shared\Core\LiveKitConfig::TOKEN_SECONDS, 'توکن کوتاه‌عمر و مختص Room');
     denied(fn() => $s->invite($id, $host, [pid('users', $stranger)]), 422, 'دعوت بیگانه رد می‌شود');
     $s->invite($id, $host, [pid('users', $member)]);
     verify(count($s->invitations($member)) === 1, 'دعوت ماندگار به عضو پروژه');
@@ -77,7 +77,7 @@ try {
     $ref = bin2hex(random_bytes(16)); $sent = $s->send($id, $member, 'پیام فارسی <script>آزمون</script>', $ref);
     verify($s->send($id, $member, 'پیام فارسی <script>آزمون</script>', $ref)['duplicate'], 'ارسال مجدد پیام، ردیف تکراری نمی‌سازد');
     $raw = DB::pdo()->query('SELECT body FROM meeting_messages WHERE meeting_id = ' . $id)->fetchColumn();
-    verify(str_starts_with($raw, App\Core\ContentCipher::PREFIX), 'پیام جلسه در دیتابیس رمزگذاری شده است');
+    verify(str_starts_with($raw, KarlixLaravel\Shared\Core\ContentCipher::PREFIX), 'پیام جلسه در دیتابیس رمزگذاری شده است');
     verify($s->messages($id, $member)[0]['body'] === 'پیام فارسی <script>آزمون</script>', 'تاریخچهٔ واقعی با رمزگشایی صحیح');
     denied(fn() => $s->messages($id, $stranger), 404, 'عدم افشای گفتگو بین پروژه‌ها');
     $firstIdentity = $join['identity']; $s->moderate($id, $host, $member, 'remove');
@@ -93,7 +93,7 @@ try {
     $cloud->fail = false; $s->sync($id, true);
     verify(!DB::value('SELECT cleanup_pending FROM project_meetings WHERE id = ?', [$id]), 'پاک‌سازی Cloud پس از بازیابی شبکه کامل می‌شود');
     verify(count($s->messages($id, $host)) === 1, 'حفظ تاریخچه پس از پایان');
-    $a = $s->create($p, $host, 'audio'); $aid = App\Core\Pid::id('project_meetings', $a['id']); $audio = claims($s->join($aid, $host)['token']);
+    $a = $s->create($p, $host, 'audio'); $aid = KarlixLaravel\Shared\Core\Pid::id('project_meetings', $a['id']); $audio = claims($s->join($aid, $host)['token']);
     verify(!in_array('camera', $audio['video']['canPublishSources'], true), 'جلسه صوتی در سرور اجازهٔ دوربین ندارد');
     DB::insert('project_members', ['project_id' => $p, 'user_id' => $member, 'permissions' => '[]']); $s->join($aid, $member);
     $s->moderate($aid, $host, $member, 'request_microphone'); $u = DB::one('SELECT * FROM meeting_members WHERE meeting_id = ? AND user_id = ?', [$aid,$member]);
@@ -105,7 +105,7 @@ try {
     $tail=$s->messages($aid,$host,'',$older[99]['id']);
     verify(count($tail)===100 && $tail[0]['id']===$newest[0]['id'],'دریافت پیام‌های جدید با after ترتیب را حفظ می‌کند');
     denied(fn()=>$s->messages($aid,$host,$sent['id']),422,'نشانگر پیام پروژهٔ دیگر پذیرفته نمی‌شود');
-    $long=str_repeat('گ',App\Core\LiveKitConfig::CHAT_MAX); $s->send($aid,$host,$long,bin2hex(random_bytes(16)));
+    $long=str_repeat('گ',KarlixLaravel\Shared\Core\LiveKitConfig::CHAT_MAX); $s->send($aid,$host,$long,bin2hex(random_bytes(16)));
     verify($s->messages($aid,$host)[99]['body']===$long,'پیام فارسی در مرز ۴۰۰۰ نویسه سالم ذخیره و رمزگشایی می‌شود');
     denied(fn()=>$s->send($aid,$host,$long.'گ',bin2hex(random_bytes(16))),422,'متن بیش از سقف پیام رد می‌شود');
     $event = ['id' => 'EV_' . bin2hex(random_bytes(8)), 'event' => 'room_finished', 'room' => ['name' => DB::value('SELECT room_name FROM project_meetings WHERE id = ?', [$aid]), 'sid' => DB::value('SELECT room_sid FROM project_meetings WHERE id = ?', [$aid])], 'createdAt' => time()];

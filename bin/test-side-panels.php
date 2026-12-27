@@ -2,10 +2,10 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
-use App\Core\DB;
-use App\Core\Crypto;
-use App\Core\ContentCipher;
-use App\Core\HttpException;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Crypto;
+use KarlixLaravel\Shared\Core\ContentCipher;
+use KarlixLaravel\Shared\Core\HttpException;
 use App\Services\SidePanels;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function checkPanel(bool $ok, string $label): void { if (!$ok) { throw new RuntimeException($label); } echo "PASS $label\n"; }

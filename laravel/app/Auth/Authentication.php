@@ -2,15 +2,15 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Auth;
-use App\Core\Impersonation;
-use App\Core\AdminAccess;
-use App\Core\Audit;
-use App\Core\DbSessionHandler;
+use KarlixLaravel\Shared\Core\Impersonation;
+use KarlixLaravel\Shared\Core\AdminAccess;
+use KarlixLaravel\Shared\Core\Audit;
+use KarlixLaravel\Shared\Core\DbSessionHandler;
 use KarlixLaravel\Database\DB;
-use App\Core\Request;
-use App\Core\Throttle;
-use App\Core\Session;
-use App\Core\Creator;
+use KarlixLaravel\Shared\Core\Request;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Core\Creator;
 
 /**
  * احراز هویت سشن‌محور.

@@ -16,12 +16,12 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 // --force: بدون توجه به فایل نشانه‌ی storage/cache/schema-NNN (مثلاً وقتی نشانه هست ولی ستون‌ها در دیتابیس نیستند)
-$force = in_array('--force', $argv, true) || \App\Core\Schema::missing() !== [];
-echo 'دیتابیس: ' . \App\Core\DB::value('SELECT DATABASE()') . ' — نسخه‌ی تغییرات: ' . \App\Core\Schema::VERSION . "\n";
-\App\Core\Schema::ensure($force, static function (string $m): void {
+$force = in_array('--force', $argv, true) || \KarlixLaravel\Shared\Core\Schema::missing() !== [];
+echo 'دیتابیس: ' . \KarlixLaravel\Database\DB::value('SELECT DATABASE()') . ' — نسخه‌ی تغییرات: ' . \KarlixLaravel\Shared\Core\Schema::VERSION . "\n";
+\KarlixLaravel\Shared\Core\Schema::ensure($force, static function (string $m): void {
     echo $m . "\n";
 });
-$miss = \App\Core\Schema::missing();
+$miss = \KarlixLaravel\Shared\Core\Schema::missing();
 if ($miss) {
     echo "ناقص — هنوز در دیتابیس نیست: " . implode('، ', $miss) . "\n";
     echo "معمولاً یعنی کاربر دیتابیس مجوز ALTER/CREATE/INDEX ندارد؛ با کاربر دارای این مجوزها اجرا کنید یا فایل‌های database/migrations را در phpMyAdmin اجرا کنید.\n";

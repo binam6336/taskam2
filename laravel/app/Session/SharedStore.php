@@ -15,7 +15,7 @@ final class SharedStore extends \Illuminate\Session\Store
     public function __construct()
     {
         parent::__construct('taskam_sid', new \Illuminate\Session\ArraySessionHandler(120));
-        $this->attributes = (array) \App\Core\Session::get('_laravel_store', []);
+        $this->attributes = (array) \KarlixLaravel\Shared\Core\Session::get('_laravel_store', []);
         $this->initial = $this->attributes;
     }
 
@@ -24,39 +24,39 @@ final class SharedStore extends \Illuminate\Session\Store
     {
         if ($this->attributes !== $this->initial || (!$this->saved && $this->attributes !== [])) {
             $this->ageFlashData();
-            \App\Core\Session::put('_laravel_store', $this->attributes);
+            \KarlixLaravel\Shared\Core\Session::put('_laravel_store', $this->attributes);
             $this->initial = $this->attributes;
         }
         $this->started = false;
         $this->saved = true;
     }
-    public function token() { return \App\Core\Csrf::token(); }
+    public function token() { return \KarlixLaravel\Shared\Core\Csrf::token(); }
     public function regenerateToken()
     {
-        if (\App\Core\Impersonation::active()) {
+        if (\KarlixLaravel\Shared\Core\Impersonation::active()) {
             throw new \LogicException('Cannot rotate the admin CSRF token inside impersonation');
         }
-        \App\Core\Session::forget('_csrf');
-        \App\Core\Csrf::token();
+        \KarlixLaravel\Shared\Core\Session::forget('_csrf');
+        \KarlixLaravel\Shared\Core\Csrf::token();
     }
     public function getId() { return session_id() ?: parent::getId(); }
     public function getName() { return session_status() === PHP_SESSION_ACTIVE ? session_name() : parent::getName(); }
     public function migrate($destroy = false)
     {
-        if (\App\Core\Impersonation::active()) {
+        if (\KarlixLaravel\Shared\Core\Impersonation::active()) {
             throw new \LogicException('Cannot rotate the admin session inside impersonation');
         }
-        \App\Core\Session::regenerate();
+        \KarlixLaravel\Shared\Core\Session::regenerate();
         return true;
     }
     public function invalidate()
     {
-        if (\App\Core\Impersonation::active()) {
+        if (\KarlixLaravel\Shared\Core\Impersonation::active()) {
             throw new \LogicException('End the impersonation window instead of invalidating the admin session');
         }
         $this->flush();
         $this->initial = [];
-        \App\Core\Session::destroy();
+        \KarlixLaravel\Shared\Core\Session::destroy();
         return true;
     }
 }

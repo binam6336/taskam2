@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-use App\Core\Auth;
-use App\Core\DB;
-use App\Core\Throttle;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Throttle;
 
 // Integration test against the configured development database; all rows roll back.
 $pdo = DB::pdo();

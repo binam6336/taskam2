@@ -5,7 +5,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';require BASE_PATH . '/laravel/bo
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Repositories\TaskModel;
 use KarlixLaravel\Services\TaskService;
-use App\Core\ReminderSchedule as R;
+use KarlixLaravel\Shared\Core\ReminderSchedule as R;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function reminderCheck(bool $ok,string $label): void { if (!$ok) { throw new RuntimeException($label); } echo "PASS $label\n"; }
 DB::pdo()->beginTransaction();

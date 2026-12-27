@@ -2,11 +2,11 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Files;
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\Log;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Database\DB;
-use App\Core\Throttle;
-use App\Core\ErrorText;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\ErrorText;
 
 /** آپلود امن: whitelist پسوند + بررسی MIME واقعی (finfo) + نام تصادفی + ذخیره خارج از webroot. */
 final class Uploader

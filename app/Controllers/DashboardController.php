@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Auth;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Core\Controller;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Models\ProjectModel;
 use App\Models\SubjectModel;
 use App\Models\TaskModel;
@@ -31,7 +31,7 @@ final class DashboardController extends Controller
             'waiting' => TaskModel::waiting($uid) + $wait + [
                 'review_sum' => \App\Services\ReviewService::fromRows($wait['review']),
                 // «صندوق بررسی خالی است» فقط برای کسی که نقش بررسی دارد: سازنده‌ی پروژه‌ی تیمی یا کسی که قبلاً تحویلی را تأیید کرده
-                'reviewer' => (bool) \App\Core\DB::value('SELECT 1 FROM projects p WHERE p.user_id = ? AND p.blocked_at IS NULL AND EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id <> p.user_id)
+                'reviewer' => (bool) \KarlixLaravel\Database\DB::value('SELECT 1 FROM projects p WHERE p.user_id = ? AND p.blocked_at IS NULL AND EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id <> p.user_id)
                     UNION SELECT 1 FROM tasks WHERE approved_by = ? AND (delivered_by IS NULL OR delivered_by <> approved_by) LIMIT 1', [$uid, $uid]),
                 'colleagues' => ColleagueService::incomingRequests($uid),
                 'invites' => ProjectModel::pendingRequestsFor($uid),

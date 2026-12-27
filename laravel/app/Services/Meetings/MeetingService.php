@@ -2,9 +2,9 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Services\Meetings;
 
-use App\Core\HttpException;
-use App\Core\LiveKitConfig as Config;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\LiveKitConfig as Config;
+use KarlixLaravel\Shared\Core\Pid;
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Services\Access;
 use KarlixLaravel\Services\Notifier;
@@ -389,7 +389,7 @@ final class MeetingService
         if (!Config::configured() || !self::schemaReady()) { return; }
         foreach (DB::column("SELECT id FROM project_meetings WHERE project_id = ? AND (status <> 'ended' OR cleanup_pending = 1)", [$project]) as $id) {
             try { (new self())->sync((int) $id, true); }
-            catch (\Throwable $e) { DB::update('project_meetings', ['sync_at' => null], 'id = ?', [$id]); \App\Core\Log::warning('meeting.sync_pending', ['meeting' => (int) $id]); }
+            catch (\Throwable $e) { DB::update('project_meetings', ['sync_at' => null], 'id = ?', [$id]); \KarlixLaravel\Shared\Core\Log::warning('meeting.sync_pending', ['meeting' => (int) $id]); }
         }
     }
     public function sweep(): array

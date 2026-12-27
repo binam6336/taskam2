@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace App\Services\Karlix;
 
-use App\Core\Audit;
-use App\Core\DB;
-use App\Core\Jalali;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Audit;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Jalali;
+use KarlixLaravel\Shared\Core\Pid;
 
 /**
  * خروجی CSV و PDF دستیار بورد (v7.20). محتوا فقط از دیتابیس و ابزارهای بک‌اند (BoardTools/BoardContext) ساخته می‌شود، نه از متن مدل.

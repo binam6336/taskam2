@@ -89,7 +89,7 @@ final class TaskApi extends ApiController
     {
         $raw = $this->request->input('ids');
         $list = is_array($raw) ? $raw : explode(',', (string) $raw);
-        $res = \KarlixLaravel\Services\ReviewService::bulkApprove($this->uid, \App\Core\Pid::ids('tasks', array_slice($list, 0, \KarlixLaravel\Services\ReviewService::BULK_MAX)));
+        $res = \KarlixLaravel\Services\ReviewService::bulkApprove($this->uid, \KarlixLaravel\Shared\Core\Pid::ids('tasks', array_slice($list, 0, \KarlixLaravel\Services\ReviewService::BULK_MAX)));
         if ($res['ok']) {
             $this->ok($res['data'], $res['message']);
         }

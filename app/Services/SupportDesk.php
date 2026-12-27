@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\Request;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Request;
 use App\Models\SupportModel;
 use App\Models\TextModel;
 

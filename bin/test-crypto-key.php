@@ -1,9 +1,9 @@
 <?php
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
-use App\Core\Crypto;
-use App\Core\ContentCipher as C;
-use App\Core\Env;
+use KarlixLaravel\Shared\Core\Crypto;
+use KarlixLaravel\Shared\Core\ContentCipher as C;
+use KarlixLaravel\Shared\Core\Env;
 $f=tempnam('/tmp','key12');
 try {
  $pw='test-key-012'; // ۱۲ بایت

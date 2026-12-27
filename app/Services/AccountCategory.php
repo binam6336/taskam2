@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 use PDO;
 
 final class AccountCategory

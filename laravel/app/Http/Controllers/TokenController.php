@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Http\Controllers;
 
-use App\Core\Audit;
+use KarlixLaravel\Shared\Core\Audit;
 use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
-use App\Core\Session;
+use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Repositories\TokenModel;
 
 final class TokenController extends Controller

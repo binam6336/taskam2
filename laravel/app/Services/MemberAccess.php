@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Services;
 use KarlixLaravel\Database\DB;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 
 /** داده و اعتبارسنجی دسترسی کارت عضو؛ هیچ مجوزی از عنوان نقش به‌تنهایی اعطا نمی‌شود. */
 final class MemberAccess

@@ -5,8 +5,8 @@ namespace KarlixLaravel\Http\Controllers;
 
 use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Repositories\SupportModel;
 use KarlixLaravel\Services\SupportDesk;
 

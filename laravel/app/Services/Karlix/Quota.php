@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Jalali;
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\Jalali;
+use KarlixLaravel\Shared\Core\Log;
 
 /**
  * سهمیه‌ی مصرف هوش مصنوعی (v7.21) — تنها مسیر کنترل و ثبت مصرف؛ Agnes::chat پیش و پس از هر فراخوانی مدل از این‌جا عبور می‌کند.

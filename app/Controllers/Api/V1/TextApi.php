@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Core\ApiController;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Models\TextModel;
 
 final class TextApi extends ApiController

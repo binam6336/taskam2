@@ -110,7 +110,7 @@ final class PwaController extends Controller
     {
         $f = self::apkPath();
         if ($f === null) {
-            \App\Core\Session::flash('error', 'خطا در دریافت نرم‌افزار، لطفاً بعداً تلاش کنید.');
+            \KarlixLaravel\Shared\Core\Session::flash('error', 'خطا در دریافت نرم‌افزار، لطفاً بعداً تلاش کنید.');
             $this->redirect('/install');
         }
         while (ob_get_level() > 0) {
@@ -136,7 +136,7 @@ final class PwaController extends Controller
             'checks' => Push::diagnose(),
             'devices' => Push::count((int) $u['id']),
             'apk' => ($a = self::apkPath()) !== null ? ['size' => fa_num(round(filesize($a) / 1048576, 1)) . ' مگابایت', 'updated' => jdate(date('Y-m-d H:i:s', (int) filemtime($a)))] : null,
-            'https' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (\App\Core\Request::fromTrustedProxy() && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1'], true) || str_starts_with((string) ($_SERVER['HTTP_HOST'] ?? ''), '127.0.0.1:') || str_starts_with((string) ($_SERVER['HTTP_HOST'] ?? ''), 'localhost:'),
+            'https' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (\KarlixLaravel\Shared\Core\Request::fromTrustedProxy() && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1'], true) || str_starts_with((string) ($_SERVER['HTTP_HOST'] ?? ''), '127.0.0.1:') || str_starts_with((string) ($_SERVER['HTTP_HOST'] ?? ''), 'localhost:'),
         ], ['title' => 'نصب نرم‌افزار', 'page' => $admin ? 'admin-install' : 'install'], $admin ? 'admin' : 'app');
     }
 
@@ -188,7 +188,7 @@ final class PwaController extends Controller
     {
         // اشتراک اعلان دستگاه مدیر نباید به حساب کاربری که مدیر واردش شده وصل شود
         $this->denyImpersonation('/profile');
-        if (!\App\Core\Throttle::attempt('push_test', (string) $this->uid(), 5, 600)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('push_test', (string) $this->uid(), 5, 600)) {
             $this->fail('اعلان آزمایشی را چند دقیقه بعد دوباره امتحان کنید.', 429);
         }
         $n = Push::test($this->uid());

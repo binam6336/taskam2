@@ -12,9 +12,9 @@ final class LoginRotation
 {
     public static function rotate(): void
     {
-        \App\Core\Session::start();
-        if ((int) \App\Core\Session::get('uid', 0) > 0) {
-            \App\Core\Session::regenerate();
+        \KarlixLaravel\Shared\Core\Session::start();
+        if ((int) \KarlixLaravel\Shared\Core\Session::get('uid', 0) > 0) {
+            \KarlixLaravel\Shared\Core\Session::regenerate();
             return;
         }
         $guest = $_SESSION;

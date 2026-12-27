@@ -1,11 +1,11 @@
-<?php /** @var string $tab */ $isReg = $tab === 'register'; $cap = \App\Core\Captcha::enabled(); ?>
+<?php /** @var string $tab */ $isReg = $tab === 'register'; $cap = \KarlixLaravel\Shared\Core\Captcha::enabled(); ?>
 <?php /* v7.16 (دموی UI): تب‌های سگمنتی ورود/ثبت‌نام، عنوان و توضیح هر فرم، کد امنیتی داخل خود فرم */ ?>
 <div class="tabs auth-tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
     <button type="button" role="tab" id="t-login" aria-controls="form-login" aria-selected="<?= $isReg ? 'false' : 'true' ?>" class="tab <?= $isReg ? '' : 'active' ?>" data-auth-tab="login">ورود</button>
     <button type="button" role="tab" id="t-reg" aria-controls="form-register" aria-selected="<?= $isReg ? 'true' : 'false' ?>" class="tab <?= $isReg ? 'active' : '' ?>" data-auth-tab="register">ثبت‌نام</button>
 </div>
 
-<?php $regMobile = $isReg ? null : \App\Core\Session::pull('registered_mobile'); // بعد از ثبت‌نام: شماره پر و فوکوس روی رمز ?>
+<?php $regMobile = $isReg ? null : \KarlixLaravel\Shared\Core\Session::pull('registered_mobile'); // بعد از ثبت‌نام: شماره پر و فوکوس روی رمز ?>
 <form method="post" action="<?= e(url('/login')) ?>" id="form-login" role="tabpanel" aria-labelledby="t-login" class="auth-pane<?= $isReg ? ' hidden' : '' ?>" autocomplete="on">
     <?= csrf_field() ?>
     <h1 class="auth-h">خوش برگشتید</h1>
@@ -17,7 +17,7 @@
     <?php if ($cap): ?>
     <div class="field"><label for="l-captcha">کد امنیتی</label>
         <div class="captcha-row">
-            <input class="input ltr captcha-input" id="l-captcha" name="captcha" data-captcha maxlength="<?= \App\Core\Captcha::LENGTH ?>" lang="en" inputmode="latin" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="<?= e(ph('login_captcha')) ?>" required>
+            <input class="input ltr captcha-input" id="l-captcha" name="captcha" data-captcha maxlength="<?= \KarlixLaravel\Shared\Core\Captcha::LENGTH ?>" lang="en" inputmode="latin" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="<?= e(ph('login_captcha')) ?>" required>
             <img decoding="async" class="captcha-img" alt="تصویر کد امنیتی" width="120" height="40" data-captcha-img>
             <button type="button" class="tb-ib" data-captcha-refresh title="کد جدید" aria-label="نمایش کد امنیتی جدید"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
         </div>

@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\Validate;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Models\NoteModel;
 use App\Models\ProjectModel;
 use App\Models\SubjectModel;
@@ -88,7 +88,7 @@ final class TaskService
             $time = null;
         }
 
-        $reminder = \App\Core\ReminderSchedule::validate($in, null, $due);
+        $reminder = \KarlixLaravel\Shared\Core\ReminderSchedule::validate($in, null, $due);
         if (is_string($reminder)) { return self::err($reminder, 'REMINDER_INVALID'); }
 
         $repeat = TaskRecurrence::validate($in, null, $due);
@@ -161,7 +161,7 @@ final class TaskService
         foreach ($projects as $p) {
             $pid = (int) $p['id'];
             $mem = array_values(array_unique(array_merge([(int) $p['user_id']], $members[$pid] ?? [])));
-            $out[] = ['id' => \App\Core\Pid::of('projects', $pid), 'title' => $p['title'], 'members' => $mem, 'can_assign' => Access::canAssignOnCreate($pid, $uid)];
+            $out[] = ['id' => \KarlixLaravel\Shared\Core\Pid::of('projects', $pid), 'title' => $p['title'], 'members' => $mem, 'can_assign' => Access::canAssignOnCreate($pid, $uid)];
             foreach ($mem as $m) {
                 $people[$m] = true;
             }
@@ -174,10 +174,10 @@ final class TaskService
             if ((int) $r['id'] !== $uid && Access::isBlockedBetween($uid, (int) $r['id'])) {
                 continue;
             }
-            $list[] = ['id' => \App\Core\Pid::of('users', $r['id']), 'name' => full_name($r) . ((int) $r['id'] === $uid ? ' (خودم)' : ''), 'avatar' => avatar_url($r['avatar']), 'me' => (int) $r['id'] === $uid];
+            $list[] = ['id' => \KarlixLaravel\Shared\Core\Pid::of('users', $r['id']), 'name' => full_name($r) . ((int) $r['id'] === $uid ? ' (خودم)' : ''), 'avatar' => avatar_url($r['avatar']), 'me' => (int) $r['id'] === $uid];
         }
         usort($list, static fn($a, $b) => ($b['me'] <=> $a['me']) ?: strcmp($a['name'], $b['name']));
-        return ['projects' => $out, 'people' => $list, 'default_project' => \App\Core\Pid::of('projects', (int) self::defaultProject($uid, $ids))];
+        return ['projects' => $out, 'people' => $list, 'default_project' => \KarlixLaravel\Shared\Core\Pid::of('projects', (int) self::defaultProject($uid, $ids))];
     }
 
     /** پروژه‌ی پیش‌فرض ثبت سریع: آخرین پروژه‌ای که کاربر در آن تسک ساخته (اگر هنوز عضو است)، وگرنه اولین پروژه */
@@ -292,7 +292,7 @@ final class TaskService
         $effectiveDue = array_key_exists('due_date', $set) ? $set['due_date'] : $t['due_date'];
         $reminderInput = $in;
         if ($effectiveDue === null && !$has('reminder_every')) { $reminderInput['reminder_every'] = ''; }
-        $reminder = \App\Core\ReminderSchedule::validate($reminderInput, $t, $effectiveDue);
+        $reminder = \KarlixLaravel\Shared\Core\ReminderSchedule::validate($reminderInput, $t, $effectiveDue);
         if (is_string($reminder)) { return self::err($reminder, 'REMINDER_INVALID'); }
         foreach ($reminder as $field => $value) {
             $old = $field === 'reminder_every' && $t[$field] !== null ? (int) $t[$field] : $t[$field];
@@ -703,7 +703,7 @@ final class TaskService
             return self::err('پیوست یافت نشد.', 'FILE_NOT_FOUND', 404);
         }
         DB::run('DELETE FROM task_attachments WHERE id = ?', [(int) $f['id']]);
-        \App\Core\Uploader::delete('task_attachments', (string) $f['file_path']);
+        \KarlixLaravel\Files\Uploader::delete('task_attachments', (string) $f['file_path']);
         TaskHistory::log($taskId, $actor, 'file_deleted', ['name' => (string) $f['file_name']]);
         return self::res(true, 'پیوست حذف شد.', '', 200, ['count' => (int) DB::value('SELECT COUNT(*) FROM task_attachments WHERE task_id = ?', [$taskId])]);
     }
@@ -762,7 +762,7 @@ final class TaskService
     {
         $isCreator = (int) $t['user_id'] === $uid;
         $ids = array_map('intval', DB::column('SELECT user_id FROM task_viewers WHERE task_id = ?', [(int) $t['id']]));
-        $people = static fn(array $rows) => array_map(static fn($u) => ['id' => \App\Core\Pid::of('users', (int) $u['id']), 'name' => $u['name'], 'avatar' => $u['avatar']], $rows);
+        $people = static fn(array $rows) => array_map(static fn($u) => ['id' => \KarlixLaravel\Shared\Core\Pid::of('users', (int) $u['id']), 'name' => $u['name'], 'avatar' => $u['avatar']], $rows);
         $viewers = $ids ? array_map(static fn($u) => ['id' => (int) $u['id'], 'name' => full_name($u), 'avatar' => avatar_url($u['avatar'])],
             DB::all('SELECT id, first_name, last_name, avatar FROM users WHERE id IN (' . DB::in($ids) . ')', $ids)) : [];
         $cand = $isCreator && $t['project_id'] !== null
@@ -812,8 +812,8 @@ final class TaskService
         if ($task !== null && !empty($task['is_confidential'])) {
             $rows = array_values(array_filter($rows, static fn($u) => Access::canSeeConfidential($task, (int) $u['id'])));
         }
-        \App\Core\Pid::prime('users', array_column($rows, 'id'));
-        return array_map(static fn($u) => ['id' => \App\Core\Pid::of('users', $u['id'])] + $u, $rows);
+        \KarlixLaravel\Shared\Core\Pid::prime('users', array_column($rows, 'id'));
+        return array_map(static fn($u) => ['id' => \KarlixLaravel\Shared\Core\Pid::of('users', $u['id'])] + $u, $rows);
     }
 
     public static function effective(array $task, int $uid): array

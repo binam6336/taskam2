@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Core\Auth;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 use App\Core\Response;
 
 /** فقط ادمین واقعی (نه نشست impersonate‌شده). */

@@ -5,8 +5,8 @@ namespace KarlixLaravel\Http\Controllers\Api\V1;
 
 use KarlixLaravel\Http\Controllers\ApiController;
 use KarlixLaravel\Database\DB;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Services\ColleagueService;
 
 final class ColleagueApi extends ApiController

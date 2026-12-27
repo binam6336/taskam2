@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\Log;
 use KarlixLaravel\Repositories\TaskModel;
 use KarlixLaravel\Repositories\UserModel;
 use KarlixLaravel\Services\Access;
@@ -102,7 +102,7 @@ final class Assistant
             return ['queued' => false, 'message' => 'به سقف روزانه‌ی درخواست از کارلیکس (' . fa_num(self::perDay()) . ') رسیده‌اید؛ یادداشت ثبت شد ولی اجرا نمی‌شود.'];
         }
         if (!Common::minuteOk($uid)) {
-            return ['queued' => false, 'message' => 'درخواست‌ها از کارلیکس بیش از حد سریع است؛ یادداشت ثبت شد ولی اجرا نمی‌شود. ' . fa_num(\App\Core\Throttle::retryIn('karlix', (string) $uid, 60)) . ' ثانیه دیگر دوباره منشن کنید.'];
+            return ['queued' => false, 'message' => 'درخواست‌ها از کارلیکس بیش از حد سریع است؛ یادداشت ثبت شد ولی اجرا نمی‌شود. ' . fa_num(\KarlixLaravel\Shared\Core\Throttle::retryIn('karlix', (string) $uid, 60)) . ' ثانیه دیگر دوباره منشن کنید.'];
         }
         DB::run('INSERT IGNORE INTO ai_requests (task_id, note_id, user_id, status) VALUES (?, ?, ?, ?)', [$taskId, $noteId, $uid, 'pending']);
         return ['queued' => true];
@@ -311,7 +311,7 @@ final class Assistant
         }
         $ctx = self::context($t, $actor);
         $real = PHP_SAPI === 'cli' ? null : \KarlixLaravel\Auth\Authentication::realUser();     // اجراکننده‌ی سمت سرور نشست ندارد
-        $plan = \App\Core\TaskCompletionIntent::plan($ask, $ctx['workflow']['allowed_targets']);
+        $plan = \KarlixLaravel\Shared\Core\TaskCompletionIntent::plan($ask, $ctx['workflow']['allowed_targets']);
         if ($plan === null) {
             $ai = Agnes::chat([
                 ['role' => 'system', 'content' => self::systemPrompt()],
@@ -525,7 +525,7 @@ final class Assistant
 
     private static function systemPrompt(): string
     {
-        return \App\Core\ReminderIntent::PROMPT . "\n\n" . <<<'TXT'
+        return \KarlixLaravel\Shared\Core\ReminderIntent::PROMPT . "\n\n" . <<<'TXT'
 You are "Karlix" (کارلیکس), an assistant inside a Persian task-management app. You ONLY convert the user's request into structured edits or recorded-participation queries for ONE task (the task given in CONTEXT). You never execute anything yourself; the server validates, checks the user's permissions and executes. Sensitive edits (assign_user, set_confidential, block_task) are only proposals until the requesting human explicitly confirms the exact preview. Never claim these edits have executed. You have no other data, tools, database or system access.
 
 Output exactly ONE JSON object and nothing else (no markdown, no code fences):

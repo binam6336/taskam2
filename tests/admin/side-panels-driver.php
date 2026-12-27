@@ -2,7 +2,7 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Services\SidePanels;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 $args = json_decode($argv[1] ?? '{}', true);

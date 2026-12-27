@@ -2,7 +2,7 @@
 <div class="page-head"><h2><i class="fa-solid fa-hard-drive"></i> فضای ذخیره‌سازی</h2></div>
 <?php if ($mode === 'users'): ?>
 <div class="card mb-2"><div class="card-head"><h3>فضای پیش‌فرض دسته‌ها</h3></div>
-    <?php if (\App\Core\Auth::adminCan('manage_admins') && \App\Core\Auth::adminCan('view_users')): ?>
+    <?php if (\KarlixLaravel\Auth\Authentication::adminCan('manage_admins') && \KarlixLaravel\Auth\Authentication::adminCan('view_users')): ?>
         <a class="btn btn-sm" href="<?= e(url('/admin/user-categories/defaults')) ?>">ویرایش پیش‌فرض‌ها</a>
     <?php endif; ?>
     <p class="small muted">حساب‌های بدون سقف اختصاصی از سقف فضای دستهٔ کاربری پیروی می‌کنند.</p>

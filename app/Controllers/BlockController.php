@@ -21,7 +21,7 @@ final class BlockController extends Controller
     /** شناسه‌ی عمومی مسیر → id داخلی (ناموجود = ۴۰۴) */
     private function rid(string $kind, string $id): int
     {
-        $n = \App\Core\Pid::id(self::TABLE[$kind], $id);
+        $n = \KarlixLaravel\Shared\Core\Pid::id(self::TABLE[$kind], $id);
         if ($n === null) {
             $this->fail('مورد یافت نشد.', 404);
         }
@@ -42,7 +42,7 @@ final class BlockController extends Controller
         $kind = $this->kind($k);
         $this->rateLimit('block', self::PER_MIN);
         $res = BlockService::block($kind, $this->uid(), $this->rid($kind, $id));
-        $this->respond($res['ok'], $res['message'], self::BACK[$kind], $res['ok'] ? ['data' => \App\Core\Pid::tag((array) $res['data'], self::TABLE[$kind])] : []);
+        $this->respond($res['ok'], $res['message'], self::BACK[$kind], $res['ok'] ? ['data' => \KarlixLaravel\Shared\Core\Pid::tag((array) $res['data'], self::TABLE[$kind])] : []);
     }
 
     public function unblock(string $k, string $id)
@@ -50,7 +50,7 @@ final class BlockController extends Controller
         $kind = $this->kind($k);
         $this->rateLimit('block', self::PER_MIN);
         $res = BlockService::unblock($kind, $this->uid(), $this->rid($kind, $id));
-        $this->respond($res['ok'], $res['message'], self::BACK[$kind], $res['ok'] ? ['data' => \App\Core\Pid::tag((array) $res['data'], self::TABLE[$kind])] : []);
+        $this->respond($res['ok'], $res['message'], self::BACK[$kind], $res['ok'] ? ['data' => \KarlixLaravel\Shared\Core\Pid::tag((array) $res['data'], self::TABLE[$kind])] : []);
     }
 
     public function index(string $k)

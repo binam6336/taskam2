@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Throttle;
 
 /**
  * سقف ساخت داده برای هر کاربر (پنل وب و API مشترک): نرخ ساخت در دقیقه + سقف تعداد کل برای چند نوع داده.

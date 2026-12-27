@@ -4,8 +4,8 @@ declare(strict_types=1);
 // دیتابیس توسعه‌ی پیکربندی‌شده؛ داده‌های آزمون در پایان کاملاً rollback می‌شوند.
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-use App\Core\DB;
-use App\Core\Auth;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Services\BlockService;
 use App\Services\GlobalSearch;
 use App\Services\LabelService;

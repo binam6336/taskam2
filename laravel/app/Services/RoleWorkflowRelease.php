@@ -185,7 +185,7 @@ final class RoleWorkflowRelease
     public static function workflowOwner(int $project): ?int
     {
         $publication=self::publication($project);
-        if (!empty($publication['owner_pid'])) return \App\Core\Pid::id('users',$publication['owner_pid']);
+        if (!empty($publication['owner_pid'])) return \KarlixLaravel\Shared\Core\Pid::id('users',$publication['owner_pid']);
         return (int)DB::value('SELECT user_id FROM projects WHERE id=?',[$project]) ?: null;
     }
 

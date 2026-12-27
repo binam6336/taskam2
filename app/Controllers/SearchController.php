@@ -17,7 +17,7 @@ final class SearchController extends Controller
         $this->rateLimit('global_search', self::RATE, 60);
         $uid = $this->uid();
         // جستجو نشست را تغییر نمی‌دهد؛ درخواست بعدی کاربر پشت رمزگشایی منتظر نماند.
-        \App\Core\Session::release();
+        \KarlixLaravel\Shared\Core\Session::release();
         Response::json(['success' => true, 'data' => GlobalSearch::run($uid, $this->request->str('q', GlobalSearch::MAX_LEN))]);
     }
 }

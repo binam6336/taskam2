@@ -13,9 +13,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Core\Auth;
-use App\Core\DB;
-use App\Core\Validate;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Validate;
 
 $mobile = Validate::mobile((string) ($argv[1] ?? ''));
 $first = (string) ($argv[2] ?? 'مدیر');

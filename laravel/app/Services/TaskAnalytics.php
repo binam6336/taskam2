@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Jalali;
+use KarlixLaravel\Shared\Core\Jalali;
 
 /**
  * شاخص‌های عملکرد (KPI) تسک‌های پروژه.

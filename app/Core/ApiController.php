@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 namespace App\Core;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Shared\Core\Request;
 
 /** پایه‌ی کنترلرهای API: قالب یکسان پاسخ { success, status, message?, data? , error_code? } */
 abstract class ApiController

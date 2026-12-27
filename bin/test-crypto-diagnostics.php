@@ -1,8 +1,8 @@
 <?php
 if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
-use App\Core\Env;
-use App\Core\ContentCipher as C;
+use KarlixLaravel\Shared\Core\Env;
+use KarlixLaravel\Shared\Core\ContentCipher as C;
 $f=tempnam(sys_get_temp_dir(),'crypto-diagnostics');
 try {
  file_put_contents($f,"decode_key=\nENCODE_PASSWORD=\nencode_password=\n");Env::load($f);

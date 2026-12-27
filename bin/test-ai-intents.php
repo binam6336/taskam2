@@ -8,7 +8,7 @@ final class IntentModelFixture {
     public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'local-intent-fixture';}
     public static function chat(array $messages,int $maxTokens=700,array $meta=[]):array{self::$messages=$messages;return ['ok'=>true,'tokens'=>10,'content'=>json_encode(self::$plan,JSON_UNESCAPED_UNICODE)];}
 }
-$ns=$native?'KarlixLaravel\\Services\\':'App\\Services\\';$db=$native?KarlixLaravel\Database\DB::class:App\Core\DB::class;$tasks=$native?KarlixLaravel\Repositories\TaskModel::class:App\Models\TaskModel::class;
+$ns=$native?'KarlixLaravel\\Services\\':'App\\Services\\';$db=$native?KarlixLaravel\Database\DB::class:KarlixLaravel\Database\DB::class;$tasks=$native?KarlixLaravel\Repositories\TaskModel::class:App\Models\TaskModel::class;
 class_alias(IntentModelFixture::class,$ns.'Karlix\\Agnes');$assistant=$ns.'Karlix\\Assistant';$actions=$ns.'Karlix\\Actions';$agent=$ns.'Karlix\\BoardAgent';$ops=$ns.'Karlix\\BoardOps';$context=$ns.'Karlix\\BoardContext';$access=$ns.'Access';$boardConfig=$ns.'BoardConfig';
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 $n=0;function intentCheck(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);++$GLOBALS['n'];echo "PASS $msg\n";}

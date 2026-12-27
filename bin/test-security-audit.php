@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
+ob_start(); // تست نشست پس از چاپ نتیجه‌ها هم باید هدر قابل نوشتن داشته باشد.
 require dirname(__DIR__) . '/app/bootstrap.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
 set_exception_handler(static function (Throwable $e): void { fwrite(STDERR, get_class($e) . ': ' . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n"); exit(1); });
@@ -42,7 +43,7 @@ try {
   securityCheck($export::resolve($url['f'],(int)$url['e'],$url['s'],$actor)===null,"$root signed file denied after confidentiality change");
   $run=new ReflectionMethod($ops,'runBulk');$r=$run->invoke(null,$c,['tasks'=>[['id'=>$task]]]);
   securityCheck($r['fail']===1 && !isset($r['results'][0]['task']) && !str_contains(json_encode($r),$secret),"$root rejected bulk has no title/token/PID");
-  $act=DB::insert('ai_actions',['pid'=>App\Core\Pid::new(),'session_id'=>$c->session['id'],'user_id'=>$actor,'project_id'=>$project,'kind'=>'create_tasks','status'=>'applied','payload'=>'{}','payload_hash'=>hash('sha256','{}'),'undo'=>json_encode([['id'=>$task,'created'=>true]]),'expires_at'=>date('Y-m-d H:i:s',time()+1800),'applied_at'=>date('Y-m-d H:i:s')]);
+  $act=DB::insert('ai_actions',['pid'=>KarlixLaravel\Shared\Core\Pid::new(),'session_id'=>$c->session['id'],'user_id'=>$actor,'project_id'=>$project,'kind'=>'create_tasks','status'=>'applied','payload'=>'{}','payload_hash'=>hash('sha256','{}'),'undo'=>json_encode([['id'=>$task,'created'=>true]]),'expires_at'=>date('Y-m-d H:i:s',time()+1800),'applied_at'=>date('Y-m-d H:i:s')]);
   $r=$ops::undo($c,pid('ai_actions',$act));securityCheck(!str_contains(json_encode($r),$secret) && !isset($r['data']['block']['errors'][0]['task']),"$root undo has no inaccessible task metadata");
   DB::update('tasks',['is_confidential'=>0],'id=?',[$task]);$access::forgetProjectRoles();$c=$agent::session($actor,null,$project,$c->session['pid']);
   $e=$export::make($c,'board','csv');parse_str(parse_url(html_entity_decode($e['block']['url']),PHP_URL_QUERY),$url);$r=$export::resolve($url['f'],(int)$url['e'],$url['s'],$actor);$paths[]=$r[0];
@@ -55,14 +56,14 @@ try {
  $ticket=DB::insert('support_tickets',['user_id'=>$owner,'subject'=>'Security support fixture']);
  $name='audit-security-'.bin2hex(random_bytes(6)).'.txt';
  DB::insert('support_messages',['ticket_id'=>$ticket,'sender_id'=>$owner,'message'=>'fixture','attachment'=>$name]);
- foreach (['App\\Controllers\\FileController'=>'App\\Core\\Auth','KarlixLaravel\\Http\\Controllers\\FileController'=>'KarlixLaravel\\Auth\\Authentication'] as $controller=>$auth) {
+ foreach (['App\\Controllers\\FileController'=>'KarlixLaravel\\Auth\\Authentication','KarlixLaravel\\Http\\Controllers\\FileController'=>'KarlixLaravel\\Auth\\Authentication'] as $controller=>$auth) {
   $method=new ReflectionMethod($controller,'allowed');$object=(new ReflectionClass($controller))->newInstanceWithoutConstructor();
   foreach ([['user',null,null,false],['admin','internal','[]',false],['admin','internal','["support_view"]',true],['admin','super',null,true]] as [$role,$admin,$permissions,$expected]) {
-   DB::update('users',['role'=>$role,'admin_role'=>$admin,'admin_permissions'=>$permissions],'id=?',[$actor]);$user=DB::one('SELECT * FROM users WHERE id=?',[$actor]);$auth::login($user,App\Core\Request::capture());
+   DB::update('users',['role'=>$role,'admin_role'=>$admin,'admin_permissions'=>$permissions],'id=?',[$actor]);$user=DB::one('SELECT * FROM users WHERE id=?',[$actor]);$auth::login($user,KarlixLaravel\Shared\Core\Request::capture());
    securityCheck($method->invoke($object,'support_files',$name,$actor)===$expected,"$controller support_view policy $role/$admin");
   }
-  $auth::login(DB::one('SELECT * FROM users WHERE id=?',[$owner]),App\Core\Request::capture());securityCheck($method->invoke($object,'support_files',$name,$owner),"$controller ticket owner");
+  $auth::login(DB::one('SELECT * FROM users WHERE id=?',[$owner]),KarlixLaravel\Shared\Core\Request::capture());securityCheck($method->invoke($object,'support_files',$name,$owner),"$controller ticket owner");
   securityCheck(!$method->invoke($object,'support_files','absent-security.txt',$actor),"$controller missing support file");
  }
-} finally { DB::pdo()->rollBack();foreach($paths as $path)@unlink($path); }
+} finally { if(session_status()===PHP_SESSION_ACTIVE) \KarlixLaravel\Shared\Core\Session::destroy(); DB::pdo()->rollBack();foreach($paths as $path)@unlink($path); }
 echo "PASS $n security regression assertions; isolated test database rolled back\n";

@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Http\Middleware\Checks;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Http\Response;
 
 /** پنل کاربری: کاربر فعال؛ ادمین (بدون impersonate) به پنل مدیریت هدایت می‌شود. */

@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),{execFileSync}=require('child_process'),path=require('path'),assert=require('assert');const root=path.join(__dirname,'..'),php=process.env.PHP_BIN||'php',base=process.env.LARAVEL_TEST_URL||'http://127.0.0.1:8094';assert(['localhost','127.0.0.1'].includes(new URL(base).hostname));const run=data=>JSON.parse(execFileSync(php,[root+'/tests/workflow/audit-driver.php',JSON.stringify(data)]));
 (async()=>{const f=run({action:'fixture'}),b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
- execFileSync(php,['-r',`require $argv[1].'/app/bootstrap.php';if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);App\\Core\\DB::update('tasks',['description'=>"- [ ] شرح اول\\n- [ ] شرح دوم"],'pid=?',[$argv[2]]);`,root,f.tasks.A]);
+ execFileSync(php,['-r',`require $argv[1].'/app/bootstrap.php';if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);KarlixLaravel\\Database\\DB::update('tasks',['description'=>"- [ ] شرح اول\\n- [ ] شرح دوم"],'pid=?',[$argv[2]]);`,root,f.tasks.A]);
  const inspectComposer=async(name,editor,toolbar)=>{
   require('fs').mkdirSync(root+'/artifacts/checklist-9.20.3',{recursive:true});
   for(const width of [390,820,1440])for(const mode of ['dark','light']){

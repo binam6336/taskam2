@@ -240,7 +240,7 @@ final class ProjectController extends Controller
             $this->fail('دسترسی مشاهده‌ی تحلیل‌های این پروژه را ندارید.', 403);
         }
         $q = $this->request->query;
-        $users = \App\Core\Pid::ids('users', array_slice(explode(',', (string) ($q['users'] ?? '')), 0, 50));
+        $users = \KarlixLaravel\Shared\Core\Pid::ids('users', array_slice(explode(',', (string) ($q['users'] ?? '')), 0, 50));
         $this->ok('', self::speedOut(TaskAnalytics::speedSeries((int) $id, $users, (string) ($q['range'] ?? '1m'), (string) ($q['metric'] ?? 'score'))));
     }
 

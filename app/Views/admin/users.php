@@ -14,7 +14,7 @@ $this->scripts[] = 'admin_list';   // صفحه‌بندی مشترک پنجره�
 $this->boot['adminList'] = ['per' => $perOptions];
 $me = (int) $currentUser['id'];
 ?>
-<?php if (!\App\Core\Crypto::configured()): ?><div class="alert warning"><i class="fa-solid fa-lock-open"></i><div><b>رمزگذاری پیام‌های چت فعال نیست.</b> پیام‌ها در دیتابیس به‌صورت متن‌ساده ذخیره می‌شوند. در فایل <code>.env</code> مقدار <code>ENCODE_PASSWORD</code> را (حداقل ۱۲ نویسه) تنظیم کنید و سپس <code>php bin/chat-crypto.php encrypt-all</code> را برای پیام‌های قبلی اجرا کنید.</div></div><?php endif; ?>
+<?php if (!\KarlixLaravel\Shared\Core\Crypto::configured()): ?><div class="alert warning"><i class="fa-solid fa-lock-open"></i><div><b>رمزگذاری پیام‌های چت فعال نیست.</b> پیام‌ها در دیتابیس به‌صورت متن‌ساده ذخیره می‌شوند. در فایل <code>.env</code> مقدار <code>ENCODE_PASSWORD</code> را (حداقل ۱۲ نویسه) تنظیم کنید و سپس <code>php bin/chat-crypto.php encrypt-all</code> را برای پیام‌های قبلی اجرا کنید.</div></div><?php endif; ?>
 <?php if ($categoryMode): ?>
 <div class="grid grid-3 mb-2" data-live="a-stats">
     <?php foreach ($tiers as $key => $label): ?>
@@ -50,14 +50,14 @@ $me = (int) $currentUser['id'];
     <div class="card-head"><h3><i class="fa-solid fa-user-secret"></i> پنجره‌های باز ورود به پنل کاربر <span class="badge" id="imp-open-n"></span></h3>
         <button type="button" class="btn btn-sm btn-danger" data-imp-end-all><i class="fa-solid fa-xmark"></i> بستن همه</button></div>
     <div class="list" id="imp-open-list"></div>
-    <p class="xs faint mt-1">هر پنجره بعد از <?= e(fa_num(intdiv(\App\Core\Impersonation::idleSeconds(), 60))) ?> دقیقه بی‌فعالیتی یا <?= e(fa_num(intdiv(\App\Core\Impersonation::maxSeconds(), 3600))) ?> ساعت خودکار بسته می‌شود؛ با خروج از پنل مدیر هم همه بسته می‌شوند.</p>
+    <p class="xs faint mt-1">هر پنجره بعد از <?= e(fa_num(intdiv(\KarlixLaravel\Shared\Core\Impersonation::idleSeconds(), 60))) ?> دقیقه بی‌فعالیتی یا <?= e(fa_num(intdiv(\KarlixLaravel\Shared\Core\Impersonation::maxSeconds(), 3600))) ?> ساعت خودکار بسته می‌شود؛ با خروج از پنل مدیر هم همه بسته می‌شوند.</p>
 </div>
 <?php endif; ?>
 <div class="table-wrap" data-live="a-users"><table class="table table-cards" id="users-table"><thead><tr><th>کاربر</th><th>موبایل</th><?php if ($categoryMode): ?><th>دسته و سهمیه‌ها</th><?php else: ?><th>نقش</th><?php endif; ?><th>وضعیت</th><?php if (!$categoryMode): ?><th>آخرین ورود</th><th></th><?php endif; ?></tr></thead><tbody>
 <?php foreach ($users as $u):
     $isAdmin = $u['role'] === 'admin'; $self = (int) $u['id'] === $me; $isSuperRow = (int) $u['id'] === $superId;
     $protected = $self || $isSuperRow || ($isAdmin && !$isSuper);
-    $ar = \App\Core\Auth::adminRole($u);       // super | internal | support | null
+    $ar = \KarlixLaravel\Auth\Authentication::adminRole($u);       // super | internal | support | null
     $editData = ['first_name' => $u['first_name'], 'last_name' => $u['last_name'], 'mobile' => $u['mobile'], 'email' => $u['email'], 'role' => $ar ?? 'user'];
     $accountTier = $u['task_quota_tier'];
     $limit = $limits[$accountTier];

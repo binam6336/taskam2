@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Auth;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Core\Controller;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /** راهنمای پنل: ثبت اولین نمایش هر صفحه روی حساب تازه‌ثبت‌نام‌شده. */
 final class TourController extends Controller

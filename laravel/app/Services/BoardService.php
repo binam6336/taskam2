@@ -150,11 +150,11 @@ final class BoardService
             $where .= ' AND ' . TaskModel::mine($uid);
             $params[] = $uid;
         }
-        if (\App\Core\Search::tokens((string) ($f['q'] ?? ''))) {
-            [$qs, $qp] = \App\Core\Search::sql(['t.title', 't.description'], (string) $f['q']);
+        if (\KarlixLaravel\Shared\Core\Search::tokens((string) ($f['q'] ?? ''))) {
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['t.title', 't.description'], (string) $f['q']);
             $wp = array_slice($params, 1);                 // پارامتر اول مال select بیرونی (بیننده) است
             if ((int) DB::value('SELECT COUNT(*) FROM tasks t WHERE ' . $where . ' AND ' . $qs, array_merge($wp, $qp)) === 0
-                && ($fz = \App\Core\Search::fuzzyIds(DB::all('SELECT t.id, t.title FROM tasks t WHERE ' . $where . ' ORDER BY t.id DESC LIMIT ' . \App\Core\Search::FUZZY_SCAN, $wp), (string) $f['q'], ['title']))) {
+                && ($fz = \KarlixLaravel\Shared\Core\Search::fuzzyIds(DB::all('SELECT t.id, t.title FROM tasks t WHERE ' . $where . ' ORDER BY t.id DESC LIMIT ' . \KarlixLaravel\Shared\Core\Search::FUZZY_SCAN, $wp), (string) $f['q'], ['title']))) {
                 $where .= ' AND t.id IN (' . DB::in($fz) . ')';
                 $params = array_merge($params, $fz);
             } else {
@@ -197,7 +197,7 @@ final class BoardService
     private static function visible(array $t, int $uid, array $f): bool
     {
         if (RoleWorkflowRelease::active((int) ($t['project_id'] ?? 0)) !== null) return Access::canBoardView($t, $uid);
-        if (\App\Core\Search::tokens((string) ($f['q'] ?? '')) && !empty($t['project_id'])) {
+        if (\KarlixLaravel\Shared\Core\Search::tokens((string) ($f['q'] ?? '')) && !empty($t['project_id'])) {
             static $member = [];
             $pid = (int) $t['project_id'];
             return Access::canSeeConfidential($t, $uid) && ($member[$pid . ':' . $uid] ??= Access::isProjectMember($pid, $uid));
@@ -655,7 +655,7 @@ final class BoardService
                 $current = DB::one('SELECT * FROM tasks WHERE id=? FOR UPDATE', [(int) $t['id']]);
                 if ($project > 0) RoleWorkflowRelease::publication($project);
                 if (!$current || (int) $current['project_id'] !== (int) $t['project_id'] || self::status($current) !== $from) {
-                    throw new \App\Core\HttpException(409, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.');
+                    throw new \KarlixLaravel\Shared\Core\HttpException(409, 'وضعیت این تسک در این فاصله تغییر کرده است؛ جزئیات را دوباره باز کنید.');
                 }
                 self::apply($current, $actor, $from, $status, $reason, $withdraw, $categories, $returning);
             }, 2);
@@ -664,15 +664,15 @@ final class BoardService
         $graph = RoleWorkflowRelease::active($project);
         $ceo=RoleWorkflowRelease::isCeo($project,$actor);
         $override=$ceo && ($graph===null || !empty(RoleWorkflowRelease::targets($graph,$t,$actor,$from)[$status]['workflow_override']));
-        if ($ceo && !in_array($status,BoardConfig::keys($project),true)) throw new \App\Core\HttpException(422,'وضعیت نامعتبر است.');
+        if ($ceo && !in_array($status,BoardConfig::keys($project),true)) throw new \KarlixLaravel\Shared\Core\HttpException(422,'وضعیت نامعتبر است.');
         if ($graph !== null) {
             $edge = RoleWorkflowRelease::targets($graph, $t, $actor, $from)[$status] ?? null;
             if (!$edge || !Access::canBoardView($t, $actor) || !empty($t['blocked_at']) || !empty($t['archived_at'])) {
-                throw new \App\Core\HttpException(403, 'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
+                throw new \KarlixLaravel\Shared\Core\HttpException(403, 'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
             }
-            if ($edge['reason_required'] && trim($reason) === '') throw new \App\Core\HttpException(422, 'دلیل انتقال را بنویسید.');
+            if ($edge['reason_required'] && trim($reason) === '') throw new \KarlixLaravel\Shared\Core\HttpException(422, 'دلیل انتقال را بنویسید.');
         }
-        if(!BoardTransitions::allowed((int)($t['project_id']??0),$actor,$from,$status))throw new \App\Core\HttpException(403,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
+        if(!BoardTransitions::allowed((int)($t['project_id']??0),$actor,$from,$status))throw new \KarlixLaravel\Shared\Core\HttpException(403,'اجازهٔ این جابه‌جایی در بورد پروژه به شما داده نشده است.');
         if (\App\Services\OpenTaskQuota::isReopening($t, $status)) {
             \App\Services\OpenTaskQuota::requireSlot(DB::pdo(), \App\Services\OpenTaskQuota::owner(DB::pdo(), (int) $t['user_id'], (int) $t['project_id']));
         }
@@ -704,7 +704,7 @@ final class BoardService
             $event+=['workflow_override'=>$override,'actor_role'=>'ceo','administrative_authority'=>true];
             if ($graph===null && !empty($t['workflow_state'])) { $event['previous_workflow']=json_decode($t['workflow_state'],true);DB::update('tasks',['workflow_state'=>null],'id=?',[$id]); }
             TaskHistory::required($id,$actor,'board',$event);
-            \App\Core\Log::info('audit.workflow_transition',['project_id'=>$project,'task_id'=>$id,'from'=>$from,'to'=>$status,'workflow_override'=>$override]);
+            \KarlixLaravel\Shared\Core\Log::info('audit.workflow_transition',['project_id'=>$project,'task_id'=>$id,'from'=>$from,'to'=>$status,'workflow_override'=>$override]);
         } else TaskHistory::log($id,$actor,'board',$event);
         if ($done && !empty($t['recurrence_id'])) {
             TaskRecurrence::generate($id);

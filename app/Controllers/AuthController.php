@@ -3,13 +3,13 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Audit;
-use App\Core\Auth;
-use App\Core\Captcha;
+use KarlixLaravel\Shared\Core\Audit;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Core\Captcha;
 use App\Core\Controller;
-use App\Core\Session;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Models\UserModel;
 use App\Services\ProjectService;
 
@@ -18,7 +18,7 @@ final class AuthController extends Controller
     public function showLogin()
     {
         // هر بازدید بدون کوکی یک نشست مهمان (ردیف user_sessions) می‌سازد؛ از هر IP حداکثر ۶۰ نشست جدید در دقیقه
-        if (!Session::hasCookie() && !\App\Core\Throttle::attempt('guest_session', $this->request->rateIp(), 60, 60)) {
+        if (!Session::hasCookie() && !\KarlixLaravel\Shared\Core\Throttle::attempt('guest_session', $this->request->rateIp(), 60, 60)) {
             header('Retry-After: 60');
             $this->abort(429, 'درخواست‌ها بیش از حد سریع است؛ چند لحظه بعد دوباره تلاش کنید.', 'RATE_LIMITED');
         }
@@ -37,7 +37,7 @@ final class AuthController extends Controller
 
     public function login()
     {
-        $mobile = \App\Core\Creator::loginName($this->request->str('mobile', 100));
+        $mobile = \KarlixLaravel\Shared\Core\Creator::loginName($this->request->str('mobile', 100));
         $pass = (string) $this->request->input('password', '');
         Session::put('_old', ['mobile' => $this->request->str('mobile', 100), '_form' => 'login']);   // UI-009: مقدار فقط به فرم ورود برگردد
         // کپچا قبل از هر بررسی دیگر (و بدون ثبت در شمارنده‌های ورود): فقط حروف بزرگ
@@ -111,8 +111,8 @@ final class AuthController extends Controller
     public function logout()
     {
         // «خروج» داخل پنجره‌ی ورود به پنل کاربر فقط همان پنجره را می‌بندد؛ نشست مدیر نه
-        if (($c = \App\Core\Impersonation::current()) !== null) {
-            \App\Core\Impersonation::end((int) $c['id'], 'exit');
+        if (($c = \KarlixLaravel\Shared\Core\Impersonation::current()) !== null) {
+            \KarlixLaravel\Shared\Core\Impersonation::end((int) $c['id'], 'exit');
             \App\Core\Response::redirect(app_base() . '/admin');
         }
         $ep = $this->request->str('push_endpoint', 1000);

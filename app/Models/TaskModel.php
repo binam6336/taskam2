@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\DB;
-use App\Core\Uploader;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Files\Uploader;
 
 final class TaskModel
 {
@@ -151,10 +151,10 @@ final class TaskModel
             $params[] = (int) $f['label'];
         }
         // جستجو (v5.14): هر کلمه در عنوان یا توضیحات؛ اگر هیچ نتیجه‌ای نبود، با تحمل غلط تایپی در عنوان
-        if (\App\Core\Search::tokens($q)) {
-            [$qs, $qp] = \App\Core\Search::sql(['t.title', 't.description'], $q);
+        if (\KarlixLaravel\Shared\Core\Search::tokens($q)) {
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['t.title', 't.description'], $q);
             $total = (int) DB::value('SELECT COUNT(*) FROM tasks t WHERE ' . $where . ' AND ' . $qs, array_merge($params, $qp));
-            $fz = $total === 0 ? \App\Core\Search::fuzzyIds(DB::all('SELECT t.id, t.title FROM tasks t WHERE ' . $where . ' ORDER BY t.id DESC LIMIT ' . \App\Core\Search::FUZZY_SCAN, $params), $q, ['title']) : [];
+            $fz = $total === 0 ? \KarlixLaravel\Shared\Core\Search::fuzzyIds(DB::all('SELECT t.id, t.title FROM tasks t WHERE ' . $where . ' ORDER BY t.id DESC LIMIT ' . \KarlixLaravel\Shared\Core\Search::FUZZY_SCAN, $params), $q, ['title']) : [];
             if ($fz) {
                 $where .= ' AND t.id IN (' . DB::in($fz) . ')';
                 $params = array_merge($params, $fz);
@@ -271,10 +271,10 @@ final class TaskModel
         $rows = DB::all("SELECT t.id, t.pid, t.title, t.description, t.due_date, t.due_time, t.share_token,
                 t.assignee_id, t.reminder_every, t.reminder_unit, t.notified_at, p.title AS project_title
             FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
-            WHERE " . self::mine($uid) . ' AND (' . \App\Services\NotificationPreferences::reminderSql($uid) . ') AND ' . \App\Core\ReminderSchedule::eligible() . "
+            WHERE " . self::mine($uid) . ' AND (' . \App\Services\NotificationPreferences::reminderSql($uid) . ') AND ' . \KarlixLaravel\Shared\Core\ReminderSchedule::eligible() . "
             ORDER BY COALESCE(t.notified_at, TIMESTAMP(t.due_date, COALESCE(t.due_time, '00:00:00'))), t.id LIMIT 50", [$uid]);
         $rows = array_values(array_filter($rows, static fn($task) => \App\Services\NotificationPreferences::allows($uid, \App\Services\NotificationPreferences::reminderKind($task))));
-        foreach ($rows as &$row) { $row['reminder_ref'] = \App\Core\ReminderSchedule::ref($row); }
+        foreach ($rows as &$row) { $row['reminder_ref'] = \KarlixLaravel\Shared\Core\ReminderSchedule::ref($row); }
         return $rows;
     }
 
@@ -287,13 +287,13 @@ final class TaskModel
             $row = DB::one('SELECT t.id, t.pid, t.assignee_id, t.due_date, t.due_time, t.reminder_every, t.reminder_unit, t.notified_at
                 FROM tasks t WHERE t.id = ? AND t.assignee_id = ?', [$id, $uid]);
             if (!$row || !\App\Services\NotificationPreferences::allows($uid, \App\Services\NotificationPreferences::reminderKind($row)) || ($refs !== null && (!is_string($refs[pid('tasks', $row)] ?? null)
-                || !hash_equals(\App\Core\ReminderSchedule::ref($row), $refs[pid('tasks', $row)])))) { continue; }
+                || !hash_equals(\KarlixLaravel\Shared\Core\ReminderSchedule::ref($row), $refs[pid('tasks', $row)])))) { continue; }
             $same = []; $params = [$id, $uid];
             foreach (['due_date', 'due_time', 'reminder_every', 'reminder_unit', 'notified_at'] as $field) {
                 $same[] = 't.' . $field . ' <=> ?'; $params[] = $row[$field];
             }
             if (DB::run('UPDATE tasks t SET t.notified_at = NOW() WHERE t.id = ? AND t.assignee_id = ? AND '
-                . implode(' AND ', $same) . ' AND ' . \App\Core\ReminderSchedule::eligible(), $params)) { $claimed[] = $id; }
+                . implode(' AND ', $same) . ' AND ' . \KarlixLaravel\Shared\Core\ReminderSchedule::eligible(), $params)) { $claimed[] = $id; }
         }
         return $claimed;
     }
@@ -432,7 +432,7 @@ final class TaskModel
         $td = array_column(DB::all('SELECT DATE(created_at) d, COUNT(*) c FROM tasks WHERE assignee_id = ? AND blocked_at IS NULL AND created_at >= (CURDATE() - INTERVAL 6 DAY) GROUP BY DATE(created_at)', [$uid]), 'c', 'd');
         for ($i = 6; $i >= 0; $i--) {
             $d = date('Y-m-d', strtotime("-$i days"));
-            $trend['labels'][] = \App\Core\Jalali::md($d);
+            $trend['labels'][] = \KarlixLaravel\Shared\Core\Jalali::md($d);
             $trend['tasks'][] = (int) ($td[$d] ?? 0);
         }
         return [

@@ -4,9 +4,9 @@ declare(strict_types=1);
 // اجرای مستقل روی دیتابیس توسعه؛ همه‌ی داده‌های این آزمون rollback می‌شوند.
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-use App\Core\Auth;
-use App\Core\DB;
-use App\Core\Throttle;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Throttle;
 use App\Models\TaskModel;
 use App\Services\TaskRecurrence;
 use App\Services\TaskService;

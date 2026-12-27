@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Models\ProjectModel;
 use App\Models\SubjectModel;
 use App\Models\TaskModel;

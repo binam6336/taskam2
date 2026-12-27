@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
-use App\Core\DB;use App\Services\Karlix\NoteConfirmation as C;
+use KarlixLaravel\Database\DB;use App\Services\Karlix\NoteConfirmation as C;
 if(PHP_SAPI!=='cli'||!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 final class CompletionProviderFixture {
  public static array $context=[]; public static int $calls=0;

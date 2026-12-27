@@ -111,7 +111,7 @@ final class BoardInsights
         if (WorkloadService::canView($c->projectId, $c->uid)) {
             try {
                 foreach (WorkloadService::computeLoads(WorkloadService::build($c->projectId, $c->uid)) as $l) {
-                    $id = \App\Core\Pid::id('users', (string) $l['member']['id']);
+                    $id = \KarlixLaravel\Shared\Core\Pid::id('users', (string) $l['member']['id']);
                     if ($id !== null && isset($rows[$id])) {
                         $rows[$id]['capacity_pct'] = (int) $l['pct'];
                     }

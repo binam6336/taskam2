@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
-use App\Core\DB;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Models\SupportModel;
 use App\Services\SupportDesk;
 

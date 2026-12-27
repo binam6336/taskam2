@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Core\Auth;
-use App\Core\Request;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Core\Request;
 use App\Core\Response;
 
 /** پنل کاربری: کاربر فعال؛ ادمین (بدون impersonate) به پنل مدیریت هدایت می‌شود. */

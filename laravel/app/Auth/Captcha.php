@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Auth;
-use App\Core\Session;
+use KarlixLaravel\Shared\Core\Session;
 
 /**
  * کپچای تصویری صفحه‌ی ورود: ۵ نویسه از حروف بزرگ انگلیسی و رقم (بدون نویسه‌های شبیه به هم مثل O/0 و I/1).

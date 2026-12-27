@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Search;
+use KarlixLaravel\Shared\Core\Search;
 use KarlixLaravel\Repositories\SubjectModel;
 use KarlixLaravel\Repositories\TaskModel;
 use KarlixLaravel\Services\Access;

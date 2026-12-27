@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services;
 
 use KarlixLaravel\Database\DB;
-use App\Core\ErrorHandler;
+use KarlixLaravel\Shared\Core\ErrorHandler;
 
 /**
  * اعلان‌های Web Push نسخه‌ی PWA (حتی وقتی برنامه بسته است، مثل اپ‌های اندروید).
@@ -308,12 +308,12 @@ final class Push
         if(!$rules)return 0;
         $rows = DB::all("SELECT t.id, t.pid, t.title, t.description, t.assignee_id, t.share_token, t.due_date, t.due_time,
                 t.reminder_every, t.reminder_unit, t.notified_at, p.title AS project_title FROM tasks t LEFT JOIN projects p ON p.id = t.project_id
-            WHERE (" . implode(' OR ',$rules) . ") AND " . \App\Core\ReminderSchedule::eligible() . " AND t.assignee_id IN (SELECT ps.user_id FROM push_subscriptions ps
+            WHERE (" . implode(' OR ',$rules) . ") AND " . \KarlixLaravel\Shared\Core\ReminderSchedule::eligible() . " AND t.assignee_id IN (SELECT ps.user_id FROM push_subscriptions ps
                 INNER JOIN users ru ON ru.id = ps.user_id WHERE ru.status = 'active')
             ORDER BY COALESCE(t.notified_at, TIMESTAMP(t.due_date, COALESCE(t.due_time, '00:00:00'))), t.id LIMIT 200");
         $sent = 0;
         foreach ($rows as $t) {
-            $refs = [pid('tasks', $t) => \App\Core\ReminderSchedule::ref($t)];
+            $refs = [pid('tasks', $t) => \KarlixLaravel\Shared\Core\ReminderSchedule::ref($t)];
             if (!\KarlixLaravel\Repositories\TaskModel::claimNotifications((int) $t['assignee_id'], [(int) $t['id']], $refs)) { continue; }
             $sent++;
             $tok = $t['share_token'] ?: \KarlixLaravel\Repositories\TaskModel::ensureShareToken((int) $t['id']);

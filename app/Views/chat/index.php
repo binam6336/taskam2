@@ -1,9 +1,9 @@
-<?php /** @var int $me */ $this->boot['chat'] = ['me' => $me, 'open' => \App\Core\Pid::id('users', (string) ($_GET['user'] ?? '')) ? strtolower((string) $_GET['user']) : '', 'now' => time()]; $this->scripts[] = 'chat'; ?>
+<?php /** @var int $me */ $this->boot['chat'] = ['me' => $me, 'open' => \KarlixLaravel\Shared\Core\Pid::id('users', (string) ($_GET['user'] ?? '')) ? strtolower((string) $_GET['user']) : '', 'now' => time()]; $this->scripts[] = 'chat'; ?>
 <div class="chat" id="chat">
     <aside class="chat-side">
         <div class="chat-side-head">
             <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="chat-search" placeholder="<?= e(ph('chat_search')) ?>" autocomplete="off"></div>
-            <?php if (\App\Core\Crypto::configured()): ?><div class="xs muted mt-1" title="متن پیام‌ها و نام فایل‌ها در دیتابیس رمزگذاری‌شده ذخیره می‌شود"><i class="dc-961bcb fa-solid fa-lock"></i> پیام‌ها در دیتابیس رمزگذاری می‌شوند</div><?php endif; ?>
+            <?php if (\KarlixLaravel\Shared\Core\Crypto::configured()): ?><div class="xs muted mt-1" title="متن پیام‌ها و نام فایل‌ها در دیتابیس رمزگذاری‌شده ذخیره می‌شود"><i class="dc-961bcb fa-solid fa-lock"></i> پیام‌ها در دیتابیس رمزگذاری می‌شوند</div><?php endif; ?>
         </div>
         <div class="chat-contacts" id="contacts" role="list" tabindex="0" aria-label="فهرست گفتگوها"></div>
         <button type="button" class="chat-new-btn" id="chat-new" title="پیام جدید با شماره موبایل" aria-label="پیام جدید با شماره موبایل"><i class="fa-solid fa-pen"></i></button>

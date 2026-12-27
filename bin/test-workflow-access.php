@@ -3,7 +3,15 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
 require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\{Access,BoardConfig,BoardTransitions as R,BoardService as B,MemberAccess as M,ProjectWorkflow as W,WorkflowGraph as G,TaskService as T,ProjectService as P};
+use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\BoardConfig;
+use KarlixLaravel\Services\BoardTransitions as R;
+use KarlixLaravel\Services\BoardService as B;
+use KarlixLaravel\Services\MemberAccess as M;
+use KarlixLaravel\Services\ProjectWorkflow as W;
+use KarlixLaravel\Services\WorkflowGraph as G;
+use KarlixLaravel\Services\TaskService as T;
+use KarlixLaravel\Services\ProjectService as P;
 use KarlixLaravel\Repositories\TaskModel;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 function accessCheck(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);echo "PASS $msg\n";}

@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Auth;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Core\Controller;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Models\ChatModel;
 use App\Models\SupportModel;
 use App\Models\TaskModel;
@@ -51,7 +51,7 @@ final class LiveController extends Controller
         $messages = [];
         $base = null;
         // نشانگر پیام‌ها (last_msg / msg_base) شناسه‌ی عمومی آخرین پیام است؛ نامعتبر یا قدیمی (عددی) = شروع دوباره از الان
-        $after = \App\Core\Pid::id('chat_messages', (string) ($this->request->query['last_msg'] ?? ''));
+        $after = \KarlixLaravel\Shared\Core\Pid::id('chat_messages', (string) ($this->request->query['last_msg'] ?? ''));
         if (!empty($this->request->query['baseline']) || $after === null) {
             $bid = (int) DB::value('SELECT COALESCE(MAX(id), 0) FROM chat_messages WHERE receiver_id = ? AND sender_id <> receiver_id', [$uid]);
             $base = $bid > 0 ? pid('chat_messages', $bid) : '';

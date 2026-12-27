@@ -2,7 +2,12 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
 require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\{Access,RoleWorkflow,RoleWorkflowRelease as W,BoardService,TaskService};use KarlixLaravel\Repositories\TaskModel;use KarlixLaravel\Services\Karlix\{Assistant,Actions};
+use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\RoleWorkflow;
+use KarlixLaravel\Services\RoleWorkflowRelease as W;
+use KarlixLaravel\Services\BoardService;
+use KarlixLaravel\Services\TaskService;use KarlixLaravel\Repositories\TaskModel;use KarlixLaravel\Services\Karlix\Assistant;
+use KarlixLaravel\Services\Karlix\Actions;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 final class WorkflowModelFixture{public static array $plan=[],$messages=[];public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'workflow-fixture';}public static function chat(array $messages,int $maxTokens=700,array $meta=[]):array{self::$messages=$messages;return ['ok'=>true,'tokens'=>10,'content'=>json_encode(self::$plan,JSON_UNESCAPED_UNICODE)];}}
 class_alias(WorkflowModelFixture::class,'KarlixLaravel\\Services\\Karlix\\Agnes');

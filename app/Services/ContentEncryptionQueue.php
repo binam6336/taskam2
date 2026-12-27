@@ -2,8 +2,8 @@
 declare(strict_types=1);
 namespace App\Services;
 
-use App\Core\ContentCipher;
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\ContentCipher;
+use KarlixLaravel\Shared\Core\Log;
 
 /** صف پایدار مشترک؛ flock مانع اجرای هم‌زمان دو بسته در مرورگر و cron می‌شود. */
 final class ContentEncryptionQueue

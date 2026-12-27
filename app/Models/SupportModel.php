@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\DB;
-use App\Core\Uploader;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Files\Uploader;
 use App\Services\Push;
 
 /** پشتیبانی: کاربر ↔ ادمین (میز تیکت). */
@@ -54,8 +54,8 @@ final class SupportModel
         }
         $q = trim($q);
         if ($q !== '') {
-            $id = (int) \App\Core\Pid::id('support_tickets', ltrim($q, '#'));   // جستجو با شماره‌ی تیکت = شناسه‌ی عمومی
-            [$qs, $qp] = \App\Core\Search::sql($uid === null ? ['st.subject', "CONCAT_WS(' ', u.first_name, u.last_name)", 'u.mobile'] : ['st.subject'], $q);
+            $id = (int) \KarlixLaravel\Shared\Core\Pid::id('support_tickets', ltrim($q, '#'));   // جستجو با شماره‌ی تیکت = شناسه‌ی عمومی
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql($uid === null ? ['st.subject', "CONCAT_WS(' ', u.first_name, u.last_name)", 'u.mobile'] : ['st.subject'], $q);
             $or = [$qs];
             $p = array_merge($p, $qp);
             if ($id > 0) {

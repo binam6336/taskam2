@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 use KarlixLaravel\Repositories\ChatModel;
 use KarlixLaravel\Repositories\UserModel;
 
@@ -63,7 +63,7 @@ final class NotificationCenter
                         $state = (new \KarlixLaravel\Services\Meetings\MeetingService())->state($id, $uid);
                         $it['meeting_id'] = $it['meeting']; $it['url'] = url('/meetings/' . $it['meeting']);
                         $it['action_label'] = $state['status'] === 'ended' ? 'مشاهدهٔ جلسه' : 'پیوستن به جلسه';
-                    } catch (\App\Core\HttpException $e) { /* پیوند جلسهٔ غیرمجاز نمایش داده نمی‌شود. */ }
+                    } catch (\KarlixLaravel\Shared\Core\HttpException $e) { /* پیوند جلسهٔ غیرمجاز نمایش داده نمی‌شود. */ }
                 }
             }
             unset($it['task'], $it['meeting']);

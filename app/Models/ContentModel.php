@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /**
  * محتوای قابل ویرایش توسط ادمین. پیش‌فرض‌ها در config هستند و فقط متن‌های تغییرکرده در content_texts ذخیره می‌شوند؛

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Services;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /** فقط کانال اطلاع‌رسانی؛ پیام‌ها و سابقهٔ فعالیت حذف یا مسدود نمی‌شوند. */
 final class NotificationPreferences
@@ -44,7 +44,7 @@ final class NotificationPreferences
         if($p['reminders'] && $p['overdue'])return '1=1';
         $due="CASE WHEN $t.due_time IS NULL THEN DATE_ADD(TIMESTAMP($t.due_date), INTERVAL 1 DAY) ELSE TIMESTAMP($t.due_date,$t.due_time) END";
         $next="CASE $t.reminder_unit ";
-        foreach(array_keys(\App\Core\ReminderSchedule::UNITS)as$unit)$next.=" WHEN '$unit' THEN DATE_ADD(($due), INTERVAL $t.reminder_every ".strtoupper($unit).')';
+        foreach(array_keys(\KarlixLaravel\Shared\Core\ReminderSchedule::UNITS)as$unit)$next.=" WHEN '$unit' THEN DATE_ADD(($due), INTERVAL $t.reminder_every ".strtoupper($unit).')';
         $next.=' ELSE NULL END';
         $late="CASE WHEN COALESCE($t.reminder_every,0)>0 AND ($t.notified_at IS NOT NULL OR ($next)<=NOW()) THEN 1 ELSE 0 END";
         return $p['overdue']?"($late)=1":"($late)=0";
@@ -52,7 +52,7 @@ final class NotificationPreferences
     public static function reminderKind(array $task): string
     {
         $n=(int)($task['reminder_every']??0);$unit=$task['reminder_unit']??'';
-        if($n<1 || !isset(\App\Core\ReminderSchedule::UNITS[$unit]))return 'due';
+        if($n<1 || !isset(\KarlixLaravel\Shared\Core\ReminderSchedule::UNITS[$unit]))return 'due';
         if(!empty($task['notified_at']))return 'overdue';
         if(empty($task['due_date']))return 'due';
         $due=new \DateTimeImmutable($task['due_date'].' '.($task['due_time']??'00:00:00'));

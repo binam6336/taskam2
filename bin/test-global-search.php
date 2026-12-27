@@ -5,7 +5,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Services\GlobalSearch;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function searchCheck(bool $ok, string $label): void { if (!$ok) { throw new RuntimeException($label); } echo "PASS $label\n"; }
 function searchItems(array $r, string $group): array { foreach ($r['groups'] as $g) { if ($g['key'] === $group) { return $g['items']; } } return []; }

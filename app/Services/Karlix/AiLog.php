@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services\Karlix;
 
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\Log;
 
 /** لاگ تشخیص خطای AI فقط با فرادادهٔ عددی؛ متن کاربر، مدل و زمینه هرگز ثبت نمی‌شود. */
 final class AiLog

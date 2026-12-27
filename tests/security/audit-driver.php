@@ -2,15 +2,16 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
 require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Karlix\{BoardAgent,Export};
+use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Karlix\BoardAgent;
+use KarlixLaravel\Services\Karlix\Export;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n");exit(1);});
 $in=json_decode($argv[1]??'{}',true);$f=$in['fixture'];$actor=(int)$f['users']['actor']['id'];$owner=(int)$f['users']['owner']['id'];
 if(!str_starts_with((string)DB::value('SELECT mobile FROM users WHERE id=?',[$actor]),'099'))exit(1);
-$project=App\Core\Pid::id('projects',$f['projects']['B']);
+$project=KarlixLaravel\Shared\Core\Pid::id('projects',$f['projects']['B']);
 if(in_array($in['action']??'', ['completion','local_completion'],true)){
  DB::update('users',['task_quota_tier'=>'professional'],'id=?',[$actor]);
- $task=App\Core\Pid::id('tasks',$f['tasks']['A']);$note=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>($in['action']==='local_completion'?'**@کارلیکس** اکی شده ببند تسک رو':'@کارلیکس تسک تکمیله')]);$id=DB::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>$in['action']==='local_completion'?'pending':'running']);
+ $task=KarlixLaravel\Shared\Core\Pid::id('tasks',$f['tasks']['A']);$note=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>($in['action']==='local_completion'?'**@کارلیکس** اکی شده ببند تسک رو':'@کارلیکس تسک تکمیله')]);$id=DB::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>$in['action']==='local_completion'?'pending':'running']);
  if($in['action']==='completion') App\Services\Karlix\NoteConfirmation::propose(DB::one('SELECT * FROM ai_requests WHERE id=?',[$id]),DB::one('SELECT * FROM tasks WHERE id=?',[$task]),[['type'=>'change_status','status'=>'done','reason'=>'','expected_from'=>DB::value('SELECT board_status FROM tasks WHERE id=?',[$task])]],[]);
  echo json_encode(['note'=>pid('task_notes',$note),'task'=>$f['tasks']['A']]);
 }elseif(($in['action']??'')==='inspect_completion'){
@@ -23,7 +24,7 @@ if(in_array($in['action']??'', ['completion','local_completion'],true)){
 }elseif(($in['action']??'')==='notification_inspect'){
  echo json_encode(['actor'=>App\Services\NotificationPreferences::get($actor),'owner'=>App\Services\NotificationPreferences::get($owner),'messages'=>(int)DB::value('SELECT COUNT(*) FROM chat_messages WHERE receiver_id=?',[$actor])]);
 }elseif(($in['action']??'')==='confirmation'){
- $task=App\Core\Pid::id('tasks',$f['tasks']['A']);$note=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>'@کارلیکس تغییر حساس نیازمند تأیید']);$id=DB::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>'running']);
+ $task=KarlixLaravel\Shared\Core\Pid::id('tasks',$f['tasks']['A']);$note=DB::insert('task_notes',['task_id'=>$task,'user_id'=>$actor,'note'=>'@کارلیکس تغییر حساس نیازمند تأیید']);$id=DB::insert('ai_requests',['task_id'=>$task,'note_id'=>$note,'user_id'=>$actor,'status'=>'running']);
  App\Services\Karlix\NoteConfirmation::propose(DB::one('SELECT * FROM ai_requests WHERE id=?',[$id]),DB::one('SELECT * FROM tasks WHERE id=?',[$task]),[['type'=>'set_confidential','enabled'=>true]],[]);
  echo json_encode(['note'=>pid('task_notes',$note),'task'=>$f['tasks']['A']]);
 }elseif(($in['action']??'')==='inspect_confirmation'){

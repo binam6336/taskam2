@@ -2,7 +2,10 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
 require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\{Access,RoleWorkflow,RoleWorkflowRelease,BoardConfig};
+use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\RoleWorkflow;
+use KarlixLaravel\Services\RoleWorkflowRelease;
+use KarlixLaravel\Services\BoardConfig;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $in=json_decode($argv[1]??'{}',true);
 if(($in['action']??'')==='fixture'){
@@ -13,10 +16,10 @@ if(($in['action']??'')==='fixture'){
   foreach(['actor'=>'member','staff'=>'unit_manager','target'=>'member','restricted'=>'none'] as $member=>$role){if($member===$name)continue;[$t,$pr,$b,$all]=Access::rolePackage($role);DB::insert('project_members',['project_id'=>$p,'user_id'=>$users[$member]['id'],'task_permissions'=>json_encode($t),'permissions'=>json_encode($pr),'board_permissions'=>json_encode($b),'board_view_users'=>'"all"']);}
   if(in_array($key,['A','B'],true)){$draft=RoleWorkflow::defaults();$draft['permissions']=RoleWorkflow::defaultPermissions();unset($draft['permissions']['unit_manager']['manage_permissions'],$draft['permissions']['unit_manager']['edit_project']);if($key==='B'){$draft['permissions']['expert']['edit_info']='own';$draft['permissions']['expert']['edit_due']='own';unset($draft['permissions']['expert']['reassign']);}if($key==='B')foreach($draft['transitions'] as &$edge)if($edge['from']==='planning'&&$edge['to']==='todo')$edge['roles']=['ceo'];unset($edge);RoleWorkflowRelease::publish($p,$users[$name]['id'],'',$draft,false);}
  }
- $tasks=[];foreach(['A','B','old','overflow'] as $key){$p=App\Core\Pid::id('projects',$projects[$key]);$id=DB::insert('tasks',['user_id'=>$users[$key==='A'?'actor':'owner']['id'],'assignee_id'=>$users[$key==='A'?'actor':'target']['id'],'project_id'=>$p,'title'=>'تسک ممیزی '.$key,'description'=>'<img src=x onerror=window.auditXss=true>','board_status'=>in_array($key,['old','overflow'],true)?'todo':'planning']);$tasks[$key]=pid('tasks',$id);}
- DB::insert('tasks',['user_id'=>$users['owner']['id'],'assignee_id'=>$users['target']['id'],'project_id'=>App\Core\Pid::id('projects',$projects['old']),'title'=>'وضعیت بازیابی‌شدهٔ قدیمی','board_status'=>'c_historical']);
- $private=DB::insert('tasks',['user_id'=>$users['owner']['id'],'project_id'=>App\Core\Pid::id('projects',$projects['B']),'title'=>'محرمانهٔ ممیزی','is_confidential'=>1]);$tasks['private']=pid('tasks',$private);
- $file='audit-'.bin2hex(random_bytes(12)).'.txt';file_put_contents(KarlixLaravel\Files\Uploader::dir('task_attachments').'/'.$file,'SYNTHETIC AUDIT FILE');DB::insert('task_attachments',['task_id'=>App\Core\Pid::id('tasks',$tasks['B']),'user_id'=>$users['owner']['id'],'file_name'=>'audit.txt','file_path'=>$file,'file_size'=>20]);
+ $tasks=[];foreach(['A','B','old','overflow'] as $key){$p=KarlixLaravel\Shared\Core\Pid::id('projects',$projects[$key]);$id=DB::insert('tasks',['user_id'=>$users[$key==='A'?'actor':'owner']['id'],'assignee_id'=>$users[$key==='A'?'actor':'target']['id'],'project_id'=>$p,'title'=>'تسک ممیزی '.$key,'description'=>'<img src=x onerror=window.auditXss=true>','board_status'=>in_array($key,['old','overflow'],true)?'todo':'planning']);$tasks[$key]=pid('tasks',$id);}
+ DB::insert('tasks',['user_id'=>$users['owner']['id'],'assignee_id'=>$users['target']['id'],'project_id'=>KarlixLaravel\Shared\Core\Pid::id('projects',$projects['old']),'title'=>'وضعیت بازیابی‌شدهٔ قدیمی','board_status'=>'c_historical']);
+ $private=DB::insert('tasks',['user_id'=>$users['owner']['id'],'project_id'=>KarlixLaravel\Shared\Core\Pid::id('projects',$projects['B']),'title'=>'محرمانهٔ ممیزی','is_confidential'=>1]);$tasks['private']=pid('tasks',$private);
+ $file='audit-'.bin2hex(random_bytes(12)).'.txt';file_put_contents(KarlixLaravel\Files\Uploader::dir('task_attachments').'/'.$file,'SYNTHETIC AUDIT FILE');DB::insert('task_attachments',['task_id'=>KarlixLaravel\Shared\Core\Pid::id('tasks',$tasks['B']),'user_id'=>$users['owner']['id'],'file_name'=>'audit.txt','file_path'=>$file,'file_size'=>20]);
  if (!empty($in['ui_bugs'])) DB::update('tasks', ['title'=>str_repeat('عنوان بسیار طولانی تسک آزمایشی ', 6), 'due_date'=>date('Y-m-d'), 'board_status'=>'todo'], 'pid=?', [$tasks['A']]);
  $users['actor']['read_token']=App\Models\TokenModel::create($users['actor']['id'],'Audit read',null,'read')['token'];
  echo json_encode(['users'=>$users,'projects'=>$projects,'tasks'=>$tasks,'file'=>$file]);
@@ -37,7 +40,7 @@ if(($in['action']??'')==='fixture'){
 }elseif(($in['action']??'')==='snapshot'){
  $t=DB::one('SELECT title,board_status,is_completed,assignee_id,user_id,project_id FROM tasks WHERE pid=?',[$in['task']]);echo json_encode($t);
 }elseif(($in['action']??'')==='columns'){
- $project=App\Core\Pid::id('projects',$in['project']);$cfg=BoardConfig::project($project);for($i=0;count($cfg['columns'])<BoardConfig::MAX_COLUMNS;$i++)$cfg['columns'][]=['key'=>'c_audit'.$i,'label'=>'ستون آزمایشی '.$i,'icon'=>'fa-list','tone'=>'info'];BoardConfig::saveProject($project,(int)DB::value('SELECT user_id FROM projects WHERE id=?',[$project]),$cfg);echo '{}';
+ $project=KarlixLaravel\Shared\Core\Pid::id('projects',$in['project']);$cfg=BoardConfig::project($project);for($i=0;count($cfg['columns'])<BoardConfig::MAX_COLUMNS;$i++)$cfg['columns'][]=['key'=>'c_audit'.$i,'label'=>'ستون آزمایشی '.$i,'icon'=>'fa-list','tone'=>'info'];BoardConfig::saveProject($project,(int)DB::value('SELECT user_id FROM projects WHERE id=?',[$project]),$cfg);echo '{}';
 }elseif(($in['action']??'')==='cleanup'){
  foreach($in['users'] as $user){foreach(DB::column('SELECT a.file_path FROM task_attachments a JOIN tasks t ON t.id=a.task_id JOIN users u ON u.id=t.user_id WHERE u.pid=?',[$user['pid']]) as $name){if(preg_match('/^audit-[a-f0-9]{24}\.txt$/',$name))@unlink(KarlixLaravel\Files\Uploader::dir('task_attachments').'/'.$name);}}
  foreach($in['users'] as $user)DB::run('DELETE FROM users WHERE pid=?',[$user['pid']]);echo '{}';

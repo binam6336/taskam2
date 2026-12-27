@@ -7,7 +7,7 @@ final class PanelAccess
     {
         if(!isset(self::CHECKS[$kind]))throw new \LogicException('Unknown panel middleware');
         $class='KarlixLaravel\\Http\\Middleware\\Checks\\'.self::CHECKS[$kind];
-        $class::handle(\App\Core\Request::capture());
+        $class::handle(\KarlixLaravel\Shared\Core\Request::capture());
         $request->setUserResolver(static fn() => \Illuminate\Support\Facades\Auth::guard('karlix')->user());
         return $next($request);
     }

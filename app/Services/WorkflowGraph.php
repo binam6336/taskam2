@@ -2,8 +2,8 @@
 declare(strict_types=1);
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\Pid;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Pid;
 
 /** گراف کاربران واقعی؛ شناسه‌های عمومی در JSON و مجوزهای موجود پروژه، بدون نقش تازه. */
 final class WorkflowGraph

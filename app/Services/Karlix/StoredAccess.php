@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Services\Karlix;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /** مهر دامنهٔ جاری؛ دادهٔ مشتق‌شده بدون مهر معتبر دوباره نمایش یا به مدل ارسال نمی‌شود. */
 final class StoredAccess

@@ -19,7 +19,7 @@ final class BlockApi extends ApiController
     private function doSet(string $kind, bool $on)
     {
         $id = $this->id(self::TABLES[$kind]);
-        $this->fromService($on ? BlockService::block($kind, $this->uid, $id) : BlockService::unblock($kind, $this->uid, $id), static fn($d) => \App\Core\Pid::tag((array) $d, self::TABLES[$kind]));
+        $this->fromService($on ? BlockService::block($kind, $this->uid, $id) : BlockService::unblock($kind, $this->uid, $id), static fn($d) => \KarlixLaravel\Shared\Core\Pid::tag((array) $d, self::TABLES[$kind]));
     }
 
     private function doList(string $kind)

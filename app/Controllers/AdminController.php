@@ -3,17 +3,17 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Audit;
-use App\Core\Auth;
+use KarlixLaravel\Shared\Core\Audit;
+use KarlixLaravel\Auth\Authentication as Auth;
 use App\Core\Controller;
-use App\Core\Crypto;
-use App\Core\DB;
-use App\Core\Impersonation;
+use KarlixLaravel\Shared\Core\Crypto;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Impersonation;
 use App\Core\Response;
-use App\Core\ErrorText;
-use App\Core\PlaceholderText;
-use App\Core\Session;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\ErrorText;
+use KarlixLaravel\Shared\Core\PlaceholderText;
+use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Models\ContentModel;
 use App\Models\SidebarModel;
 use App\Models\SupportModel;
@@ -49,7 +49,7 @@ final class AdminController extends Controller
         if (Auth::adminCan($perm)) {
             return;
         }
-        $land = \App\Core\AdminAccess::landing($this->user() ?? []);
+        $land = \KarlixLaravel\Shared\Core\AdminAccess::landing($this->user() ?? []);
         if ($this->request->method() === 'GET' && !$this->request->wantsJson() && $land !== null && $land !== '/' . ltrim($this->request->path(), '/')) {
             $this->flash('شما این دسترسی را ندارید.', 'error');
             $this->redirect($land);
@@ -229,7 +229,7 @@ final class AdminController extends Controller
     public function updateUser(string $id)
     {
         $this->need('edit_user');
-        if(\App\Core\Creator::protectedId((int)$id))$this->respond(false,\App\Core\Creator::ENV_MESSAGE,'/admin');
+        if(\KarlixLaravel\Shared\Core\Creator::protectedId((int)$id))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/admin');
         $target = UserModel::find((int) $id);
         if ($target === null || (int) $target['is_bot'] === 1) {
             $this->respond(false, 'کاربر یافت نشد.', '/admin');
@@ -630,13 +630,13 @@ final class AdminController extends Controller
         $this->respond(true, 'متن «' . $id . '» ذخیره شد.', '/admin/content/tour');
     }
 
-    /** تنظیمات ← امنیت: لاگ ورود مدیران به پنل کاربر (ورود، خروج، هر تغییر با قبل و بعد) — App\Core\AdminLog */
+    /** تنظیمات ← امنیت: لاگ ورود مدیران به پنل کاربر (ورود، خروج، هر تغییر با قبل و بعد) — KarlixLaravel\Shared\Core\AdminLog */
     /* ───────── تنظیمات ← دسترسی (v7.4، SEC-001): فقط مدیر کل ───────── */
 
     private function needSuper(): void
     {
         if (!Auth::isSuperAdmin()) {
-            $land = \App\Core\AdminAccess::landing($this->user() ?? []);
+            $land = \KarlixLaravel\Shared\Core\AdminAccess::landing($this->user() ?? []);
             if ($this->request->method() === 'GET' && !$this->request->wantsJson() && $land !== null) {
                 $this->flash('فقط مدیر کل به بخش «دسترسی» دسترسی دارد.', 'error');
                 $this->redirect($land);
@@ -652,13 +652,13 @@ final class AdminController extends Controller
         $admins = DB::all("SELECT id, pid, first_name, last_name, mobile, avatar, status, role, admin_role, admin_permissions, last_login_at FROM users WHERE role = 'admin' AND is_bot = 0 ORDER BY id ASC");
         foreach ($admins as &$a) {
             $a['ar'] = Auth::adminRole($a);
-            $a['custom'] = \App\Core\AdminAccess::custom($a);
-            $a['perms'] = \App\Core\AdminAccess::of($a);
+            $a['custom'] = \KarlixLaravel\Shared\Core\AdminAccess::custom($a);
+            $a['perms'] = \KarlixLaravel\Shared\Core\AdminAccess::of($a);
         }
         unset($a);
         $this->view('admin/access', [
-            'admins' => $admins, 'roles' => \App\Core\AdminAccess::roles(), 'defs' => \App\Core\AdminAccess::PERMS, 'groups' => \App\Core\AdminAccess::GROUPS,
-            'defaults' => \App\Core\AdminAccess::DEFAULTS, 'adminRoles' => Auth::ADMIN_ROLES, 'superId' => Auth::superAdminId(), 'supportUnread' => SupportModel::unreadForAdmin(),
+            'admins' => $admins, 'roles' => \KarlixLaravel\Shared\Core\AdminAccess::roles(), 'defs' => \KarlixLaravel\Shared\Core\AdminAccess::PERMS, 'groups' => \KarlixLaravel\Shared\Core\AdminAccess::GROUPS,
+            'defaults' => \KarlixLaravel\Shared\Core\AdminAccess::DEFAULTS, 'adminRoles' => Auth::ADMIN_ROLES, 'superId' => Auth::superAdminId(), 'supportUnread' => SupportModel::unreadForAdmin(),
         ], ['title' => 'دسترسی', 'page' => 'admin-access'], 'admin');
     }
 
@@ -667,10 +667,10 @@ final class AdminController extends Controller
     {
         $this->needSuper();
         $map = [];
-        foreach (array_keys(\App\Core\AdminAccess::DEFAULTS) as $role) {
+        foreach (array_keys(\KarlixLaravel\Shared\Core\AdminAccess::DEFAULTS) as $role) {
             $map[$role] = $this->request->arr('perm_' . $role);
         }
-        \App\Core\AdminAccess::saveRoles($map, $this->uid());
+        \KarlixLaravel\Shared\Core\AdminAccess::saveRoles($map, $this->uid());
         Audit::log($this->uid(), 'admin_access_roles', ['roles' => array_map('count', $map)]);
         $this->respond(true, 'دسترسی نقش‌ها ذخیره شد.', '/admin/access');
     }
@@ -678,7 +678,7 @@ final class AdminController extends Controller
     public function accessRolesReset()
     {
         $this->needSuper();
-        \App\Core\AdminAccess::resetRoles();
+        \KarlixLaravel\Shared\Core\AdminAccess::resetRoles();
         Audit::log($this->uid(), 'admin_access_reset', []);
         $this->respond(true, 'دسترسی نقش‌ها به پیش‌فرض برگشت.', '/admin/access');
     }
@@ -699,7 +699,7 @@ final class AdminController extends Controller
             $this->respond(false, 'نقش انتخاب‌شده معتبر نیست.', '/admin/access');
         }
         $custom = $this->request->str('mode', 10) === 'custom' && $role !== 'super' && $role !== 'user'
-            ? json_encode(\App\Core\AdminAccess::clean($this->request->arr('perms'))) : null;
+            ? json_encode(\KarlixLaravel\Shared\Core\AdminAccess::clean($this->request->arr('perms'))) : null;
         $d = $role === 'user' ? ['role' => 'user', 'admin_role' => null, 'admin_permissions' => null] : ['admin_role' => $role, 'admin_permissions' => $custom];
         DB::update('users', $d, 'id = ?', [(int) $t['id']]);
         Audit::log($this->uid(), 'admin_access_user', ['id' => (int) $t['id'], 'role' => $role, 'custom' => $custom !== null]);
@@ -737,8 +737,8 @@ final class AdminController extends Controller
         $params = [$p['daily'], $p['monthly']];
         $w = ['u.is_bot = 0'];
         $wp = [];
-        if (\App\Core\Search::tokens($q)) {
-            [$qs, $qp] = \App\Core\Search::sql(['u.first_name', 'u.last_name', 'u.mobile', 'u.email'], $q);
+        if (\KarlixLaravel\Shared\Core\Search::tokens($q)) {
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['u.first_name', 'u.last_name', 'u.mobile', 'u.email'], $q);
             $w[] = $qs;
             $wp = $qp;
         }
@@ -836,7 +836,7 @@ final class AdminController extends Controller
         $this->need('manage_storage');
         $this->rateLimit('admin_list', 60);
         $q = trim($this->request->str('q', 60));
-        [$where, $params] = \App\Core\Search::sql(['u.first_name', 'u.last_name', 'u.mobile'], $q);
+        [$where, $params] = \KarlixLaravel\Shared\Core\Search::sql(['u.first_name', 'u.last_name', 'u.mobile'], $q);
         $where = 'u.is_bot = 0' . ($where ? ' AND ' . $where : '');
         $total = (int) DB::value('SELECT COUNT(*) FROM users u WHERE ' . $where, $params);
         $pages = max(1, (int) ceil($total / 30));
@@ -890,7 +890,7 @@ final class AdminController extends Controller
     public function sidePanels()
     {
         $this->needSidePanels();
-        $this->view('admin/side_panels', ['panels' => \App\Services\SidePanels::listing(), 'cryptoReady' => \App\Core\ContentCipher::enabled(),
+        $this->view('admin/side_panels', ['panels' => \App\Services\SidePanels::listing(), 'cryptoReady' => \KarlixLaravel\Shared\Core\ContentCipher::enabled(),
             'supportUnread' => SupportModel::unreadForAdmin()], ['title' => 'پنل‌های جانبی', 'page' => 'admin-side-panels'], 'admin');
     }
 
@@ -934,8 +934,8 @@ final class AdminController extends Controller
         $r = $this->request->query;
         $per = (int) ($r['per'] ?? self::USERS_PER_PAGE[0]);
         $per = in_array($per, self::USERS_PER_PAGE, true) ? $per : self::USERS_PER_PAGE[0];
-        $adminId = (int) \App\Core\Pid::id('users', (string) ($r['admin'] ?? ''));
-        $userId = (int) \App\Core\Pid::id('users', (string) ($r['u'] ?? ''));
+        $adminId = (int) \KarlixLaravel\Shared\Core\Pid::id('users', (string) ($r['admin'] ?? ''));
+        $userId = (int) \KarlixLaravel\Shared\Core\Pid::id('users', (string) ($r['u'] ?? ''));
         $kinds = ['all' => 'همه', 'enter' => 'ورود', 'exit' => 'خروج', 'change' => 'تغییرها'];
         $kind = isset($kinds[$r['kind'] ?? '']) ? (string) $r['kind'] : 'all';
         $w = ['1'];
@@ -962,7 +962,7 @@ final class AdminController extends Controller
         $opt = static fn(string $col) => array_map(static fn($u) => ['id' => pid('users', $u), 'name' => full_name($u), 'mobile' => $u['mobile']],
             DB::all("SELECT u.id, u.pid, u.first_name, u.last_name, u.mobile FROM users u WHERE u.id IN (SELECT DISTINCT $col FROM admin_logs) ORDER BY u.first_name, u.last_name"));
         $this->view('admin/security', [
-            'items' => \App\Core\AdminLog::present($rows), 'total' => $total, 'pg' => $page, 'pages' => $pages, 'per' => $per, 'perOptions' => self::USERS_PER_PAGE,
+            'items' => \KarlixLaravel\Shared\Core\AdminLog::present($rows), 'total' => $total, 'pg' => $page, 'pages' => $pages, 'per' => $per, 'perOptions' => self::USERS_PER_PAGE,
             'kinds' => $kinds, 'kind' => $kind, 'admins' => $opt('admin_id'), 'targets' => $opt('target_id'),
             'adminSel' => $adminId ? pid('users', $adminId) : '', 'userSel' => $userId ? pid('users', $userId) : '', 'supportUnread' => SupportModel::unreadForAdmin(),
         ], ['title' => 'امنیت', 'page' => 'admin-security'], 'admin');
@@ -1009,7 +1009,7 @@ final class AdminController extends Controller
             $base = 'FROM tasks t LEFT JOIN projects p ON p.id = t.project_id LEFT JOIN users ua ON ua.id = t.assignee_id LEFT JOIN users uc ON uc.id = t.user_id';
             $w[] = ['all' => '1', 'open' => 't.is_completed = 0 AND t.blocked_at IS NULL', 'review' => "t.board_status = 'review' AND t.is_completed = 0 AND t.blocked_at IS NULL", 'done' => 't.is_completed = 1 AND t.blocked_at IS NULL', 'blocked' => 't.blocked_at IS NOT NULL'][$st];
             if ($q !== '') {
-                [$qs, $qp] = \App\Core\Search::sql(['t.title', 'p.title', "CONCAT(ua.first_name, ' ', ua.last_name)"], $q);
+                [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['t.title', 'p.title', "CONCAT(ua.first_name, ' ', ua.last_name)"], $q);
                 $w[] = $qs;
                 $p = array_merge($p, $qp);
             }
@@ -1021,7 +1021,7 @@ final class AdminController extends Controller
             $w[] = 'p.is_sample = 0';                        // پروژه‌های نمونه‌ی خودکار ثبت‌نام شمرده نمی‌شوند
             $w[] = ['all' => '1', 'active' => 'p.blocked_at IS NULL', 'blocked' => 'p.blocked_at IS NOT NULL'][$st];
             if ($q !== '') {
-                [$qs, $qp] = \App\Core\Search::sql(['p.title', "CONCAT(u.first_name, ' ', u.last_name)"], $q);
+                [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['p.title', "CONCAT(u.first_name, ' ', u.last_name)"], $q);
                 $w[] = $qs;
                 $p = array_merge($p, $qp);
             }
@@ -1129,7 +1129,7 @@ final class AdminController extends Controller
         $us = array_column(DB::all('SELECT DATE(created_at) d, COUNT(*) c FROM users WHERE is_bot = 0 AND created_at >= (CURDATE() - INTERVAL 13 DAY) GROUP BY DATE(created_at)'), 'c', 'd');
         for ($i = 13; $i >= 0; $i--) {
             $d = date('Y-m-d', strtotime("-$i days"));
-            $days['labels'][] = \App\Core\Jalali::md($d);
+            $days['labels'][] = \KarlixLaravel\Shared\Core\Jalali::md($d);
             $days['tasks'][] = (int) ($tk[$d] ?? 0);
             $days['users'][] = (int) ($us[$d] ?? 0);
         }
@@ -1142,7 +1142,7 @@ final class AdminController extends Controller
             'total' => (int) DB::value('SELECT COUNT(*) FROM chat_messages'),
             'enc' => (int) DB::value("SELECT COUNT(*) FROM chat_messages WHERE message LIKE 'enc:v1:%'"),
             'plain' => (int) DB::value("SELECT COUNT(*) FROM chat_messages WHERE (message <> '' AND message NOT LIKE 'enc:v1:%') OR (attachment_name IS NOT NULL AND attachment_name <> '' AND attachment_name NOT LIKE 'enc:v1:%')"),
-            'contentPending' => \App\Core\ContentCipher::pending(),
+            'contentPending' => \KarlixLaravel\Shared\Core\ContentCipher::pending(),
             'isSuper' => Auth::adminCan('chat_encrypt'),
         ];
         $audit = DB::all('SELECT a.action, a.ip, a.created_at, a.details, u.first_name, u.last_name, u.mobile FROM audit_log a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 15');
@@ -1154,8 +1154,8 @@ final class AdminController extends Controller
     {
         $this->need('chat_encrypt');
         $this->rateLimit('encrypt_data', 5);
-        if ($error = \App\Core\ContentCipher::configurationError()) {
-            \App\Core\Log::warning('content_crypto.configuration_failed', \App\Core\ContentCipher::diagnostics());
+        if ($error = \KarlixLaravel\Shared\Core\ContentCipher::configurationError()) {
+            \KarlixLaravel\Shared\Core\Log::warning('content_crypto.configuration_failed', \KarlixLaravel\Shared\Core\ContentCipher::diagnostics());
             $this->fail($error);
         }
         $queue = (new \App\Services\ContentEncryptionQueue())->start();
@@ -1172,7 +1172,7 @@ final class AdminController extends Controller
     {
         $this->need('chat_encrypt');
         $this->rateLimit('encrypt_tick', 30);
-        \App\Core\Session::release();
+        \KarlixLaravel\Shared\Core\Session::release();
         $this->ok('', ['queue' => (new \App\Services\ContentEncryptionQueue())->tick()]);
     }
 

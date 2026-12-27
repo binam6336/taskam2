@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Http;
-use App\Core\Impersonation;
-use App\Core\Pid;
-use App\Core\ErrorText;
+use KarlixLaravel\Shared\Core\Impersonation;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Shared\Core\ErrorText;
 
 /** ساخت پاسخ‌ها. هر متد بعد از ارسال، اجرا را پایان می‌دهد. */
 final class Response
@@ -64,7 +64,7 @@ final class Response
         if ($app->bound('session.store') && $app->resolved('session.store')) {
             $app->make('session.store')->save();
         }
-        \App\Core\Session::release();
+        \KarlixLaravel\Shared\Core\Session::release();
     }
 
     public static function headers(): array

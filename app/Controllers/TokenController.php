@@ -3,10 +3,10 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Audit;
+use KarlixLaravel\Shared\Core\Audit;
 use App\Core\Controller;
-use App\Core\DB;
-use App\Core\Session;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Session;
 use App\Models\TokenModel;
 
 final class TokenController extends Controller
@@ -25,7 +25,7 @@ final class TokenController extends Controller
     {
         $this->denyImpersonation('/tokens');
         $uid = $this->uid();
-        if ($error = \App\Core\Auth::confirmTokenPassword($uid, (string) $this->request->input('password', ''))) {
+        if ($error = \KarlixLaravel\Auth\Authentication::confirmTokenPassword($uid, (string) $this->request->input('password', ''))) {
             $this->respond(false, $error, '/tokens');
         }
         $name = trim($this->request->str('name', 100));

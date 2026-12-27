@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Services\Karlix;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Services\Access;
 
 /** مشارکت ثبت‌شده، بدون ارسال متن یادداشت/اطلاعات تماس یا استنباط کارکرد از صرف عضویت پروژه. */

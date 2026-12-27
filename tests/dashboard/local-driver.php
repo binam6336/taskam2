@@ -5,7 +5,7 @@ require dirname(__DIR__,2).'/app/bootstrap.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) exit(1);
-$f=json_decode($argv[1]??'{}',true);$p=App\Core\Pid::id('projects',$f['project']);$u=$f['users']['creator']['id'];$member=$f['users']['member']['id'];
+$f=json_decode($argv[1]??'{}',true);$p=KarlixLaravel\Shared\Core\Pid::id('projects',$f['project']);$u=$f['users']['creator']['id'];$member=$f['users']['member']['id'];
 DB::run('UPDATE tasks SET user_id=?,assignee_id=? WHERE project_id=?',[$u,$u,$p]);
 $days=[0,0,0,0,-3,-1,-2,-4,-5,1,2,3,4,7,0,0,0,0,0,0,0,0,0];
 foreach($days as $i=>$day){$date=(new DateTimeImmutable('today'))->modify(($day>=0?'+':'').$day.' days')->format('Y-m-d');

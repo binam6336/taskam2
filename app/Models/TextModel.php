@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 
 /**
  * یادداشت‌های شخصی (v6.0؛ قبلاً «متن‌های آماده»): کارت‌های رنگی مثل یادداشت چسبان با ترتیب دستی. جدول texts همان است.
@@ -22,7 +22,7 @@ final class TextModel
     public static function forUser(int $uid, string $search = ''): array
     {
         if ($search !== '') {
-            [$qs, $qp] = \App\Core\Search::sql(['title', 'content'], $search);
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['title', 'content'], $search);
             return DB::all('SELECT * FROM texts WHERE user_id = ? AND ' . $qs . ' ORDER BY sort_order ASC, created_at DESC', array_merge([$uid], $qp));
         }
         return DB::all('SELECT * FROM texts WHERE user_id = ? ORDER BY sort_order ASC, created_at DESC', [$uid]);

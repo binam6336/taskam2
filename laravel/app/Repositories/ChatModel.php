@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Repositories;
 
-use App\Core\Crypto;
+use KarlixLaravel\Shared\Core\Crypto;
 use KarlixLaravel\Database\DB;
 
 final class ChatModel
@@ -51,7 +51,7 @@ final class ChatModel
 
     public static function createRequest(int $from, int $to): void
     {
-        DB::run("INSERT IGNORE INTO chat_requests (pid, requester_id, target_id, status) VALUES (?, ?, ?, 'pending')", [\App\Core\Pid::new(), $from, $to]);
+        DB::run("INSERT IGNORE INTO chat_requests (pid, requester_id, target_id, status) VALUES (?, ?, ?, 'pending')", [\KarlixLaravel\Shared\Core\Pid::new(), $from, $to]);
     }
 
     /** پذیرفتن درخواست گفتگوی $from توسط $me */
@@ -296,17 +296,17 @@ final class ChatModel
 
         if (!Crypto::configured()) {
             // پیام‌ها متن‌ساده‌اند → جستجوی SQL
-            [$qs, $qp] = \App\Core\Search::sql(['cm.message', 'cm.attachment_name'], $q);
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['cm.message', 'cm.attachment_name'], $q);
             $found = DB::all('SELECT ' . $cols . $from . $where . ' AND ' . $qs . ' ORDER BY cm.id DESC LIMIT ?', array_merge([$me], $wp, $qp, [$limit]));
             $rows = array_map([self::class, 'normalize'], $found);
         } else {
             // متن در دیتابیس رمزشده است و با LIKE جستجو نمی‌شود → آخرین پیام‌های کاربر دیکد و در PHP فیلتر می‌شوند
             $all = DB::all('SELECT ' . $cols . $from . $where . ' ORDER BY cm.id DESC LIMIT ?', array_merge([$me], $wp, [self::SEARCH_SCAN]));
             $rows = [];
-            $tokens = \App\Core\Search::tokens($q);
+            $tokens = \KarlixLaravel\Shared\Core\Search::tokens($q);
             foreach ($all as $r) {
                 $r = self::normalize($r);
-                $txt = \App\Core\Search::norm((string) $r['message'] . ' ' . (string) $r['attachment_name']);
+                $txt = \KarlixLaravel\Shared\Core\Search::norm((string) $r['message'] . ' ' . (string) $r['attachment_name']);
                 if ($tokens && !array_filter($tokens, static fn($t) => mb_strpos($txt, $t) === false)) {   // v5.14: همه‌ی کلمه‌ها
                     $rows[] = $r;
                     if (count($rows) >= $limit) {
@@ -331,8 +331,8 @@ final class ChatModel
         if ($lastSeen === null || $lastSeen <= 0) {
             return ['is_online' => false, 'last_seen' => null, 'last_seen_text' => 'آخرین بازدید: نامشخص', 'last_seen_absolute' => null, 'last_seen_relative' => null];
         }
-        $rel = \App\Core\Jalali::ago(date('Y-m-d H:i:s', $lastSeen));
-        $abs = \App\Core\Jalali::format(date('Y-m-d H:i:s', $lastSeen), true);
+        $rel = \KarlixLaravel\Shared\Core\Jalali::ago(date('Y-m-d H:i:s', $lastSeen));
+        $abs = \KarlixLaravel\Shared\Core\Jalali::format(date('Y-m-d H:i:s', $lastSeen), true);
         return ['is_online' => $online, 'last_seen' => $lastSeen, 'last_seen_text' => 'آخرین بازدید: ' . $rel, 'last_seen_absolute' => $abs, 'last_seen_relative' => $rel];
     }
 }

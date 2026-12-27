@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Database;
-use App\Core\ContentCipher;
-use App\Core\AdminLog;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\ContentCipher;
+use KarlixLaravel\Shared\Core\AdminLog;
+use KarlixLaravel\Shared\Core\Pid;
 
 use PDO;
 use PDOStatement;

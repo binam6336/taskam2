@@ -2,8 +2,8 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
-use App\Core\DB;
-use App\Core\ContentCipher as C;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\ContentCipher as C;
 use App\Services\ContentEncryptionQueue as Q;
 if (!str_ends_with((string) env('DB_NAME'), '_test') || !C::enabled()) { exit(1); }
 $file=tempnam(sys_get_temp_dir(),'queue-test');unlink($file);

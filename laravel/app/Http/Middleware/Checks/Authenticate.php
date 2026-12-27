@@ -4,10 +4,10 @@ declare(strict_types=1);
 namespace KarlixLaravel\Http\Middleware\Checks;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Http\Response;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Throttle;
 
 /** کاربر واردشده با وضعیت active (مدیر مسدود/غیرفعال هم استثنا ندارد). */
 final class Authenticate
@@ -47,7 +47,7 @@ final class Authenticate
                 if ($r->wantsJson()) {
                     throw new HttpException(403, Auth::INACTIVE_MSG, 'ACCOUNT_INACTIVE');
                 }
-                \App\Core\Session::flash(Auth::INACTIVE_MSG, 'error');
+                \KarlixLaravel\Shared\Core\Session::flash(Auth::INACTIVE_MSG, 'error');
                 Response::redirect('/dashboard');
             }
             return;

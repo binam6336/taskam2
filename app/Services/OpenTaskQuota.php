@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\HttpException;
+use KarlixLaravel\Shared\Core\HttpException;
 use PDO;
 
 final class OpenTaskQuota

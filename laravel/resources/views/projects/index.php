@@ -5,7 +5,7 @@ $boot = [];
 foreach ($projects as $p) {
     $boot[pid('projects', $p)] = [
         'id' => pid('projects', $p), 'title' => $p['title'], 'description' => $p['description'], 'max_members' => (int) $p['max_members'], 'priority_type' => $p['priority_type'] ?? 'category',
-        'is_creator' => $p['is_creator'], 'perms' => $p['perms'], 'task_perms' => $p['task_perms'], 'board_perms' => $p['board_perms'], 'board_view' => is_array($p['board_view']) ? \App\Core\Pid::many('users', $p['board_view']) : $p['board_view'], 'pending' => \App\Core\Pid::many('users', (array) $p['pending_ids']),
+        'is_creator' => $p['is_creator'], 'perms' => $p['perms'], 'task_perms' => $p['task_perms'], 'board_perms' => $p['board_perms'], 'board_view' => is_array($p['board_view']) ? \KarlixLaravel\Shared\Core\Pid::many('users', $p['board_view']) : $p['board_view'], 'pending' => \KarlixLaravel\Shared\Core\Pid::many('users', (array) $p['pending_ids']),
         // موبایل کامل اعضا فقط برای سازنده و دارندگان «اعطای دسترسی»؛ بقیه نسخه‌ی ماسک‌شده (و شماره‌ی خودشان)
         'members' => array_map(static fn($m) => [
             'id' => pid('users', $m['user_id']), 'name' => full_name($m), 'mobile' => $p['is_creator'] || in_array('manage_permissions', (array) $p['perms'], true) || (int) $m['user_id'] === (int) ($currentUser['id'] ?? 0) ? $m['mobile'] : mask_mobile($m['mobile']), 'avatar' => avatar_url($m['avatar']),
@@ -13,7 +13,7 @@ foreach ($projects as $p) {
             'perms' => \KarlixLaravel\Services\Access::decode($m['permissions'], array_keys($permDefs)),
             'task_perms' => \KarlixLaravel\Services\Access::decode($m['task_permissions'] ?? null, array_keys($taskPermDefs)),
             'board_perms' => \KarlixLaravel\Services\Access::decode($m['board_permissions'] ?? null, array_keys($boardPermDefs)),
-            'board_view' => \App\Core\Pid::many('users', \KarlixLaravel\Services\Access::ids($m['board_view_users'] ?? null)),
+            'board_view' => \KarlixLaravel\Shared\Core\Pid::many('users', \KarlixLaravel\Services\Access::ids($m['board_view_users'] ?? null)),
             'board_view_all' => \KarlixLaravel\Services\Access::viewAll($m['board_view_users'] ?? null),
             'board_limits' => (object) \KarlixLaravel\Services\BoardService::decodeLimits($m['board_limits'] ?? null, \KarlixLaravel\Services\BoardConfig::limited((int) $p['id'])),
             'role' => ($mr = (int) $m['user_id'] === (int) $p['user_id'] ? 'creator' : \KarlixLaravel\Services\Access::memberRole($m)),

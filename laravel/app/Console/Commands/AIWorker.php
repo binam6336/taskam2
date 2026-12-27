@@ -2,7 +2,7 @@
 namespace KarlixLaravel\Console\Commands;
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Services\Karlix\Assistant;
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\Log;
 
 /** همان صف و قفل‌های موجود؛ بدون جدول jobs جدید. */
 final class AIWorker extends \Illuminate\Console\Command

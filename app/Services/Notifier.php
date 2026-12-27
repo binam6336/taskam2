@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\Jalali;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Jalali;
 use App\Models\UserModel;
 
 /** ارسال اعلان‌های سیستمی از طریق «ربات کارلیکس» در چت. */
@@ -19,7 +19,7 @@ final class Notifier
         try {
             \App\Models\ChatModel::create($bot, $toUserId, $text);
         } catch (\Throwable $e) {
-            \App\Core\ErrorHandler::log($e);
+            \KarlixLaravel\Shared\Core\ErrorHandler::log($e);
         }
     }
 
@@ -103,7 +103,7 @@ final class Notifier
             return;
         }
         $actor = UserModel::find($actorId);
-        $pt = !empty($task['project_id']) ? (string) \App\Core\DB::value('SELECT title FROM projects WHERE id = ?', [(int) $task['project_id']]) : '';
+        $pt = !empty($task['project_id']) ? (string) \KarlixLaravel\Database\DB::value('SELECT title FROM projects WHERE id = ?', [(int) $task['project_id']]) : '';
         $stage = ProjectWorkflow::state($task)['stage'] ?? null;
         $msg = '🔎 تسکی برای بررسی ' . (ProjectWorkflow::LABELS[$stage ?? ''] ?? 'سرپرست') . ' آماده است' . "\n\nعنوان: " . $task['title'] . ($pt !== '' ? "\nپروژه: " . $pt : '')
             . "\nارسال‌کننده: " . ($actor ? full_name($actor) : 'کاربر') . "\n\nلطفاً بررسی کنید و تأیید (انجام‌شده) یا برای اصلاح به «بازبینی مسئول» برگردانید."

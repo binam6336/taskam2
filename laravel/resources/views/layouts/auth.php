@@ -1,5 +1,5 @@
 <?php
-use App\Core\Session;
+use KarlixLaravel\Shared\Core\Session;
 
 $this->boot['flash'] = Session::pullFlash();
 $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 'dark';

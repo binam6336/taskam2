@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Jalali;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Jalali;
+use KarlixLaravel\Shared\Core\Throttle;
 
 /**
  * بخش‌های مشترک دستیار یادداشت تسک (Assistant) و دستیار بورد (BoardAgent) — v7.20.

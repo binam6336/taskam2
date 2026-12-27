@@ -2,8 +2,8 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Services\Meetings;
 
-use App\Core\HttpException;
-use App\Core\LiveKitConfig as Config;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\LiveKitConfig as Config;
 
 /** رابط JSON رسمی RoomService (Twirp)؛ بدون Node یا SDK غیررسمی PHP روی هاست. */
 class LiveKitClient
@@ -46,7 +46,7 @@ class LiveKitClient
         // RemoveParticipant حتی برای فرد خارج‌شده، توکن قبلی را در Cloud باطل می‌کند.
         if ($status === 404 && in_array($method, ['RemoveParticipant','DeleteRoom'], true) && ($out['code'] ?? '') === 'not_found') { return []; }
         if ($status < 200 || $status >= 300 || !is_array($out)) {
-            \App\Core\Log::warning('meeting.provider', ['method' => $method, 'http' => $status]);
+            \KarlixLaravel\Shared\Core\Log::warning('meeting.provider', ['method' => $method, 'http' => $status]);
             throw new HttpException(503, 'ارتباط با سرویس جلسه برقرار نشد؛ دوباره تلاش کنید.', 'MEETING_PROVIDER_ERROR');
         }
         return $out;

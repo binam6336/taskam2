@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Http\Controllers\Api\V1;
 
 use KarlixLaravel\Http\Controllers\ApiController;
-use App\Core\Jalali;
+use KarlixLaravel\Shared\Core\Jalali;
 use KarlixLaravel\Repositories\UserModel;
 
 final class MetaApi extends ApiController

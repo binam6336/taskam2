@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\DB;
-use App\Core\ErrorText;
-use App\Core\Uploader;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\ErrorText;
+use KarlixLaravel\Files\Uploader;
 
 /** سهمیه‌ی فضای پروژه؛ هویت آپلودکننده برای سابقه حفظ می‌شود، سقف به پروژه تعلق دارد. */
 final class StorageQuota
@@ -186,7 +186,7 @@ final class StorageQuota
                 if (!self::fits(self::sharedUsed($pdo, self::owner($projectId)), $size, $limit)) { return ErrorText::apply(self::FULL); }
             }
             self::query($pdo, 'INSERT INTO storage_files (user_id, project_id, directory, file_name, bytes) VALUES (?, ?, ?, ?, ?)', [$uid, $projectId, $type, $name, $size]);
-            \App\Core\AdminLog::inserted('storage_files', (int) $pdo->lastInsertId(), ['id' => (int) $pdo->lastInsertId(), 'user_id' => $uid, 'project_id' => $projectId, 'directory' => $type, 'file_name' => $name, 'bytes' => $size]);
+            \KarlixLaravel\Shared\Core\AdminLog::inserted('storage_files', (int) $pdo->lastInsertId(), ['id' => (int) $pdo->lastInsertId(), 'user_id' => $uid, 'project_id' => $projectId, 'directory' => $type, 'file_name' => $name, 'bytes' => $size]);
             if ($heldTask) {
                 // انتقال پروژه تا ثبت پیوست و پایان تراکنش فرم منتظر می‌ماند.
                 register_shutdown_function(static function () use ($pdo, $taskLock): void {

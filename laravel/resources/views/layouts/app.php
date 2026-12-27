@@ -1,6 +1,6 @@
 <?php
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Session;
+use KarlixLaravel\Shared\Core\Session;
 
 $u = $currentUser;
 $name = full_name($u);
@@ -47,10 +47,10 @@ $badges['notifs'] = $tbNotifs;
     require __DIR__ . '/../partials/sidebar.php'; ?>
     <div class="overlay"></div>
     <div class="main">
-        <?php if ($impCtx = \App\Core\Impersonation::current()): ?>
+        <?php if ($impCtx = \KarlixLaravel\Shared\Core\Impersonation::current()): ?>
         <div class="impersonate" role="status">
     <span><i class="fa-solid fa-user-secret"></i> پنل «<?= e($name) ?>» با نقش مدیر «<?= e(full_name($impCtx['admin'])) ?>»</span>
-    <span class="xs faint" title="همه‌ی کارهای این پنجره به نام مدیر در لاگ ثبت می‌شود">بسته شدن خودکار: <?= e(fa_num(intdiv(\App\Core\Impersonation::idleSeconds(), 60))) ?> دقیقه بی‌فعالیتی یا <?= e(jdate((string) $impCtx['expires_at'])) ?></span>
+    <span class="xs faint" title="همه‌ی کارهای این پنجره به نام مدیر در لاگ ثبت می‌شود">بسته شدن خودکار: <?= e(fa_num(intdiv(\KarlixLaravel\Shared\Core\Impersonation::idleSeconds(), 60))) ?> دقیقه بی‌فعالیتی یا <?= e(jdate((string) $impCtx['expires_at'])) ?></span>
     <form method="post" action="<?= e(url('/admin/impersonate/exit')) ?>" data-no-nav data-imp-exit><?= csrf_field() ?><button class="btn btn-sm btn-primary"><i class="fa-solid fa-right-from-bracket"></i> پایان و بستن این پنجره</button></form>
 </div>
 <?php endif; ?>

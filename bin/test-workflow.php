@@ -5,7 +5,10 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Repositories\TaskModel;
-use KarlixLaravel\Services\{Access, ProjectWorkflow as W, BoardService as B, TaskService as T};
+use KarlixLaravel\Services\Access;
+use KarlixLaravel\Services\ProjectWorkflow as W;
+use KarlixLaravel\Services\BoardService as B;
+use KarlixLaravel\Services\TaskService as T;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 function wfCheck(bool $ok, string $label): void { if (!$ok) throw new RuntimeException($label); echo "PASS $label\n"; }
 DB::pdo()->beginTransaction();

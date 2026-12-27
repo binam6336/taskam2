@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 function speedCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS $label\n";}
-use App\Core\TaskCompletionIntent as I;
+use KarlixLaravel\Shared\Core\TaskCompletionIntent as I;
 $targets=[['key'=>'done']];
 speedCheck(I::plan('اکی شده، ببند تسک رو',$targets)!==null,'explicit completion recognized');
 speedCheck(I::plan('تکمیل کن تسک رو',$targets)!==null&&I::plan('تکمیل کن تسک رو',[])===null,'explicit complete obeys workflow targets');

@@ -117,7 +117,7 @@ final class ProjectApi extends ApiController
         if(!\KarlixLaravel\Services\WorkloadService::enabled())$this->err('بخش بار کاری موقتاً غیرفعال است.',404,'FEATURE_DISABLED');
         $id = $this->pid();
         $this->member($id);
-        if (!\App\Core\Throttle::attempt('heavy_analytics', (string) $this->uid, 30, 60)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('heavy_analytics', (string) $this->uid, 30, 60)) {
             $this->err('درخواست‌ها بیش از حد سریع است؛ چند لحظه بعد دوباره تلاش کنید.', 429, 'RATE_LIMITED');
         }
         if (!\KarlixLaravel\Services\WorkloadService::canView($id, $this->uid)) {
@@ -131,7 +131,7 @@ final class ProjectApi extends ApiController
         if(!\KarlixLaravel\Services\WorkloadService::enabled())$this->err('بخش بار کاری موقتاً غیرفعال است.',404,'FEATURE_DISABLED');
         $id = $this->pid();
         $this->member($id);
-        if (!\App\Core\Throttle::attempt('workload_write', (string) $this->uid, 60, 60)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('workload_write', (string) $this->uid, 60, 60)) {
             $this->err('درخواست‌ها بیش از حد سریع است؛ چند لحظه بعد دوباره تلاش کنید.', 429, 'RATE_LIMITED');
         }
         $in = $this->body();
@@ -144,7 +144,7 @@ final class ProjectApi extends ApiController
         if(!\KarlixLaravel\Services\WorkloadService::enabled())$this->err('بخش بار کاری موقتاً غیرفعال است.',404,'FEATURE_DISABLED');
         $id = $this->pid();
         $this->member($id);
-        if (!\App\Core\Throttle::attempt('workload_write', (string) $this->uid, 60, 60)) {
+        if (!\KarlixLaravel\Shared\Core\Throttle::attempt('workload_write', (string) $this->uid, 60, 60)) {
             $this->err('درخواست‌ها بیش از حد سریع است؛ چند لحظه بعد دوباره تلاش کنید.', 429, 'RATE_LIMITED');
         }
         $this->fromService(\KarlixLaravel\Services\WorkloadService::setCapacity($id, $this->uid, $this->body()['capacity'] ?? null));

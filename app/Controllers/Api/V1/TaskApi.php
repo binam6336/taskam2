@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Core\ApiController;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Models\TaskModel;
 use App\Services\Access;
 use App\Services\TaskService;
@@ -89,7 +89,7 @@ final class TaskApi extends ApiController
     {
         $raw = $this->request->input('ids');
         $list = is_array($raw) ? $raw : explode(',', (string) $raw);
-        $res = \App\Services\ReviewService::bulkApprove($this->uid, \App\Core\Pid::ids('tasks', array_slice($list, 0, \App\Services\ReviewService::BULK_MAX)));
+        $res = \App\Services\ReviewService::bulkApprove($this->uid, \KarlixLaravel\Shared\Core\Pid::ids('tasks', array_slice($list, 0, \App\Services\ReviewService::BULK_MAX)));
         if ($res['ok']) {
             $this->ok($res['data'], $res['message']);
         }

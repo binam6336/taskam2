@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Services\Karlix;
 
 use KarlixLaravel\Database\DB;
-use App\Core\Log;
+use KarlixLaravel\Shared\Core\Log;
 
 /**
  * اتصال به سرویس Agnes AI (چت سازگار با قالب chat/completions) — فقط از بک‌اند.

@@ -26,7 +26,7 @@ final class TaskHistory
         try {
             DB::insert('task_events', ['task_id' => $taskId, 'user_id' => $actor, 'type' => $type, 'data' => $data ? json_encode($data, JSON_UNESCAPED_UNICODE) : null]);
         } catch (\Throwable $e) {
-            \App\Core\Log::error($e, 'tasks', ['step' => 'task history', 'task' => $taskId, 'type' => $type]);
+            \KarlixLaravel\Shared\Core\Log::error($e, 'tasks', ['step' => 'task history', 'task' => $taskId, 'type' => $type]);
         }
     }
 
@@ -65,8 +65,8 @@ final class TaskHistory
             }
         }
         if (array_key_exists('reminder_every', $set) || array_key_exists('reminder_unit', $set)) {
-            self::log($id, $actor, 'reminder', ['from' => \App\Core\ReminderSchedule::label($old),
-                'to' => \App\Core\ReminderSchedule::label(array_replace($old, $set))] + $src);
+            self::log($id, $actor, 'reminder', ['from' => \KarlixLaravel\Shared\Core\ReminderSchedule::label($old),
+                'to' => \KarlixLaravel\Shared\Core\ReminderSchedule::label(array_replace($old, $set))] + $src);
         }
         if (array_key_exists('subject_id', $set)) {
             $t = static fn($sid) => $sid ? (string) DB::value('SELECT title FROM subjects WHERE id = ?', [(int) $sid]) : '';

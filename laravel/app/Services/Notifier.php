@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Services;
 
-use App\Core\Jalali;
+use KarlixLaravel\Shared\Core\Jalali;
 use KarlixLaravel\Repositories\UserModel;
 
 /** ارسال اعلان‌های سیستمی از طریق «ربات کارلیکس» در چت. */
@@ -18,7 +18,7 @@ final class Notifier
         try {
             \KarlixLaravel\Repositories\ChatModel::create($bot, $toUserId, $text);
         } catch (\Throwable $e) {
-            \App\Core\ErrorHandler::log($e);
+            \KarlixLaravel\Shared\Core\ErrorHandler::log($e);
         }
     }
 

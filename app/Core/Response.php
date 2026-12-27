@@ -2,6 +2,10 @@
 declare(strict_types=1);
 
 namespace App\Core;
+use KarlixLaravel\Shared\Core\DbSessionHandler;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Shared\Core\ErrorText;
+use KarlixLaravel\Shared\Core\Impersonation;
 
 /** ساخت پاسخ‌ها. هر متد بعد از ارسال، اجرا را پایان می‌دهد. */
 final class Response

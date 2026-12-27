@@ -472,7 +472,7 @@ final class WorkloadService
         }
         $in = ['assignee_id' => $assigneeId];
         if ($hasDue) {
-            $d = $due === null || $due === '' ? null : \App\Core\Validate::date($due);
+            $d = $due === null || $due === '' ? null : \KarlixLaravel\Shared\Core\Validate::date($due);
             if ($due !== null && $due !== '' && $d === null) {
                 return self::res(false, 'فرمت تاریخ سررسید نامعتبر است.', 'DUE_DATE_INVALID', 422);
             }

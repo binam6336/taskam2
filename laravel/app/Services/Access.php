@@ -83,11 +83,11 @@ final class Access
             if (!$project || DB::value('SELECT 1 FROM project_members WHERE project_id=? AND user_id=?', [$projectId, $uid])) return;
             $limit = \App\Services\AccountCategory::memberLimit($project, DB::pdo(), true);
             if ((int) DB::value('SELECT COUNT(*) FROM project_members WHERE project_id=? FOR UPDATE', [$projectId]) >= $limit) {
-                throw new \App\Core\HttpException(409, 'ظرفیت پروژه تکمیل است.', 'PROJECT_FULL');
+                throw new \KarlixLaravel\Shared\Core\HttpException(409, 'ظرفیت پروژه تکمیل است.', 'PROJECT_FULL');
             }
             [$task, $projectPerms, $board, $all] = self::rolePackage(self::DEFAULT_ROLE);
             DB::run('INSERT IGNORE INTO project_members (pid, project_id, user_id, permissions, task_permissions, board_permissions, board_view_users) VALUES (?, ?, ?, ?, ?, ?, ?)',
-                [\App\Core\Pid::new(), $projectId, $uid, json_encode(array_values($projectPerms)), json_encode(array_values($task)), json_encode(array_values($board)), $all ? json_encode('all') : null]);
+                [\KarlixLaravel\Shared\Core\Pid::new(), $projectId, $uid, json_encode(array_values($projectPerms)), json_encode(array_values($task)), json_encode(array_values($board)), $all ? json_encode('all') : null]);
         }, 2);
     }
 

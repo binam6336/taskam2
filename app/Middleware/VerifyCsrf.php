@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Core\Csrf;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\Csrf;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 
 /** توکن CSRF برای تمام درخواست‌های تغییردهنده‌ی وب. */
 final class VerifyCsrf

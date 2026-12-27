@@ -2,6 +2,13 @@
 declare(strict_types=1);
 
 namespace App\Core;
+use KarlixLaravel\Shared\Core\LiveKitConfig;
+use KarlixLaravel\Shared\Core\Request;
+use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Core\Impersonation;
+use KarlixLaravel\Shared\Core\ErrorHandler;
+use KarlixLaravel\Shared\Core\Schema;
+use KarlixLaravel\Database\DB;
 
 /** Front controller: هدرهای امنیتی، سشن، بارگذاری مسیرها و dispatch. */
 final class App
@@ -60,7 +67,7 @@ final class App
             . "font-src 'self'; "
             . "img-src 'self' data: blob:; connect-src 'self'" . $meetingConnect . "; media-src 'self'" . $meetingBlob . "; object-src 'none'; "
             . "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'");
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (\App\Core\Request::fromTrustedProxy() && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (\KarlixLaravel\Shared\Core\Request::fromTrustedProxy() && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
         if ($https) {
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
         }

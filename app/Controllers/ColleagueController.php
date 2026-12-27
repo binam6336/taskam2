@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
-use App\Core\DB;
-use App\Core\Throttle;
-use App\Core\Validate;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Validate;
 use App\Services\ColleagueService;
 
 final class ColleagueController extends Controller
@@ -41,9 +41,9 @@ final class ColleagueController extends Controller
             if (!\App\Services\Access::projectCan($pid, $uid, 'add_member')) {
                 continue;
             }
-            $members = array_map('intval', \App\Core\DB::column('SELECT user_id FROM project_members WHERE project_id = ?', [$pid]));
+            $members = array_map('intval', \KarlixLaravel\Database\DB::column('SELECT user_id FROM project_members WHERE project_id = ?', [$pid]));
             $out[] = ['id' => pid('projects', $pid), 'title' => $p['title'], 'image' => project_image_url($p['profile_image'] ?? null),
-                'members' => $members, 'pending' => \App\Core\Pid::many('users', \App\Models\ProjectModel::pendingUserIds($pid)), 'full' => count($members) >= (int) $p['max_members']];
+                'members' => $members, 'pending' => \KarlixLaravel\Shared\Core\Pid::many('users', \App\Models\ProjectModel::pendingUserIds($pid)), 'full' => count($members) >= (int) $p['max_members']];
         }
         return $out;
     }

@@ -15,9 +15,9 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Core\Auth;
-use App\Core\DB;
-use App\Core\Pid;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Pid;
 
 const MARK = '[داده‌ی نمونه]';
 $pdo = DB::pdo();

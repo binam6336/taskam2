@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Http\Controllers;
 use KarlixLaravel\Http\Response;
-use App\Core\Pid;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\Pid;
+use KarlixLaravel\Shared\Core\Request;
 
 /** پایه‌ی کنترلرهای API: قالب یکسان پاسخ { success, status, message?, data? , error_code? } */
 abstract class ApiController extends \Illuminate\Routing\Controller

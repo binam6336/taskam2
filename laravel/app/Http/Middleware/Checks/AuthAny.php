@@ -4,8 +4,8 @@ declare(strict_types=1);
 namespace KarlixLaravel\Http\Middleware\Checks;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Http\Response;
 
 /** هر کاربر واردشده (حتی pending/مسدود) — برای صفحه‌ی وضعیت حساب. */

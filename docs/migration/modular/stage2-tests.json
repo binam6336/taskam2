@@ -1,0 +1,37 @@
+{
+  "test-workload.php": {
+    "exit": 0,
+    "passes": 8,
+    "error": false
+  },
+  "test-laravel-runtime.php": {
+    "exit": 0,
+    "passes": 4,
+    "error": false
+  },
+  "test-laravel-compatibility.php": {
+    "exit": 0,
+    "passes": 18,
+    "error": false
+  },
+  "test-api-contract.php": {
+    "exit": 0,
+    "passes": 1,
+    "error": false
+  },
+  "test-security-audit.php": {
+    "exit": 0,
+    "passes": 43,
+    "error": false
+  },
+  "test-task-lifecycle.php": {
+    "exit": 0,
+    "passes": 102,
+    "error": false
+  },
+  "test-ai-workflow.php": {
+    "exit": 0,
+    "passes": 12,
+    "error": false
+  }
+}

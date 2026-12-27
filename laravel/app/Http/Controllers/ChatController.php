@@ -5,8 +5,8 @@ namespace KarlixLaravel\Http\Controllers;
 
 use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
-use App\Core\Jalali;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Jalali;
+use KarlixLaravel\Shared\Core\Throttle;
 use KarlixLaravel\Files\Uploader;
 use KarlixLaravel\Repositories\ChatModel;
 use KarlixLaravel\Repositories\UserModel;
@@ -83,7 +83,7 @@ final class ChatController extends Controller
 
     private function foundByMobile(int $other): bool
     {
-        $ids = \App\Core\Session::get(self::NEW_CHAT_KEY, []);
+        $ids = \KarlixLaravel\Shared\Core\Session::get(self::NEW_CHAT_KEY, []);
         return is_array($ids) && in_array($other, $ids, true);
     }
 
@@ -97,7 +97,7 @@ final class ChatController extends Controller
     public function start()
     {
         $uid = $this->uid();
-        $mobile = \App\Core\Validate::mobile($this->request->str('mobile', 30));
+        $mobile = \KarlixLaravel\Shared\Core\Validate::mobile($this->request->str('mobile', 30));
         if ($mobile === null) {
             $this->fail('شماره موبایل نامعتبر است (۰۹xxxxxxxxx).');
         }
@@ -113,9 +113,9 @@ final class ChatController extends Controller
         if ($m = \KarlixLaravel\Services\Access::blockMessage($uid, $id)) {
             $this->fail($m . ' امکان ارسال پیام وجود ندارد.', 403);
         }
-        $ids = \App\Core\Session::get(self::NEW_CHAT_KEY, []);
+        $ids = \KarlixLaravel\Shared\Core\Session::get(self::NEW_CHAT_KEY, []);
         $ids = array_slice(array_values(array_unique(array_merge(is_array($ids) ? $ids : [], [$id]))), -20);
-        \App\Core\Session::put(self::NEW_CHAT_KEY, $ids);
+        \KarlixLaravel\Shared\Core\Session::put(self::NEW_CHAT_KEY, $ids);
         $this->json(['status' => 'success', 'contact' => [
             'user_id' => $id, 'first_name' => $u['first_name'], 'last_name' => $u['last_name'], 'mobile' => $mobile,
             'avatar_url' => avatar_url($u['avatar']), 'is_bot' => false, 'is_blocked_by_me' => false, 'has_blocked_me' => false, 'unread_count' => 0,
@@ -238,12 +238,12 @@ final class ChatController extends Controller
         }
         $this->touch($uid);
         // GET است؛ «خوانده‌شده» فقط برای درخواست خود برنامه (با توکن CSRF) ثبت می‌شود، نه لینک از سایت دیگر
-        if ($other !== $uid && \App\Core\Csrf::verify($r)) {
+        if ($other !== $uid && \KarlixLaravel\Shared\Core\Csrf::verify($r)) {
             ChatModel::markRead($uid, $other);
         }
         $limit = max(5, min(100, (int) ($r->query['limit'] ?? 30)));
         $mode = (string) ($r->query['mode'] ?? 'initial');
-        $mid = static fn(string $k) => (int) \App\Core\Pid::id('chat_messages', (string) ($r->query[$k] ?? ''));
+        $mid = static fn(string $k) => (int) \KarlixLaravel\Shared\Core\Pid::id('chat_messages', (string) ($r->query[$k] ?? ''));
         $res = ChatModel::fetch($uid, $other, $mode, $mid('before_id'), $mid('after_id'), $mid('target_id'), $limit);
         $this->json(['status' => 'success'] + $res + ['mode' => $mode]);
     }
@@ -350,7 +350,7 @@ final class ChatController extends Controller
         if (!empty($m['attachment'])) {
             // بازارسال فایل هم کپی جدید روی دیسک است: همان سقف تعداد و سهمیه‌ی روزانه‌ی آپلود
             $orig = (string) ($m['attachment_name'] ?? 'فایل');
-            if (!\App\Core\Throttle::attempt('upload', (string) $uid, 60, 3600)) {
+            if (!\KarlixLaravel\Shared\Core\Throttle::attempt('upload', (string) $uid, 60, 3600)) {
                 $this->fail($orig . ' (تعداد آپلودها زیاد است؛ کمی بعد دوباره تلاش کنید)', 429);
             }
             if (Uploader::usedToday($uid) + (int) $m['attachment_size'] > Uploader::dailyQuota()) {
@@ -418,7 +418,7 @@ final class ChatController extends Controller
     public function usersStatus()
     {
         $uid = $this->uid();
-        $ids = array_values(array_filter(\App\Core\Pid::ids('users', array_slice(explode(',', (string) ($this->request->query['user_ids'] ?? '')), 0, 200)), static fn($i) => $i > 0 && $i !== $uid));
+        $ids = array_values(array_filter(\KarlixLaravel\Shared\Core\Pid::ids('users', array_slice(explode(',', (string) ($this->request->query['user_ids'] ?? '')), 0, 200)), static fn($i) => $i > 0 && $i !== $uid));
         $ids = array_slice($ids, 0, 200);
         $out = [];
         if ($ids) {

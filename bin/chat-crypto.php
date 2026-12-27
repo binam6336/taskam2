@@ -20,8 +20,8 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Core\Crypto;
-use App\Core\DB;
+use KarlixLaravel\Shared\Core\Crypto;
+use KarlixLaravel\Database\DB;
 use App\Models\ChatModel;
 
 $cmd = $argv[1] ?? 'status';

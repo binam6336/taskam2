@@ -2,10 +2,10 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__) . '/app/bootstrap.php';
-use App\Core\DB;
-use App\Core\Env;
-use App\Core\ContentCipher as C;
-use App\Core\Search;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Env;
+use KarlixLaravel\Shared\Core\ContentCipher as C;
+use KarlixLaravel\Shared\Core\Search;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 $f=tempnam(sys_get_temp_dir(),'cryptotest');file_put_contents($f,"decode_key=test-only-content-key-12345678901234567890\n");Env::load($f);unlink($f);
 $uid=0;

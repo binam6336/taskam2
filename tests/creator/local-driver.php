@@ -2,7 +2,9 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
 require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use App\Core\{Creator,Env,Auth};use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Creator;
+use KarlixLaravel\Shared\Core\Env;
+use KarlixLaravel\Auth\Authentication as Auth;use KarlixLaravel\Database\DB;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $in=json_decode($argv[1]??'{}',true);
 if(($in['action']??'')==='fixture'){

@@ -9,7 +9,7 @@ final class AnalyticsReport
         $h = static fn(?float $x) => $x === null ? null : round($x, 1);
         $rows = [];
         $rows[] = ['تحلیل پروژه', (string) $p['title']];
-        $rows[] = ['تاریخ خروجی', \App\Core\Jalali::format(date('Y-m-d H:i:s'))];
+        $rows[] = ['تاریخ خروجی', \KarlixLaravel\Shared\Core\Jalali::format(date('Y-m-d H:i:s'))];
         $rows[] = [];
         $t = $a['totals'];
         $rows[] = ['کل تسک‌ها', 'تأییدشده', 'منتظر تأیید', 'تحویل‌نشده', 'عقب‌افتاده', 'میانگین زمان انجام (ساعت)', 'میانه‌ی زمان انجام (ساعت)', 'تعداد نمونه', 'نرخ برگشت برای اصلاح (٪)', 'امتیاز کلی', 'ارزیابی کلی'];

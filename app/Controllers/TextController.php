@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\Controller;
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Models\TextModel;
 
 /** یادداشت‌های شخصی (v6.0، قبلاً «متن‌های آماده»): یادداشت چسبان رنگی با مرتب‌سازی دستی. */

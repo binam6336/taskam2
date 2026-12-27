@@ -2,6 +2,11 @@
 declare(strict_types=1);
 
 namespace App\Core;
+use KarlixLaravel\Shared\Core\Request;
+use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Auth\Authentication as Auth;
 
 /** پایه‌ی کنترلرهای وب. */
 abstract class Controller

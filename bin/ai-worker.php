@@ -28,8 +28,8 @@ if (env('USER_ROUTER', 'laravel') === 'laravel') {
 }
 
 
-use App\Core\DB;
-use App\Core\Log;
+use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Core\Log;
 use App\Services\Karlix\Assistant;
 
 $opt = static function (string $name, $default) use ($argv) {

@@ -358,7 +358,7 @@ final class WorkloadService
     /** اعضای پروژه با شناسه‌ی داخلی (کلید = user_id) */
     private static function memberRows(int $projectId): array
     {
-        $creator = (int) \App\Core\DB::value('SELECT user_id FROM projects WHERE id = ?', [$projectId]);
+        $creator = (int) \KarlixLaravel\Database\DB::value('SELECT user_id FROM projects WHERE id = ?', [$projectId]);
         $out = [];
         foreach (\App\Models\ProjectModel::members($projectId) as $m) {
             $uid = (int) $m['user_id'];
@@ -378,7 +378,7 @@ final class WorkloadService
     /** ردیف‌های تسک باز پروژه که بیننده می‌بیند (بدون مسدود، آرشیو، تأییدشده و محرمانه‌ی نادیدنی) */
     private static function taskRows(int $projectId, int $viewer): array
     {
-        return \App\Core\DB::all('SELECT t.id, t.pid, t.title, t.priority, t.priority_percent, t.board_status, t.is_completed, t.archived_at, t.due_date, t.assignee_id,
+        return \KarlixLaravel\Database\DB::all('SELECT t.id, t.pid, t.title, t.priority, t.priority_percent, t.board_status, t.is_completed, t.archived_at, t.due_date, t.assignee_id,
                 t.user_id, t.share_token, t.project_id, s.title AS subject_title
             FROM tasks t LEFT JOIN subjects s ON s.id = t.subject_id
             WHERE t.project_id = ? AND t.blocked_at IS NULL AND t.archived_at IS NULL AND t.is_completed = 0 AND ' . \App\Models\TaskModel::confidentialSql($viewer) . '
@@ -428,7 +428,7 @@ final class WorkloadService
     /** ظرفیت پیش‌فرض پروژه (۴ تا ۳۰) */
     public static function capacity(int $projectId): int
     {
-        $c = (int) \App\Core\DB::value('SELECT workload_capacity FROM projects WHERE id = ?', [$projectId]);
+        $c = (int) \KarlixLaravel\Database\DB::value('SELECT workload_capacity FROM projects WHERE id = ?', [$projectId]);
         return $c >= self::CAP_MIN && $c <= self::CAP_MAX ? $c : self::DEFAULTS['capacity'];
     }
 
@@ -472,7 +472,7 @@ final class WorkloadService
         }
         $in = ['assignee_id' => $assigneeId];
         if ($hasDue) {
-            $d = $due === null || $due === '' ? null : \App\Core\Validate::date($due);
+            $d = $due === null || $due === '' ? null : \KarlixLaravel\Shared\Core\Validate::date($due);
             if ($due !== null && $due !== '' && $d === null) {
                 return self::res(false, 'فرمت تاریخ سررسید نامعتبر است.', 'DUE_DATE_INVALID', 422);
             }
@@ -501,7 +501,7 @@ final class WorkloadService
         if (!is_numeric($capacity) || (int) $capacity != $capacity || (int) $capacity < self::CAP_MIN || (int) $capacity > self::CAP_MAX) {
             return self::res(false, 'ظرفیت باید عددی بین ' . fa_num(self::CAP_MIN) . ' تا ' . fa_num(self::CAP_MAX) . ' باشد.', 'CAPACITY_INVALID', 422);
         }
-        \App\Core\DB::run('UPDATE projects SET workload_capacity = ? WHERE id = ?', [(int) $capacity, $projectId]);
+        \KarlixLaravel\Database\DB::run('UPDATE projects SET workload_capacity = ? WHERE id = ?', [(int) $capacity, $projectId]);
         return self::res(true, 'ظرفیت ذخیره شد.', '', 200, ['capacity' => (int) $capacity]);
     }
 }

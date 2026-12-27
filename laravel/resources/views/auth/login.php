@@ -5,7 +5,7 @@
     <button type="button" role="tab" id="t-reg" aria-controls="form-register" aria-selected="<?= $isReg ? 'true' : 'false' ?>" class="tab <?= $isReg ? 'active' : '' ?>" data-auth-tab="register">ثبت‌نام</button>
 </div>
 
-<?php $regMobile = $isReg ? null : \App\Core\Session::pull('registered_mobile'); // بعد از ثبت‌نام: شماره پر و فوکوس روی رمز ?>
+<?php $regMobile = $isReg ? null : \KarlixLaravel\Shared\Core\Session::pull('registered_mobile'); // بعد از ثبت‌نام: شماره پر و فوکوس روی رمز ?>
 <form method="post" action="<?= e(url('/login')) ?>" id="form-login" role="tabpanel" aria-labelledby="t-login" class="auth-pane<?= $isReg ? ' hidden' : '' ?>" autocomplete="on">
     <?= csrf_field() ?>
     <h1 class="auth-h">خوش برگشتید</h1>

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Core\HttpException;
+use KarlixLaravel\Shared\Core\HttpException;
 use App\Services\OpenTaskQuota;
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Services\Access;

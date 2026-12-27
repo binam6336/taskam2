@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 namespace App\Middleware;
 
-use App\Core\Auth;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 use App\Core\Response;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Throttle;
 
 /** کاربر واردشده با وضعیت active (مدیر مسدود/غیرفعال هم استثنا ندارد). */
 final class Authenticate
@@ -36,7 +36,7 @@ final class Authenticate
         // «آخرین بازدید» (پنل مدیر ← جزئیات کاربر): فقط فعالیت خود کاربر، حداکثر هر ۵ دقیقه یک بار
         if (!Auth::isImpersonating() && (empty($u['last_active_at']) || strtotime((string) $u['last_active_at']) < time() - 300)) {
             try {
-                \App\Core\DB::run('UPDATE users SET last_active_at = NOW() WHERE id = ?', [(int) $u['id']]);
+                \KarlixLaravel\Database\DB::run('UPDATE users SET last_active_at = NOW() WHERE id = ?', [(int) $u['id']]);
             } catch (\Throwable $e) {
                 // ستون هنوز ساخته نشده (قبل از مهاجرت)
             }
@@ -47,7 +47,7 @@ final class Authenticate
                 if ($r->wantsJson()) {
                     throw new HttpException(403, Auth::INACTIVE_MSG, 'ACCOUNT_INACTIVE');
                 }
-                \App\Core\Session::flash(Auth::INACTIVE_MSG, 'error');
+                \KarlixLaravel\Shared\Core\Session::flash(Auth::INACTIVE_MSG, 'error');
                 Response::redirect('/dashboard');
             }
             return;

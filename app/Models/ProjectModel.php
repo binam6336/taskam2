@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Core\DB;
+use KarlixLaravel\Database\DB;
 use App\Services\Access;
 
 final class ProjectModel
@@ -19,7 +19,7 @@ final class ProjectModel
         $w = '(p.user_id = ? OR EXISTS (SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = ?)) AND p.blocked_at IS NULL';   // مسدودشده‌ها فقط در «پروژه‌های مسدودشده»
         $p = [$uid, $uid];
         if ($q !== '') {
-            [$qs, $qp] = \App\Core\Search::sql(['p.title'], $q);         // v5.14: یکسان‌سازی + هر کلمه
+            [$qs, $qp] = \KarlixLaravel\Shared\Core\Search::sql(['p.title'], $q);         // v5.14: یکسان‌سازی + هر کلمه
             $w .= ' AND ' . $qs;
             $p = array_merge($p, $qp);
         }
@@ -94,7 +94,7 @@ final class ProjectModel
         $trend = ['labels' => [], 'created' => [], 'done' => []];
         for ($i = 13; $i >= 0; $i--) {
             $d = date('Y-m-d', strtotime("-$i days"));
-            $trend['labels'][] = \App\Core\Jalali::md($d);
+            $trend['labels'][] = \KarlixLaravel\Shared\Core\Jalali::md($d);
             $trend['created'][] = (int) ($created[$d] ?? 0);
             $trend['done'][] = (int) ($finished[$d] ?? 0);
         }

@@ -5,9 +5,9 @@ namespace KarlixLaravel\Http\Controllers;
 
 use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
-use App\Core\Pid;
+use KarlixLaravel\Shared\Core\Pid;
 use KarlixLaravel\Files\Uploader;
-use App\Core\Validate;
+use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Repositories\NoteModel;
 use KarlixLaravel\Repositories\ProjectModel;
 use KarlixLaravel\Repositories\SubjectModel;
@@ -215,7 +215,7 @@ final class TaskController extends Controller
         $this->rateLimit('review_inbox', 60);
         $raw = $this->request->input('ids');
         $list = is_array($raw) ? $raw : explode(',', (string) $raw);
-        $res = \KarlixLaravel\Services\ReviewService::bulkApprove($this->uid(), \App\Core\Pid::ids('tasks', array_slice($list, 0, \KarlixLaravel\Services\ReviewService::BULK_MAX)));
+        $res = \KarlixLaravel\Services\ReviewService::bulkApprove($this->uid(), \KarlixLaravel\Shared\Core\Pid::ids('tasks', array_slice($list, 0, \KarlixLaravel\Services\ReviewService::BULK_MAX)));
         $res['ok'] ? $this->ok($res['message'], $res['data']) : $this->fail($res['message'], (int) $res['http'], $res['data'] + ['error_code' => $res['code']]);
     }
 
@@ -223,7 +223,7 @@ final class TaskController extends Controller
     public function bulkOptions()
     {
         $this->rateLimit('task_bulk', 60);
-        $ids = \App\Core\Pid::ids('tasks', array_slice(explode(',', (string) ($this->request->query['ids'] ?? '')), 0, TaskService::BULK_MAX));
+        $ids = \KarlixLaravel\Shared\Core\Pid::ids('tasks', array_slice(explode(',', (string) ($this->request->query['ids'] ?? '')), 0, TaskService::BULK_MAX));
         $res = TaskService::bulkOptions($this->uid(), $ids);
         $res['ok'] ? $this->ok('', $res['data']) : $this->fail($res['message'], $res['http'] ?? 422);
     }
@@ -232,7 +232,7 @@ final class TaskController extends Controller
     public function bulk()
     {
         $this->rateLimit('task_bulk', 30);
-        $ids = \App\Core\Pid::ids('tasks', array_slice(explode(',', $this->request->str('ids', 2000)), 0, TaskService::BULK_MAX));
+        $ids = \KarlixLaravel\Shared\Core\Pid::ids('tasks', array_slice(explode(',', $this->request->str('ids', 2000)), 0, TaskService::BULK_MAX));
         $in = [];
         foreach (['priority', 'status', 'due_date', 'due_time', 'clear_due'] as $k) {
             $v = $this->request->input($k);
@@ -358,7 +358,7 @@ final class TaskController extends Controller
     /** تسک محرمانه (v6.1): on=1|0 و viewers[] (شناسه‌ی عمومی کاربران، حداکثر ۳) */
     public function confidential(string $task)
     {
-        $viewers = array_map(static fn($v) => (int) \App\Core\Pid::id('users', (string) $v), $this->request->arr('viewers'));
+        $viewers = array_map(static fn($v) => (int) \KarlixLaravel\Shared\Core\Pid::id('users', (string) $v), $this->request->arr('viewers'));
         $res = TaskService::setConfidential($this->uid(), (int) $task, (string) $this->request->input('on', '0') === '1', $viewers);
         $this->respond($res['ok'], $res['message'], '/tasks', $res['ok'] ? (array) $res['data'] : []);
     }
@@ -416,7 +416,7 @@ final class TaskController extends Controller
         }
         // v7.26 (AI-08): پرسیدن وضعیت (هر ۲ ثانیه برای هر درخواست در انتظار) سقف جدا و بزرگ‌تری دارد؛ karlix_run فقط اجرای واقعی را می‌شمارد
         $this->rateLimit('karlix_poll', 150);
-        \App\Core\Session::release();                       // v7.24: بقیه‌ی درخواست‌های کاربر پشت قفل نشست نمانند
+        \KarlixLaravel\Shared\Core\Session::release();                       // v7.24: بقیه‌ی درخواست‌های کاربر پشت قفل نشست نمانند
         $res = Assistant::run($this->uid(), (int) $task, (int) $note, fn() => $this->rateLimit('karlix_run', 40));
         if (!$res['ok']) {
             $this->fail($res['message'], $res['http']);

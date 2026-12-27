@@ -2,7 +2,7 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
 require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use App\Core\Pid;
+use KarlixLaravel\Database\DB;use KarlixLaravel\Shared\Core\Pid;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) { exit(1); }
 $args=json_decode($argv[1]??'{}',true);
 if (($args['action']??'')==='fixture') {

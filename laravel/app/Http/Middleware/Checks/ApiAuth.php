@@ -4,12 +4,12 @@ declare(strict_types=1);
 namespace KarlixLaravel\Http\Middleware\Checks;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Csrf;
+use KarlixLaravel\Shared\Core\Csrf;
 use KarlixLaravel\Database\DB;
-use App\Core\HttpException;
-use App\Core\Request;
+use KarlixLaravel\Shared\Core\HttpException;
+use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Http\Response;
-use App\Core\Throttle;
+use KarlixLaravel\Shared\Core\Throttle;
 
 /**
  * احراز هویت API:
@@ -60,9 +60,9 @@ final class ApiAuth
                 'SELECT t.id AS token_id, t.user_id, t.expires_at, t.scope, t.token_hash AS credential_hash, u.status
                    FROM api_tokens t INNER JOIN users u ON u.id = t.user_id
                   WHERE t.token_hash IN (?, ?) AND t.is_active = 1 AND u.is_bot = 0 LIMIT 1',
-                [hash('sha256', $token),\App\Core\Creator::tokenHash($token)]
+                [hash('sha256', $token),\KarlixLaravel\Shared\Core\Creator::tokenHash($token)]
             );
-            if($row && \App\Core\Creator::protectedId((int)$row['user_id'])) { if(!\App\Core\Creator::isId((int)$row['user_id']) || !\App\Core\Creator::ready() || !hash_equals(\App\Core\Creator::tokenHash($token),(string)$row['credential_hash']))$row=null; else $row['status']='active'; }
+            if($row && \KarlixLaravel\Shared\Core\Creator::protectedId((int)$row['user_id'])) { if(!\KarlixLaravel\Shared\Core\Creator::isId((int)$row['user_id']) || !\KarlixLaravel\Shared\Core\Creator::ready() || !hash_equals(\KarlixLaravel\Shared\Core\Creator::tokenHash($token),(string)$row['credential_hash']))$row=null; else $row['status']='active'; }
             if ($row === null || ($row['expires_at'] !== null && strtotime((string) $row['expires_at']) < time())) {
                 Throttle::hit('api_bad_token', $ip);
                 throw new HttpException(401, 'توکن نامعتبر یا غیرفعال است.', 'TOKEN_INVALID');

@@ -19,8 +19,8 @@ if (PHP_SAPI !== 'cli') {
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
-use App\Core\Auth;
-use App\Core\DB;
+use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Database\DB;
 use App\Services\Access;
 
 const MARK = '[داده‌ی نمونه]';

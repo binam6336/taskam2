@@ -2,13 +2,13 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Http\Controllers;
-use App\Core\HttpException;
+use KarlixLaravel\Shared\Core\HttpException;
 use KarlixLaravel\Http\Response;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\View\PhpView as View;
-use App\Core\Request;
-use App\Core\Throttle;
-use App\Core\Session;
+use KarlixLaravel\Shared\Core\Request;
+use KarlixLaravel\Shared\Core\Throttle;
+use KarlixLaravel\Shared\Core\Session;
 
 /** پایه‌ی کنترلرهای وب. */
 abstract class Controller extends \Illuminate\Routing\Controller
