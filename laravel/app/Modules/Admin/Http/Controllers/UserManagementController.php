@@ -134,143 +134,30 @@ final class UserManagementController extends AdminController
         ]);
     }
 
-    private function userInput(?int $editId): array
-    {
-        $r = $this->request;
-        $first = $r->str('first_name', 100);
-        $last = $r->str('last_name', 100);
-        $mobile = Validate::mobile($r->str('mobile', 30));
-        $email = $r->str('email', 150);
-        if (!Validate::name($first) || ($last !== '' && !Validate::name($last))) {
-            return [null, 'نام یا نام‌خانوادگی نامعتبر است.'];
-        }
-        if ($mobile === null) {
-            return [null, 'شماره موبایل نامعتبر است.'];
-        }
-        if (UserModel::mobileExists($mobile, (int) $editId)) {
-            return [null, 'این شماره موبایل قبلاً ثبت شده است.'];
-        }
-        if ($email !== '' && (!Validate::email($email) || UserModel::emailExists($email, (int) $editId))) {
-            return [null, 'ایمیل نامعتبر یا تکراری است.'];
-        }
-        $data = ['first_name' => $first, 'last_name' => $last, 'mobile' => $mobile, 'email' => $email !== '' ? $email : null];
-        if ($editId === null && $this->isSuper() && $r->input('task_quota_tier') !== null) {
-            $tier = $r->str('task_quota_tier', 20);
-            if (!isset(\KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::TIERS[$tier])) {
-                return [null, 'دستهٔ سهمیهٔ تسک نامعتبر است.'];
-            }
-            $data['task_quota_tier'] = $tier;
-        }
-        return [$data, null];
-    }
 
-    private function roleInput(): array
-    {
-        $v = $this->request->str('role', 20);
-        return isset(Auth::ADMIN_ROLES[$v]) ? ['admin', $v] : ['user', null];
-    }
 
     public function createUser()
     {
         $this->need('add_user');
-        [$d, $err] = $this->userInput(null);
-        if ($d === null) {
-            $this->respond(false, (string) $err, '/admin');
-        }
-        $pass = (string) $this->request->input('password', '');
-        if ($e = Validate::passwordError($pass)) {
-            $this->respond(false, $e, '/admin');
-        }
-        [$role, $adminRole] = $this->isSuper() ? $this->roleInput() : ['user', null];
-        $status = Validate::enum($this->request->input('status'), Auth::STATUSES, 'active');
-        $id = DB::insert('users', $d + ['password_hash' => Auth::hash($pass), 'role' => $role, 'status' => $status, 'admin_role' => $adminRole]);
-        \KarlixLaravel\Shared\Domain\AI\Services\Quota::ensure($id);          // v7.21: سهمیه‌ی پیش‌فرض هوش مصنوعی
-        Audit::log($this->uid(), 'admin_user_created', ['id' => $id, 'role' => $role]);
-        if ($role === 'user') {
-            ProjectService::createSample($id);
-        }
-        $this->respond(true, 'کاربر ایجاد شد.', '/admin');
+        return $this->mutateUser('createUser', []);
     }
 
     public function updateUser(string $id)
     {
         $this->need('edit_user');
-        if(\KarlixLaravel\Shared\Core\Creator::protectedId((int)$id))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/admin');
-        $target = UserModel::find((int) $id);
-        if ($target === null || (int) $target['is_bot'] === 1) {
-            $this->respond(false, 'کاربر یافت نشد.', '/admin');
-        }
-        if ($target['role'] === 'admin' && !$this->isSuper() && (int) $target['id'] !== $this->uid()) {
-            $this->respond(false, 'فقط مدیر کل می‌تواند مدیران دیگر را ویرایش کند.', '/admin');
-        }
-        [$d, $err] = $this->userInput((int) $id);
-        if ($d === null) {
-            $this->respond(false, (string) $err, '/admin');
-        }
-        $pass = (string) $this->request->input('password', '');
-        if ($pass !== '') {
-            if ($e = Validate::passwordError($pass)) {
-                $this->respond(false, $e, '/admin');
-            }
-            $d['password_hash'] = Auth::hash($pass);
-        }
-        // تغییر رمز یا موبایل (شناسه‌ی ورود) = تصاحب حساب؛ مدیر باید رمز فعلی خودش را دوباره وارد کند (step-up)
-        $mobileChanged = $d['mobile'] !== (string) $target['mobile'];
-        if ($pass !== '' || $mobileChanged) {
-            $this->denyImpersonation('/admin');
-            $me = UserModel::find($this->uid());
-            $cur = (string) $this->request->input('admin_password', '');
-            if ($cur === '' || $me === null || !Auth::verifyPassword($me,$cur)) {
-                Audit::log($this->uid(), 'admin_reauth_failed', ['id' => (int) $id]);
-                $this->respond(false, 'برای تغییر رمز یا موبایل کاربر، رمز عبور فعلی خودتان را درست وارد کنید.', '/admin');
-            }
-        }
-        if ($this->isSuper() && (int) $target['id'] !== Auth::superAdminId()) {
-            [$role, $adminRole] = $this->roleInput();
-            $d['role'] = $role;
-            $d['admin_role'] = $adminRole;
-        }
-        DB::update('users', $d, 'id = ?', [(int) $id]);
-        if ($pass !== '') {
-            \KarlixLaravel\Shared\Persistence\Repositories\TokenModel::revokeAll((int) $id);   // با تغییر رمز، توکن‌های API قبلی باطل می‌شوند
-        }
-        Audit::log($this->uid(), 'admin_user_updated', ['id' => (int) $id, 'password' => $pass !== '', 'mobile' => $mobileChanged]);
-        if (($pass !== '' || $mobileChanged) && (int) $id !== $this->uid()) {
-            $what = $pass !== '' && $mobileChanged ? 'رمز عبور و شماره موبایل' : ($pass !== '' ? 'رمز عبور' : 'شماره موبایل');
-            \KarlixLaravel\Shared\Domain\Notifications\Services\Notifier::send((int) $id, "🔐 {$what} حساب شما توسط مدیر سیستم تغییر کرد. اگر از این تغییر خبر ندارید، با پشتیبانی تماس بگیرید.");
-        }
-        $this->respond(true, 'اطلاعات کاربر ذخیره شد.', '/admin');
+        return $this->mutateUser('updateUser', [$id]);
     }
 
     public function setStatus(string $id)
     {
         $this->need('toggle_status');
-        $status = Validate::enum($this->request->input('status'), Auth::STATUSES, '');
-        $t = UserModel::find((int) $id);
-        if ($status === '' || $t === null || (int) $t['is_bot'] === 1) {
-            $this->respond(false, 'درخواست نامعتبر است.', '/admin');
-        }
-        if ((int) $t['id'] === $this->uid() || (int) $t['id'] === Auth::superAdminId() || ($t['role'] === 'admin' && !$this->isSuper())) {
-            $this->respond(false, 'تغییر وضعیت این حساب مجاز نیست.', '/admin');
-        }
-        DB::update('users', ['status' => $status], 'id = ?', [(int) $id]);
-        Audit::log($this->uid(), 'admin_user_status', ['id' => (int) $id, 'status' => $status]);
-        $this->respond(true, 'وضعیت کاربر تغییر کرد.', '/admin');
+        return $this->mutateUser('setStatus', [$id]);
     }
 
     public function deleteUser(string $id)
     {
         $this->need('delete_user');
-        $t = UserModel::find((int) $id);
-        if ($t === null || (int) $t['is_bot'] === 1) {
-            $this->respond(false, 'کاربر یافت نشد.', '/admin');
-        }
-        if ((int) $t['id'] === $this->uid() || (int) $t['id'] === Auth::superAdminId() || ($t['role'] === 'admin' && !$this->isSuper())) {
-            $this->respond(false, 'حذف این حساب مجاز نیست.', '/admin');
-        }
-        UserModel::deleteWithFiles((int) $id);
-        Audit::log($this->uid(), 'admin_user_deleted', ['id' => (int) $id, 'mobile' => $t['mobile']]);
-        $this->respond(true, 'کاربر و تمام داده‌هایش حذف شد.', '/admin');
+        return $this->mutateUser('deleteUser', [$id]);
     }
 
     public function userDetails(string $id)
@@ -354,6 +241,14 @@ final class UserManagementController extends AdminController
             'created_fa' => jdate((string) $x['created_at']),
             'to' => '/tasks?task=' . ($x['share_token'] ?: \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::ensureShareToken((int) $x['id']))], $rows);
         $this->ok('', ['items' => $items, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per' => $per]);
+    }
+
+    private function mutateUser(string $method, array $arguments)
+    {
+        $service = app(\KarlixLaravel\Modules\Admin\Services\UserMutations::class, ['request'=>$this->request,'actor'=>$this->user()]);
+        try { $result = $service->$method(...$arguments); }
+        catch (\KarlixLaravel\Modules\Admin\Exceptions\UserMutationFailed $error) { return $this->respond(false, $error->getMessage(), '/admin'); }
+        return $this->respond($result['ok'], $result['message'], '/admin');
     }
 
 }

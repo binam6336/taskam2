@@ -32,6 +32,6 @@ $visit=function($node,$chain=[])use(&$visit,$edges){if(isset($chain[$node]))thro
 foreach(array_keys($edges) as $node)$visit($node);
 architectureCheck(true,'module dependency graph is acyclic');
 $aliases=require BASE_PATH.'/laravel/bootstrap/class-map.php';
-foreach($aliases as $old=>$canonical)if(!class_exists($canonical)&&!interface_exists($canonical))throw new RuntimeException('Missing canonical class '.$old.' -> '.$canonical);
+foreach($aliases as $old=>$canonical){if(!class_exists($canonical)&&!interface_exists($canonical))throw new RuntimeException('Missing canonical class '.$old.' -> '.$canonical);(new ReflectionClass($canonical))->getConstants();}
 architectureCheck(true,count($aliases).' compatibility names resolve to canonical Laravel classes');
 echo json_encode(['modules'=>$modules,'dependencies'=>array_map('array_keys',$edges)],JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT),"\n";

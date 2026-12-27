@@ -16,5 +16,5 @@ try {
  logCheck(!str_contains(file_get_contents(STORAGE_PATH.'/logs/'.date('Y-m-d').'.log'),$secret),'general log contains no sensitive text');
  logCheck((fileperms($file)&0777)===0600&&(fileperms(dirname($file))&0777)===0700,'AI log file and directory permissions restricted');
  logCheck(!is_file(STORAGE_PATH.'/logs/AI/'.$old.'.log'),'AI retention remains active when general retention is unlimited');
- foreach(['app','laravel/app'] as $prefix)logCheck(!str_contains(file_get_contents(BASE_PATH.'/'.$prefix.'/Services/Karlix/BoardAgent.php'),'KX_DEBUG_RAW'),'raw model dump removed '.$prefix);
+ logCheck(!str_contains(file_get_contents(dirname((new ReflectionClass(\KarlixLaravel\Shared\Domain\AI\Services\AiLog::class))->getFileName()).'/BoardAgent.php'),'KX_DEBUG_RAW'),'raw model dump removed from canonical agent');
 }finally{foreach(glob(STORAGE_PATH.'/logs/AI/*')?:[]as$f)unlink($f);foreach(glob(STORAGE_PATH.'/logs/*')?:[]as$f)if(is_file($f))unlink($f);@unlink(STORAGE_PATH.'/logs/.cleaned');rmdir(STORAGE_PATH.'/logs/AI');rmdir(STORAGE_PATH.'/logs');rmdir(STORAGE_PATH);}

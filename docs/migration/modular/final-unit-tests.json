@@ -1,0 +1,82 @@
+{
+  "test-role-workflow.php": {
+    "passes": 23,
+    "skip": 0,
+    "error": false
+  },
+  "test-workflow-templates.php": {
+    "passes": 5,
+    "skip": 0,
+    "error": false
+  },
+  "test-tour-progress.php": {
+    "passes": 1,
+    "skip": 0,
+    "error": false
+  },
+  "test-ai-log-privacy.php": {
+    "passes": 6,
+    "skip": 0,
+    "error": false
+  },
+  "test-meetings.php": {
+    "passes": 41,
+    "skip": 1,
+    "error": false
+  },
+  "test-creator-env.php": {
+    "passes": 20,
+    "skip": 0,
+    "error": false
+  },
+  "test-storage.php": {
+    "passes": 4,
+    "skip": 0,
+    "error": false
+  },
+  "test-open-task-quota.php": {
+    "passes": 8,
+    "skip": 0,
+    "error": false
+  },
+  "test-colleague-quota.php": {
+    "passes": 6,
+    "skip": 0,
+    "error": false
+  },
+  "test-task-checklist.php": {
+    "passes": 14,
+    "skip": 0,
+    "error": false
+  },
+  "test-workflow.php": {
+    "passes": 34,
+    "skip": 0,
+    "error": false
+  },
+  "notification-preferences": {
+    "passes": 1,
+    "skip": 0,
+    "error": false
+  },
+  "workflow-access": {
+    "passes": 15,
+    "skip": 0,
+    "error": false
+  },
+  "admin-user-mutations": {
+    "passes": 1,
+    "skip": 0,
+    "error": false
+  },
+  "api-audit-final": {
+    "passes": 1,
+    "skip": 0,
+    "error": false
+  },
+  "session-interop-final": {
+    "passes": 2,
+    "skip": 0,
+    "error": false
+  }
+}

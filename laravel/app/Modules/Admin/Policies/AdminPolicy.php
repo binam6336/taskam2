@@ -5,6 +5,6 @@ final class AdminPolicy
 {
     public function allows(?array $actor, string $permission): bool
     {
-        return $actor !== null && in_array($permission, AdminAccess::of($actor), true);
+        return $actor !== null && ($actor['status'] ?? null) === 'active' && in_array($permission, AdminAccess::of($actor), true);
     }
 }

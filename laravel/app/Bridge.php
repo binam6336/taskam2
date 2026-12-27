@@ -59,9 +59,9 @@ final class Bridge
                 }
             })
             ->withSchedule(static function (\Illuminate\Console\Scheduling\Schedule $schedule): void {
-                $schedule->command('karlix:recurring')->everyMinute()->withoutOverlapping();
-                $schedule->command('karlix:reminders')->everyMinute()->withoutOverlapping();
-                $schedule->command('karlix:ai-worker --once --procs=1')->everyMinute()->withoutOverlapping();
+                $schedule->command('karlix:recurring')->everyMinute()->withoutOverlapping(2);
+                $schedule->command('karlix:reminders')->everyMinute()->withoutOverlapping(2);
+                $schedule->command('karlix:ai-worker --seconds=50 --procs=1')->everyMinute()->withoutOverlapping(2);
             })
             ->withCommands([RecoverOccurrences::class, SendReminders::class, AIWorker::class])
             ->withExceptions(static function (Exceptions $exceptions): void {

@@ -13,8 +13,10 @@ final class PanelProvider extends \Illuminate\Support\ServiceProvider
         \Illuminate\Support\Facades\Gate::policy(\KarlixLaravel\Shared\Persistence\Models\Project::class, \KarlixLaravel\Modules\Projects\Policies\ProjectPolicy::class);
         \Illuminate\Support\Facades\Auth::viaRequest('karlix', static function () {
             $r = \KarlixLaravel\Shared\Core\Request::capture();
-            if (isset($r->params['_api_user'])) return \KarlixLaravel\Shared\Persistence\Models\User::find($r->params['_api_user']);
-            $user = \KarlixLaravel\Shared\Auth\Authentication::user();
+            if (isset($r->params['_api_user'])) {
+                if (!\KarlixLaravel\Shared\Core\Creator::isId((int)$r->params['_api_user'])) return \KarlixLaravel\Shared\Persistence\Models\User::find($r->params['_api_user']);
+                $user = \KarlixLaravel\Shared\Core\Creator::user();
+            } else $user = \KarlixLaravel\Shared\Auth\Authentication::user();
             // همان هویت اعتبارسنجی‌شده؛ کوئری دوم و اختلاف اطلاعات Creator با env لازم نیست.
             return $user ? (new \KarlixLaravel\Shared\Persistence\Models\User())->newFromBuilder($user) : null;
         });

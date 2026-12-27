@@ -23,5 +23,8 @@ require_once BASE_PATH . '/laravel/app/Shared/helpers.php';
 KarlixLaravel\Shared\Core\Env::load(BASE_PATH . '/.env');
 date_default_timezone_set((string) env('APP_TIMEZONE', 'Asia/Tehran'));
 mb_internal_encoding('UTF-8');
+// پارامترهای شناسهٔ نشست قبلی، پیش از نصب error handler لاراول و بدون هشدار PHP 8.4 حفظ می‌شوند.
+@ini_set('session.sid_length', '48');
+@ini_set('session.sid_bits_per_character', '6');
 require_once BASE_PATH . '/laravel/vendor/autoload.php';
 KarlixLaravel\Shared\Core\ErrorHandler::register();

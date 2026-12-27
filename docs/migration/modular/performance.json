@@ -1,0 +1,138 @@
+{
+  "before": {
+    "/dashboard": {
+      "http_p50_ms": 179.97,
+      "php_p50_ms": 177.99,
+      "sql_counts": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "/tasks": {
+      "http_p50_ms": 166.63,
+      "php_p50_ms": 164.66,
+      "sql_counts": [
+        63,
+        63,
+        63,
+        63,
+        63
+      ]
+    },
+    "/projects": {
+      "http_p50_ms": 161.46,
+      "php_p50_ms": 159.46,
+      "sql_counts": [
+        37,
+        37,
+        37,
+        37,
+        37
+      ]
+    },
+    "/profile": {
+      "http_p50_ms": 138.23,
+      "php_p50_ms": 136.44,
+      "sql_counts": [
+        43,
+        43,
+        43,
+        43,
+        43
+      ]
+    },
+    "/admin": {
+      "http_p50_ms": 28.72,
+      "php_p50_ms": 27.38,
+      "sql_counts": [
+        28,
+        28,
+        28,
+        28,
+        28
+      ]
+    },
+    "/admin/analysis": {
+      "http_p50_ms": 38.8,
+      "php_p50_ms": 37.3,
+      "sql_counts": [
+        41,
+        41,
+        41,
+        41,
+        41
+      ]
+    }
+  },
+  "after": {
+    "/dashboard": {
+      "http_p50_ms": 165.18,
+      "php_p50_ms": 163.68,
+      "sql_counts": [
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    "/tasks": {
+      "http_p50_ms": 146.08,
+      "php_p50_ms": 144.38,
+      "sql_counts": [
+        63,
+        63,
+        63,
+        63,
+        63
+      ]
+    },
+    "/projects": {
+      "http_p50_ms": 127.77,
+      "php_p50_ms": 125.95,
+      "sql_counts": [
+        37,
+        37,
+        37,
+        37,
+        37
+      ]
+    },
+    "/profile": {
+      "http_p50_ms": 168.47,
+      "php_p50_ms": 166.16,
+      "sql_counts": [
+        43,
+        43,
+        43,
+        43,
+        43
+      ]
+    },
+    "/admin": {
+      "http_p50_ms": 153.48,
+      "php_p50_ms": 150.67,
+      "sql_counts": [
+        28,
+        28,
+        28,
+        28,
+        28
+      ]
+    },
+    "/admin/analysis": {
+      "http_p50_ms": 145.41,
+      "php_p50_ms": 143.24,
+      "sql_counts": [
+        41,
+        41,
+        41,
+        41,
+        41
+      ]
+    }
+  }
+}

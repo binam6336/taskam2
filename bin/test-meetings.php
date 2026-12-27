@@ -77,7 +77,9 @@ try {
     $ref = bin2hex(random_bytes(16)); $sent = $s->send($id, $member, 'پیام فارسی <script>آزمون</script>', $ref);
     verify($s->send($id, $member, 'پیام فارسی <script>آزمون</script>', $ref)['duplicate'], 'ارسال مجدد پیام، ردیف تکراری نمی‌سازد');
     $raw = DB::pdo()->query('SELECT body FROM meeting_messages WHERE meeting_id = ' . $id)->fetchColumn();
+    if(KarlixLaravel\Shared\Core\ContentCipher::enabled()) {
     verify(str_starts_with($raw, KarlixLaravel\Shared\Core\ContentCipher::PREFIX), 'پیام جلسه در دیتابیس رمزگذاری شده است');
+    } else { echo "SKIP meeting encryption-at-rest assertion: local encryption key is not configured\n"; }
     verify($s->messages($id, $member)[0]['body'] === 'پیام فارسی <script>آزمون</script>', 'تاریخچهٔ واقعی با رمزگشایی صحیح');
     denied(fn() => $s->messages($id, $stranger), 404, 'عدم افشای گفتگو بین پروژه‌ها');
     $firstIdentity = $join['identity']; $s->moderate($id, $host, $member, 'remove');
