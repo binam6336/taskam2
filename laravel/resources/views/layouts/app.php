@@ -35,7 +35,10 @@ $badges['notifs'] = $tbNotifs;
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
-<head><?php require __DIR__ . '/head.php'; ?></head>
+<head><?php require __DIR__ . '/head.php'; ?>
+<link rel="stylesheet" href="<?= e(asset('css/design-demo.css')) ?>">
+<script src="<?= e(asset('js/design-demo.js')) ?>"></script>
+</head>
 <body class="<?= e($this->bodyClass) ?>" data-layout="app">
 <div class="app">
     <?php $sb = [
