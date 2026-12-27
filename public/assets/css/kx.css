@@ -1472,5 +1472,10 @@ html[data-mode="light"]{--board-sky:#755395;--board-cyan:#147866;--board-indigo:
 .checklist-compose-add:hover { background:var(--c-sel); border-color:var(--main); color:var(--text); }
 .checklist-compose-add:focus-visible,.checklist-icon-btn:focus-visible,.checklist-compose-row>button:focus-visible { outline:2px solid var(--main); outline-offset:2px; }
 .checklist-compose-add:disabled { opacity:.5; cursor:not-allowed; }
+#m-ud-quota .modal-box { max-height:86dvh; overflow:hidden; }
+#f-ud-quota { display:flex; flex-direction:column; max-height:86dvh; min-height:0; }
+#f-ud-quota .modal-head,#f-ud-quota .modal-foot { flex-shrink:0; }
+#f-ud-quota .modal-body { overflow-y:auto; min-height:0; }
+@media(max-width:600px) { #m-ud-quota .modal-box,#f-ud-quota { max-height:94dvh; } }
 .checklist-composer+textarea[hidden],textarea[hidden] { display:none!important; }
 @media(pointer:coarse) { .checklist-icon-btn.btn,.checklist-composer .checklist-compose-row>button { min-width:44px; min-height:44px; }.checklist-compose-add { min-height:44px; } }

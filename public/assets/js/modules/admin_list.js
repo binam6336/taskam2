@@ -134,6 +134,10 @@ function usersPart(E, F, PER) {
     body.innerHTML = `<div class="flex items-center gap-2 mb-2"><span class="avatar lg">${u.avatar ? `<img loading="lazy" decoding="async" src="${E(u.avatar)}" alt="">` : E(TK.initial(u.name))}</span>
         <div><b>${E(u.name)}</b><div class="xs muted ltr">${E(u.mobile)}${u.email ? ' • ' + E(u.email) : ''}</div><span class="badge mt-1">${E(u.role)}</span></div></div>
       ${category}
+      <div class="flex wrap gap-2 mb-2">
+        ${u.quotas?.ai ? '<button type="button" class="btn btn-sm" data-ud-quota="ai"><i class="fa-solid fa-brain" aria-hidden="true"></i> ویرایش میزان مصرف هوش مصنوعی</button>' : ''}
+        ${u.quotas?.storage ? '<button type="button" class="btn btn-sm" data-ud-quota="storage"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i> ویرایش فضای ذخیره‌سازی</button>' : ''}
+      </div>
       <div class="grid ap-cards mb-2">
         <div class="card flat ap-card"><div class="xs muted">پروژه‌ها</div><div class="ap-num">${F(r.projects.length)}</div></div>
         <button type="button" class="card flat ap-card ap-link" data-ud-tasks><div class="xs muted">تعداد تسک‌ها</div><div class="ap-num">${F(u.tasks)}</div>
@@ -160,6 +164,7 @@ function usersPart(E, F, PER) {
       if (TK.ok(r)) {
         account.category.key = r.category.key;
         account.category.label = r.category.label;
+        account.quotas = null; // پیش‌فرض‌ها با دستهٔ جدید دوباره خوانده شوند.
         TK.toast(r.message, 'success');
       } else {
         TK.toast(r?.message || 'خطا', 'error');
@@ -180,6 +185,56 @@ function usersPart(E, F, PER) {
       <tbody>${rows || '<tr><td colspan="6" class="center muted">تسکی ندارد.</td></tr>'}</tbody></table></div>` + apPager(r, PER, F);
   };
   TK.on('click', '[data-user-details]', (e, b) => { closeMenus(); open(b.dataset.userDetails); });
+  const qm = TK.qs('#m-ud-quota'), qf = TK.qs('#f-ud-quota');
+  let quotaAccount = null, quotaKind = null, quotaSaving = false;
+  dm.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-ud-quota]');
+    if (!button || !user || !qm || quotaSaving) return;
+    const account = user, kind = button.dataset.udQuota;
+    if (!account.quotas) {
+      TK.busy(button, true);
+      try {
+        const r = await TK.get(`/admin/users/${encodeURIComponent(account.id)}/details`);
+        if (!TK.ok(r)) { TK.toast(r.message || 'خطا در خواندن سهمیه', 'error'); return; }
+        account.quotas = r.user.quotas;
+      } finally { TK.busy(button, false); }
+    }
+    if (user !== account || !dm.classList.contains('open')) return;
+    const quota = account.quotas?.[kind]; if (!quota) return;
+    quotaAccount = account; quotaKind = kind;
+    qf.action = TK.url(kind === 'ai' ? `/admin/ai-usage/${account.id}/quota` : `/admin/storage/users/${account.id}/quota`);
+    TK.qs('#ud-quota-title').textContent = kind === 'ai' ? 'ویرایش میزان مصرف هوش مصنوعی' : 'ویرایش فضای ذخیره‌سازی';
+    TK.qs('#ud-quota-name').textContent = account.name;
+    TK.qs('#ud-quota-hint').textContent = (quota.limits.custom ? 'سهمیهٔ اختصاصی. ' : 'پیرو پیش‌فرض دستهٔ کاربری. ') + (kind === 'ai'
+      ? 'سقف‌ها بر حسب توکن هستند؛ مصرف ثبت‌شده پاک نمی‌شود. بازگشت به پیش‌فرض، سقف‌های دستهٔ فعلی کاربر را اعمال می‌کند.'
+      : 'سقف بر حسب مگابایت و بین پروژه‌های ساخته‌شدهٔ کاربر مشترک است. تغییر سقف یا بازگشت به پیش‌فرض هیچ فایلی را حذف نمی‌کند.');
+    const labels = kind === 'ai' ? {daily: 'سقف روزانه (توکن)', monthly: 'سقف ماهانه (توکن)', total: 'سقف کلی (توکن)'} : {storage: 'سقف فضای مشترک (مگابایت)'};
+    TK.qs('#ud-quota-fields').innerHTML = Object.entries(labels).map(([key, label]) => {
+      const value = quota.limits[key], def = quota.defaults[key];
+      return `<div class="field mb-2" data-ud-limit><label for="ud-limit-${key}">${E(label)}</label>
+        <input class="input ltr" type="number" step="1" min="0" max="${kind === 'ai' ? '999999999999' : quota.max}" id="ud-limit-${key}" name="${key}" value="${value === null ? '' : E(String(value))}" ${value === null ? 'disabled' : 'required'}>
+        <label class="check"><input type="checkbox" name="${key}_unlimited" value="1" data-ud-unlimited ${value === null ? 'checked' : ''}> نامحدود</label>
+        <p class="small muted">پیش‌فرض دستهٔ ${E(account.category.label)}: ${def === null ? 'نامحدود' : F(def)}</p></div>`;
+    }).join('');
+    TK.modal.open(qm);
+  });
+  qf?.addEventListener('change', event => {
+    if (!event.target.matches('[data-ud-unlimited]')) return;
+    const input = event.target.closest('[data-ud-limit]').querySelector('input[type=number]');
+    input.disabled = event.target.checked; input.required = !event.target.checked;
+  });
+  qf?.addEventListener('submit', async event => {
+    event.preventDefault(); if (quotaSaving || !quotaAccount) return;
+    const account = quotaAccount, kind = quotaKind, data = new FormData(qf), button = event.submitter;
+    if (button?.name === 'reset') data.set('reset', '1');
+    const controls = [...qf.querySelectorAll('input,button')], disabled = controls.map(el => el.disabled);
+    quotaSaving = true; TK.busy(button, true); controls.forEach(el => el.disabled = true);
+    try {
+      const r = await TK.http(qf.action, {method: 'POST', form: data});
+      TK.toast(r.message || 'خطا در ذخیرهٔ سهمیه', TK.ok(r) ? 'success' : 'error');
+      if (TK.ok(r)) { account.quotas = null; if (quotaAccount === account && quotaKind === kind) TK.modal.close(qm); }
+    } finally { TK.busy(button, false); controls.forEach((el, i) => el.disabled = disabled[i]); quotaSaving = false; }
+  });
   dm.addEventListener('click', (e) => {
     const p = e.target.closest('[data-ud-proj]'); if (p) { enter(p.dataset.udProj); return; }
     if (e.target.closest('[data-ud-tasks]')) { tq = { page: 1, per: tq.per }; TK.qs('#ut-title').textContent = 'تسک‌های ' + user.name; TK.modal.open(tm); loadTasks(); }

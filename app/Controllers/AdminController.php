@@ -383,9 +383,22 @@ final class AdminController extends Controller
         $last = $u['last_active_at'] ?? $u['last_login_at'] ?? null;
         $tiers = \App\Services\AccountCategory::TIERS;
         $canEditCategory = $this->isSuper() && Auth::adminCan('edit_user') && !Auth::isImpersonating();
+        $quotas = ['ai' => null, 'storage' => null];
+        if (Auth::adminCan('manage_ai_usage') || Auth::adminCan('manage_storage')) {
+            $defaults = \App\Services\AccountCategory::forUser($uid);
+            if (Auth::adminCan('manage_ai_usage')) {
+                $quotas['ai'] = ['limits' => \App\Services\Karlix\Quota::limits($uid),
+                    'defaults' => array_intersect_key($defaults, array_flip(['daily', 'monthly', 'total']))];
+            }
+            if (Auth::adminCan('manage_storage')) {
+                $quotas['storage'] = ['limits' => ['storage' => $u['storage_custom'] ? ($u['storage_limit_mb'] === null ? null : (int) $u['storage_limit_mb']) : $defaults['storage'],
+                    'custom' => (bool) $u['storage_custom']], 'defaults' => ['storage' => $defaults['storage']], 'max' => \App\Services\StorageQuota::MAX_MB];
+            }
+        }
         $this->ok('', ['user' => [
             'id' => pid('users', $uid), 'name' => full_name($u), 'mobile' => $u['mobile'], 'email' => $u['email'], 'avatar' => avatar_url($u['avatar']),
             'role' => Auth::adminRole($u) ? Auth::ADMIN_ROLES[Auth::adminRole($u)]['label'] : 'کاربر', 'status' => $u['status'],
+            'quotas' => $quotas,
             'category' => [
                 'key' => $u['task_quota_tier'],
                 'label' => $tiers[$u['task_quota_tier']],

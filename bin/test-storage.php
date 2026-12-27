@@ -27,8 +27,12 @@ try {
  if($testS::status($a)['limit']!==0) throw new RuntimeException('zero failed');
  echo "PASS سقف صفر\n";
  $testDB::pdo()->beginTransaction();
- $testS::setDefault(2,$uid); $testS::setUser($uid,null,false);
+ // پیش‌فرض فعال از دستهٔ کاربری می‌آید؛ کلید قدیمی storage.quota.default دیگر مبنا نیست.
+ $settings=\App\Services\AccountCategory::settings($testDB::pdo());$settings['normal']['storage']=2;
+ $testDB::run('INSERT INTO content_texts (`key`, body, updated_by) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE body=VALUES(body), updated_by=VALUES(updated_by)',
+  ['tasks.open_quota.defaults',json_encode($settings),$uid]);
+ $testS::setUser($uid,null,false);
  if($testS::status($a)['limit']!==2*$testS::MB) throw new RuntimeException('default failed');
  $testDB::pdo()->rollBack();
  echo "PASS پیروی از سقف پیش‌فرض\n";
-} finally {foreach($files as $name) $testUploader::delete('task_attachments',$name);$testDB::run('DELETE FROM users WHERE id=?',[$uid]);}
+} finally {if($testDB::pdo()->inTransaction())$testDB::pdo()->rollBack();foreach($files as $name) $testUploader::delete('task_attachments',$name);$testDB::run('DELETE FROM users WHERE id=?',[$uid]);}
