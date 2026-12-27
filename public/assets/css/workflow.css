@@ -254,10 +254,10 @@ html.wf-fullscreen-open,html.wf-fullscreen-open body { overflow:hidden; }
 .wf-role-diagram .wf-edge-bend { cursor:move; }
 .wf-role-diagram .wf-edge-bend > circle { fill:var(--surface); stroke:var(--main-ink); stroke-width:1.5; }
 .wf-role-diagram .wf-edge-bend:focus-visible > circle { stroke-width:3; }
-.wf-canvas-action > rect { fill:#29282D; stroke:#49464F; stroke-width:1; }
-.wf-canvas-action > circle { fill:#E8E4ED; pointer-events:none; }
-.wf-role-diagram .wf-canvas-action > path { stroke:#E8E4ED; stroke-width:1.3; stroke-linejoin:round; pointer-events:none; }
-.wf-canvas-action:is(:hover,:focus-visible) > rect { fill:#3A3741; stroke:var(--main); }
+.wf-canvas-action > rect { fill:var(--surface-2); stroke:var(--border-2); stroke-width:1; }
+.wf-canvas-action > circle { fill:#e4edec; pointer-events:none; }
+.wf-role-diagram .wf-canvas-action > path { stroke:#e4edec; stroke-width:1.3; stroke-linejoin:round; pointer-events:none; }
+.wf-canvas-action:is(:hover,:focus-visible) > rect { fill:var(--surface-3); stroke:var(--main); }
 .wf-status-node > text { font-size:13px; }
 .wf-context-actions { max-height:calc(100dvh - 16px); overflow:auto; overscroll-behavior:contain; }
 @media(max-width:600px) { .wf-history .btn { min-height:40px; }.wf-context-actions button { min-height:44px; }.wf-designer-tools { gap:8px; } }

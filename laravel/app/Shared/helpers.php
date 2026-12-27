@@ -245,7 +245,7 @@ function duration_fa(float $hours): string
 /** رنگ‌های ثابت نشان؛ پارامتر تم فقط برای سازگاری فراخوان‌های قدیمی پذیرفته می‌شود. */
 function logo_palette(string $theme): array
 {
-    return ['#A984FF', '#7655E4', '#171620', '#171620', '#A984FF', 1];
+    return ['#7DE0CE', '#087D72', '#101C1E', '#101C1E', '#7DE0CE', 1];
 }
 
 /** نسخه محتوایی برند؛ مستقل از تم و زمان کپی فایل‌ها روی هاست. */
@@ -275,7 +275,7 @@ function app_name(): string
     return $n === '' || preg_match('/^(تسکام|taskam)$/iu', $n) ? 'کارلیکس' : $n;
 }
 
-/** نشان ثابت SVG از فاوآیکن پیوست‌شده؛ تم رنگ آن را تغییر نمی‌دهد. */
+/** هندسهٔ SVG از فاوآیکن؛ رنگ نمایش در پنل از پالت مشترک خوانده می‌شود. */
 function logo_svg(string $uid = '', ?string $theme = null, bool $bleed = false): string
 {
     static $body = null;
@@ -283,17 +283,17 @@ function logo_svg(string $uid = '', ?string $theme = null, bool $bleed = false):
         $raw = (string) file_get_contents(BASE_PATH . '/public/assets/img/brand/karlix-favicon.svg');
         $body = preg_replace('~^.*?<svg\b[^>]*>|</svg>\s*$~s', '', $raw);
     }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">'
-        . ($bleed ? '<rect width="64" height="64" fill="#171620"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
+    return '<svg class="brand-symbol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true" focusable="false">'
+        . ($bleed ? '<rect width="64" height="64" fill="#101C1E"/><g transform="translate(6.4 6.4) scale(.8)">' : '')
         . $body . ($bleed ? '</g>' : '') . '</svg>';
 }
 
-/** لوگوی فارسی یا انگلیسی با همان رنگ‌ها و نسبت ابعاد فایل اصلی. */
+/** لوگوی فارسی یا انگلیسی با هندسهٔ فایل اصلی و رنگ متناسب با حالت روشن/تیره. */
 function brand_lockup_svg(string $lang = 'fa', string $label = ''): string
 {
     $lang = $lang === 'en' ? 'en' : 'fa';
-    return '<img class="brand-wordmark" src="' . e(asset('img/brand/karlix-' . $lang . '.svg') . '&brand=' . brand_version())
-        . '" width="520" height="176" alt="' . e($label !== '' ? $label : ($lang === 'en' ? 'Karlix' : 'کارلیکس')) . '">';
+    return '<span class="brand-lockup brand-lockup-' . $lang . '"><img class="brand-wordmark" src="' . e(asset('img/brand/karlix-' . $lang . '.svg') . '&brand=' . brand_version())
+        . '" width="520" height="176" alt="' . e($label !== '' ? $label : ($lang === 'en' ? 'Karlix' : 'کارلیکس')) . '"></span>';
 }
 
 /** فاوآیکن واحد در تمام تم‌ها. */
@@ -361,10 +361,10 @@ function theme_mode(string $theme): string
 function theme_attrs(?array $u = null): string
 {
     $t = user_theme($u);
-    return 'data-theme="' . e($t) . '" data-mode="' . e(theme_mode($t)) . '"';
+    return 'data-ui="aurora" data-theme="' . e($t) . '" data-mode="' . e(theme_mode($t)) . '"';
 }
 
-/** تم این دستگاه از کوکی؛ بدون کوکی = THEME_DEFAULT (بنفش تیره). users.theme از v7.3 اصلاً خوانده نمی‌شود. */
+/** تم این دستگاه از کوکی؛ بدون کوکی = THEME_DEFAULT (شناسهٔ سازگار قدیمی برای Aurora تیره). users.theme از v7.3 اصلاً خوانده نمی‌شود. */
 function user_theme(?array $u = null): string
 {
     return theme_key(isset($_COOKIE[THEME_COOKIE]) ? (string) $_COOKIE[THEME_COOKIE] : null);

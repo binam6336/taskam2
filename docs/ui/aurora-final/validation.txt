@@ -1,0 +1,79 @@
+aurora-pages.log
+PASS 24 page/theme checks at 390px
+PASS 24 page/theme checks at 820px
+PASS 24 page/theme checks at 1440px
+PASS Kanban DOM identity and horizontal scroll retained across theme changes
+PASS 36 admin page/theme/width checks
+PASS collapsed sidebar in fixed Aurora
+PASS 109 responsive checks, task popup, no JavaScript errors or HTTP 500
+
+
+aurora-public.log
+PASS 36 guest/auth/docs/Swagger checks; search, video autoplay/mute/loop attributes, fixed palette, legacy preference cleanup; no console, JS or HTTP errors
+
+
+aurora-brand.log
+PASS guest default is fixed Aurora dark; supplied Persian logo and fixed favicon render; toggle preserves brand
+PASS both real light/dark changes preserve logo bytes, favicon, Apple icon and all PWA icon URLs
+PASS saved theme survives reload and sidebar collapse/expand preserves the same brand
+PASS Persian branding fits dashboard, mobile sidebar and mobile login across light/dark palettes
+PASS supplied English wordmark renders in documentation and Swagger
+PASS administrator panel uses the same fixed supplied brand
+PASS offline and Push service worker use the fixed versioned logo without JavaScript errors
+
+
+aurora-brand-php.log
+PASS پیش‌فرض بدون انتخاب قبلی Aurora تیره است
+PASS تم‌های قدیمی به Aurora در همان حالت روشن یا تیره تبدیل می‌شوند
+PASS تم نامعتبر به پیش‌فرض جدید برمی‌گردد
+PASS برند و آیکن در violet-dark ثابت‌اند
+PASS برند و آیکن در violet-light ثابت‌اند
+PASS SVG مستقل از فونت و بدون محتوای اجرایی: karlix-favicon.svg
+PASS SVG مستقل از فونت و بدون محتوای اجرایی: karlix-fa.svg
+PASS SVG مستقل از فونت و بدون محتوای اجرایی: karlix-en.svg
+PASS نسخه فارسی و انگلیسی از فایل رسمی خوانده می‌شوند
+PASS نشانی قدیمی SVG نشان هم همان برند جدید را دارد
+PASS اندازه واقعی icon-192
+PASS نام قدیمی icon-192-violet-dark همان تصویر ثابت است
+PASS نام قدیمی icon-192-violet-light همان تصویر ثابت است
+PASS اندازه واقعی icon-512
+PASS نام قدیمی icon-512-violet-dark همان تصویر ثابت است
+PASS نام قدیمی icon-512-violet-light همان تصویر ثابت است
+PASS اندازه واقعی icon-maskable-192
+PASS نام قدیمی icon-maskable-192-violet-dark همان تصویر ثابت است
+PASS نام قدیمی icon-maskable-192-violet-light همان تصویر ثابت است
+PASS اندازه واقعی icon-maskable-512
+PASS نام قدیمی icon-maskable-512-violet-dark همان تصویر ثابت است
+PASS نام قدیمی icon-maskable-512-violet-light همان تصویر ثابت است
+PASS اندازه واقعی apple-touch-icon
+PASS نام قدیمی apple-touch-icon-violet-dark همان تصویر ثابت است
+PASS نام قدیمی apple-touch-icon-violet-light همان تصویر ثابت است
+PASS حاشیه امن آیکن با زمینهٔ تیرهٔ برند یکسان است
+PASS نشان اندروید واقعاً سفید روی زمینه شفاف است
+OK 27 checks
+
+
+aurora-drag.log
+PASS whole-card/title drag, one POST, Escape cancellation, stationary edge scrolling RTL/LTR, title opens details, done/cancelled destination picker keyboard menu and real touch dragging
+
+
+aurora-motion.log
+PASS fixed Aurora bounded tilt, frame cleanup, reduced motion and touch without tilt
+
+
+aurora-workload-php.log
+PASS 01_sample.input.json
+  PASS apply-all: 3 پیشنهاد، بالای ۱۰۰ مجاز: سینا محمدی 125% nothing_movable
+PASS 02_wip_limit.input.json
+  PASS apply-all: 1 پیشنهاد
+PASS 03_no_target.input.json
+  PASS apply-all: 0 پیشنهاد، بالای ۱۰۰ مجاز: A 117% no_target
+PASS 04_exclusions.input.json
+  PASS apply-all: 0 پیشنهاد
+
+
+aurora-workload-js.log
+PASS 01_sample.input.json
+PASS 02_wip_limit.input.json
+PASS 03_no_target.input.json
+PASS 04_exclusions.input.json

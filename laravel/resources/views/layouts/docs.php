@@ -6,7 +6,7 @@ $isActive = static fn(string $k): string => $current === $k ? ' active' : '';
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head><?php require __DIR__ . '/head.php'; ?></head>
-<body class="docs">
+<body class="docs" data-layout="docs">
 <header class="dx-nav">
     <button class="btn btn-ghost btn-icon dx-burger" data-dx-menu aria-label="منو"><i class="fa-solid fa-bars"></i></button>
     <a class="dx-brand" href="<?= e(url('/docs')) ?>"><?= brand_lockup_svg('en') ?><span class="dx-tag">API v1</span></a>

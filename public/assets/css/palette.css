@@ -1,36 +1,36 @@
 /* پالت مرجع کارلیکس؛ تنها منبع رنگ‌های مشترک پوسته و فرم‌ها. */
 
 html[data-mode="dark"] {
-  --bg:#100D19; --bg-2:#14101E; --surface:#191522; --surface-0:#15111E; --surface-2:#1D1829; --surface-3:#282136;
+  --bg:#0E171A; --bg-2:#111D20; --surface:#172529; --surface-0:#132024; --surface-2:#1C2D31; --surface-3:#263B40;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
-  --input-focus-bg:#251E33;
-  --text:#F1EFF7; --muted:#BCB5CE; --faint:#A99FBF; --border:#332B43; --border-2:#4E415F; --control-border:#786889;
-  --main:#9B7AE6; --main-ink:#C0A8F0; --acc:var(--main-ink); --accent-rgb:155,122,230;
-  --btn-bg:#6C49CF; --btn-bg-hover:#7953DA; --c-sel:#2A203D; --c-sel-strong:#3B2C54;
+  --input-focus-bg:#223B3F;
+  --text:#EEF7F5; --muted:#B3CBC8; --faint:#9DB7B4; --border:#30464B; --border-2:#456369; --control-border:#67878A;
+  --main:#7DE0CE; --main-ink:#7DE0CE; --acc:var(--main-ink); --accent-rgb:125,224,206;
+  --btn-bg:#08685E; --btn-bg-hover:#087D72; --c-sel:#193D3A; --c-sel-strong:#25534D;
   --danger:#E57A8C; --danger-ink:#F2A5B0; --danger-bg:#38232D;
   --warn:#D6AC73; --warn-ink:#E8C994; --warn-bg:#342B25;
   --rework-ink:#E6A0AE; --rework-bg:#392831;
-  --info:#A984FF; --info-ink:#C9AFFF; --info-bg:#302548;
+  --info:#7DE0CE; --info-ink:#7DE0CE; --info-bg:#203B40;
   --ok:#25B995; --ok-ink:#65DABC; --ok-bg:#153B35;
-  --chart-reviewed:#25B995; --chart-waiting:#D98A9D; --chart-open:#A984FF;
+  --chart-reviewed:#25B995; --chart-waiting:var(--secondary); --chart-open:#7DE0CE;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#342E44; --focus-ring:#C9AFFF; --nav-grad:linear-gradient(115deg,#A984FF,#7655E4);
+  --ui-edge:#30464B; --focus-ring:#7DE0CE; --nav-grad:linear-gradient(115deg,#7DE0CE,#087D72);
 }
 html[data-mode="light"] {
-  --bg:#F5EFF9; --bg-2:#FEFCFF; --surface:#FFFFFF; --surface-0:#FCFAFE; --surface-2:#F5F1FA; --surface-3:#EEE7F6;
+  --bg:#EFF6F5; --bg-2:#FBFEFD; --surface:#FFFFFF; --surface-0:#F9FCFB; --surface-2:#F0F6F4; --surface-3:#E6F0EE;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
-  --input-focus-bg:#F0E9F8;
-  --text:#30263E; --muted:#6D617A; --faint:#81748E; --border:#EAE3F0; --border-2:#DCD1E7; --control-border:#C8BBD9;
-  --main:#7852CA; --main-ink:#6942B1; --acc:var(--main-ink); --accent-rgb:120,82,202;
-  --btn-bg:#7651C9; --btn-bg-hover:#6742B8; --c-sel:#F2ECFC; --c-sel-strong:#E9DFF9;
+  --input-focus-bg:#E7F5F1;
+  --text:#203739; --muted:#526F70; --faint:#637F80; --border:#DDE9E7; --border-2:#C7DBD7; --control-border:#9EBDB7;
+  --main:#087D72; --main-ink:#08685E; --acc:var(--main-ink); --accent-rgb:8,125,114;
+  --btn-bg:#08685E; --btn-bg-hover:#075B53; --c-sel:#E7F4F0; --c-sel-strong:#D5EBE5;
   --danger:#B23D59; --danger-ink:#96354E; --danger-bg:#FAE8EE;
   --warn:#99652B; --warn-ink:#795225; --warn-bg:#F6EEE1;
   --rework-ink:#8D3E55; --rework-bg:#F5E9EE;
   --info:#4D7DC4; --info-ink:#3A65A7; --info-bg:#EDF3FD;
   --ok:#13846D; --ok-ink:#126A59; --ok-bg:#E0F5EF;
-  --chart-reviewed:#4D7DC4; --chart-waiting:#B494D8; --chart-open:#8156D8;
+  --chart-reviewed:#4D7DC4; --chart-waiting:var(--secondary); --chart-open:#087D72;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#EEE7F4; --focus-ring:#6942B1; --nav-grad:linear-gradient(115deg,#A984FF,#6944D5);
+  --ui-edge:#DDE9E7; --focus-ring:#08685E; --nav-grad:linear-gradient(115deg,#7DE0CE,#087D72);
 }
 :root {
   --g-50:color-mix(in srgb,var(--main-ink) 5%,var(--c-card));
@@ -43,7 +43,7 @@ html[data-mode="light"] {
 /* سازگاری نام‌های قدیمی: تمام اجزا از همین پالت رنگ می‌گیرند. */
 :root {
  --p-dark:var(--bg-2); --p-main:var(--main); --p-acc:var(--main-ink); --p-card:var(--c-card); --p-bg:var(--c-page);
- --shell-out:var(--c-page); --g-ink:#fff; --dark:#14101E;
+ --shell-out:var(--c-page); --g-ink:#fff; --dark:#111D20;
  --accent-2-rgb:var(--accent-rgb); --accent-3-rgb:var(--accent-rgb);
  --btn-grad:linear-gradient(105deg,var(--main),var(--btn-bg)); --btn-grad-hover:var(--btn-bg-hover);
  --progress-grad:linear-gradient(90deg,var(--main),var(--main-ink));
@@ -57,9 +57,14 @@ html[data-mode="dark"] { color-scheme:dark; }
 html[data-mode="light"] { color-scheme:light; }
 
 /* زمینهٔ کم‌رنگِ نمونه؛ ساختار و چیدمان صفحات به عهدهٔ workspace است. */
-html[data-mode="light"] { --page-wash:linear-gradient(155deg,#FBE9EF 0%,#F3EDFA 48%,#EAE3FA 100%); }
+html[data-mode="light"] { --page-wash:linear-gradient(155deg,#EDF7F3 0%,#EFF6F5 48%,#E9E5F5 100%); }
 html[data-mode="light"] body, html[data-mode="light"] .app { background:var(--page-wash); background-attachment:fixed; }
 html[data-mode="light"] .auth { background:transparent; }
 html[data-mode="light"] .topbar, html[data-mode="light"] .sidebar { background:var(--c-card); }
 html[data-mode="light"] .card, html[data-mode="light"] .auth-card { box-shadow:0 4px 18px -12px rgb(87 57 115 / 15%); }
 html[data-mode="light"] .auth-card .input { background:var(--c-subtle); }
+
+/* هویت ثابت Aurora در همهٔ قالب‌ها؛ کلیدهای قدیمی تم فقط روشن/تیره را نگه می‌دارند. */
+:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#7de0ce;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:125,224,206; }
+html[data-mode="dark"] { --chart-open:var(--main);--info:var(--main);--info-ink:var(--main-ink); }
+html[data-mode="light"] { --chart-open:var(--main);--focus-ring:var(--main-ink); }

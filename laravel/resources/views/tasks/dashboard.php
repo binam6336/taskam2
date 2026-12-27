@@ -58,7 +58,7 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     ['soon', '۷ روز آینده', $nSoon, $focus['upcoming'], 'در هفت روز آینده سررسیدی ندارید.', '/tasks?status=open']];
 ?>
 <?php /* v7.16 (دموی UI): سربرگ سلام، چهار کارت آمار، «کارهای من» با سه بازهٔ هم‌زمان امروز/عقب‌افتاده/۷ روز آینده، ستون کناری پیشنهاد/منتظر اقدام/ترکیب/تیم/آمار */ ?>
-<div class="demo-dashboard">
+<div class="aurora-dashboard">
 <section class="kx-dashboard-overview" aria-label="نمای کلی روز"><div class="page-head dash-head">
     <div class="ph-text">
         <time class="dash-date" datetime="<?= e($nowTeh->format('Y-m-d')) ?>"><?= e(jdate($nowTeh->format('Y-m-d H:i:s'), false, true)) ?></time>

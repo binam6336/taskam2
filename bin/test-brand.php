@@ -7,9 +7,9 @@ function brandCheck(bool $ok, string $label): void { if (!$ok) { throw new Runti
 $cookie = $_COOKIE;
 try {
     unset($_COOKIE[THEME_COOKIE]);
-    brandCheck(user_theme() === 'violet-dark' && theme_mode(user_theme()) === 'dark', 'پیش‌فرض بدون انتخاب قبلی بنفش تیره است');
+    brandCheck(user_theme() === 'violet-dark' && theme_mode(user_theme()) === 'dark', 'پیش‌فرض بدون انتخاب قبلی Aurora تیره است');
     $_COOKIE[THEME_COOKIE] = 'green-light';
-    brandCheck(user_theme() === 'violet-light' && theme_key('momentum-dark') === 'violet-dark', 'تم‌های قدیمی به بنفش در همان حالت روشن یا تیره تبدیل می‌شوند');
+    brandCheck(user_theme() === 'violet-light' && theme_key('momentum-dark') === 'violet-dark', 'تم‌های قدیمی به Aurora در همان حالت روشن یا تیره تبدیل می‌شوند');
     brandCheck(theme_key('invalid') === 'violet-dark', 'تم نامعتبر به پیش‌فرض جدید برمی‌گردد');
     $logo = logo_svg(); $favicon = favicon_uri(); $png = brand_icon_url('icon-192.png');
     foreach (array_keys(themes()) as $theme) {
@@ -32,7 +32,7 @@ try {
         }
     }
     $image = imagecreatefrompng(BASE_PATH . '/public/assets/img/icon-maskable-512.png');
-    brandCheck((imagecolorat($image, 0, 0) & 0xFFFFFF) === 0x171620, 'حاشیه امن آیکن با زمینهٔ تیرهٔ برند یکسان است');
+    brandCheck((imagecolorat($image, 0, 0) & 0xFFFFFF) === 0x101C1E, 'حاشیه امن آیکن با زمینهٔ تیرهٔ برند یکسان است');
     imagedestroy($image);
     $image = imagecreatefrompng(BASE_PATH . '/public/assets/img/badge-96.png');
     $opaque = 0; $transparent = 0;

@@ -17,7 +17,7 @@ $an = $t['assignee_id'] ? full_name($t, 'assignee_') : '';
                 <div class="kb-meta">
                     <?= priority_badge($t) ?>
                     <?php if ($t['due_date']): ?><span class="kb-due<?= $overdue ? ' is-late' : '' ?>"<?= $overdue ? ' title="عقب‌افتاده"' : '' ?>><i class="fa-regular fa-calendar" aria-hidden="true"></i> <?= e(jdate($t['due_date'] . ' 00:00:00', false)) ?><?= $overdue ? '<span class="sr-only"> (عقب‌افتاده)</span>' : '' ?></span><?php endif; ?>
-                    <?php if (!empty($t['subject_title'])): ?><span class="kb-lbl" data-css="--lc:<?= e((string) ($t['subject_color'] ?: '#8b5cf6')) ?>"><?= e($t['subject_title']) ?></span><?php endif; ?>
+                    <?php if (!empty($t['subject_title'])): ?><span class="kb-lbl" data-css="--lc:<?= e((string) ($t['subject_color'] ?: '#087d72')) ?>"><?= e($t['subject_title']) ?></span><?php endif; ?>
                 </div>
                 <div class="kb-foot">
                     <?php if ($an !== ''): ?><span class="avatar xs" title="مسئول: <?= e($an) ?>" aria-label="مسئول: <?= e($an) ?>"><?php if ($t['assignee_avatar']): ?><img loading="lazy" decoding="async" src="<?= e(avatar_url($t['assignee_avatar'])) ?>" alt=""><?php else: ?><?= e(initial($an)) ?><?php endif; ?></span><?php endif; ?>

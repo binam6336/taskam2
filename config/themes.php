@@ -3,19 +3,19 @@ declare(strict_types=1);
 
 return [
     'violet-dark' => [
-        'title' => 'بنفش تیره',
-        'desc' => 'سطوح مات و تیره با تأکید بنفش',
+        'title' => 'Aurora تیره',
+        'desc' => 'سطوح مات و تیره با تأکید سبزآبی',
         'mode' => 'dark',
-        'meta' => '#100D19',
-        'palette' => ['#14101E', '#6C49CF', '#C0A8F0', '#1D1829', '#100D19'],
-        'preview' => ['#100D19', '#14101E', '#191522', '#C0A8F0'],
+        'meta' => '#0E171A',
+        'palette' => ['#111D20', '#08685E', '#7DE0CE', '#1C2D31', '#0E171A'],
+        'preview' => ['#0E171A', '#111D20', '#172529', '#7DE0CE'],
     ],
     'violet-light' => [
-        'title' => 'بنفش روشن',
-        'desc' => 'سطوح روشن با تأکید بنفش',
+        'title' => 'Aurora روشن',
+        'desc' => 'سطوح روشن با تأکید سبزآبی',
         'mode' => 'light',
-        'meta' => '#F5EFF9',
-        'palette' => ['#14101E', '#7651C9', '#6942B1', '#FFFFFF', '#F5EFF9'],
-        'preview' => ['#F5EFF9', '#FEFCFF', '#FFFFFF', '#7651C9'],
+        'meta' => '#EFF6F5',
+        'palette' => ['#111D20', '#08685E', '#08685E', '#FFFFFF', '#EFF6F5'],
+        'preview' => ['#EFF6F5', '#FBFEFD', '#FFFFFF', '#08685E'],
     ],
 ];
