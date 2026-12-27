@@ -1,0 +1,48 @@
+{
+  "commit": "c983250e1da1e44f15021504e8011da7c2f62f4d",
+  "schema_sha256": "8ce306aede656167dd3330c24306bfa47199e8f520f23f4adf0f9c4d830266a3",
+  "tests": {
+    "test-workload.php": {
+      "exit": 0,
+      "seconds": 0.027,
+      "passes": 8,
+      "error": false
+    },
+    "test-laravel-runtime.php": {
+      "exit": 1,
+      "seconds": 0.277,
+      "passes": 0,
+      "error": true
+    },
+    "test-laravel-compatibility.php": {
+      "exit": 0,
+      "seconds": 0.314,
+      "passes": 18,
+      "error": false
+    },
+    "test-api-contract.php": {
+      "exit": 0,
+      "seconds": 0.19,
+      "passes": 1,
+      "error": false
+    },
+    "test-security-audit.php": {
+      "exit": 0,
+      "seconds": 0.265,
+      "passes": 43,
+      "error": false
+    },
+    "test-task-lifecycle.php": {
+      "exit": 0,
+      "seconds": 1.275,
+      "passes": 102,
+      "error": false
+    },
+    "test-ai-workflow.php": {
+      "exit": 0,
+      "seconds": 0.179,
+      "passes": 12,
+      "error": false
+    }
+  }
+}

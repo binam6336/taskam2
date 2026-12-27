@@ -1,0 +1,3669 @@
+[
+    {
+        "path": "/",
+        "method": "GET",
+        "regex": "#^/$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "home"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/login",
+        "method": "GET",
+        "regex": "#^/login$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "showLogin"
+        ],
+        "mw": [
+            "guest"
+        ]
+    },
+    {
+        "path": "/login",
+        "method": "POST",
+        "regex": "#^/login$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "login"
+        ],
+        "mw": [
+            "guest",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/captcha",
+        "method": "GET",
+        "regex": "#^/captcha$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "captcha"
+        ],
+        "mw": [
+            "guest"
+        ]
+    },
+    {
+        "path": "/register",
+        "method": "POST",
+        "regex": "#^/register$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "register"
+        ],
+        "mw": [
+            "guest",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/logout",
+        "method": "POST",
+        "regex": "#^/logout$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "logout"
+        ],
+        "mw": [
+            "authany",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/reauth",
+        "method": "GET",
+        "regex": "#^/reauth$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "showReauth"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/reauth",
+        "method": "POST",
+        "regex": "#^/reauth$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "reauth"
+        ],
+        "mw": [
+            "csrf"
+        ]
+    },
+    {
+        "path": "/reauth/cancel",
+        "method": "POST",
+        "regex": "#^/reauth/cancel$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "reauthCancel"
+        ],
+        "mw": [
+            "csrf"
+        ]
+    },
+    {
+        "path": "/pending",
+        "method": "GET",
+        "regex": "#^/pending$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "pending"
+        ],
+        "mw": [
+            "authany"
+        ]
+    },
+    {
+        "path": "/pending/status",
+        "method": "GET",
+        "regex": "#^/pending/status$#u",
+        "handler": [
+            "App\\Controllers\\AuthController",
+            "pendingStatus"
+        ],
+        "mw": [
+            "authany"
+        ]
+    },
+    {
+        "path": "/manifest",
+        "method": "GET",
+        "regex": "#^/manifest$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "manifest"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/service-worker",
+        "method": "GET",
+        "regex": "#^/service-worker$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "serviceWorker"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/offline",
+        "method": "GET",
+        "regex": "#^/offline$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "offline"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs",
+        "method": "GET",
+        "regex": "#^/docs$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "index"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs/authentication",
+        "method": "GET",
+        "regex": "#^/docs/authentication$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "auth"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs/errors",
+        "method": "GET",
+        "regex": "#^/docs/errors$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "errors"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs/openapi.json",
+        "method": "GET",
+        "regex": "#^/docs/openapi.json$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "openapi"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs/swagger",
+        "method": "GET",
+        "regex": "#^/docs/swagger$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "swagger"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs/swagger/token",
+        "method": "POST",
+        "regex": "#^/docs/swagger/token$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "swaggerToken"
+        ],
+        "mw": [
+            "csrf"
+        ]
+    },
+    {
+        "path": "/docs/{group}",
+        "method": "GET",
+        "regex": "#^/docs/(?P<group>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "group"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/docs/{group}/{slug}",
+        "method": "GET",
+        "regex": "#^/docs/(?P<group>[^/]+)/(?P<slug>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\DocsController",
+            "endpoint"
+        ],
+        "mw": []
+    },
+    {
+        "path": "/dashboard",
+        "method": "GET",
+        "regex": "#^/dashboard$#u",
+        "handler": [
+            "App\\Controllers\\DashboardController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/search",
+        "method": "GET",
+        "regex": "#^/search$#u",
+        "handler": [
+            "App\\Controllers\\SearchController",
+            "global"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks",
+        "method": "GET",
+        "regex": "#^/tasks$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/calendar",
+        "method": "GET",
+        "regex": "#^/calendar$#u",
+        "handler": [
+            "App\\Controllers\\CalendarController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/calendar/data",
+        "method": "GET",
+        "regex": "#^/calendar/data$#u",
+        "handler": [
+            "App\\Controllers\\CalendarController",
+            "data"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks",
+        "method": "POST",
+        "regex": "#^/tasks$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "store"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/quick-options",
+        "method": "GET",
+        "regex": "#^/tasks/quick-options$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "quickOptions"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/blocked/{kind}",
+        "method": "GET",
+        "regex": "#^/blocked/(?P<kind>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\BlockController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/block/{kind}/{id}",
+        "method": "POST",
+        "regex": "#^/block/(?P<kind>[^/]+)/(?P<id>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\BlockController",
+            "block"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/unblock/{kind}/{id}",
+        "method": "POST",
+        "regex": "#^/unblock/(?P<kind>[^/]+)/(?P<id>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\BlockController",
+            "unblock"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/review/pending",
+        "method": "GET",
+        "regex": "#^/tasks/review/pending$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "reviewPending"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks/review/bulk-approve",
+        "method": "POST",
+        "regex": "#^/tasks/review/bulk-approve$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "reviewBulkApprove"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/bulk-options",
+        "method": "GET",
+        "regex": "#^/tasks/bulk-options$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "bulkOptions"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks/bulk",
+        "method": "POST",
+        "regex": "#^/tasks/bulk$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "bulk"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}",
+        "method": "GET",
+        "regex": "#^/tasks/(?P<task>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "show"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/update",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/update$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "update"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/toggle",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/toggle$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "toggle"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/withdraw",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/withdraw$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "withdraw"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/undo-done",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/undo-done$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "undoDone"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/share",
+        "method": "GET",
+        "regex": "#^/tasks/(?P<task>[^/]+)/share$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "share"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/history",
+        "method": "GET",
+        "regex": "#^/tasks/(?P<task>[^/]+)/history$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "history"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/advance",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/advance$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "advance"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/status",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/status$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "status"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/notes",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/notes$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "addNote"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/notes/{note}/karlix",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/notes/(?P<note>[^/]+)/karlix$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "assistantRun"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/attachments",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/attachments$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "addFiles"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/attachments/{file}/delete",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/attachments/(?P<file>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "removeFile"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notes/{note}/update",
+        "method": "POST",
+        "regex": "#^/notes/(?P<note>[^/]+)/update$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "updateNote"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notifications/due",
+        "method": "GET",
+        "regex": "#^/notifications/due$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "due"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/notifications/ack",
+        "method": "POST",
+        "regex": "#^/notifications/ack$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "dueAck"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notifications/preferences",
+        "method": "GET",
+        "regex": "#^/notifications/preferences$#u",
+        "handler": [
+            "App\\Controllers\\NotificationController",
+            "preferences"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/notifications/preferences",
+        "method": "POST",
+        "regex": "#^/notifications/preferences$#u",
+        "handler": [
+            "App\\Controllers\\NotificationController",
+            "savePreferences"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notifications/feed",
+        "method": "GET",
+        "regex": "#^/notifications/feed$#u",
+        "handler": [
+            "App\\Controllers\\NotificationController",
+            "feed"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/notifications/read",
+        "method": "POST",
+        "regex": "#^/notifications/read$#u",
+        "handler": [
+            "App\\Controllers\\NotificationController",
+            "read"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/quick",
+        "method": "POST",
+        "regex": "#^/tasks/quick$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "quick"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board",
+        "method": "GET",
+        "regex": "#^/board$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/tasks/{task}/move",
+        "method": "POST",
+        "regex": "#^/board/tasks/(?P<task>[^/]+)/move$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "move"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/archive",
+        "method": "GET",
+        "regex": "#^/board/archive$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "archive"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/archive-done",
+        "method": "POST",
+        "regex": "#^/board/archive-done$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "archiveDone"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/projects",
+        "method": "GET",
+        "regex": "#^/board/projects$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "projects"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/settings",
+        "method": "GET",
+        "regex": "#^/board/settings$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "settings"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/settings",
+        "method": "POST",
+        "regex": "#^/board/settings$#u",
+        "handler": [
+            "App\\Controllers\\BoardController",
+            "saveSettings"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/session",
+        "method": "GET",
+        "regex": "#^/board/ai/session$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "session"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/ai/session/new",
+        "method": "POST",
+        "regex": "#^/board/ai/session/new$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "newSession"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/session/delete",
+        "method": "POST",
+        "regex": "#^/board/ai/session/delete$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "deleteSession"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/message",
+        "method": "POST",
+        "regex": "#^/board/ai/message$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "message"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/status",
+        "method": "GET",
+        "regex": "#^/board/ai/status$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "status"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/ai/set",
+        "method": "GET",
+        "regex": "#^/board/ai/set$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "setPage"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/board/ai/quick",
+        "method": "POST",
+        "regex": "#^/board/ai/quick$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "quick"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/apply",
+        "method": "POST",
+        "regex": "#^/board/ai/apply$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "apply"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/undo",
+        "method": "POST",
+        "regex": "#^/board/ai/undo$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "undo"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/cancel",
+        "method": "POST",
+        "regex": "#^/board/ai/cancel$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "cancel"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/export",
+        "method": "POST",
+        "regex": "#^/board/ai/export$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "export"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/board/ai/download",
+        "method": "GET",
+        "regex": "#^/board/ai/download$#u",
+        "handler": [
+            "App\\Controllers\\BoardAiController",
+            "download"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/labels",
+        "method": "GET",
+        "regex": "#^/labels$#u",
+        "handler": [
+            "App\\Controllers\\SubjectController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/labels",
+        "method": "POST",
+        "regex": "#^/labels$#u",
+        "handler": [
+            "App\\Controllers\\SubjectController",
+            "store"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/labels/{label}/update",
+        "method": "POST",
+        "regex": "#^/labels/(?P<label>[^/]+)/update$#u",
+        "handler": [
+            "App\\Controllers\\SubjectController",
+            "update"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/labels/{label}/delete",
+        "method": "POST",
+        "regex": "#^/labels/(?P<label>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\SubjectController",
+            "destroy"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/subjects",
+        "method": "GET",
+        "regex": "#^/subjects$#u",
+        "handler": [
+            "App\\Controllers\\SubjectController",
+            "legacy"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/notes",
+        "method": "GET",
+        "regex": "#^/notes$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/texts",
+        "method": "GET",
+        "regex": "#^/texts$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "legacy"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/notes/data",
+        "method": "GET",
+        "regex": "#^/notes/data$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "data"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/notes",
+        "method": "POST",
+        "regex": "#^/notes$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "store"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notes/reorder",
+        "method": "POST",
+        "regex": "#^/notes/reorder$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "reorder"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notes/item/{id}/update",
+        "method": "POST",
+        "regex": "#^/notes/item/(?P<id>[^/]+)/update$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "update"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/notes/item/{id}/delete",
+        "method": "POST",
+        "regex": "#^/notes/item/(?P<id>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\TextController",
+            "destroy"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues",
+        "method": "GET",
+        "regex": "#^/colleagues$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/colleagues/search",
+        "method": "GET",
+        "regex": "#^/colleagues/search$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "search"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/colleagues",
+        "method": "POST",
+        "regex": "#^/colleagues$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "add"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/requests/{colreq}/accept",
+        "method": "POST",
+        "regex": "#^/colleagues/requests/(?P<colreq>[^/]+)/accept$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "accept"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/requests/{colreq}/reject",
+        "method": "POST",
+        "regex": "#^/colleagues/requests/(?P<colreq>[^/]+)/reject$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "reject"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/{user}/remove",
+        "method": "POST",
+        "regex": "#^/colleagues/(?P<user>[^/]+)/remove$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "remove"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/followers/{user}/remove",
+        "method": "POST",
+        "regex": "#^/colleagues/followers/(?P<user>[^/]+)/remove$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "removeFollower"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/{user}/block",
+        "method": "POST",
+        "regex": "#^/colleagues/(?P<user>[^/]+)/block$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "block"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/unblock-key",
+        "method": "POST",
+        "regex": "#^/colleagues/unblock-key$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "unblockKey"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/colleagues/{user}/unblock",
+        "method": "POST",
+        "regex": "#^/colleagues/(?P<user>[^/]+)/unblock$#u",
+        "handler": [
+            "App\\Controllers\\ColleagueController",
+            "unblock"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tasks/{task}/confidential",
+        "method": "POST",
+        "regex": "#^/tasks/(?P<task>[^/]+)/confidential$#u",
+        "handler": [
+            "App\\Controllers\\TaskController",
+            "confidential"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects",
+        "method": "GET",
+        "regex": "#^/projects$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/projects",
+        "method": "POST",
+        "regex": "#^/projects$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "store"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/history/clear",
+        "method": "POST",
+        "regex": "#^/projects/history/clear$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "clearHistory"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/requests/{projreq}/respond",
+        "method": "POST",
+        "regex": "#^/projects/requests/(?P<projreq>[^/]+)/respond$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "respondRequest"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/workflow",
+        "method": "GET",
+        "regex": "#^/projects/(?P<project>[^/]+)/workflow$#u",
+        "handler": [
+            "App\\Controllers\\WorkflowController",
+            "show"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/projects/{project}/workflow",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/workflow$#u",
+        "handler": [
+            "App\\Controllers\\WorkflowController",
+            "save"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/analytics",
+        "method": "GET",
+        "regex": "#^/projects/(?P<project>[^/]+)/analytics$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "analytics"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/projects/{project}/analytics/speed",
+        "method": "GET",
+        "regex": "#^/projects/(?P<project>[^/]+)/analytics/speed$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "speed"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/projects/{project}/analytics/export",
+        "method": "GET",
+        "regex": "#^/projects/(?P<project>[^/]+)/analytics/export$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "analyticsExport"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/projects/{project}/workload",
+        "method": "GET",
+        "regex": "#^/projects/(?P<project>[^/]+)/workload$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "workload"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/projects/{project}/workload/reassign",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/workload/reassign$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "workloadReassign"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/workload/capacity",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/workload/capacity$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "workloadCapacity"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/update",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/update$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "update"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/leave",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/leave$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "leave"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/block",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/block$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "block"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/unblock",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/unblock$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "unblock"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/members/{user}/permissions",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/permissions$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "memberPermissions"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/members/{user}/task-permissions",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/task-permissions$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "memberTaskPermissions"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/members/{user}/board-permissions",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/board-permissions$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "memberBoardPermissions"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/members/add",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/members/add$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "addMember"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/projects/{project}/members/{user}/remove",
+        "method": "POST",
+        "regex": "#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/remove$#u",
+        "handler": [
+            "App\\Controllers\\ProjectController",
+            "removeMember"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat",
+        "method": "GET",
+        "regex": "#^/chat$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/time",
+        "method": "GET",
+        "regex": "#^/chat/api/time$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "time"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/list",
+        "method": "GET",
+        "regex": "#^/chat/api/list$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "contacts"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/fetch",
+        "method": "GET",
+        "regex": "#^/chat/api/fetch$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "fetch"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/search",
+        "method": "GET",
+        "regex": "#^/chat/api/search$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "search"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/unread_counts",
+        "method": "GET",
+        "regex": "#^/chat/api/unread_counts$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "unreadCounts"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/total_unread",
+        "method": "GET",
+        "regex": "#^/chat/api/total_unread$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "totalUnread"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/latest_unread",
+        "method": "GET",
+        "regex": "#^/chat/api/latest_unread$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "latestUnread"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/heartbeat",
+        "method": "GET",
+        "regex": "#^/chat/api/heartbeat$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "heartbeat"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/user_status",
+        "method": "GET",
+        "regex": "#^/chat/api/user_status$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "userStatus"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/users_status",
+        "method": "GET",
+        "regex": "#^/chat/api/users_status$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "usersStatus"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/saved_info",
+        "method": "GET",
+        "regex": "#^/chat/api/saved_info$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "savedInfo"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/chat/api/send",
+        "method": "POST",
+        "regex": "#^/chat/api/send$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "send"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/start",
+        "method": "POST",
+        "regex": "#^/chat/api/start$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "start"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/accept",
+        "method": "POST",
+        "regex": "#^/chat/api/accept$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "accept"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/send_file",
+        "method": "POST",
+        "regex": "#^/chat/api/send_file$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "sendFile"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/mark_read",
+        "method": "POST",
+        "regex": "#^/chat/api/mark_read$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "markRead"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/edit",
+        "method": "POST",
+        "regex": "#^/chat/api/edit$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "edit"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/forward",
+        "method": "POST",
+        "regex": "#^/chat/api/forward$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "forward"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/chat/api/clear_history",
+        "method": "POST",
+        "regex": "#^/chat/api/clear_history$#u",
+        "handler": [
+            "App\\Controllers\\ChatController",
+            "clearHistory"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tokens",
+        "method": "GET",
+        "regex": "#^/tokens$#u",
+        "handler": [
+            "App\\Controllers\\TokenController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/tokens",
+        "method": "POST",
+        "regex": "#^/tokens$#u",
+        "handler": [
+            "App\\Controllers\\TokenController",
+            "store"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tokens/{token}/toggle",
+        "method": "POST",
+        "regex": "#^/tokens/(?P<token>[^/]+)/toggle$#u",
+        "handler": [
+            "App\\Controllers\\TokenController",
+            "toggle"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tokens/{token}/delete",
+        "method": "POST",
+        "regex": "#^/tokens/(?P<token>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\TokenController",
+            "destroy"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/support",
+        "method": "GET",
+        "regex": "#^/support$#u",
+        "handler": [
+            "App\\Controllers\\SupportController",
+            "index"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/support",
+        "method": "POST",
+        "regex": "#^/support$#u",
+        "handler": [
+            "App\\Controllers\\SupportController",
+            "store"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/support/{ticket}",
+        "method": "GET",
+        "regex": "#^/support/(?P<ticket>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\SupportController",
+            "show"
+        ],
+        "mw": [
+            "panel"
+        ]
+    },
+    {
+        "path": "/support/{ticket}/reply",
+        "method": "POST",
+        "regex": "#^/support/(?P<ticket>[^/]+)/reply$#u",
+        "handler": [
+            "App\\Controllers\\SupportController",
+            "reply"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/support/{ticket}/close",
+        "method": "POST",
+        "regex": "#^/support/(?P<ticket>[^/]+)/close$#u",
+        "handler": [
+            "App\\Controllers\\SupportController",
+            "close"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/support/{ticket}/reopen",
+        "method": "POST",
+        "regex": "#^/support/(?P<ticket>[^/]+)/reopen$#u",
+        "handler": [
+            "App\\Controllers\\SupportController",
+            "reopen"
+        ],
+        "mw": [
+            "panel",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile",
+        "method": "GET",
+        "regex": "#^/profile$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "index"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/profile/info",
+        "method": "POST",
+        "regex": "#^/profile/info$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "updateInfo"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/password",
+        "method": "POST",
+        "regex": "#^/profile/password$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "updatePassword"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/avatar",
+        "method": "POST",
+        "regex": "#^/profile/avatar$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "avatar"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/avatar/delete",
+        "method": "POST",
+        "regex": "#^/profile/avatar/delete$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "removeAvatar"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/privacy",
+        "method": "POST",
+        "regex": "#^/profile/privacy$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "privacy"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/task-security",
+        "method": "POST",
+        "regex": "#^/profile/task-security$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "taskSecurity"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/appearance",
+        "method": "POST",
+        "regex": "#^/profile/appearance$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "appearance"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/storage/{project}",
+        "method": "GET",
+        "regex": "#^/profile/storage/(?P<project>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "storageFiles"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/profile/ai-usage",
+        "method": "GET",
+        "regex": "#^/profile/ai-usage$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "aiUsage"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/profile/sessions/revoke",
+        "method": "POST",
+        "regex": "#^/profile/sessions/revoke$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "revokeSession"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/profile/sessions/revoke-others",
+        "method": "POST",
+        "regex": "#^/profile/sessions/revoke-others$#u",
+        "handler": [
+            "App\\Controllers\\ProfileController",
+            "revokeOtherSessions"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tour",
+        "method": "POST",
+        "regex": "#^/tour$#u",
+        "handler": [
+            "App\\Controllers\\TourController",
+            "update"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/tour/start",
+        "method": "GET",
+        "regex": "#^/tour/start$#u",
+        "handler": [
+            "App\\Controllers\\TourController",
+            "start"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/files/{type}/{name}",
+        "method": "GET",
+        "regex": "#^/files/(?P<type>[^/]+)/(?P<name>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\FileController",
+            "serve"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/live/poll",
+        "method": "GET",
+        "regex": "#^/live/poll$#u",
+        "handler": [
+            "App\\Controllers\\LiveController",
+            "poll"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/install",
+        "method": "GET",
+        "regex": "#^/install$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "install"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/install/android/check",
+        "method": "GET",
+        "regex": "#^/install/android/check$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "apkCheck"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/install/android",
+        "method": "GET",
+        "regex": "#^/install/android$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "apk"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/push/key",
+        "method": "GET",
+        "regex": "#^/push/key$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "pushKey"
+        ],
+        "mw": [
+            "auth"
+        ]
+    },
+    {
+        "path": "/push/subscribe",
+        "method": "POST",
+        "regex": "#^/push/subscribe$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "subscribe"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/push/unsubscribe",
+        "method": "POST",
+        "regex": "#^/push/unsubscribe$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "unsubscribe"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/push/test",
+        "method": "POST",
+        "regex": "#^/push/test$#u",
+        "handler": [
+            "App\\Controllers\\PwaController",
+            "test"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/impersonate/exit",
+        "method": "POST",
+        "regex": "#^/admin/impersonate/exit$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "stopImpersonate"
+        ],
+        "mw": [
+            "auth",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin",
+        "method": "GET",
+        "regex": "#^/admin$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "users"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/user-categories",
+        "method": "GET",
+        "regex": "#^/admin/user-categories$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "userCategories"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/user-categories/defaults",
+        "method": "GET",
+        "regex": "#^/admin/user-categories/defaults$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "userCategoryDefaults"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/user-categories/defaults",
+        "method": "POST",
+        "regex": "#^/admin/user-categories/defaults$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "saveUserCategoryDefaults"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users",
+        "method": "POST",
+        "regex": "#^/admin/users$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "createUser"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/update",
+        "method": "POST",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/update$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "updateUser"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/task-quota",
+        "method": "POST",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/task-quota$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "updateTaskQuotaTier"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/status",
+        "method": "POST",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/status$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "setStatus"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/delete",
+        "method": "POST",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "deleteUser"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/impersonate",
+        "method": "POST",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/impersonate$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "impersonate"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/impersonations",
+        "method": "GET",
+        "regex": "#^/admin/impersonations$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "impersonations"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/impersonations/end-all",
+        "method": "POST",
+        "regex": "#^/admin/impersonations/end-all$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "impersonationEndAll"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/impersonations/{imp}/end",
+        "method": "POST",
+        "regex": "#^/admin/impersonations/(?P<imp>[^/]+)/end$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "impersonationEnd"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/details",
+        "method": "GET",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/details$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "userDetails"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/users/{user}/tasks",
+        "method": "GET",
+        "regex": "#^/admin/users/(?P<user>[^/]+)/tasks$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "userTasks"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/support",
+        "method": "GET",
+        "regex": "#^/admin/support$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "support"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/support/{ticket}",
+        "method": "GET",
+        "regex": "#^/admin/support/(?P<ticket>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "supportShow"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/support/{ticket}/reply",
+        "method": "POST",
+        "regex": "#^/admin/support/(?P<ticket>[^/]+)/reply$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "supportReply"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/support/{ticket}/status",
+        "method": "POST",
+        "regex": "#^/admin/support/(?P<ticket>[^/]+)/status$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "supportStatus"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/support/{ticket}/delete",
+        "method": "POST",
+        "regex": "#^/admin/support/(?P<ticket>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "supportDelete"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/analysis",
+        "method": "GET",
+        "regex": "#^/admin/analysis$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "analysis"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/list/{kind}",
+        "method": "GET",
+        "regex": "#^/admin/list/(?P<kind>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "listing"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/list/projects/{project}",
+        "method": "GET",
+        "regex": "#^/admin/list/projects/(?P<project>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "projectInfo"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/list/projects/{project}/{part}",
+        "method": "GET",
+        "regex": "#^/admin/list/projects/(?P<project>[^/]+)/(?P<part>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "projectPart"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/docs",
+        "method": "GET",
+        "regex": "#^/admin/docs$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "panelDocs"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/side-panels",
+        "method": "GET",
+        "regex": "#^/admin/side-panels$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "sidePanels"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/side-panels",
+        "method": "POST",
+        "regex": "#^/admin/side-panels$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "sidePanelSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/side-panels/{panel}/save",
+        "method": "POST",
+        "regex": "#^/admin/side-panels/(?P<panel>[^/]+)/save$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "sidePanelSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/side-panels/{panel}/credentials",
+        "method": "POST",
+        "regex": "#^/admin/side-panels/(?P<panel>[^/]+)/credentials$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "sidePanelCredentials"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/side-panels/{panel}/delete",
+        "method": "POST",
+        "regex": "#^/admin/side-panels/(?P<panel>[^/]+)/delete$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "sidePanelDelete"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/security",
+        "method": "GET",
+        "regex": "#^/admin/security$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "security"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/ai-usage",
+        "method": "GET",
+        "regex": "#^/admin/ai-usage$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "aiUsage"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/ai-usage/defaults",
+        "method": "POST",
+        "regex": "#^/admin/ai-usage/defaults$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "aiDefaults"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/ai-usage/{user}/quota",
+        "method": "POST",
+        "regex": "#^/admin/ai-usage/(?P<user>[^/]+)/quota$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "aiQuota"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/storage/users/{user}/quota",
+        "method": "POST",
+        "regex": "#^/admin/storage/users/(?P<user>[^/]+)/quota$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "storageUserSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/storage/defaults",
+        "method": "POST",
+        "regex": "#^/admin/storage/defaults$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "storageDefaults"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/storage",
+        "method": "GET",
+        "regex": "#^/admin/storage$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "storageUsers"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/storage/users/{user}",
+        "method": "GET",
+        "regex": "#^/admin/storage/users/(?P<user>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "storageProjects"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/storage/projects/{project}",
+        "method": "GET",
+        "regex": "#^/admin/storage/projects/(?P<project>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "storageProject"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/storage/projects/{project}/quota",
+        "method": "POST",
+        "regex": "#^/admin/storage/projects/(?P<project>[^/]+)/quota$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "storageSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/access",
+        "method": "GET",
+        "regex": "#^/admin/access$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "access"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/access/roles",
+        "method": "POST",
+        "regex": "#^/admin/access/roles$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "accessRolesSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/access/roles/reset",
+        "method": "POST",
+        "regex": "#^/admin/access/roles/reset$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "accessRolesReset"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/access/users/{user}",
+        "method": "POST",
+        "regex": "#^/admin/access/users/(?P<user>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "accessUserSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/content/sidebar",
+        "method": "GET",
+        "regex": "#^/admin/content/sidebar$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentSidebar"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/content/sidebar",
+        "method": "POST",
+        "regex": "#^/admin/content/sidebar$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentSidebarSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/content/sidebar/reset",
+        "method": "POST",
+        "regex": "#^/admin/content/sidebar/reset$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentSidebarReset"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/content/tour",
+        "method": "GET",
+        "regex": "#^/admin/content/tour$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentTour"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/content/board",
+        "method": "GET",
+        "regex": "#^/admin/content/board$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentBoard"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/content/board/data",
+        "method": "GET",
+        "regex": "#^/admin/content/board/data$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentBoardData"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/content/board",
+        "method": "POST",
+        "regex": "#^/admin/content/board$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentBoardSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/content/tour/{id}",
+        "method": "POST",
+        "regex": "#^/admin/content/tour/(?P<id>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentTourSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/content/placeholders",
+        "method": "GET",
+        "regex": "#^/admin/content/placeholders$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentPlaceholders"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/content/placeholders/{id}",
+        "method": "POST",
+        "regex": "#^/admin/content/placeholders/(?P<id>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentPlaceholderSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/content/errors",
+        "method": "GET",
+        "regex": "#^/admin/content/errors$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentErrors"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/content/errors/{id}",
+        "method": "POST",
+        "regex": "#^/admin/content/errors/(?P<id>[^/]+)$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "contentErrorSave"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/data/encrypt/status",
+        "method": "GET",
+        "regex": "#^/admin/data/encrypt/status$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "encryptionStatus"
+        ],
+        "mw": [
+            "admin"
+        ]
+    },
+    {
+        "path": "/admin/data/encrypt/tick",
+        "method": "POST",
+        "regex": "#^/admin/data/encrypt/tick$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "encryptionTick"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/data/encrypt",
+        "method": "POST",
+        "regex": "#^/admin/data/encrypt$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "encryptData"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/admin/chat/encrypt",
+        "method": "POST",
+        "regex": "#^/admin/chat/encrypt$#u",
+        "handler": [
+            "App\\Controllers\\AdminController",
+            "chatEncrypt"
+        ],
+        "mw": [
+            "admin",
+            "csrf"
+        ]
+    },
+    {
+        "path": "/api/v1",
+        "method": "GET",
+        "regex": "#^/api/v1$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\MetaApi",
+            "index"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/me",
+        "method": "GET",
+        "regex": "#^/api/v1/me$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\MetaApi",
+            "me"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/time",
+        "method": "GET",
+        "regex": "#^/api/v1/time$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\MetaApi",
+            "time"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/list",
+        "method": "GET",
+        "regex": "#^/api/v1/tasks/list$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "list"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/show",
+        "method": "GET",
+        "regex": "#^/api/v1/tasks/show$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "show"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/stats",
+        "method": "GET",
+        "regex": "#^/api/v1/tasks/stats$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "stats"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/create",
+        "method": "POST",
+        "regex": "#^/api/v1/tasks/create$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "create"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/update",
+        "method": "POST",
+        "regex": "#^/api/v1/tasks/update$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "update"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/toggle",
+        "method": "POST",
+        "regex": "#^/api/v1/tasks/toggle$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "toggle"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/blocked",
+        "method": "GET",
+        "regex": "#^/api/v1/tasks/blocked$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BlockApi",
+            "taskList"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/block",
+        "method": "POST",
+        "regex": "#^/api/v1/tasks/block$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BlockApi",
+            "taskBlock"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/tasks/unblock",
+        "method": "POST",
+        "regex": "#^/api/v1/tasks/unblock$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BlockApi",
+            "taskUnblock"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/reviews/pending",
+        "method": "GET",
+        "regex": "#^/api/v1/reviews/pending$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "reviewsPending"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/reviews/bulk-approve",
+        "method": "POST",
+        "regex": "#^/api/v1/reviews/bulk-approve$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TaskApi",
+            "reviewsBulkApprove"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/search",
+        "method": "GET",
+        "regex": "#^/api/v1/search$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\SearchApi",
+            "search"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/texts/list",
+        "method": "GET",
+        "regex": "#^/api/v1/texts/list$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TextApi",
+            "list"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/texts/show",
+        "method": "GET",
+        "regex": "#^/api/v1/texts/show$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TextApi",
+            "show"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/texts/stats",
+        "method": "GET",
+        "regex": "#^/api/v1/texts/stats$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TextApi",
+            "stats"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/texts/create",
+        "method": "POST",
+        "regex": "#^/api/v1/texts/create$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TextApi",
+            "create"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/texts/update",
+        "method": "POST",
+        "regex": "#^/api/v1/texts/update$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TextApi",
+            "update"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/texts/delete",
+        "method": "POST",
+        "regex": "#^/api/v1/texts/delete$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\TextApi",
+            "delete"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/list",
+        "method": "GET",
+        "regex": "#^/api/v1/colleagues/list$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "list"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/followers",
+        "method": "GET",
+        "regex": "#^/api/v1/colleagues/followers$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "followers"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/followers/remove",
+        "method": "POST",
+        "regex": "#^/api/v1/colleagues/followers/remove$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "followerRemove"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/blocked",
+        "method": "GET",
+        "regex": "#^/api/v1/colleagues/blocked$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "blocked"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/show",
+        "method": "GET",
+        "regex": "#^/api/v1/colleagues/show$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "show"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/stats",
+        "method": "GET",
+        "regex": "#^/api/v1/colleagues/stats$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "stats"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/search",
+        "method": "GET",
+        "regex": "#^/api/v1/colleagues/search$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "search"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/create",
+        "method": "POST",
+        "regex": "#^/api/v1/colleagues/create$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "create"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/delete",
+        "method": "POST",
+        "regex": "#^/api/v1/colleagues/delete$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "delete"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/permissions",
+        "method": "POST",
+        "regex": "#^/api/v1/colleagues/permissions$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "permissions"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/block",
+        "method": "POST",
+        "regex": "#^/api/v1/colleagues/block$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "block"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/colleagues/unblock",
+        "method": "POST",
+        "regex": "#^/api/v1/colleagues/unblock$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ColleagueApi",
+            "unblock"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/labels/list",
+        "method": "GET",
+        "regex": "#^/api/v1/labels/list$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\LabelApi",
+            "list"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/labels/create",
+        "method": "POST",
+        "regex": "#^/api/v1/labels/create$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\LabelApi",
+            "create"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/labels/update",
+        "method": "POST",
+        "regex": "#^/api/v1/labels/update$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\LabelApi",
+            "update"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/labels/delete",
+        "method": "POST",
+        "regex": "#^/api/v1/labels/delete$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\LabelApi",
+            "delete"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/board/list",
+        "method": "GET",
+        "regex": "#^/api/v1/board/list$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BoardApi",
+            "list"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/board/archive",
+        "method": "GET",
+        "regex": "#^/api/v1/board/archive$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BoardApi",
+            "archive"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/board/move",
+        "method": "POST",
+        "regex": "#^/api/v1/board/move$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BoardApi",
+            "move"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/board/archive-done",
+        "method": "POST",
+        "regex": "#^/api/v1/board/archive-done$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BoardApi",
+            "archiveDone"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/{project}/workflow",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/(?P<project>[^/]+)/workflow$#u",
+        "handler": [
+            "App\\Controllers\\WorkflowController",
+            "show"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/{project}/workflow",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/(?P<project>[^/]+)/workflow$#u",
+        "handler": [
+            "App\\Controllers\\WorkflowController",
+            "save"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/list",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/list$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "list"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/show",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/show$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "show"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/members",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/members$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "membersList"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/stats",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/stats$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "stats"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/workload",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/workload$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "workload"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/workload/reassign",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/workload/reassign$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "workloadReassign"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/workload/capacity",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/workload/capacity$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "workloadCapacity"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/create",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/create$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "create"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/update",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/update$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "update"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/leave",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/leave$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "leave"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/block",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/block$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "block"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/blocked-projects",
+        "method": "GET",
+        "regex": "#^/api/v1/projects/blocked-projects$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BlockApi",
+            "projectList"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/block-project",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/block-project$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BlockApi",
+            "projectBlock"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/unblock-project",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/unblock-project$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\BlockApi",
+            "projectUnblock"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/member-add",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/member-add$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "memberAdd"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/member-remove",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/member-remove$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "memberRemove"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/member-permissions",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/member-permissions$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "memberPermissions"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/task-permissions",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/task-permissions$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "memberTaskPermissions"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/board-permissions",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/board-permissions$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "memberBoardPermissions"
+        ],
+        "mw": [
+            "api"
+        ]
+    },
+    {
+        "path": "/api/v1/projects/member-role",
+        "method": "POST",
+        "regex": "#^/api/v1/projects/member-role$#u",
+        "handler": [
+            "App\\Controllers\\Api\\V1\\ProjectApi",
+            "memberRole"
+        ],
+        "mw": [
+            "api"
+        ]
+    }
+]
