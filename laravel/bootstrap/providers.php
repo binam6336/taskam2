@@ -1,2 +1,2 @@
 <?php
-return [KarlixLaravel\Providers\PanelProvider::class];
+return [KarlixLaravel\Shared\Providers\PanelProvider::class];

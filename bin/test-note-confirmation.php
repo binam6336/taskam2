@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
-if(PHP_SAPI!=='cli')exit(1);require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use App\Services\Karlix\NoteConfirmation as C;
+if(PHP_SAPI!=='cli')exit(1);require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\AI\Services\NoteConfirmation as C;
 if(in_array('--empty-app-key',$argv,true)){$f=tempnam(sys_get_temp_dir(),'ai-key-test-');file_put_contents($f,"APP_KEY=\n");KarlixLaravel\Shared\Core\Env::load($f);unlink($f);}
 
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 final class ConfirmationModelFixture{public static array $plan=[];public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'confirmation-fixture';}public static function chat(array $m,int $n=700,array $meta=[]):array{return ['ok'=>true,'tokens'=>1,'content'=>json_encode(['reply_type'=>'actions','actions'=>self::$plan,'message'=>'مدل می‌گوید اجرا شد'])];}}
-class_alias(ConfirmationModelFixture::class,'KarlixLaravel\\Services\\Karlix\\Agnes');class_alias(ConfirmationModelFixture::class,'App\\Services\\Karlix\\Agnes');
+class_alias(ConfirmationModelFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');class_alias(ConfirmationModelFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');
 $n=0;function confirmCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);$GLOBALS['n']++;echo "PASS $label\n";}
 confirmCheck(!C::needed([['type'=>'change_status','status'=>'done']]),'status alone executes without extra confirmation');
 confirmCheck(C::needed([['type'=>'change_status','status'=>'done'],['type'=>'assign_user']]),'mixed sensitive changes still require confirmation');

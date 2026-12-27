@@ -17,11 +17,11 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
-use App\Services\Access;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Access;
 
 const MARK = '[داده‌ی نمونه]';
 const DEMO_PREFIX = '0999100';
@@ -186,7 +186,7 @@ $labelCache = [];
 $labelOf = static function (int $uid, int $projectId, string $title) use (&$labelCache): int {
     $k = $projectId . '|' . $title;
     if (!isset($labelCache[$k])) {
-        $colors = \App\Models\SubjectModel::COLORS;
+        $colors = \KarlixLaravel\Shared\Persistence\Repositories\SubjectModel::COLORS;
         $id = (int) DB::value('SELECT id FROM subjects WHERE project_id = ? AND title = ? LIMIT 1', [$projectId, $title]);
         $labelCache[$k] = $id ?: DB::insert('subjects', ['user_id' => $uid, 'project_id' => $projectId, 'title' => $title, 'color' => $colors[crc32($title) % count($colors)]]);
     }

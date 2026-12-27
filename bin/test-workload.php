@@ -11,18 +11,8 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
-define('BASE_PATH', dirname(__DIR__));
-spl_autoload_register(static function (string $c): void {
-    $f = BASE_PATH . '/app/' . str_replace(['App\\', '\\'], ['', '/'], $c) . '.php';
-    if (is_file($f)) {
-        require $f;
-    }
-});
-
-if (in_array('--laravel', $argv, true)) {
-    require BASE_PATH . '/laravel/vendor/autoload.php';
-    $workloadClass = \KarlixLaravel\Services\WorkloadService::class;
-} else { $workloadClass = \App\Services\WorkloadService::class; }
+require_once dirname(__DIR__) . '/laravel/bootstrap/runtime.php';
+$workloadClass = \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::class;
 
 $dir = BASE_PATH . '/tests/workload';
 $fail = 0;

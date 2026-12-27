@@ -1,7 +1,7 @@
 <?php
 $this->bodyClass = trim($this->bodyClass . ' kx-tasks');
 /** @var array $tasks @var int $total @var int $page @var int $pages @var string $scope @var bool $done @var string $q @var array $counts @var array $subjects @var array $projects @var array $assignees @var ?array $shared @var array $filters @var array $dueDates @var ?array $projScope تسک‌های یک پروژه (از تحلیل پروژه) */
-use KarlixLaravel\Repositories\TaskModel;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
 $status = $projScope['status'] ?? (!empty($statusAll) ? 'all' : ($done ? 'done' : 'open'));
 $pq = $projScope ? array_filter(['project' => $projScope['id'], 'assignee' => $projScope['assignee'] ? pid('users', $projScope['assignee']) : null]) : [];
 $lq = $filters['label'] ? ['label' => pid('subjects', $filters['label'])] : [];   // فیلتر لیبل بین تب‌ها می‌ماند
@@ -105,15 +105,15 @@ $chips = [
     <div class="card empty"><i class="fa-regular fa-clipboard"></i><p><?= $q !== '' || $fCount ? 'تسکی با این جستجو/فیلتر پیدا نشد.' : 'هنوز تسکی در این بخش وجود ندارد.' ?></p></div>
 <?php else: ?>
 <div class="list" id="task-list">
-    <?php $grpPrev = null; $grpNames = \KarlixLaravel\Repositories\TaskModel::GROUP_NAMES;
+    <?php $grpPrev = null; $grpNames = \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::GROUP_NAMES;
     $smart = $filters['sort'] === 'smart';
     // تعداد هر گروه در همین صفحه (شمارنده‌ی سرگروه)
-    $grpCount = array_count_values(array_map([\KarlixLaravel\Repositories\TaskModel::class, 'groupOf'], $tasks));
+    $grpCount = array_count_values(array_map([\KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class, 'groupOf'], $tasks));
     // سرگروه‌های تاشو (v5.7): دکمه با aria-expanded + بدنه‌ی گروه؛ «منتظر تأیید سرپرست» پیش‌فرض بسته (وضعیت در localStorage، tasks.js)
     $grpKeys = ['rework', 'overdue', 'today', 'nodate', 'upcoming', 'review', 'done'];
     foreach ($tasks as $t):
         $isDone = (int) $t['is_completed'] === 1;
-        $g = \KarlixLaravel\Repositories\TaskModel::groupOf($t);
+        $g = \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::groupOf($t);
         if ($smart && $g !== $grpPrev) {
             if ($grpPrev !== null) { echo '</div></div>'; }
             $grpPrev = $g; $gk = $grpKeys[$g] ?? ('g' . $g); $gOpen = $g !== 5;   // منتظر تأیید: جمع‌شده
@@ -129,7 +129,7 @@ $chips = [
         $overdue = !$isDone && $t['due_date'] && $t['due_date'] < date('Y-m-d') && !($t['project_id'] !== null && empty($t['archived_at']) && ($t['board_status'] ?? '') === 'review');
         $hourPast = !$isDone && !$overdue && $t['due_date'] === date('Y-m-d') && $t['due_time'] && strtotime($t['due_date'] . ' ' . $t['due_time']) < time();
         $edit = [
-            'recurrence' => \KarlixLaravel\Services\TaskRecurrence::present($t),
+            'recurrence' => \KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::present($t),
             'title' => $t['title'], 'description' => $t['description'], 'priority' => $t['priority'], 'priority_percent' => $t['priority_percent'] !== null ? (int) $t['priority_percent'] : null, 'due_date' => $t['due_date'],
             'due_time' => $t['due_time'] ? substr((string) $t['due_time'], 0, 5) : '', 'subject_id' => $t['subject_id'], 'project_id' => $t['project_id'], 'assignee_id' => $t['assignee_id'],
             '_id' => pid('tasks', $t), '_can' => $can,
@@ -148,7 +148,7 @@ $chips = [
             <div class="item-meta">
                 <?= priority_badge($t) ?>
                 <?php if ($edit['recurrence']['enabled']): ?><span class="badge"><i class="fa-solid fa-rotate" aria-hidden="true"></i> تکرار خودکار</span><?php endif; ?>
-                <?php if ($can['status'] !== null && !$isDone): $bs = \KarlixLaravel\Services\BoardConfig::info(isset($t['project_id']) ? (int) $t['project_id'] : null, (string) $can['status']); if ($bs): ?><span class="badge board-st tone-<?= e($bs['tone']) ?>" title="وضعیت در بورد پروژه"><i class="fa-solid <?= e($bs['icon']) ?>"></i> <?= e($bs['label']) ?></span><?php endif; endif; ?>
+                <?php if ($can['status'] !== null && !$isDone): $bs = \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::info(isset($t['project_id']) ? (int) $t['project_id'] : null, (string) $can['status']); if ($bs): ?><span class="badge board-st tone-<?= e($bs['tone']) ?>" title="وضعیت در بورد پروژه"><i class="fa-solid <?= e($bs['icon']) ?>"></i> <?= e($bs['label']) ?></span><?php endif; endif; ?>
                 <?php if ($t['due_date']): ?><span class="<?= $overdue ? 'prio-high' : '' ?>"><i class="fa-regular fa-calendar"></i><?= e(jdate($t['due_date'] . ' 00:00:00', false)) ?><?= $t['due_time'] ? ' - ' . e(fa_num(substr((string) $t['due_time'], 0, 5))) : '' ?><?= $overdue && !($smart && $g === 1) ? ' (عقب‌افتاده)' : '' ?><?php if ($hourPast): ?> <span class="hour-past">ساعت گذشته</span><?php endif; ?></span><?php endif; ?>
                 <?php if ($t['subject_title']): ?><span class="t-label"><i class="fa-solid fa-tag" data-css="color:<?= e($t['subject_color']) ?>"></i> <?= e($t['subject_title']) ?></span><?php endif; ?>
                 <?php if ($t['project_title']): ?><span><i class="fa-solid fa-diagram-project"></i><?= e($t['project_title']) ?></span><?php endif; ?>

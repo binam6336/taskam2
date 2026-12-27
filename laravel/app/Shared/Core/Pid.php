@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Shared\Core\Schema;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * شناسه‌ی عمومی (public id) — v5.0

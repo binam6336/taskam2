@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /** بررسی وابستگی‌های همراه نسخه، بدون نیاز به نصب Composer یا اتصال به اینترنت. */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 
 $vendor = BASE_PATH . '/laravel/vendor';
 try {
@@ -27,7 +27,7 @@ try {
     }
     foreach ([Illuminate\Foundation\Application::class, Illuminate\Database\Eloquent\Model::class,
         Symfony\Component\HttpFoundation\Response::class, Carbon\Carbon::class,
-        Ramsey\Uuid\Uuid::class, KarlixLaravel\Http\Controllers\TaskController::class] as $class) {
+        Ramsey\Uuid\Uuid::class, KarlixLaravel\Modules\Tasks\Http\Controllers\TaskController::class] as $class) {
         if (!class_exists($class)) { throw new RuntimeException('کلاس وابستگی بارگذاری نشد: ' . $class); }
         $path = (new ReflectionClass($class))->getFileName();
         if (!str_starts_with((string) realpath($path), BASE_PATH . DIRECTORY_SEPARATOR)) {

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * متن راهنمای فیلدها (placeholder) که ادمین در «محتوا ← Placeholder» ویرایش می‌کند.

@@ -8,7 +8,7 @@ return [
         'POST /projects/task-permissions', 'POST /projects/board-permissions', 'POST /projects/member-role',
     ],
     'retired' => ['POST /colleagues/permissions', 'POST /projects/block'],
-    'disabled' => \App\Services\WorkloadService::enabled() ? [] : [
+    'disabled' => \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled() ? [] : [
         'GET /projects/workload', 'POST /projects/workload/reassign', 'POST /projects/workload/capacity',
     ],
 ];

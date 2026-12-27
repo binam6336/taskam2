@@ -1,23 +1,23 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\RoleWorkflow;
-use KarlixLaravel\Services\RoleWorkflowRelease as W;
-use KarlixLaravel\Services\BoardService;
-use KarlixLaravel\Services\TaskService;use KarlixLaravel\Repositories\TaskModel;use KarlixLaravel\Services\Karlix\Assistant;
-use KarlixLaravel\Services\Karlix\Actions;
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflow;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflowRelease as W;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;use KarlixLaravel\Shared\Domain\AI\Services\Assistant;
+use KarlixLaravel\Shared\Domain\AI\Services\Actions;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 final class WorkflowModelFixture{public static array $plan=[],$messages=[];public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'workflow-fixture';}public static function chat(array $messages,int $maxTokens=700,array $meta=[]):array{self::$messages=$messages;return ['ok'=>true,'tokens'=>10,'content'=>json_encode(self::$plan,JSON_UNESCAPED_UNICODE)];}}
-class_alias(WorkflowModelFixture::class,'KarlixLaravel\\Services\\Karlix\\Agnes');
+class_alias(WorkflowModelFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');
 $n=0;function aiWorkflowCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);++$GLOBALS['n'];echo "PASS $label\n";}
 DB::pdo()->beginTransaction();try{
  $users=[];foreach(['owner','expert','supervisor'] as $name)$users[$name]=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>$name,'status'=>'active','password_hash'=>'fixture']);
  $p=DB::insert('projects',['user_id'=>$users['owner'],'title'=>'فرآیند سفارشی هوش مصنوعی']);foreach(['expert'=>'member','supervisor'=>'supervisor'] as $name=>$role){[$t,$pr,$b,$all]=Access::rolePackage($role);DB::insert('project_members',['project_id'=>$p,'user_id'=>$users[$name],'permissions'=>json_encode($pr),'task_permissions'=>json_encode($t),'board_permissions'=>json_encode($b),'board_view_users'=>'"all"']);}
  $draft=RoleWorkflow::defaults();$draft['start']='plan';$draft['statuses']=array_map(fn($id)=>['id'=>$id,'label'=>$id,'enabled'=>true],['plan','quality','done','cancelled']);$draft['transitions']=[['from'=>'plan','to'=>'quality','roles'=>['expert'],'reason_required'=>true],['from'=>'quality','to'=>'done','roles'=>['supervisor']],['from'=>'done','to'=>'plan','roles'=>['supervisor']]];$draft['permissions']=RoleWorkflow::defaultPermissions();W::publish($p,$users['owner'],'',$draft,false);
  $created=TaskService::create($users['expert'],['project_id'=>$p,'title'=>'آزمایش درک فرآیند']);$id=(int)$created['data']['id'];
- $execute=static function(string $who,array $plan,string $ask)use($users,$id):string{WorkflowModelFixture::$plan=$plan;$note=DB::insert('task_notes',['task_id'=>$id,'user_id'=>$users[$who],'note'=>'@کارلیکس '.$ask]);DB::insert('ai_requests',['task_id'=>$id,'note_id'=>$note,'user_id'=>$users[$who],'status'=>'pending']);$r=Assistant::run($users[$who],$id,$note,null,true);if($r['data']['state']==='confirmation'){$preview=App\Services\Karlix\NoteConfirmation::preview(Actions::class,$users[$who],$id,$note);return App\Services\Karlix\NoteConfirmation::decide(Actions::class,$users[$who],$id,$note,'confirm',$preview['token'])['state'];}return $r['data']['state'];};
+ $execute=static function(string $who,array $plan,string $ask)use($users,$id):string{WorkflowModelFixture::$plan=$plan;$note=DB::insert('task_notes',['task_id'=>$id,'user_id'=>$users[$who],'note'=>'@کارلیکس '.$ask]);DB::insert('ai_requests',['task_id'=>$id,'note_id'=>$note,'user_id'=>$users[$who],'status'=>'pending']);$r=Assistant::run($users[$who],$id,$note,null,true);if($r['data']['state']==='confirmation'){$preview=KarlixLaravel\Shared\Domain\AI\Services\NoteConfirmation::preview(Actions::class,$users[$who],$id,$note);return KarlixLaravel\Shared\Domain\AI\Services\NoteConfirmation::decide(Actions::class,$users[$who],$id,$note,'confirm',$preview['token'])['state'];}return $r['data']['state'];};
  $action=static fn(string $status,string $reason='')=>['reply_type'=>'actions','actions'=>[['type'=>'change_status','status'=>$status,'reason'=>$reason]],'message'=>''];
  aiWorkflowCheck($execute('expert',$action('done'),'تکمیل کن تسک رو')==='failed'&&TaskModel::raw($id)['board_status']==='plan','مدل مجوز عبور از فرآیند را ایجاد نمی‌کند');
  $message=WorkflowModelFixture::$messages[1]['content'];preg_match('/CONTEXT:\n(.*?)\n\nREQUEST/s',$message,$m);$ctx=json_decode($m[1],true);aiWorkflowCheck($ctx['WORKFLOW']['engine']==='role_workflow'&&$ctx['WORKFLOW']['role']==='expert'&&array_column($ctx['WORKFLOW']['allowed_targets'],'key')===['quality'],'پرامپت واقعی شامل نقش جاری و مقصد مجاز همان پروژه است');aiWorkflowCheck($ctx['WORKFLOW']['allowed_targets'][0]['reason_required']===true&&!$ctx['WORKFLOW']['administrative_override'],'الزام دلیل و نبود اختیار مدیرعامل به مدل داده می‌شود');

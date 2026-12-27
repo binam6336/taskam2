@@ -4,21 +4,20 @@ declare(strict_types=1);
 namespace KarlixLaravel;
 
 use KarlixLaravel\Shared\Core\Request;
-use App\Core\Router;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Support\Facades\Route;
-use KarlixLaravel\Console\Commands\AIWorker;
-use KarlixLaravel\Console\Commands\RecoverOccurrences;
-use KarlixLaravel\Console\Commands\SendReminders;
-use KarlixLaravel\Http\CompletedResponse;
-use KarlixLaravel\Http\Controllers\EndpointController;
-use KarlixLaravel\Http\ExceptionRenderer;
-use KarlixLaravel\Http\Middleware\Checks\ApiAuth;
-use KarlixLaravel\Http\Middleware\PanelAccess;
-use KarlixLaravel\Http\Middleware\ResolvePanelRoute;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Console\Commands\AIWorker;
+use KarlixLaravel\Shared\Console\Commands\RecoverOccurrences;
+use KarlixLaravel\Shared\Console\Commands\SendReminders;
+use KarlixLaravel\Shared\Http\CompletedResponse;
+use KarlixLaravel\Shared\Http\Controllers\EndpointController;
+use KarlixLaravel\Shared\Http\ExceptionRenderer;
+use KarlixLaravel\Shared\Http\Middleware\Checks\ApiAuth;
+use KarlixLaravel\Shared\Http\Middleware\PanelAccess;
+use KarlixLaravel\Shared\Http\Middleware\ResolvePanelRoute;
+use KarlixLaravel\Shared\Http\Response;
 
 /** ورودی بک‌اند کاربر؛ هیچ handler کاربری به روتر یا Controller قدیمی ارسال نمی‌شود. */
 final class Bridge
@@ -59,6 +58,11 @@ final class Bridge
                         ->middleware($middleware);
                 }
             })
+            ->withSchedule(static function (\Illuminate\Console\Scheduling\Schedule $schedule): void {
+                $schedule->command('karlix:recurring')->everyMinute()->withoutOverlapping();
+                $schedule->command('karlix:reminders')->everyMinute()->withoutOverlapping();
+                $schedule->command('karlix:ai-worker --once --procs=1')->everyMinute()->withoutOverlapping();
+            })
             ->withCommands([RecoverOccurrences::class, SendReminders::class, AIWorker::class])
             ->withExceptions(static function (Exceptions $exceptions): void {
                 $exceptions->dontReport([CompletedResponse::class, \KarlixLaravel\Shared\Core\HttpException::class]);
@@ -70,8 +74,16 @@ final class Bridge
         $kernel = $app->make(Kernel::class);
         $kernel->bootstrap();
         // هدر، Session و تبدیل PID توسط ورودی مشترک و middlewareهای سازگار انجام می‌شوند.
-        $kernel->setGlobalMiddleware([\KarlixLaravel\Http\Middleware\BootstrapPanel::class]);
+        $kernel->setGlobalMiddleware([\KarlixLaravel\Shared\Http\Middleware\BootstrapPanel::class]);
         $app['router']->aliasMiddleware('panel.check', PanelAccess::class);
+        $app['config']->set('app.timezone', (string)env('APP_TIMEZONE', 'Asia/Tehran'));
+        $app['config']->set('cache.default', 'file');
+        $app['config']->set('cache.stores.file', ['driver'=>'file','path'=>STORAGE_PATH.'/cache/laravel','lock_path'=>STORAGE_PATH.'/cache/laravel']);
+        $app['config']->set('queue.default', 'sync');
+        $app['config']->set('filesystems.default', 'karlix');
+        $app['config']->set('filesystems.disks.karlix', ['driver'=>'local','root'=>STORAGE_PATH.'/uploads','visibility'=>'private','throw'=>true]);
+        $app['config']->set('logging.default', 'karlix');
+        $app['config']->set('logging.channels.karlix', ['driver'=>'karlix']);
         $app['config']->set('database.default', 'karlix');
         $app['config']->set('database.connections.karlix', [
             'driver' => 'mysql',
@@ -85,7 +97,7 @@ final class Bridge
             'prefix' => '',
         ]);
         // یک PDO برای تراکنش‌های دامنه، audit و نشست مشترک؛ اتصال جداگانه برای قفل سهمیه حفظ می‌شود.
-        $app['db']->connection('karlix')->setPdo(\KarlixLaravel\Database\DB::connection());
+        $app['db']->connection('karlix')->setPdo(\KarlixLaravel\Shared\Database\DB::connection());
         date_default_timezone_set((string) env('APP_TIMEZONE', 'Asia/Tehran'));
         \KarlixLaravel\Shared\Core\ErrorHandler::register();
         return self::$instance = $app;
@@ -96,8 +108,8 @@ final class Bridge
         $app = self::application();
         register_shutdown_function(static function (): void {
             try {
-                \KarlixLaravel\Services\Push::sweepDue();
-                \KarlixLaravel\Services\Push::flush();
+                \KarlixLaravel\Shared\Domain\Notifications\Services\Push::sweepDue();
+                \KarlixLaravel\Shared\Domain\Notifications\Services\Push::flush();
             } catch (\Throwable $error) {
                 \KarlixLaravel\Shared\Core\ErrorHandler::log($error);
             }

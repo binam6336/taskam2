@@ -4,8 +4,8 @@
  * @var bool $admin @var string $base @var array $list @var array $params @var ?array $ticket @var array $messages
  * @var int $me @var array $texts @var array $priorities @var ?array $counts
  */
-use KarlixLaravel\Repositories\SupportModel;
-use KarlixLaravel\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 $this->scripts[] = 'support';
 $this->boot['support'] = ['texts' => $texts];

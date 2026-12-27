@@ -6,7 +6,7 @@ const original=fs.readFileSync(envPath);let f,browser;
 (async()=>{try{
  let env=original.toString();for(const [key,value]of Object.entries({APP_KEY:'',AI_ENABLED:'true',AGNES_API_KEY:'local-intent-test-no-external-provider'})){const re=new RegExp('^'+key+'=.*$','m');env=re.test(env)?env.replace(re,key+'='+value):env+'\n'+key+'='+value;}fs.writeFileSync(envPath,env);
  f=run('tests/workflow/audit-driver.php',{action:'fixture'});
- execFileSync(php,['-r',`require $argv[1].'/app/bootstrap.php';if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);KarlixLaravel\\Database\\DB::update('users',['task_quota_tier'=>'professional'],'id=?',[(int)$argv[2]]);`,root,String(f.users.actor.id)]);
+ execFileSync(php,['-r',`require $argv[1].'/laravel/bootstrap/app.php';if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);KarlixLaravel\\Shared\\Database\\DB::update('users',['task_quota_tier'=>'professional'],'id=?',[(int)$argv[2]]);`,root,String(f.users.actor.id)]);
  browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const p=await browser.newPage({serviceWorkers:'block'}),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base+'/login');await p.locator('[name=mobile]').first().fill(f.users.actor.mobile);await p.locator('[name=password]').first().fill(f.users.actor.password);await p.locator('#form-login [type=submit]').click();await p.waitForURL(u=>!u.pathname.endsWith('/login'));
  await p.goto(base+'/board?project='+f.projects.A);await p.evaluate(id=>TK.tasks.open(id),f.tasks.A);await p.locator('#f-note [name=note]').fill('@کارلیکس تکمیل کن تسک رو');

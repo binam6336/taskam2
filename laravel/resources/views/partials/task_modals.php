@@ -4,13 +4,13 @@
  * @var array $subjects @var array $projects @var array $assignees @var ?array $shared
  * @var string $context (اختیاری) 'board' = داخل برد: دکمه‌ی «نمایش در برد» در جزئیات نیست
  */
-$me = \KarlixLaravel\Auth\Authentication::user() ?? [];
+$me = \KarlixLaravel\Shared\Auth\Authentication::user() ?? [];
 $meId = (int) ($me['id'] ?? 0);
 // اعضای هر پروژه + اجازه‌ی افزودن عضو/واگذاری برای گروه‌بندی فهرست «مسئول انجام» (اعضای پروژه / همکاران غیرعضو)
 $pIds = array_map(static fn($p) => (int) $p['id'], $projects);
 $pMembers = [];
 if ($pIds) {
-    foreach (\KarlixLaravel\Database\DB::all('SELECT project_id, user_id FROM project_members WHERE project_id IN (' . \KarlixLaravel\Database\DB::in($pIds) . ') UNION SELECT id, user_id FROM projects WHERE id IN (' . \KarlixLaravel\Database\DB::in($pIds) . ')', array_merge($pIds, $pIds)) as $m) {
+    foreach (\KarlixLaravel\Shared\Database\DB::all('SELECT project_id, user_id FROM project_members WHERE project_id IN (' . \KarlixLaravel\Shared\Database\DB::in($pIds) . ') UNION SELECT id, user_id FROM projects WHERE id IN (' . \KarlixLaravel\Shared\Database\DB::in($pIds) . ')', array_merge($pIds, $pIds)) as $m) {
         $pMembers[(int) $m['project_id']][] = (int) $m['user_id'];
     }
 }
@@ -18,12 +18,12 @@ $this->boot['tasks'] = [
     // لیبل‌ها مال پروژه‌اند (v7.12): فرم فقط لیبل‌های پروژه‌ی انتخاب‌شده را نشان می‌دهد
     'subjects' => array_values(array_map(static fn($s) => ['id' => pid('subjects', $s), 'title' => $s['title'], 'color' => $s['color'], 'project_id' => $s['project_id'] !== null ? pid('projects', $s['project_id']) : null],
         array_filter($subjects, static fn($s) => $s['project_id'] !== null))),
-    'label_colors' => \KarlixLaravel\Repositories\SubjectModel::COLORS,
+    'label_colors' => \KarlixLaravel\Shared\Persistence\Repositories\SubjectModel::COLORS,
     'projects' => array_map(static fn($p) => ['id' => pid('projects', $p), 'title' => $p['title'], 'image' => project_image_url($p['profile_image']), 'priority_type' => $p['priority_type'] ?? 'category',
         'members' => $pMembers[(int) $p['id']] ?? [], 'can_add' => !empty($p['is_creator']) || in_array('add_member', $p['perms'] ?? [], true),
         // انتخاب مسئول هنگام ساخت (v5.5): هر عضو جز «بدون دسترسی»؛ تغییر مسئول تسک ثبت‌شده با can.reassign خود تسک قفل می‌شود
-        'can_assign' => \KarlixLaravel\Services\Access::canAssignOnCreate((int) $p['id'], $meId),
-        'can_label' => \KarlixLaravel\Services\Access::canManageLabels((int) $p['id'], $meId)], $projects),
+        'can_assign' => \KarlixLaravel\Shared\Domain\Access::canAssignOnCreate((int) $p['id'], $meId),
+        'can_label' => \KarlixLaravel\Shared\Domain\Access::canManageLabels((int) $p['id'], $meId)], $projects),
     'me_name' => full_name($me),
     'assignees' => $assignees,
     'shared' => $shared ?? null,

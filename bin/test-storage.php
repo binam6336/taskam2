@@ -1,11 +1,11 @@
 <?php
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 $native = in_array('--laravel', $argv, true);
 if ($native) { require BASE_PATH . '/laravel/bootstrap/app.php'; }
-$testDB = $native ? \KarlixLaravel\Database\DB::class : \KarlixLaravel\Database\DB::class;
-$testUploader = $native ? \KarlixLaravel\Files\Uploader::class : \KarlixLaravel\Files\Uploader::class;
-$testS = $native ? \KarlixLaravel\Services\StorageQuota::class : \App\Services\StorageQuota::class;
+$testDB = $native ? \KarlixLaravel\Shared\Database\DB::class : \KarlixLaravel\Shared\Database\DB::class;
+$testUploader = $native ? \KarlixLaravel\Shared\Files\Uploader::class : \KarlixLaravel\Shared\Files\Uploader::class;
+$testS = $native ? \KarlixLaravel\Shared\Domain\StorageQuota::class : \KarlixLaravel\Shared\Domain\StorageQuota::class;
 
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 $uid=$testDB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'تست','password_hash'=>'test','status'=>'active']);
@@ -28,7 +28,7 @@ try {
  echo "PASS سقف صفر\n";
  $testDB::pdo()->beginTransaction();
  // پیش‌فرض فعال از دستهٔ کاربری می‌آید؛ کلید قدیمی storage.quota.default دیگر مبنا نیست.
- $settings=\App\Services\AccountCategory::settings($testDB::pdo());$settings['normal']['storage']=2;
+ $settings=\KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::settings($testDB::pdo());$settings['normal']['storage']=2;
  $testDB::run('INSERT INTO content_texts (`key`, body, updated_by) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE body=VALUES(body), updated_by=VALUES(updated_by)',
   ['tasks.open_quota.defaults',json_encode($settings),$uid]);
  $testS::setUser($uid,null,false);

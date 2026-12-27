@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class AccessController extends AdminController

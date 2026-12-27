@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__,2).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+require dirname(__DIR__,2).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n");exit(1);});
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\RoleWorkflow;
-use KarlixLaravel\Services\RoleWorkflowRelease as W;
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflow;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflowRelease as W;
 if(PHP_SAPI!=='cli'||!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $x=json_decode($argv[1],true);$f=$x['fixture'];$actor=$f['users']['actor']['id'];$p=KarlixLaravel\Shared\Core\Pid::id('projects',$f['projects']['B']);$id=KarlixLaravel\Shared\Core\Pid::id('tasks',$f['tasks']['B']);
 if($x['action']==='prepare'){

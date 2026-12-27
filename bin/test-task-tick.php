@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\RoleWorkflow;
-use KarlixLaravel\Services\RoleWorkflowRelease as W;
-use KarlixLaravel\Services\TaskService as T;
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflow;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflowRelease as W;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService as T;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 function tickCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS $label\n";}

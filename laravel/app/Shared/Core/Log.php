@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
-use KarlixLaravel\Http\Controllers\Controller;
+use KarlixLaravel\Shared\Http\Controllers\Controller;
 use KarlixLaravel\Shared\Core\DbSessionHandler;
 use KarlixLaravel\Shared\Core\Captcha;
 use KarlixLaravel\Shared\Core\Request;
@@ -14,9 +14,9 @@ use KarlixLaravel\Shared\Core\Impersonation;
 use KarlixLaravel\Shared\Core\Search;
 use KarlixLaravel\Shared\Core\Schema;
 use KarlixLaravel\Shared\Core\Throttle;
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Files\Uploader;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Files\Uploader;
 
 use Throwable;
 

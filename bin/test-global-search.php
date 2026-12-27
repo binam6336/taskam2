@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\GlobalSearch;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\GlobalSearch;
 use KarlixLaravel\Shared\Core\Pid;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function searchCheck(bool $ok, string $label): void { if (!$ok) { throw new RuntimeException($label); } echo "PASS $label\n"; }
@@ -63,6 +63,6 @@ try {
     DB::run('UPDATE tasks SET title = ? WHERE id = ?', ['data:v1:invalid-ciphertext', $foreign]);
     searchCheck(GlobalSearch::run($a, 'سنجه')['total'] > 0, 'داده رمزگذاری‌شده دیگران حتی برای رمزگشایی خوانده نمی‌شود');
     searchCheck(GlobalSearch::run($a, ' ')['total'] === 0 && GlobalSearch::run($a, 'س')['total'] === 0, 'عبارت خالی یا کوتاه اسکن نمی‌شود');
-    $legacy = \App\Services\GlobalSearch::run($a, 'سنجه');
+    $legacy = \KarlixLaravel\Shared\Domain\GlobalSearch::run($a, 'سنجه');
     searchCheck($legacy === GlobalSearch::run($a, 'سنجه'), 'مسیر legacy و Laravel خروجی یکسان دارند');
 } finally { DB::pdo()->rollBack(); }

@@ -2,12 +2,12 @@
 declare(strict_types=1);
 
 // نیازمند دیتابیس توسعه و proc_open؛ فقط داده‌های ساخته‌شده‌ی همین آزمون باقی‌مانده‌زدایی می‌شوند.
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
-use App\Services\BoardService;
-use App\Services\TaskRecurrence;
-use App\Services\TaskService;
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;
 
 if (($argv[1] ?? '') === '--worker') {
     $id = (int) $argv[2];

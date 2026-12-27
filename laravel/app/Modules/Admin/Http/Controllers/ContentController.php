@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class ContentController extends AdminController
@@ -110,14 +110,14 @@ final class ContentController extends AdminController
     public function contentBoard()
     {
         $this->need('edit_board');
-        $this->view('admin/content_board', ['custom' => \App\Services\BoardConfig::templateIsCustom(), 'supportUnread' => SupportModel::unreadForAdmin()],
+        $this->view('admin/content_board', ['custom' => \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::templateIsCustom(), 'supportUnread' => SupportModel::unreadForAdmin()],
             ['title' => 'بورد پیش‌فرض', 'page' => 'admin-content-board'], 'admin');
     }
 
     public function contentBoardData()
     {
         $this->need('edit_board');
-        $this->ok('', \App\Services\BoardConfig::editorData(\App\Services\BoardConfig::template()));
+        $this->ok('', \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::editorData(\KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::template()));
     }
 
     public function contentBoardSave()
@@ -128,7 +128,7 @@ final class ContentController extends AdminController
         if (!$reset && !is_array($cfg)) {
             $this->respond(false, 'داده‌ی بورد نامعتبر است.', '/admin/content/board');
         }
-        [$ok, $msg] = \App\Services\BoardConfig::saveTemplate($this->uid(), is_array($cfg) ? $cfg : [], $reset);
+        [$ok, $msg] = \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::saveTemplate($this->uid(), is_array($cfg) ? $cfg : [], $reset);
         $this->respond($ok, $msg, '/admin/content/board');
     }
 
@@ -153,7 +153,7 @@ final class ContentController extends AdminController
     public function sidePanels()
     {
         $this->needSidePanels();
-        $this->view('admin/side_panels', ['panels' => \App\Services\SidePanels::listing(), 'cryptoReady' => \KarlixLaravel\Shared\Core\ContentCipher::enabled(),
+        $this->view('admin/side_panels', ['panels' => \KarlixLaravel\Modules\Admin\Services\SidePanels::listing(), 'cryptoReady' => \KarlixLaravel\Shared\Core\ContentCipher::enabled(),
             'supportUnread' => SupportModel::unreadForAdmin()], ['title' => 'پنل‌های جانبی', 'page' => 'admin-side-panels'], 'admin');
     }
 
@@ -166,7 +166,7 @@ final class ContentController extends AdminController
             $data[$field] = $this->request->input($field, '');
         }
         foreach (['username', 'password'] as $field) { $data['clear_' . $field] = $this->request->input('clear_' . $field) === '1'; }
-        $id = \App\Services\SidePanels::save($panel === '' ? null : $panel, $data, $this->uid());
+        $id = \KarlixLaravel\Modules\Admin\Services\SidePanels::save($panel === '' ? null : $panel, $data, $this->uid());
         Audit::log($this->uid(), 'side_panel_saved', ['panel' => $id]);
         $this->respond(true, 'پنل جانبی ذخیره شد.', '/admin/side-panels');
     }
@@ -175,17 +175,17 @@ final class ContentController extends AdminController
     {
         $this->needSidePanels();
         $this->rateLimit('admin_side_panels_reveal', 20);
-        $credentials = \App\Services\SidePanels::credentials($panel);
+        $credentials = \KarlixLaravel\Modules\Admin\Services\SidePanels::credentials($panel);
         Audit::log($this->uid(), 'side_panel_revealed', ['panel' => $panel]);
         header('Cache-Control: no-store, private');
-        \KarlixLaravel\Http\Response::json(['status' => 'success', 'data' => $credentials]);
+        \KarlixLaravel\Shared\Http\Response::json(['status' => 'success', 'data' => $credentials]);
     }
 
     public function sidePanelDelete(string $panel)
     {
         $this->needSidePanels();
         $this->rateLimit('admin_side_panels_write', 30);
-        \App\Services\SidePanels::delete($panel);
+        \KarlixLaravel\Modules\Admin\Services\SidePanels::delete($panel);
         Audit::log($this->uid(), 'side_panel_deleted', ['panel' => $panel]);
         $this->respond(true, 'پنل جانبی حذف شد.', '/admin/side-panels');
     }

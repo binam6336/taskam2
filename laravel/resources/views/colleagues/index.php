@@ -5,7 +5,7 @@ $this->bodyClass = trim($this->bodyClass . ' kx-colleagues');
  * @var array $incoming @var array $outgoing @var array $blocked @var array $addProjects @var array $followers
  */
 $this->scripts[] = 'colleagues';
-$this->boot['colleagues'] = ['projects' => $addProjects, 'per' => \KarlixLaravel\Services\ColleagueService::PER_PAGE];
+$this->boot['colleagues'] = ['projects' => $addProjects, 'per' => \KarlixLaravel\Shared\Domain\Users\Services\ColleagueService::PER_PAGE];
 $tabUrl = static fn(string $t) => url('/colleagues') . '?tab=' . $t;
 ?>
 <?php /* v7.16 (دموی UI): سربرگ + یک کارت با تب‌های زیرخط‌دار، نوار ابزار، فهرست و صفحه‌بندی */ ?>
@@ -31,7 +31,7 @@ $tabUrl = static fn(string $t) => url('/colleagues') . '?tab=' . $t;
 <?php if ($colTotal > 0): ?>
 <form class="col-toolbar" method="get" action="<?= e(url('/colleagues')) ?>" data-col-toolbar>
     <input type="hidden" name="tab" value="list">
-    <?php if ($per !== \KarlixLaravel\Services\ColleagueService::PER_PAGE[0]): ?><input type="hidden" name="per_page" value="<?= (int) $per ?>" data-col-per-hidden><?php endif; ?>
+    <?php if ($per !== \KarlixLaravel\Shared\Domain\Users\Services\ColleagueService::PER_PAGE[0]): ?><input type="hidden" name="per_page" value="<?= (int) $per ?>" data-col-per-hidden><?php endif; ?>
     <div class="col-search" role="search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <label for="col-q" class="sr-only">جستجو در همکاران</label>
@@ -66,7 +66,7 @@ $tabUrl = static fn(string $t) => url('/colleagues') . '?tab=' . $t;
     <div class="col-empty">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <p class="m-0">همکاری با «<?= e($list['q']) ?>» پیدا نشد.</p>
-        <a class="btn btn-sm" href="<?= e(url('/colleagues') . '?' . http_build_query(array_diff_key($keep, ['q' => 1]) + ($per !== \KarlixLaravel\Services\ColleagueService::PER_PAGE[0] ? ['per_page' => $per] : []))) ?>" data-col-clear>پاک کردن جستجو</a>
+        <a class="btn btn-sm" href="<?= e(url('/colleagues') . '?' . http_build_query(array_diff_key($keep, ['q' => 1]) + ($per !== \KarlixLaravel\Shared\Domain\Users\Services\ColleagueService::PER_PAGE[0] ? ['per_page' => $per] : []))) ?>" data-col-clear>پاک کردن جستجو</a>
     </div>
     <?php else: ?>
     <ul class="col-list" data-col-list aria-labelledby="col-h">
@@ -99,7 +99,7 @@ $tabUrl = static fn(string $t) => url('/colleagues') . '?tab=' . $t;
     </ul>
     <?php endif; ?>
     <?php if ($colTotal > 0 && $list['total'] > 0) {
-        $this->partial('pager', ['page' => $list['page'], 'pages' => $list['pages'], 'total' => $list['total'], 'per' => $per, 'perOptions' => \KarlixLaravel\Services\ColleagueService::PER_PAGE,
+        $this->partial('pager', ['page' => $list['page'], 'pages' => $list['pages'], 'total' => $list['total'], 'per' => $per, 'perOptions' => \KarlixLaravel\Shared\Domain\Users\Services\ColleagueService::PER_PAGE,
             'query' => $keep, 'label' => 'صفحه‌بندی همکاران', 'noun' => 'همکار', 'id' => 'col-pg']);
     } ?>
 </div>

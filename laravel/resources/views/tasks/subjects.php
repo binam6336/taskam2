@@ -50,7 +50,7 @@ $canCreate = !empty($manageable);
             <div class="field"><label>عنوان *</label><input class="input" name="title" maxlength="150" required></div>
             <div class="field"><label>رنگ</label>
                 <div class="swatches" role="radiogroup" aria-label="رنگ لیبل">
-                <?php foreach (\KarlixLaravel\Repositories\SubjectModel::COLORS as $i => $c): ?><label class="swatch" data-css="--sw:<?= e($c) ?>" title="<?= e($c) ?>"><input type="radio" name="color" value="<?= e($c) ?>" <?= $i === 5 ? 'checked' : '' ?> aria-label="<?= e($c) ?>"><span></span></label><?php endforeach; ?>
+                <?php foreach (\KarlixLaravel\Shared\Persistence\Repositories\SubjectModel::COLORS as $i => $c): ?><label class="swatch" data-css="--sw:<?= e($c) ?>" title="<?= e($c) ?>"><input type="radio" name="color" value="<?= e($c) ?>" <?= $i === 5 ? 'checked' : '' ?> aria-label="<?= e($c) ?>"><span></span></label><?php endforeach; ?>
                 </div></div>
         </div>
         <div class="modal-foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn btn-primary">ذخیره</button></div>

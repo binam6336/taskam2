@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use Illuminate\Support\Facades\DB as LaravelDB;
-use KarlixLaravel\Http\ExceptionRenderer;
+use KarlixLaravel\Shared\Http\ExceptionRenderer;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 function compatibilityCheck(bool $ok, string $label): void { if (!$ok) throw new RuntimeException($label); echo "PASS $label\n"; }
 $connection = LaravelDB::connection('karlix');
@@ -23,7 +23,7 @@ try {
             compatibilityCheck($connection->transactionLevel() === 2,'تراکنش تو در تو Laravel از savepoint استفاده می‌کند');
             $new('تراکنش ترکیبی');
         });
-        $model = new \KarlixLaravel\Models\Text();
+        $model = new \KarlixLaravel\Shared\Persistence\Models\Text();
         $model->forceFill(['id'=>bin2hex(random_bytes(8)).'_'.bin2hex(random_bytes(4)),'user_id'=>$uid,'title'=>'مدل لاراول','content'=>'مدل رمزگذاری‌شده']);
         $model->saveOrFail();
         compatibilityCheck($model->fresh()->content === 'مدل رمزگذاری‌شده','ذخیره مدل با saveOrFail داخل تراکنش سرویس کار می‌کند');

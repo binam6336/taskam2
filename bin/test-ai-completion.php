@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
-use KarlixLaravel\Database\DB;use App\Services\Karlix\NoteConfirmation as C;
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\AI\Services\NoteConfirmation as C;
 if(PHP_SAPI!=='cli'||!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 final class CompletionProviderFixture {
  public static array $context=[]; public static int $calls=0;
  public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'completion-fixture';}
  public static function chat(array $m,int $n=700,array $meta=[]):array{self::$calls++;preg_match('/CONTEXT:\n(.*?)\n\nREQUEST/s',$m[1]['content'],$match);self::$context=json_decode($match[1],true);$allowed=in_array('done',array_column(self::$context['WORKFLOW']['allowed_targets'],'key'),true);return ['ok'=>true,'tokens'=>1,'content'=>json_encode($allowed?['reply_type'=>'actions','actions'=>[['type'=>'change_status','status'=>'done']],'message'=>'']:['reply_type'=>'clarify','message'=>'تکمیل مجاز نیست'])];}
 }
-class_alias(CompletionProviderFixture::class,'KarlixLaravel\\Services\\Karlix\\Agnes');class_alias(CompletionProviderFixture::class,'App\\Services\\Karlix\\Agnes');
+class_alias(CompletionProviderFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');class_alias(CompletionProviderFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');
 $n=0;function ck(bool $b,string $label):void{if(!$b)throw new RuntimeException($label);echo "PASS $label\n";++$GLOBALS['n'];}
 DB::pdo()->beginTransaction();try{foreach(['App','KarlixLaravel']as$ns){$assistant=$ns.'\\Services\\Karlix\\Assistant';$actions=$ns.'\\Services\\Karlix\\Actions';$access=$ns.'\\Services\\Access';
  $owner=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'password_hash'=>'fixture','first_name'=>'owner','status'=>'active']);$actor=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'password_hash'=>'fixture','first_name'=>'reviewer','status'=>'active']);$p=DB::insert('projects',['user_id'=>$owner,'title'=>'AI completion regression']);[$t,$pr,$b]=$access::rolePackage('unit_manager');DB::insert('project_members',['project_id'=>$p,'user_id'=>$actor,'task_permissions'=>json_encode($t),'permissions'=>json_encode($pr),'board_permissions'=>json_encode($b),'board_view_users'=>'"all"']);

@@ -1,11 +1,10 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
-$router = new App\Core\Router();
-require BASE_PATH . '/config/routes.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
+$routes = app('panel.routes');
 $out = [];
-foreach ($router->definitions() as $route) {
+foreach ($routes as $route) {
  if (str_starts_with($route['path'], '/admin')) { continue; }
  $out[] = ['method' => $route['method'], 'path' => $route['path'], 'middleware' => $route['mw'], 'handler' => implode('::', $route['handler'])];
 }

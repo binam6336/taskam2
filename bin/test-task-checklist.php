@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\TaskChecklist as C;
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\Tasks\Services\TaskChecklist as C;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString());exit(1);});
 function ck(bool $b,string $label):void{if(!$b)throw new RuntimeException($label);echo "PASS $label\n";}
 DB::pdo()->beginTransaction();try{
@@ -11,7 +11,7 @@ DB::pdo()->beginTransaction();try{
  ck((int)DB::value('SELECT COUNT(*) FROM task_events WHERE task_id=?',[$id])===4,'history recorded for changes');
  DB::update('tasks',['assignee_id'=>$v],'id=?',[$id]);
  foreach(['description','note']as$scope){try{C::toggle($v,$id,$scope,$note,1,true,$text);ck(false,'viewer edit');}catch(KarlixLaravel\Shared\Core\HttpException $e){ck(true,$scope.' visible but not editable denied');}}
- $bot=DB::insert('task_notes',['task_id'=>$id,'user_id'=>KarlixLaravel\Repositories\UserModel::botId(),'note'=>$text]);try{C::toggle($u,$id,'note',$bot,1,true,$text);ck(false,'bot edit');}catch(KarlixLaravel\Shared\Core\HttpException $e){ck(true,'bot note immutable');}
+ $bot=DB::insert('task_notes',['task_id'=>$id,'user_id'=>KarlixLaravel\Shared\Persistence\Repositories\UserModel::botId(),'note'=>$text]);try{C::toggle($u,$id,'note',$bot,1,true,$text);ck(false,'bot edit');}catch(KarlixLaravel\Shared\Core\HttpException $e){ck(true,'bot note immutable');}
  DB::update('tasks',['blocked_at'=>date('Y-m-d H:i:s')],'id=?',[$id]);try{C::toggle($u,$id,'description',null,1,true,$text);ck(false,'blocked');}catch(KarlixLaravel\Shared\Core\HttpException $e){ck(true,'blocked task denied');}
 
 }finally{DB::pdo()->rollBack();}

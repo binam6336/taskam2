@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
-if(PHP_SAPI!=='cli')exit(1);require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use App\Services\NotificationPreferences as P;
+if(PHP_SAPI!=='cli')exit(1);require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\Notifications\Services\NotificationPreferences as P;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 final class PreferencePushFixture{public static int $calls=0;public static function send(...$args):int{self::$calls++;return 201;}}
-class_alias(PreferencePushFixture::class,'App\\Services\\WebPush');class_alias(PreferencePushFixture::class,'KarlixLaravel\\Services\\WebPush');
+class_alias(PreferencePushFixture::class,'KarlixLaravel\\Shared\\Domain\\Notifications\\Services\\WebPush');class_alias(PreferencePushFixture::class,'KarlixLaravel\\Shared\\Domain\\Notifications\\Services\\WebPush');
 $n=0;function prefCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);$GLOBALS['n']++;}
 DB::pdo()->beginTransaction();try{
  $uid=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'Preference fixture','status'=>'active','password_hash'=>'fixture']);
@@ -16,7 +16,7 @@ DB::pdo()->beginTransaction();try{
   foreach(['due'=>'reminders','overdue'=>'overdue','chat'=>'colleagues','system'=>'karlix','support'=>'karlix']as$kind=>$key)prefCheck(P::allows($uid,$kind)===(P::get($uid)['enabled']&&P::get($uid)[$key]),'channel matrix');
  }
  prefCheck(P::get($other)===P::DEFAULTS,'other account unaffected');
- foreach(['App','KarlixLaravel']as$root){$model=$root==='App'?'App\\Models\\TaskModel':'KarlixLaravel\\Repositories\\TaskModel';$push=$root.'\\Services\\Push';
+ foreach(['App','KarlixLaravel']as$root){$model=$root==='App'?'KarlixLaravel\\Shared\\Persistence\\Repositories\\TaskModel':'KarlixLaravel\\Shared\\Persistence\\Repositories\\TaskModel';$push=$root.'\\Services\\Push';
   foreach($keys as$key)P::set($uid,$key,true);
   $task=DB::insert('tasks',['user_id'=>$uid,'assignee_id'=>$uid,'title'=>'Reminder preference fixture','due_date'=>date('Y-m-d',time()-60),'due_time'=>date('H:i:s',time()-60),'reminder_every'=>10,'reminder_unit'=>'minute','board_status'=>'todo']);
   $row=DB::one('SELECT * FROM tasks WHERE id=?',[$task]);prefCheck(P::reminderKind($row)==='due','first reminder type');

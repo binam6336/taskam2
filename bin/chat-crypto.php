@@ -18,11 +18,11 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
-use App\Models\ChatModel;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Persistence\Repositories\ChatModel;
 
 $cmd = $argv[1] ?? 'status';
 $say = static function (string $m): void { fwrite(STDOUT, $m . "\n"); };

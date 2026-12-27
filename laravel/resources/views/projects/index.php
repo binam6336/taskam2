@@ -10,26 +10,26 @@ foreach ($projects as $p) {
         'members' => array_map(static fn($m) => [
             'id' => pid('users', $m['user_id']), 'name' => full_name($m), 'mobile' => $p['is_creator'] || in_array('manage_permissions', (array) $p['perms'], true) || (int) $m['user_id'] === (int) ($currentUser['id'] ?? 0) ? $m['mobile'] : mask_mobile($m['mobile']), 'avatar' => avatar_url($m['avatar']),
             'is_creator' => (int) $m['user_id'] === (int) $p['user_id'],
-            'perms' => \KarlixLaravel\Services\Access::decode($m['permissions'], array_keys($permDefs)),
-            'task_perms' => \KarlixLaravel\Services\Access::decode($m['task_permissions'] ?? null, array_keys($taskPermDefs)),
-            'board_perms' => \KarlixLaravel\Services\Access::decode($m['board_permissions'] ?? null, array_keys($boardPermDefs)),
-            'board_view' => \KarlixLaravel\Shared\Core\Pid::many('users', \KarlixLaravel\Services\Access::ids($m['board_view_users'] ?? null)),
-            'board_view_all' => \KarlixLaravel\Services\Access::viewAll($m['board_view_users'] ?? null),
-            'board_limits' => (object) \KarlixLaravel\Services\BoardService::decodeLimits($m['board_limits'] ?? null, \KarlixLaravel\Services\BoardConfig::limited((int) $p['id'])),
-            'role' => ($mr = (int) $m['user_id'] === (int) $p['user_id'] ? 'creator' : \KarlixLaravel\Services\Access::memberRole($m)),
-            'role_limit' => \KarlixLaravel\Services\Access::ROLES[$mr]['limit'] ?? null,     // سقف پیش‌فرض نقش (v6.1)
+            'perms' => \KarlixLaravel\Shared\Domain\Access::decode($m['permissions'], array_keys($permDefs)),
+            'task_perms' => \KarlixLaravel\Shared\Domain\Access::decode($m['task_permissions'] ?? null, array_keys($taskPermDefs)),
+            'board_perms' => \KarlixLaravel\Shared\Domain\Access::decode($m['board_permissions'] ?? null, array_keys($boardPermDefs)),
+            'board_view' => \KarlixLaravel\Shared\Core\Pid::many('users', \KarlixLaravel\Shared\Domain\Access::ids($m['board_view_users'] ?? null)),
+            'board_view_all' => \KarlixLaravel\Shared\Domain\Access::viewAll($m['board_view_users'] ?? null),
+            'board_limits' => (object) \KarlixLaravel\Shared\Domain\Boards\Services\BoardService::decodeLimits($m['board_limits'] ?? null, \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::limited((int) $p['id'])),
+            'role' => ($mr = (int) $m['user_id'] === (int) $p['user_id'] ? 'creator' : \KarlixLaravel\Shared\Domain\Access::memberRole($m)),
+            'role_limit' => \KarlixLaravel\Shared\Domain\Access::ROLES[$mr]['limit'] ?? null,     // سقف پیش‌فرض نقش (v6.1)
             'weekly_capacity' => isset($m['weekly_capacity']) ? (int) $m['weekly_capacity'] : null,   // ظرفیت هفتگی بار کاری (v7.10)
         ], $p['members']),
         // ستون‌های دارای سقف در بورد همین پروژه (v6.1: هر پروژه بورد خودش را دارد)
-        'workload_capacity' => \KarlixLaravel\Services\WorkloadService::capacity((int) $p['id']),
-        'limit_defs' => array_map(static fn($k) => ['label' => \KarlixLaravel\Services\BoardConfig::label((int) $p['id'], $k), 'icon' => \KarlixLaravel\Services\BoardConfig::info((int) $p['id'], $k)['icon']],
-            array_combine(\KarlixLaravel\Services\BoardConfig::limited((int) $p['id']), \KarlixLaravel\Services\BoardConfig::limited((int) $p['id']))),
+        'workload_capacity' => \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::capacity((int) $p['id']),
+        'limit_defs' => array_map(static fn($k) => ['label' => \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::label((int) $p['id'], $k), 'icon' => \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::info((int) $p['id'], $k)['icon']],
+            array_combine(\KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::limited((int) $p['id']), \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::limited((int) $p['id']))),
     ];
 }
 // نقش‌ها برای تب «نقش کاربر»: پکیج هر نقش [task, project, board, viewAll]
 $roleDefs = [];
 foreach ($roles as $rk => $r) {
-    $roleDefs[$rk] = ['label' => $r['label'], 'icon' => $r['icon'], 'tone' => $r['tone'], 'desc' => $r['desc'], 'pkg' => \KarlixLaravel\Services\Access::rolePackage($rk)];
+    $roleDefs[$rk] = ['label' => $r['label'], 'icon' => $r['icon'], 'tone' => $r['tone'], 'desc' => $r['desc'], 'pkg' => \KarlixLaravel\Shared\Domain\Access::rolePackage($rk)];
 }
 // وضعیت‌هایی که سقف تعداد تسک دارند (پاپ‌آپ «سقف تعداد تسک» در تب برد)
 $limitDefs = [];
@@ -65,7 +65,7 @@ $this->scripts[] = 'projects';
 <div class="grid proj-grid">
 <?php foreach ($projects as $p):
     // DATA-003 (v7.7): نوار دوبخشی = تأییدشده + منتظر تأیید (تحویل‌شده)؛ عدد همان تعریف خلاصه‌ی تحلیل پروژه
-    [$pct, $pctW] = (int) $p['tasks_count'] > 0 ? array_values(\KarlixLaravel\Services\TaskAnalytics::percents(['d' => (int) $p['tasks_done'], 'w' => (int) $p['tasks_review'], 'o' => max(0, (int) $p['tasks_count'] - (int) $p['tasks_done'] - (int) $p['tasks_review'])])) : [0, 0]; ?>
+    [$pct, $pctW] = (int) $p['tasks_count'] > 0 ? array_values(\KarlixLaravel\Shared\Domain\Projects\Services\TaskAnalytics::percents(['d' => (int) $p['tasks_done'], 'w' => (int) $p['tasks_review'], 'o' => max(0, (int) $p['tasks_count'] - (int) $p['tasks_done'] - (int) $p['tasks_review'])])) : [0, 0]; ?>
     <?php $delivered = (int) $p['tasks_done'] + (int) $p['tasks_review']; $all = (int) $p['tasks_count']; ?>
     <div class="card proj-card" id="proj-<?= e(pid('projects', $p)) ?>">
         <div class="pc-head">
@@ -100,7 +100,7 @@ $this->scripts[] = 'projects';
             <a class="btn btn-sm" href="<?= e(url('/board?project=' . pid('projects', $p))) ?>" title="بورد پروژه"><i class="fa-solid fa-table-columns"></i> بورد</a>
             <?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a><?php endif; ?>
             <a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project"></i> فرآیند</a>
-            <?php if (in_array('view_analytics', $p['perms'], true) && \KarlixLaravel\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?>
+            <?php if (in_array('view_analytics', $p['perms'], true) && \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?>
         </div>
     </div>
 <?php endforeach; ?>
@@ -125,7 +125,7 @@ $this->scripts[] = 'projects';
             <div class="row"><div class="field"><label>حداکثر اعضا</label><input class="input" type="number" name="max_members" min="1" max="100" value="10"></div>
                 <div class="field"><label>تصویر پروژه</label><input class="input" type="file" name="profile_image" accept="image/*"></div></div>
             <div class="field"><label>نوع اولویت تسک‌ها</label>
-                <div class="seg-radio"><?php foreach (\KarlixLaravel\Services\Priority::TYPES as $pk => $pl): ?><label><input type="radio" name="priority_type" value="<?= e($pk) ?>" <?= $pk === 'category' ? 'checked' : '' ?>><span><i class="fa-solid <?= $pk === 'percent' ? 'fa-percent' : 'fa-layer-group' ?>"></i> <?= e($pl) ?></span></label><?php endforeach; ?></div>
+                <div class="seg-radio"><?php foreach (\KarlixLaravel\Shared\Domain\Tasks\Services\Priority::TYPES as $pk => $pl): ?><label><input type="radio" name="priority_type" value="<?= e($pk) ?>" <?= $pk === 'category' ? 'checked' : '' ?>><span><i class="fa-solid <?= $pk === 'percent' ? 'fa-percent' : 'fa-layer-group' ?>"></i> <?= e($pl) ?></span></label><?php endforeach; ?></div>
                 <div class="hint">در حالت درصدی، اولویت هنگام ثبت/ویرایش با نوار انتخاب می‌شود (مضرب ۵٪). با تغییر به درصدی: کم = ۲۵٪، متوسط = ۵۰٪، زیاد = ۷۵٪.</div></div>
             <div class="field" id="members-field"><label>اعضا (از همکاران شما)</label><div id="members-list" class="dc-b3014d perm-grid"></div>
                 <div class="hint">اگر کاربری تأیید دستی عضویت را فعال کرده باشد، برایش درخواست ارسال می‌شود.</div></div>

@@ -47,7 +47,7 @@ $state = static function (array $r): array {
 </div>
 
 <div class="card mb-2"><div class="card-head"><h3>سهمیهٔ پیش‌فرض دسته‌ها</h3></div>
-    <?php if (\KarlixLaravel\Auth\Authentication::adminCan('manage_admins') && \KarlixLaravel\Auth\Authentication::adminCan('view_users')): ?>
+    <?php if (\KarlixLaravel\Shared\Auth\Authentication::adminCan('manage_admins') && \KarlixLaravel\Shared\Auth\Authentication::adminCan('view_users')): ?>
         <a class="btn btn-sm" href="<?= e(url('/admin/user-categories/defaults')) ?>">ویرایش پیش‌فرض‌ها</a>
     <?php endif; ?>
     <p class="small muted">حساب‌های بدون سهمیهٔ اختصاصی از سقف توکن دستهٔ کاربری پیروی می‌کنند.</p>

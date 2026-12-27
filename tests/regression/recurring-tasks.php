@@ -2,15 +2,15 @@
 declare(strict_types=1);
 
 // اجرای مستقل روی دیتابیس توسعه؛ همه‌ی داده‌های این آزمون rollback می‌شوند.
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Throttle;
-use App\Models\TaskModel;
-use App\Services\TaskRecurrence;
-use App\Services\TaskService;
-use App\Services\BoardService;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService;
 
 $check = static function (bool $ok, string $label): void {
     if (!$ok) throw new RuntimeException($label);

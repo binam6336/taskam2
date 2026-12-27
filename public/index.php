@@ -6,8 +6,8 @@
 $root = dirname(__DIR__);
 $problems = array();
 
-if (PHP_VERSION_ID < 70400) {
-    $problems[] = 'نسخه‌ی PHP سرور ' . PHP_VERSION . ' است؛ این پروژه به PHP 7.4 یا بالاتر نیاز دارد (پیشنهادی 8.2). از پنل هاست (Select PHP Version) نسخه را عوض کنید.';
+if (PHP_VERSION_ID < 80200) {
+    $problems[] = 'نسخه‌ی PHP سرور ' . PHP_VERSION . ' است؛ این پروژه به PHP 8.2 یا بالاتر نیاز دارد. از پنل هاست (Select PHP Version) نسخه را عوض کنید.';
 }
 foreach (array('pdo_mysql', 'mbstring', 'json', 'session', 'ctype') as $ext) {
     if (!extension_loaded($ext)) {
@@ -65,7 +65,7 @@ register_shutdown_function(function () use ($root) {
     }
     $line = '[' . date('Y-m-d H:i:s') . '] ' . $e['message'] . ' in ' . $e['file'] . ':' . $e['line'] . "\n";
     // لاگ تفکیک‌شده (storage/logs/<بخش>/تاریخ.log)؛ اگر خود کلاس لاگ در دسترس نبود، پوشه‌ی system
-    if (class_exists('KarlixLaravel\\Shared\\Core\\Log', false) || (is_file($root . '/app/Core/Log.php') && function_exists('env'))) {
+    if (class_exists('KarlixLaravel\\Shared\\Core\\Log', false) || (is_file($root . '/laravel/app/Shared/Core/Log.php') && function_exists('env'))) {
         try {
             KarlixLaravel\Shared\Core\Log::fatal($e);
         } catch (Throwable $x) {

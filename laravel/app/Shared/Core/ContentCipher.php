@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\Crypto;
 use KarlixLaravel\Shared\Core\Search;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /** محتوای آزاد؛ کلید مستقل از کلید قدیمی چت تا پیام‌های قبلی خراب نشوند. */
 final class ContentCipher

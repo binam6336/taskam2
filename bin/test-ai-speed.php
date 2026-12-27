@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 function speedCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS $label\n";}
 use KarlixLaravel\Shared\Core\TaskCompletionIntent as I;
 $targets=[['key'=>'done']];
@@ -16,5 +16,5 @@ foreach(['App','KarlixLaravel']as$ns){
  speedCheck($ctx->idOf('t','T20000')===20099&&$ctx->ref('t',20100)==='T20001','round-trip and new refs '.$ns);
  printf("BENCH %s 20000 refs: linear %.2fms -> indexed %.2fms\n",$ns,$linear,$mapped);
  $prompt=(new ReflectionMethod($ns.'\\Services\\Karlix\\BoardAgent','systemPrompt'))->invoke(null);
- if(!KarlixLaravel\Services\WorkloadService::enabled())speedCheck(!str_contains($prompt,'- workload_by_assignee {')&&!str_contains($prompt,'- suggest_rebalance {')&&str_contains($prompt,'preview_schedule {'),'inactive schemas omitted, schedule retained '.$ns);
+ if(!KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled())speedCheck(!str_contains($prompt,'- workload_by_assignee {')&&!str_contains($prompt,'- suggest_rebalance {')&&str_contains($prompt,'preview_schedule {'),'inactive schemas omitted, schedule retained '.$ns);
 }

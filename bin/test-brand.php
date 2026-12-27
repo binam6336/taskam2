@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 $checks = 0;
 function brandCheck(bool $ok, string $label): void { if (!$ok) { throw new RuntimeException($label); } $GLOBALS['checks']++; echo "PASS $label\n"; }
 $cookie = $_COOKIE;

@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\ProjectWorkflow;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\ProjectWorkflow;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) exit(1);
 $in = json_decode($argv[1] ?? '{}',true);
 if (($in['action'] ?? '') === 'fixture') {
@@ -23,12 +23,12 @@ if (($in['action'] ?? '') === 'fixture') {
     $tasks=[]; $shares=[];
     foreach (['direct'=>'آماده‌سازی طرح اولیه','multi'=>'بررسی نسخهٔ نهایی محصول','rework'=>'تکمیل مستندات طراحی','concurrent'=>'بررسی هم‌زمان'] as $key=>$title) {
         $id=DB::insert('tasks',['user_id'=>$users['member']['id'],'assignee_id'=>$users['member']['id'],'project_id'=>$p,'title'=>$title,'description'=>'تسک نمونه برای آزمون مسیر تأیید پروژه.','board_status'=>'todo','due_date'=>date('Y-m-d')]);
-        $tasks[$key]=pid('tasks',$id); $shares[$key]=\KarlixLaravel\Repositories\TaskModel::ensureShareToken($id);
+        $tasks[$key]=pid('tasks',$id); $shares[$key]=\KarlixLaravel\Shared\Persistence\Repositories\TaskModel::ensureShareToken($id);
     }
     echo json_encode(['users'=>$users,'project'=>pid('projects',$p),'tasks'=>$tasks,'shares'=>$shares]);
 } elseif (($in['action'] ?? '') === 'approve') {
     $id=KarlixLaravel\Shared\Core\Pid::id('tasks',$in['task']); $uid=KarlixLaravel\Shared\Core\Pid::id('users',$in['user']);
-    echo json_encode(\KarlixLaravel\Services\BoardService::setStatus($uid,$id,'done'));
+    echo json_encode(\KarlixLaravel\Shared\Domain\Boards\Services\BoardService::setStatus($uid,$id,'done'));
 } elseif (($in['action'] ?? '') === 'task') {
     $id=KarlixLaravel\Shared\Core\Pid::id('tasks',$in['pid']); $t=DB::one('SELECT is_completed,board_status,workflow_state FROM tasks WHERE id=?',[$id]); $t['workflow_state']=json_decode((string)$t['workflow_state'],true); echo json_encode($t);
 } elseif (($in['action'] ?? '') === 'cleanup') {

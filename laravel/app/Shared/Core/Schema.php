@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\Pid;
 use KarlixLaravel\Shared\Core\Log;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * تغییرات افزایشی دیتابیس (migrationهای ۰۰۴ به بعد) که اگر روی سرور اجرا نشده باشند خودکار اعمال می‌شوند؛
@@ -156,10 +156,10 @@ final class Schema
     /** تغییر یک‌باره‌ی داده‌ها: [شناسه، فایل migration]؛ هر کدام فقط یک بار (فایل نشانه‌ی data-<شناسه> در storage/cache) */
     /** اصلاح داده‌ی یک‌باره با کد PHP (وقتی SQL خالی کافی نیست)؛ نشانه‌ی storage/cache/data-<id> */
     private const PHP_DATA = [
-        ['056', [\App\Services\StorageQuota::class, 'backfill']],
-        ['057', [\App\Services\StorageQuota::class, 'migrateProjects']],
-        ['047', [\App\Models\SubjectModel::class, 'migrateToProjects']],     // لیبل‌ها در سطح پروژه (v7.12)
-        ['053', [\App\Services\Karlix\Quota::class, 'refundFailed']],         // برگرداندن سهمیه‌ی خطاهای 429/5xx (v7.26، AI-01)
+        ['056', [\KarlixLaravel\Shared\Domain\StorageQuota::class, 'backfill']],
+        ['057', [\KarlixLaravel\Shared\Domain\StorageQuota::class, 'migrateProjects']],
+        ['047', [\KarlixLaravel\Shared\Persistence\Repositories\SubjectModel::class, 'migrateToProjects']],     // لیبل‌ها در سطح پروژه (v7.12)
+        ['053', [\KarlixLaravel\Shared\Domain\AI\Services\Quota::class, 'refundFailed']],         // برگرداندن سهمیه‌ی خطاهای 429/5xx (v7.26، AI-01)
     ];
 
     private const DATA = [

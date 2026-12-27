@@ -13,10 +13,10 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Pid;
 
 const MARK = '[داده‌ی نمونه]';

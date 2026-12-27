@@ -1,6 +1,6 @@
 <?php
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 use KarlixLaravel\Shared\Core\Env;
 use KarlixLaravel\Shared\Core\ContentCipher as C;
 $f=tempnam(sys_get_temp_dir(),'crypto-diagnostics');

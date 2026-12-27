@@ -25,20 +25,20 @@ namespace KarlixLaravel\Database {class DB extends \TourTest\DB {}}
 namespace KarlixLaravel\Http\Controllers {class Controller extends \TourTest\Controller {}}
 namespace App\Core {class Auth extends \TourTest\Auth {} class DB extends \TourTest\DB {} class Controller extends \TourTest\Controller {}}
 namespace {
-    require __DIR__.'/../../app/Services/TourProgress.php';
-    require __DIR__.'/../../laravel/app/Http/Controllers/TourController.php';
-    require __DIR__.'/../../app/Controllers/TourController.php';
+    require_once __DIR__.'/../../laravel/app/Shared/Domain/Users/Services/TourProgress.php';
+    require_once __DIR__.'/../../laravel/app/Modules/Users/Http/Controllers/TourController.php';
+    require_once __DIR__.'/../../laravel/app/Modules/Users/Http/Controllers/TourController.php';
     $checks=0;
     $check=function(bool $v)use(&$checks){$checks++;if(!$v)throw new RuntimeException('check '.$checks);};
-    foreach([KarlixLaravel\Http\Controllers\TourController::class,App\Controllers\TourController::class] as $class){
+    foreach([KarlixLaravel\Modules\Users\Http\Controllers\TourController::class,KarlixLaravel\Modules\Users\Http\Controllers\TourController::class] as $class){
         TourTest\DB::$rows=[1=>null,2=>null];
         $call=function(array $args)use($class){$c=new $class(new TourTest\Request($args),1);$c->update();return $c->response['ok'];};
         $check($call(['action'=>'show','page'=>'dashboard','user_id'=>2]));
         $check(TourTest\DB::$rows[2]===null);
-        $check(App\Services\TourProgress::seen(App\Services\TourProgress::decode(TourTest\DB::$rows[1]),'dashboard'));
+        $check(KarlixLaravel\Shared\Domain\Users\Services\TourProgress::seen(KarlixLaravel\Shared\Domain\Users\Services\TourProgress::decode(TourTest\DB::$rows[1]),'dashboard'));
         $check($call(['action'=>'skip','page'=>'tasks']));
-        $check(App\Services\TourProgress::seen(App\Services\TourProgress::decode(TourTest\DB::$rows[1]),'dashboard'));
-        $check(App\Services\TourProgress::seen(App\Services\TourProgress::decode(TourTest\DB::$rows[1]),'tasks'));
+        $check(KarlixLaravel\Shared\Domain\Users\Services\TourProgress::seen(KarlixLaravel\Shared\Domain\Users\Services\TourProgress::decode(TourTest\DB::$rows[1]),'dashboard'));
+        $check(KarlixLaravel\Shared\Domain\Users\Services\TourProgress::seen(KarlixLaravel\Shared\Domain\Users\Services\TourProgress::decode(TourTest\DB::$rows[1]),'tasks'));
         $before=TourTest\DB::$rows;
         $check(!$call(['action'=>'overwrite','page'=>'tasks']));$check(TourTest\DB::$rows===$before);
         $check(!$call(['action'=>'show','page'=>'unknown']));$check(TourTest\DB::$rows===$before);

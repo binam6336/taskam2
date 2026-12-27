@@ -1,28 +1,28 @@
 <?php
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Session;
 
 $u = $currentUser;
 $name = full_name($u);
 $active = $this->page;
-$menu = \KarlixLaravel\Repositories\SidebarModel::nav(); // چیدمان از «محتوا ← سایدبار» در پنل ادمین (پیش‌فرض: config/sidebar.php)
+$menu = \KarlixLaravel\Shared\Persistence\Repositories\SidebarModel::nav(); // چیدمان از «محتوا ← سایدبار» در پنل ادمین (پیش‌فرض: config/sidebar.php)
 $badges = array_fill_keys(['tasks', 'colleagues', 'projects', 'chat', 'support'], 0);
 $this->boot['flash'] = Session::pullFlash();
 $this->boot['live'] = ['scope' => $active, 'uid' => pid('users', $u)];
 $this->boot['clock'] = ['now' => time(), 'tz' => (int) date('Z')];   // v7.7: «امروز» در JS = تاریخ سرور (TK.jalali.now)
 // آموزش مستقل هر صفحه؛ پیشرفت حساب و متن‌های قابل ویرایش در پنل مدیر.
-$tourPage = $this->boot['tourPage'] ?? \App\Services\TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
-$tourState = \App\Services\TourProgress::decode($u['tour'] ?? null);
+$tourPage = $this->boot['tourPage'] ?? \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+$tourState = \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::decode($u['tour'] ?? null);
 $manualTour = ($_GET['tour'] ?? '') === 'start';
 $this->boot['tourAuto'] = !Auth::isImpersonating() && $tourState['automatic'];
-if (!Auth::isImpersonating() && in_array($tourPage, \App\Services\TourProgress::PAGES, true)
-    && ($manualTour || !\App\Services\TourProgress::seen($tourState, $tourPage))) {
+if (!Auth::isImpersonating() && in_array($tourPage, \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::PAGES, true)
+    && ($manualTour || !\KarlixLaravel\Shared\Domain\Users\Services\TourProgress::seen($tourState, $tourPage))) {
     $this->boot['tour'] = ['page' => $tourPage,
-        'restart' => $manualTour, 'texts' => \KarlixLaravel\Repositories\ContentModel::tour(),
+        'restart' => $manualTour, 'texts' => \KarlixLaravel\Shared\Persistence\Repositories\ContentModel::tour(),
         'pages' => require BASE_PATH . '/config/tour_pages.php'];
     $this->scripts[] = 'tour';
 }
-$meetingInvitations = $meetingInvitations ?? (Auth::isImpersonating() ? [] : (new \KarlixLaravel\Services\Meetings\MeetingService())->invitations((int) $u['id']));
+$meetingInvitations = $meetingInvitations ?? (Auth::isImpersonating() ? [] : (new \KarlixLaravel\Shared\Domain\Meetings\Services\MeetingService())->invitations((int) $u['id']));
 $this->boot['meetingInvitations'] = $meetingInvitations;
 $this->scripts[] = 'meeting_invites';
 $this->scripts[] = 'quicktask';                       // «ثبت سریع تسک» (دکمه‌ی صاعقه، همه‌ی صفحه‌ها)
@@ -30,7 +30,7 @@ $this->scripts[] = 'blocked';                         // پنجره‌ی «مس�
 // نوار بالا (v7.15): تغییر روشن/تیره‌ی همان پالت، زنگ اعلان‌ها (NotificationCenter)، گفتگو و منوی «ایجاد»
 $tbTheme = user_theme($u);
 $tbDark = (themes()[$tbTheme]['mode'] ?? 'light') === 'dark';
-$tbNotifs = \KarlixLaravel\Services\NotificationCenter::unread((int) $u['id']);
+$tbNotifs = \KarlixLaravel\Shared\Domain\Notifications\Services\NotificationCenter::unread((int) $u['id']);
 $badges['notifs'] = $tbNotifs;
 ?>
 <!DOCTYPE html>
@@ -54,7 +54,7 @@ $badges['notifs'] = $tbNotifs;
     <form method="post" action="<?= e(url('/admin/impersonate/exit')) ?>" data-no-nav data-imp-exit><?= csrf_field() ?><button class="btn btn-sm btn-primary"><i class="fa-solid fa-right-from-bracket"></i> پایان و بستن این پنجره</button></form>
 </div>
 <?php endif; ?>
-        <?php if (\KarlixLaravel\Auth\Authentication::isReadOnly($u)): // v7.8: حساب غیرفعال = فقط مشاهده ?>
+        <?php if (\KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u)): // v7.8: حساب غیرفعال = فقط مشاهده ?>
         <div class="ro-bar" role="status"><i class="fa-solid fa-eye" aria-hidden="true"></i> <span>حساب شما <b>غیرفعال</b> است: همه‌چیز را می‌بینید ولی ثبت، ارسال پیام یا تغییر وضعیت ممکن نیست. برای فعال‌سازی با مدیر تماس بگیرید.</span></div>
         <?php endif; ?>
         <header class="topbar">
@@ -82,7 +82,7 @@ $badges['notifs'] = $tbNotifs;
         <?php if (!in_array($active, ['chat', 'support'], true)) { require __DIR__ . '/../partials/workspace_nav.php'; } ?><main class="content" id="main-content" tabindex="-1"><?= $content ?></main>
     </div>
 </div>
-<?php $noticePreferences = \App\Services\NotificationPreferences::get((int)$u['id']); ?>
+<?php $noticePreferences = \KarlixLaravel\Shared\Domain\Notifications\Services\NotificationPreferences::get((int)$u['id']); ?>
 <div class="nt-panel nt-preferences" id="nt-panel" role="dialog" aria-modal="false" aria-labelledby="nt-title" data-notification-preferences="<?= e(json_encode($noticePreferences)) ?>" hidden>
     <div class="nt-head"><b id="nt-title">تنظیمات اطلاع‌رسانی</b><button type="button" class="tb-ib nt-x" data-nt-close aria-label="بستن تنظیمات اطلاع‌رسانی"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
     <div class="nt-prefs-body">

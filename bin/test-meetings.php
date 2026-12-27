@@ -2,11 +2,11 @@
 declare(strict_types=1);
 // تست غیرمخرب روی دیتابیس آزمایشی؛ Fake فقط جای شبکه است، مجوز/رمزگذاری/SQL واقعی‌اند.
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\Meetings\MeetingService;
-use KarlixLaravel\Services\Meetings\LiveKitClient;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Meetings\Services\MeetingService;
+use KarlixLaravel\Shared\Domain\Meetings\Services\LiveKitClient;
 use KarlixLaravel\Shared\Core\HttpException;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 final class MeetingTestCloud extends LiveKitClient

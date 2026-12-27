@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /** محدودسازی نرخ مبتنی بر دیتابیس (مقاوم در برابر پاک‌کردن کوکی/سشن). */
 final class Throttle

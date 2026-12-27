@@ -3,7 +3,7 @@
 $routes = [];
 $add = static function (string $method, string $path, string $action, array $mw) use (&$routes): void {
     $regex = preg_replace('/\\\{(\w+)\\\}/', '(?P<$1>[^/]+)', preg_quote($path, '#'));
-    $routes[] = ['method' => $method, 'path' => $path, 'regex' => '#^' . $regex . '$#u', 'handler' => [KarlixLaravel\Http\Controllers\MeetingController::class, $action], 'mw' => $mw];
+    $routes[] = ['method' => $method, 'path' => $path, 'regex' => '#^' . $regex . '$#u', 'handler' => [KarlixLaravel\Modules\Meetings\Http\Controllers\MeetingController::class, $action], 'mw' => $mw];
 };
 $add('GET', '/meetings/{meeting}', 'page', ['panel']);
 foreach (['' => false, '/api/v1' => true] as $prefix => $api) {

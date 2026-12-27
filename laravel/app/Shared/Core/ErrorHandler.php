@@ -7,7 +7,7 @@ use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\HttpException;
 use KarlixLaravel\Shared\Core\Log;
 use KarlixLaravel\Shared\Core\Schema;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 use Throwable;
 
@@ -97,7 +97,7 @@ final class ErrorHandler
             header('Content-Type: text/html; charset=utf-8');
         }
         $detail = $debug ? ($debug->getMessage() . ' — ' . basename($debug->getFile()) . ':' . $debug->getLine()) : null;
-        $view = APP_PATH . '/Views/errors/error.php';
+        $view = BASE_PATH . '/laravel/resources/views/errors/error.php';
         $ref = $status >= 500 ? Log::requestId() : null;
         (static function () use ($view, $status, $message, $detail, $ref): void {
             require $view;

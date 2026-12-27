@@ -5,8 +5,8 @@ namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Shared\Core\Impersonation;
 use KarlixLaravel\Shared\Core\ErrorHandler;
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * لاگ امنیتی مدیران (v5.2) — پنل مدیر ← تنظیمات ← امنیت.
@@ -406,7 +406,7 @@ final class AdminLog
             if ($t === null) {
                 return null;
             }
-            $tok = $t['share_token'] ?: \App\Models\TaskModel::ensureShareToken((int) $t['id']);
+            $tok = $t['share_token'] ?: \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::ensureShareToken((int) $t['id']);
             return self::enterable((int) ($t['owner'] ?: $t['user_id']), '/tasks?task=' . $tok, 'باز کردن تسک در پنل مدیر پروژه');
         }
         if ($table === 'projects') {
@@ -447,7 +447,7 @@ final class AdminLog
                 if ($f === 'board_view_users') {
                     return implode('، ', array_map(static fn($i) => ($u = $users[(int) $i] ?? DB::one('SELECT first_name, last_name FROM users WHERE id = ?', [(int) $i])) ? full_name($u) : 'کاربر', $list));
                 }
-                $defs = ['permissions' => \App\Services\Access::PROJECT_PERMS, 'task_permissions' => \App\Services\Access::TASK_PERMS, 'board_permissions' => \App\Services\Access::BOARD_PERMS][$f];
+                $defs = ['permissions' => \KarlixLaravel\Shared\Domain\Access::PROJECT_PERMS, 'task_permissions' => \KarlixLaravel\Shared\Domain\Access::TASK_PERMS, 'board_permissions' => \KarlixLaravel\Shared\Domain\Access::BOARD_PERMS][$f];
                 return implode('، ', array_map(static fn($k) => is_array($defs[$k] ?? null) ? ($defs[$k]['label'] ?? $defs[$k][0] ?? $k) : ($defs[$k] ?? $k), $list));
             }
         }
@@ -459,7 +459,7 @@ final class AdminLog
             case 'task_id':
                 return (string) (DB::value('SELECT title FROM tasks WHERE id = ?', [(int) $v]) ?? 'تسک حذف‌شده');
             case 'board_status':
-                return \App\Services\BoardConfig::label(null, (string) $v);   // نام از بورد پیش‌فرض یا کلید
+                return \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::label(null, (string) $v);   // نام از بورد پیش‌فرض یا کلید
             case 'priority':
                 return ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'][$v] ?? (string) $v;
             case 'priority_type':

@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * دسترسی‌های پنل مدیر بر اساس نقش (v7.4، SEC-001 گزارش امنیتی).

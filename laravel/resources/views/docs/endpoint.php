@@ -4,7 +4,7 @@
  * امتحان زنده و نمونه‌کدها به «تست API» (Swagger، /docs/swagger) منتقل شد.
  * @var array $group @var array $ep @var string $baseUrl @var array $fields
  */
-use KarlixLaravel\Services\DocsHelper as D;
+use KarlixLaravel\Shared\Domain\DocsHelper as D;
 $gid = $group['id'];
 $isPost = $ep['method'] === 'POST';
 $query = D::sampleQuery($ep);

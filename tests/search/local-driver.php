@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\TaskHistory;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskHistory;
 use KarlixLaravel\Shared\Core\Pid;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 $args = json_decode($argv[1] ?? '{}', true);
@@ -22,7 +22,7 @@ if (($args['action'] ?? '') === 'fixture') {
     TaskHistory::log($task, $uid, 'confidential_off', ['count' => 0]);
     $token = bin2hex(random_bytes(24));
     DB::insert('api_tokens', ['user_id' => $uid, 'name' => 'جستجوی آزمایشی', 'token_hash' => hash('sha256', $token), 'token_prefix' => substr($token,0,8), 'scope' => 'read']);
-    echo json_encode(['users' => $users, 'task' => pid('tasks', $task), 'token' => $token, 'testDatabase' => env('DB_NAME'), 'project' => pid('projects', $project), 'share' => \KarlixLaravel\Repositories\TaskModel::ensureShareToken($task)]);
+    echo json_encode(['users' => $users, 'task' => pid('tasks', $task), 'token' => $token, 'testDatabase' => env('DB_NAME'), 'project' => pid('projects', $project), 'share' => \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::ensureShareToken($task)]);
 } elseif (($args['action'] ?? '') === 'cleanup') {
     foreach (($args['users'] ?? []) as $user) { $uid = Pid::id('users', $user['pid']); if ($uid) { DB::run('DELETE FROM users WHERE id = ?', [$uid]); } }
     echo '{}';

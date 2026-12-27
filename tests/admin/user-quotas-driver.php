@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
-use KarlixLaravel\Database\DB;
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Pid;
-use KarlixLaravel\Files\Uploader;
-use App\Services\StorageQuota;
-use App\Services\AccountCategory;
-use App\Services\Karlix\Quota;
+use KarlixLaravel\Shared\Files\Uploader;
+use KarlixLaravel\Shared\Domain\StorageQuota;
+use KarlixLaravel\Shared\Domain\Users\Services\AccountCategory;
+use KarlixLaravel\Shared\Domain\AI\Services\Quota;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 $args = json_decode($argv[1] ?? '{}', true);
 if (($args['action'] ?? '') === 'fixture') {

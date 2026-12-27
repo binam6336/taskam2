@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Throttle;
 
 // Integration test against the configured development database; all rows roll back.

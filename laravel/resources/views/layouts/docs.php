@@ -31,8 +31,8 @@ $isActive = static fn(string $k): string => $current === $k ? ' active' : '';
         <details class="dx-group" <?= $open ? 'open' : '' ?>>
             <summary><i class="fa-solid <?= e($g['icon']) ?>"></i><span><?= e($g['title']) ?></span><i class="fa-solid fa-chevron-down dx-chev"></i></summary>
             <a class="dx-sub<?= $isActive('g:' . $g['id']) ?>" href="<?= e(url('/docs/' . $g['id'])) ?>">نمای کلی</a>
-            <?php foreach ($g['endpoints'] as $ep): $s = \KarlixLaravel\Services\DocsHelper::slug($ep); ?>
-                <a class="dx-sub<?= $isActive('e:' . $g['id'] . '/' . $s) ?>" href="<?= e(\KarlixLaravel\Services\DocsHelper::url($g['id'], $ep)) ?>"><span class="m m-<?= strtolower($ep['method']) ?>"><?= e($ep['method']) ?></span><span class="truncate"><?= e($ep['summary']) ?></span></a>
+            <?php foreach ($g['endpoints'] as $ep): $s = \KarlixLaravel\Shared\Domain\DocsHelper::slug($ep); ?>
+                <a class="dx-sub<?= $isActive('e:' . $g['id'] . '/' . $s) ?>" href="<?= e(\KarlixLaravel\Shared\Domain\DocsHelper::url($g['id'], $ep)) ?>"><span class="m m-<?= strtolower($ep['method']) ?>"><?= e($ep['method']) ?></span><span class="truncate"><?= e($ep['summary']) ?></span></a>
             <?php endforeach; ?>
         </details>
         <?php endforeach; ?>

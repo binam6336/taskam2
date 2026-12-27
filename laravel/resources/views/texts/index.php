@@ -1,7 +1,7 @@
 <?php
 $this->bodyClass = trim($this->bodyClass . ' kx-notes'); /** @var array $texts */
 // یادداشت‌ها (v6.0؛ قبلاً «متن‌های آماده»): یادداشت چسبان رنگی، مرتب‌سازی با کشیدن
-$colors = \KarlixLaravel\Repositories\TextModel::COLORS;
+$colors = \KarlixLaravel\Shared\Persistence\Repositories\TextModel::COLORS;
 $this->boot['texts'] = $texts;
 $this->boot['noteColors'] = $colors;
 $this->boot['noteFocus'] = $focus ?? '';
@@ -22,7 +22,7 @@ $this->scripts[] = 'texts'; ?>
             <fieldset class="field note-colors"><legend>رنگ</legend>
                 <div class="note-swatches">
                 <?php foreach ($colors as $k => $label): ?>
-                    <label class="note-sw note-c-<?= e($k) ?>" title="<?= e($label) ?>"><input type="radio" name="color" value="<?= e($k) ?>" <?= $k === \KarlixLaravel\Repositories\TextModel::DEFAULT_COLOR ? 'checked' : '' ?> aria-label="<?= e($label) ?>"><i class="fa-solid fa-check" aria-hidden="true"></i></label>
+                    <label class="note-sw note-c-<?= e($k) ?>" title="<?= e($label) ?>"><input type="radio" name="color" value="<?= e($k) ?>" <?= $k === \KarlixLaravel\Shared\Persistence\Repositories\TextModel::DEFAULT_COLOR ? 'checked' : '' ?> aria-label="<?= e($label) ?>"><i class="fa-solid fa-check" aria-hidden="true"></i></label>
                 <?php endforeach; ?>
                 </div>
             </fieldset></div>

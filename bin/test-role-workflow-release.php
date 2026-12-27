@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
 
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Repositories\TaskModel;
-use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\BoardConfig;
-use KarlixLaravel\Services\BoardService;
-use KarlixLaravel\Services\RoleWorkflow;
-use KarlixLaravel\Services\RoleWorkflowRelease;
-use KarlixLaravel\Services\TaskAnalytics;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
+use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflow;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflowRelease;
+use KarlixLaravel\Shared\Domain\Projects\Services\TaskAnalytics;
 
 if (PHP_SAPI !== 'cli') exit(1);
-require_once dirname(__DIR__) . '/app/bootstrap.php';
+require_once dirname(__DIR__) . '/laravel/bootstrap/app.php';
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 require BASE_PATH . '/laravel/bootstrap/app.php';
 

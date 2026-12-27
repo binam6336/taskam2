@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace {
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 foreach(['CURLOPT_URL','CURLOPT_POST','CURLOPT_ENCODING','CURLOPT_POSTFIELDS','CURLOPT_RETURNTRANSFER','CURLOPT_HTTPHEADER','CURLOPT_CONNECTTIMEOUT','CURLOPT_TIMEOUT','CURLOPT_FOLLOWLOCATION','CURLOPT_SSL_VERIFYPEER','CURLOPT_SSL_VERIFYHOST','CURLOPT_PROTOCOLS','CURLOPT_MAXFILESIZE','CURLOPT_HEADERFUNCTION','CURLPROTO_HTTPS','CURLINFO_RESPONSE_CODE','CURLE_OPERATION_TIMEDOUT']as$i=>$name)if(!defined($name))define($name,1000+$i);
 final class TransportFixture{
  public static int $inits=0;public static array $requests=[];

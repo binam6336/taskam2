@@ -2,15 +2,15 @@
 declare(strict_types=1);
 
 use KarlixLaravel\Shared\Core\HttpException;
-use App\Services\OpenTaskQuota;
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\BoardService;
-use KarlixLaravel\Services\RoleWorkflowRelease;
-use KarlixLaravel\Services\TaskService;
+use KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflowRelease;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;
 
 if (PHP_SAPI !== 'cli') exit(1);
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 require BASE_PATH . '/laravel/bootstrap/app.php';
 

@@ -1,6 +1,6 @@
 <?php
 /** @var string $baseUrl @var bool $loggedIn */
-use KarlixLaravel\Services\DocsHelper as D;
+use KarlixLaravel\Shared\Domain\DocsHelper as D;
 $tokenEx = 'tk_9f2c1b7e4a8d0c35b6e1f7a29d4c8b03e5a1f6c2d7b9e480';
 $okMe = ['success' => true, 'status' => 'success', 'data' => ['id' => 7, 'full_name' => 'علی رضایی', 'mobile' => '09121234567', 'auth_method' => 'token']];
 $bad = static fn(string $m, string $c) => ['success' => false, 'status' => 'error', 'message' => $m, 'error_code' => $c];

@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 $native = in_array('--laravel', $argv, true);
 if ($native) { require BASE_PATH . '/laravel/bootstrap/app.php'; }
-$testDB = $native ? \KarlixLaravel\Database\DB::class : \KarlixLaravel\Database\DB::class;
-$testR = $native ? \KarlixLaravel\Services\TaskRecurrence::class : \App\Services\TaskRecurrence::class;
-$testAccess = $native ? \KarlixLaravel\Services\Access::class : \App\Services\Access::class;
+$testDB = $native ? \KarlixLaravel\Shared\Database\DB::class : \KarlixLaravel\Shared\Database\DB::class;
+$testR = $native ? \KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::class : \KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::class;
+$testAccess = $native ? \KarlixLaravel\Shared\Domain\Access::class : \KarlixLaravel\Shared\Domain\Access::class;
 
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function recurrence_check(bool $ok, string $name): void { if (!$ok) { throw new RuntimeException($name); } echo "PASS $name\n"; }

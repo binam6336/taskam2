@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__,2).'/app/bootstrap.php';
+require dirname(__DIR__,2).'/laravel/bootstrap/app.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $in=json_decode($argv[1]??'{}',true);
 $u=DB::one('SELECT id,pid,mobile,tour FROM users WHERE mobile=?',[(string)($in['mobile']??'')]);

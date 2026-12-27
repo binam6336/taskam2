@@ -5,7 +5,7 @@ namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\DbSessionHandler;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\ErrorHandler;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /** مدیریت سشن با تنظیمات امن + flash. */
 final class Session

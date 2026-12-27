@@ -1,6 +1,6 @@
 <?php
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 use KarlixLaravel\Shared\Core\Crypto;
 use KarlixLaravel\Shared\Core\ContentCipher as C;
 use KarlixLaravel\Shared\Core\Env;

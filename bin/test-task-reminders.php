@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Repositories\TaskModel;
-use KarlixLaravel\Services\TaskService;
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';require BASE_PATH . '/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;
 use KarlixLaravel\Shared\Core\ReminderSchedule as R;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function reminderCheck(bool $ok,string $label): void { if (!$ok) { throw new RuntimeException($label); } echo "PASS $label\n"; }
@@ -49,22 +49,22 @@ try {
  DB::pdo()->exec("SET timestamp=UNIX_TIMESTAMP('2026-02-28 10:00:00')");
  reminderCheck(in_array($monthId,array_column(TaskModel::dueNotifications($a),'id')),'۳۱ ژانویه به پایان فوریه تنظیم می‌شود');
  DB::pdo()->exec('SET timestamp=0');
- if (!\KarlixLaravel\Services\Push::enabled()) { throw new RuntimeException('Push در محیط آزمایش آماده نیست'); }
+ if (!\KarlixLaravel\Shared\Domain\Notifications\Services\Push::enabled()) { throw new RuntimeException('Push در محیط آزمایش آماده نیست'); }
  $endpoint='https://example.invalid/reminder-fixture-'.bin2hex(random_bytes(4));
  DB::insert('push_subscriptions',['user_id'=>$a,'endpoint'=>$endpoint,'endpoint_hash'=>hash('sha256',$endpoint),'p256dh'=>'synthetic-fixture','auth'=>'synthetic-fixture']);
  $pushTask=$create([]);$pushId=(int)$pushTask['data']['id'];
- $queued=\KarlixLaravel\Services\Push::sweepDue(true);
- $queue=new ReflectionProperty(\KarlixLaravel\Services\Push::class,'queue');$pending=$queue->getValue();
+ $queued=\KarlixLaravel\Shared\Domain\Notifications\Services\Push::sweepDue(true);
+ $queue=new ReflectionProperty(\KarlixLaravel\Shared\Domain\Notifications\Services\Push::class,'queue');$pending=$queue->getValue();
  reminderCheck($queued>0 && count(array_filter($pending,static fn($n)=>$n[1]['tag']==='task'.pid('tasks',$pushId)))===1,'مسیر واقعی sweepDue یک اعلان برای نوبت صف می‌کند؛ انتقال شبکه اجرا نمی‌شود');
  $queue->setValue(null,[]);
- reminderCheck(\KarlixLaravel\Services\Push::sweepDue(true)===0,'اجرای دوباره کران نوبت مصرف‌شده را صف نمی‌کند');
+ reminderCheck(\KarlixLaravel\Shared\Domain\Notifications\Services\Push::sweepDue(true)===0,'اجرای دوباره کران نوبت مصرف‌شده را صف نمی‌کند');
  DB::run('UPDATE tasks SET notified_at=NOW()-INTERVAL 6 MINUTE WHERE id=?',[$pushId]);
- reminderCheck(\KarlixLaravel\Services\Push::sweepDue(true)===1,'کران نوبت بعد را پس از بازه دوباره صف می‌کند');
+ reminderCheck(\KarlixLaravel\Shared\Domain\Notifications\Services\Push::sweepDue(true)===1,'کران نوبت بعد را پس از بازه دوباره صف می‌کند');
  $queue->setValue(null,[]);
  $seriesTask=$create(['due_date'=>'2026-01-01','reminder_every'=>'7','reminder_unit'=>'hour']);$seriesId=(int)$seriesTask['data']['id'];
  $series=DB::insert('task_recurrences',['current_task_id'=>$seriesId,'enabled'=>1,'kind'=>'daily','anchor_day'=>1]);DB::update('tasks',['recurrence_id'=>$series],'id=?',[$seriesId]);
- $nextSeries=\KarlixLaravel\Services\TaskRecurrence::generate($seriesId);
+ $nextSeries=\KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::generate($seriesId);
  $nextRow=TaskModel::raw($nextSeries);
  reminderCheck((int)$nextRow['reminder_every']===7 && $nextRow['reminder_unit']==='hour' && $nextRow['notified_at']===null,'نوبت تازه تسک تکرارشونده فاصله را با وضعیت اعلان مستقل کپی می‌کند');
  reminderCheck(DB::value('SELECT COUNT(*) FROM task_events WHERE task_id=? AND type="reminder"',[$id])>0,'تغییرات فاصله در تاریخچه ثبت می‌شود');
-} finally { (new ReflectionProperty(\KarlixLaravel\Services\Push::class,'queue'))->setValue(null,[]); DB::pdo()->exec('SET timestamp=0'); DB::pdo()->rollBack(); }
+} finally { (new ReflectionProperty(\KarlixLaravel\Shared\Domain\Notifications\Services\Push::class,'queue'))->setValue(null,[]); DB::pdo()->exec('SET timestamp=0'); DB::pdo()->rollBack(); }

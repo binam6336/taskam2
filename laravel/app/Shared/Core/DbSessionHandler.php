@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\Session;
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * ذخیره‌ی نشست‌ها در جدول user_sessions (به‌جای فایل).

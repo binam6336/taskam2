@@ -5,7 +5,7 @@
  * همه‌ی کلاس‌ها و data-attributeها با پیشوند ri-؛ بدون میانبر کیبورد (فقط Esc).
  */
 $this->scripts[] = 'review_inbox';
-$cats = \KarlixLaravel\Services\BoardService::REWORK_CATEGORIES;
+$cats = \KarlixLaravel\Shared\Domain\Boards\Services\BoardService::REWORK_CATEGORIES;
 ?>
 <div class="ri-overlay" id="ri-inbox" hidden data-ri-cats="<?= e(json_html($cats)) ?>">
     <div class="ri-box" role="dialog" aria-modal="true" aria-labelledby="ri-title" tabindex="-1">

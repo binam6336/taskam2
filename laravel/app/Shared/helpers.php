@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Csrf;
 use KarlixLaravel\Shared\Core\Env;
 use KarlixLaravel\Shared\Core\Jalali;
@@ -320,7 +320,7 @@ function priority_color(int $percent): string
 function priority_badge(array $t): string
 {
     if (($t['project_priority_type'] ?? 'category') === 'percent') {
-        $p = isset($t['priority_percent']) ? (int) $t['priority_percent'] : (\App\Services\Priority::PERCENT[$t['priority']] ?? 50);
+        $p = isset($t['priority_percent']) ? (int) $t['priority_percent'] : (\KarlixLaravel\Shared\Domain\Tasks\Services\Priority::PERCENT[$t['priority']] ?? 50);
         return '<span class="badge prio-pct" data-css="--pc:' . priority_color($p) . '" title="اولویت ' . fa_num($p) . '٪"><i class="fa-solid fa-signal"></i> ' . fa_num($p) . '٪</span>';
     }
     $map = ['low' => ['کم', 'green'], 'medium' => ['متوسط', 'yellow'], 'high' => ['زیاد', 'red']];

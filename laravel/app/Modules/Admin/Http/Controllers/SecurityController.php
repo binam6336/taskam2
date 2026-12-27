@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class SecurityController extends AdminController
@@ -71,14 +71,14 @@ final class SecurityController extends AdminController
             \KarlixLaravel\Shared\Core\Log::warning('content_crypto.configuration_failed', \KarlixLaravel\Shared\Core\ContentCipher::diagnostics());
             $this->fail($error);
         }
-        $queue = (new \App\Services\ContentEncryptionQueue())->start();
+        $queue = (new \KarlixLaravel\Shared\Domain\ContentEncryptionQueue())->start();
         $this->ok('صف رمزگذاری شروع شد.', ['queue' => $queue]);
     }
 
     public function encryptionStatus()
     {
         $this->need('chat_encrypt');
-        $this->ok('', ['queue' => (new \App\Services\ContentEncryptionQueue())->status()]);
+        $this->ok('', ['queue' => (new \KarlixLaravel\Shared\Domain\ContentEncryptionQueue())->status()]);
     }
 
     public function encryptionTick()
@@ -86,7 +86,7 @@ final class SecurityController extends AdminController
         $this->need('chat_encrypt');
         $this->rateLimit('encrypt_tick', 30);
         \KarlixLaravel\Shared\Core\Session::release();
-        $this->ok('', ['queue' => (new \App\Services\ContentEncryptionQueue())->tick()]);
+        $this->ok('', ['queue' => (new \KarlixLaravel\Shared\Domain\ContentEncryptionQueue())->tick()]);
     }
 
     public function chatEncrypt()
@@ -107,10 +107,10 @@ final class SecurityController extends AdminController
                 foreach ($rows as $r) {
                     $set = [];
                     if ($r['message'] !== '' && !Crypto::isEncoded($r['message'])) {
-                        $set['message'] = \App\Models\ChatModel::seal($r['message'], (int) $r['sender_id'], (int) $r['receiver_id']);
+                        $set['message'] = \KarlixLaravel\Shared\Persistence\Repositories\ChatModel::seal($r['message'], (int) $r['sender_id'], (int) $r['receiver_id']);
                     }
                     if ($r['attachment_name'] !== null && $r['attachment_name'] !== '' && !Crypto::isEncoded($r['attachment_name'])) {
-                        $set['attachment_name'] = \App\Models\ChatModel::seal($r['attachment_name'], (int) $r['sender_id'], (int) $r['receiver_id']);
+                        $set['attachment_name'] = \KarlixLaravel\Shared\Persistence\Repositories\ChatModel::seal($r['attachment_name'], (int) $r['sender_id'], (int) $r['receiver_id']);
                     }
                     if ($set) {
                         DB::update('chat_messages', $set, 'id = ?', [(int) $r['id']]);

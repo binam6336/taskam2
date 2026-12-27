@@ -1,5 +1,5 @@
 <?php
-use App\Services\AccountCategory;
+use KarlixLaravel\Shared\Domain\Users\Services\AccountCategory;
 
 /** @var array $categories */
 ?>

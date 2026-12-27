@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\Session;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * متن خطاهایی که ادمین در «محتوا ← خطاها» ویرایش کرده.

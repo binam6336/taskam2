@@ -32,7 +32,7 @@ $this->scripts[] = 'workload';
   <div class="wl-controls">
     <div class="wl-cap">
       <label for="wl-cap-range">ظرفیت هفتگی هر نفر</label>
-      <input type="range" id="wl-cap-range" min="<?= \KarlixLaravel\Services\WorkloadService::CAP_MIN ?>" max="<?= \KarlixLaravel\Services\WorkloadService::CAP_MAX ?>" step="1" data-wl="cap-range">
+      <input type="range" id="wl-cap-range" min="<?= \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::CAP_MIN ?>" max="<?= \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::CAP_MAX ?>" step="1" data-wl="cap-range">
       <output for="wl-cap-range" data-wl="cap-value"></output>
       <div class="wl-info">
         <button type="button" class="wl-info-btn" aria-expanded="false" aria-controls="wl-info-pop" aria-label="ظرفیت هفتگی و درصد بار چطور حساب می‌شود؟" data-wl="info-btn">

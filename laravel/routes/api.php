@@ -8,7 +8,7 @@ return array (
     'regex' => '#^/api/v1$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\MetaApi',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\Api\\MetaApi',
       1 => 'index',
     ),
     'mw' =>
@@ -23,7 +23,7 @@ return array (
     'regex' => '#^/api/v1/me$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\MetaApi',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\Api\\MetaApi',
       1 => 'me',
     ),
     'mw' =>
@@ -38,7 +38,7 @@ return array (
     'regex' => '#^/api/v1/time$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\MetaApi',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\Api\\MetaApi',
       1 => 'time',
     ),
     'mw' =>
@@ -53,7 +53,7 @@ return array (
     'regex' => '#^/api/v1/tasks/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'list',
     ),
     'mw' =>
@@ -68,7 +68,7 @@ return array (
     'regex' => '#^/api/v1/tasks/show$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'show',
     ),
     'mw' =>
@@ -83,7 +83,7 @@ return array (
     'regex' => '#^/api/v1/tasks/stats$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'stats',
     ),
     'mw' =>
@@ -98,7 +98,7 @@ return array (
     'regex' => '#^/api/v1/tasks/create$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'create',
     ),
     'mw' =>
@@ -113,7 +113,7 @@ return array (
     'regex' => '#^/api/v1/tasks/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'update',
     ),
     'mw' =>
@@ -128,7 +128,7 @@ return array (
     'regex' => '#^/api/v1/tasks/toggle$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'toggle',
     ),
     'mw' =>
@@ -143,7 +143,7 @@ return array (
     'regex' => '#^/api/v1/tasks/blocked$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BlockApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\BlockApi',
       1 => 'taskList',
     ),
     'mw' =>
@@ -158,7 +158,7 @@ return array (
     'regex' => '#^/api/v1/tasks/block$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BlockApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\BlockApi',
       1 => 'taskBlock',
     ),
     'mw' =>
@@ -173,7 +173,7 @@ return array (
     'regex' => '#^/api/v1/tasks/unblock$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BlockApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\BlockApi',
       1 => 'taskUnblock',
     ),
     'mw' =>
@@ -188,7 +188,7 @@ return array (
     'regex' => '#^/api/v1/reviews/pending$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'reviewsPending',
     ),
     'mw' =>
@@ -203,7 +203,7 @@ return array (
     'regex' => '#^/api/v1/reviews/bulk-approve$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TaskApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
       1 => 'reviewsBulkApprove',
     ),
     'mw' =>
@@ -218,7 +218,7 @@ return array (
     'regex' => '#^/api/v1/search$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\SearchApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\SearchApi',
       1 => 'search',
     ),
     'mw' =>
@@ -233,7 +233,7 @@ return array (
     'regex' => '#^/api/v1/texts/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TextApi',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
       1 => 'list',
     ),
     'mw' =>
@@ -248,7 +248,7 @@ return array (
     'regex' => '#^/api/v1/texts/show$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TextApi',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
       1 => 'show',
     ),
     'mw' =>
@@ -263,7 +263,7 @@ return array (
     'regex' => '#^/api/v1/texts/stats$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TextApi',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
       1 => 'stats',
     ),
     'mw' =>
@@ -278,7 +278,7 @@ return array (
     'regex' => '#^/api/v1/texts/create$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TextApi',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
       1 => 'create',
     ),
     'mw' =>
@@ -293,7 +293,7 @@ return array (
     'regex' => '#^/api/v1/texts/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TextApi',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
       1 => 'update',
     ),
     'mw' =>
@@ -308,7 +308,7 @@ return array (
     'regex' => '#^/api/v1/texts/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\TextApi',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
       1 => 'delete',
     ),
     'mw' =>
@@ -323,7 +323,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'list',
     ),
     'mw' =>
@@ -338,7 +338,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/followers$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'followers',
     ),
     'mw' =>
@@ -353,7 +353,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/followers/remove$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'followerRemove',
     ),
     'mw' =>
@@ -368,7 +368,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/blocked$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'blocked',
     ),
     'mw' =>
@@ -383,7 +383,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/show$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'show',
     ),
     'mw' =>
@@ -398,7 +398,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/stats$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'stats',
     ),
     'mw' =>
@@ -413,7 +413,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/search$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'search',
     ),
     'mw' =>
@@ -428,7 +428,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/create$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'create',
     ),
     'mw' =>
@@ -443,7 +443,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'delete',
     ),
     'mw' =>
@@ -458,7 +458,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'permissions',
     ),
     'mw' =>
@@ -473,7 +473,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/block$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'block',
     ),
     'mw' =>
@@ -488,7 +488,7 @@ return array (
     'regex' => '#^/api/v1/colleagues/unblock$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ColleagueApi',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\ColleagueApi',
       1 => 'unblock',
     ),
     'mw' =>
@@ -503,7 +503,7 @@ return array (
     'regex' => '#^/api/v1/labels/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\LabelApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\LabelApi',
       1 => 'list',
     ),
     'mw' =>
@@ -518,7 +518,7 @@ return array (
     'regex' => '#^/api/v1/labels/create$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\LabelApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\LabelApi',
       1 => 'create',
     ),
     'mw' =>
@@ -533,7 +533,7 @@ return array (
     'regex' => '#^/api/v1/labels/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\LabelApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\LabelApi',
       1 => 'update',
     ),
     'mw' =>
@@ -548,7 +548,7 @@ return array (
     'regex' => '#^/api/v1/labels/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\LabelApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\LabelApi',
       1 => 'delete',
     ),
     'mw' =>
@@ -563,7 +563,7 @@ return array (
     'regex' => '#^/api/v1/board/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BoardApi',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\Api\\BoardApi',
       1 => 'list',
     ),
     'mw' =>
@@ -578,7 +578,7 @@ return array (
     'regex' => '#^/api/v1/board/archive$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BoardApi',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\Api\\BoardApi',
       1 => 'archive',
     ),
     'mw' =>
@@ -593,7 +593,7 @@ return array (
     'regex' => '#^/api/v1/board/move$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BoardApi',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\Api\\BoardApi',
       1 => 'move',
     ),
     'mw' =>
@@ -608,7 +608,7 @@ return array (
     'regex' => '#^/api/v1/board/archive-done$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BoardApi',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\Api\\BoardApi',
       1 => 'archiveDone',
     ),
     'mw' =>
@@ -623,7 +623,7 @@ return array (
     'regex' => '#^/api/v1/projects/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'list',
     ),
     'mw' =>
@@ -638,7 +638,7 @@ return array (
     'regex' => '#^/api/v1/projects/show$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'show',
     ),
     'mw' =>
@@ -653,7 +653,7 @@ return array (
     'regex' => '#^/api/v1/projects/members$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'membersList',
     ),
     'mw' =>
@@ -668,7 +668,7 @@ return array (
     'regex' => '#^/api/v1/projects/stats$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'stats',
     ),
     'mw' =>
@@ -683,7 +683,7 @@ return array (
     'regex' => '#^/api/v1/projects/workload$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'workload',
     ),
     'mw' =>
@@ -698,7 +698,7 @@ return array (
     'regex' => '#^/api/v1/projects/workload/reassign$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'workloadReassign',
     ),
     'mw' =>
@@ -713,7 +713,7 @@ return array (
     'regex' => '#^/api/v1/projects/workload/capacity$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'workloadCapacity',
     ),
     'mw' =>
@@ -728,7 +728,7 @@ return array (
     'regex' => '#^/api/v1/projects/create$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'create',
     ),
     'mw' =>
@@ -743,7 +743,7 @@ return array (
     'regex' => '#^/api/v1/projects/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'update',
     ),
     'mw' =>
@@ -758,7 +758,7 @@ return array (
     'regex' => '#^/api/v1/projects/leave$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'leave',
     ),
     'mw' =>
@@ -773,7 +773,7 @@ return array (
     'regex' => '#^/api/v1/projects/block$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'block',
     ),
     'mw' =>
@@ -788,7 +788,7 @@ return array (
     'regex' => '#^/api/v1/projects/blocked-projects$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BlockApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\BlockApi',
       1 => 'projectList',
     ),
     'mw' =>
@@ -803,7 +803,7 @@ return array (
     'regex' => '#^/api/v1/projects/block-project$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BlockApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\BlockApi',
       1 => 'projectBlock',
     ),
     'mw' =>
@@ -818,7 +818,7 @@ return array (
     'regex' => '#^/api/v1/projects/unblock-project$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\BlockApi',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\BlockApi',
       1 => 'projectUnblock',
     ),
     'mw' =>
@@ -833,7 +833,7 @@ return array (
     'regex' => '#^/api/v1/projects/member-add$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'memberAdd',
     ),
     'mw' =>
@@ -848,7 +848,7 @@ return array (
     'regex' => '#^/api/v1/projects/member-remove$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'memberRemove',
     ),
     'mw' =>
@@ -863,7 +863,7 @@ return array (
     'regex' => '#^/api/v1/projects/member-permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'memberPermissions',
     ),
     'mw' =>
@@ -878,7 +878,7 @@ return array (
     'regex' => '#^/api/v1/projects/task-permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'memberTaskPermissions',
     ),
     'mw' =>
@@ -893,7 +893,7 @@ return array (
     'regex' => '#^/api/v1/projects/board-permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'memberBoardPermissions',
     ),
     'mw' =>
@@ -908,7 +908,7 @@ return array (
     'regex' => '#^/api/v1/projects/member-role$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\Api\\V1\\ProjectApi',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\Api\\ProjectApi',
       1 => 'memberRole',
     ),
     'mw' =>

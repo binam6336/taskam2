@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
-require dirname(__DIR__).'/app/bootstrap.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Services\DocsHelper;
+use KarlixLaravel\Shared\Domain\DocsHelper;
 $contractRoutes=[];
 foreach(['api','workflows','meetings'] as $file)foreach(require BASE_PATH.'/laravel/routes/'.$file.'.php' as $route){
  if(!str_starts_with($route['path'],'/api/v1'))continue;

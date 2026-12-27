@@ -1,11 +1,11 @@
 <?php
 // فقط در آزمون محلی با سرور LiveKit موقت؛ هرگز در مسیر HTTP بارگذاری نمی‌شود.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
 if (PHP_SAPI !== 'cli' || !str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 putenv('LIVEKIT_API_KEY=local_test_key');putenv('LIVEKIT_API_SECRET=local_test_secret_not_production');
-class LocalCloud extends KarlixLaravel\Services\Meetings\LiveKitClient {
+class LocalCloud extends KarlixLaravel\Shared\Domain\Meetings\Services\LiveKitClient {
  public function requireConfigured(): void {}
  public function url(): string {return 'ws://127.0.0.1:7880';}
  public function call(string $method,array $data,array $grant):array {
@@ -17,9 +17,9 @@ class LocalCloud extends KarlixLaravel\Services\Meetings\LiveKitClient {
   return $out;
  }
 }
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Pid;
-$s=new KarlixLaravel\Services\Meetings\MeetingService(new LocalCloud());
+$s=new KarlixLaravel\Shared\Domain\Meetings\Services\MeetingService(new LocalCloud());
 $args=json_decode($argv[1]??'{}',true);
 try{
  if(($args['action']??'')==='fixture'){
@@ -28,8 +28,8 @@ try{
   $p=DB::insert('projects',['user_id'=>$u[0]['id'],'title'=>'آزمون تماس زنده']);
   DB::insert('project_members',['project_id'=>$p,'user_id'=>$u[1]['id'],'permissions'=>'[]']);
   $task=DB::insert('tasks',['user_id'=>$u[0]['id'],'assignee_id'=>$u[0]['id'],'project_id'=>$p,'title'=>'تسک تاریخچهٔ مرورگر','due_date'=>date('Y-m-d')]);
-  \KarlixLaravel\Services\TaskHistory::log($task,$u[0]['id'],'title',['from'=>'عنوان قبل از تغییر','to'=>'تسک تاریخچهٔ مرورگر']);
-  \KarlixLaravel\Services\TaskHistory::log($task,$u[0]['id'],'confidential_off',['count'=>0]);
+  \KarlixLaravel\Shared\Domain\Tasks\Services\TaskHistory::log($task,$u[0]['id'],'title',['from'=>'عنوان قبل از تغییر','to'=>'تسک تاریخچهٔ مرورگر']);
+  \KarlixLaravel\Shared\Domain\Tasks\Services\TaskHistory::log($task,$u[0]['id'],'confidential_off',['count'=>0]);
   $repeat=DB::insert('tasks',['user_id'=>$u[0]['id'],'assignee_id'=>$u[0]['id'],'project_id'=>$p,'title'=>'نوبت تکراری مخفی در بورد','due_date'=>date('Y-m-d')]);
   $series=DB::insert('task_recurrences',['current_task_id'=>$repeat,'anchor_day'=>(int)date('j'),'enabled'=>0]);
   DB::update('tasks',['recurrence_id'=>$series],'id=?',[$repeat]);

@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
-use KarlixLaravel\Database\DB;
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Crypto;
 use KarlixLaravel\Shared\Core\ContentCipher;
 use KarlixLaravel\Shared\Core\HttpException;
-use App\Services\SidePanels;
+use KarlixLaravel\Modules\Admin\Services\SidePanels;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
 function checkPanel(bool $ok, string $label): void { if (!$ok) { throw new RuntimeException($label); } echo "PASS $label\n"; }
 function rejectPanel(callable $fn, int $status, string $label): void {

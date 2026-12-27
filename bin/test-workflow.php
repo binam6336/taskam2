@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Repositories\TaskModel;
-use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\ProjectWorkflow as W;
-use KarlixLaravel\Services\BoardService as B;
-use KarlixLaravel\Services\TaskService as T;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
+use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\ProjectWorkflow as W;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService as B;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService as T;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 function wfCheck(bool $ok, string $label): void { if (!$ok) throw new RuntimeException($label); echo "PASS $label\n"; }
 DB::pdo()->beginTransaction();
@@ -31,7 +31,7 @@ try {
     wfCheck($r['ok'] && $r['data']['is_completed'] && TaskModel::raw($id)['is_completed']==1,'انجام شدِ عضو با مسیر مستقیم واقعاً تکمیل می‌کند');
     wfCheck(B::undoDone($u['member'],$id)['ok'] && TaskModel::raw($id)['board_status']==='todo','عضو می‌تواند تکمیل مستقیم خودش را در مهلت مجاز بازگرداند');
     T::toggle($u['member'],$id);
-    wfCheck(B::setStatus($u['creator'],$id,'rework','اصلاح نهایی لازم است')['ok'] && TaskModel::raw($id)['board_status']===\KarlixLaravel\Services\BoardConfig::start($p),'برگشت تسک تکمیل‌شده با مجوز قبلی و دلیل همچنان کار می‌کند');
+    wfCheck(B::setStatus($u['creator'],$id,'rework','اصلاح نهایی لازم است')['ok'] && TaskModel::raw($id)['board_status']===\KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::start($p),'برگشت تسک تکمیل‌شده با مجوز قبلی و دلیل همچنان کار می‌کند');
     wfCheck(!W::handles(TaskModel::raw($old)) && B::setStatus($u['supervisor'],$old,'done')['ok'],'صف بررسی قدیمی پس از فعال‌سازی همان رفتار قبلی را دارد');
     $revision = W::config($p)['revision'];
     wfCheck(!W::save($p,$u['creator'],$full,'')['ok'],'ذخیره با نسخه کهنه رد می‌شود');
@@ -54,7 +54,7 @@ try {
     $r = B::setStatus($u['supervisor'],$id,'done');
     wfCheck($r['ok'] && !$r['data']['is_completed'] && W::state(TaskModel::raw($id))['stage']==='unit_manager','تأیید سرپرست به مدیر پروژه می‌رود و هنوز تکمیل نمی‌شود');
     $row=array_values(array_filter(B::reviewQueue($u['unit_manager']),static fn($row)=>(int)$row['id']===$id))[0];
-    $item=\KarlixLaravel\Services\ReviewService::item($row,time());
+    $item=\KarlixLaravel\Shared\Domain\Workflows\Services\ReviewService::item($row,time());
     wfCheck($item['due']['state']==='on_time' && $item['wait_seconds']<60 && $item['delivered_ts']<time()-86000,'زمان انتظار مرحله تازه از تأخیر تحویل مسئول مستقل است');
     wfCheck(!B::setStatus($u['supervisor'],$id,'done')['ok'] && !B::withdraw($u['member'],$id)['ok'],'تأیید تکراری و پس‌گرفتن پس از بررسی رد می‌شود');
     wfCheck(B::setStatus($u['unit_manager'],$id,'done')['ok'] && W::state(TaskModel::raw($id))['stage']==='admin','تأیید مدیر پروژه وارد صندوق مدیر کل می‌شود');

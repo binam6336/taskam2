@@ -2,7 +2,7 @@
 /** @var array $adminRoles @var array $users @var int $total @var int $pg @var int $pages @var int $per @var string $q @var array $perOptions @var array $counts @var array $myPerms @var bool $isSuper @var array $permDefs @var int $superId */
 $can = static fn(string $p) => in_array($p, $myPerms, true);
 $stLbl = ['pending' => ['در انتظار', 'yellow'], 'active' => ['فعال', 'green'], 'deactivated' => ['غیرفعال', ''], 'blocked' => ['مسدود', 'red']];
-$tiers = \App\Services\OpenTaskQuota::TIERS;
+$tiers = \KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::TIERS;
 $tierOptions = static function (string $selected = '') use ($tiers, $limits): void {
     foreach ($tiers as $key => $label) {
         $limit = $limits[$key] === null ? 'نامحدود' : 'تا ' . fa_num(number_format($limits[$key])) . ' تسک باز';
@@ -57,7 +57,7 @@ $me = (int) $currentUser['id'];
 <?php foreach ($users as $u):
     $isAdmin = $u['role'] === 'admin'; $self = (int) $u['id'] === $me; $isSuperRow = (int) $u['id'] === $superId;
     $protected = $self || $isSuperRow || ($isAdmin && !$isSuper);
-    $ar = \KarlixLaravel\Auth\Authentication::adminRole($u);       // super | internal | support | null
+    $ar = \KarlixLaravel\Shared\Auth\Authentication::adminRole($u);       // super | internal | support | null
     $editData = ['first_name' => $u['first_name'], 'last_name' => $u['last_name'], 'mobile' => $u['mobile'], 'email' => $u['email'], 'role' => $ar ?? 'user'];
     $accountTier = $u['task_quota_tier'];
     $limit = $limits[$accountTier];

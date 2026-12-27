@@ -1,18 +1,18 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI!=='cli') exit;
-require dirname(__DIR__).'/app/bootstrap.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\WorkflowGraph as G;
-use KarlixLaravel\Services\ProjectWorkflow as W;
-use KarlixLaravel\Services\TaskService as T;
-use KarlixLaravel\Services\BoardService as B;
-use KarlixLaravel\Repositories\TaskModel;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\WorkflowGraph as G;
+use KarlixLaravel\Shared\Domain\Workflows\Services\ProjectWorkflow as W;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService as T;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService as B;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) exit(1);
 function checkGraph(bool $ok,string $msg):void { if(!$ok)throw new RuntimeException($msg);echo "PASS $msg\n"; }
-function BoardConfigFixture():array { $b=\KarlixLaravel\Services\BoardConfig::BUILTIN;$b['columns']=array_values(array_filter($b['columns'],static fn($c)=>in_array($c['key'],['rework','review','done','todo'],true)));$b['start']='todo';return $b; }
+function BoardConfigFixture():array { $b=\KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::BUILTIN;$b['columns']=array_values(array_filter($b['columns'],static fn($c)=>in_array($c['key'],['rework','review','done','todo'],true)));$b['start']='todo';return $b; }
 DB::pdo()->beginTransaction();
 try {
  $ids=[];$pid=[];
@@ -58,7 +58,7 @@ try {
  $future=$nodes;$future[$pid['unit_manager']]['role']='member';$future[$pid['supervisor']]['next']='done';$future[$pid['unit_manager']]['next']='done';checkGraph(!$save($future)['ok'],'تنزل مقصد آیندهٔ تسک منتظر نیز رد می‌شود');
  $single=DB::insert('projects',['user_id'=>$ids['creator'],'title'=>'پروژه یک نفره']);$singleEditor=G::editor($single,$ids['creator']);checkGraph(count($singleEditor['suggestions'])===1&&$singleEditor['graph']['nodes'][$pid['creator']]['next']==='done','پروژه یک‌نفره تنها پیشنهاد واقعی تکمیل مستقیم دارد');
  $suggest=G::editor($project,$ids['creator']);checkGraph(count($suggest['suggestions'])===3&&count(array_filter($suggest['suggestions'],static fn($p)=>$p['recommended']))===1,'تیم چندنقشی سه پیشنهاد و یک پیشنهاد متناسب با بورد دارد');
- $dense=BoardConfigFixture();DB::update('projects',['board_config'=>json_encode($dense)],'id=?',[$project]);\KarlixLaravel\Services\BoardConfig::flush($project);$simpler=G::editor($project,$ids['creator']);checkGraph($simpler['suggestions'][array_search(true,array_column($simpler['suggestions'],'recommended'))]['id']==='team','با ساده‌شدن بورد، پیشنهاد پیش‌فرض واقعاً از چندمرحله‌ای به تیمی تغییر می‌کند');
+ $dense=BoardConfigFixture();DB::update('projects',['board_config'=>json_encode($dense)],'id=?',[$project]);\KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::flush($project);$simpler=G::editor($project,$ids['creator']);checkGraph($simpler['suggestions'][array_search(true,array_column($simpler['suggestions'],'recommended'))]['id']==='team','با ساده‌شدن بورد، پیشنهاد پیش‌فرض واقعاً از چندمرحله‌ای به تیمی تغییر می‌کند');
  $large=[];for($i=0;$i<101;$i++)$large[\KarlixLaravel\Shared\Core\Pid::new()]=['role'=>'member','next'=>'done','x'=>80+($i%3)*300,'y'=>80+intdiv($i,3)*170];checkGraph(G::valid(['nodes'=>$large]),'گراف ۱۰۱ کارت با ظرفیت پروژه و اندازه ستون سازگار است');
  foreach (G::editor($project,$ids['creator'])['suggestions'] as $plan) {
   $arranged=G::arrange($plan['nodes']);checkGraph($arranged===$plan['nodes'],'پیشنهاد '.$plan['id'].' با چیدمان مرتب همسان و پایدار است');

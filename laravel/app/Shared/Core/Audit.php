@@ -5,7 +5,7 @@ namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\Request;
 use KarlixLaravel\Shared\Core\ErrorHandler;
 use KarlixLaravel\Shared\Core\Log;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /** ثبت رویدادهای امنیتی/مدیریتی در جدول audit_log. */
 final class Audit

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/app/bootstrap.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 if(PHP_SAPI!=='cli'||!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 $n=0;

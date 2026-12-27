@@ -1,7 +1,7 @@
 <?php
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;use KarlixLaravel\Services\GlobalSearch;
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;use KarlixLaravel\Shared\Domain\GlobalSearch;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 DB::pdo()->beginTransaction();
 try{

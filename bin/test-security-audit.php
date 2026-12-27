@@ -2,11 +2,11 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
 ob_start(); // تست نشست پس از چاپ نتیجه‌ها هم باید هدر قابل نوشتن داشته باشد.
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
 set_exception_handler(static function (Throwable $e): void { fwrite(STDERR, get_class($e) . ': ' . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n"); exit(1); });
-use KarlixLaravel\Database\DB;
-use App\Services\Karlix\StoredAccess;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\AI\Services\StoredAccess;
 if (!str_ends_with((string) env('DB_NAME'), '_test')) exit(1);
 $n = 0;
 function securityCheck(bool $ok, string $label): void { if (!$ok) throw new RuntimeException($label); $GLOBALS['n']++; echo "PASS $label\n"; }
@@ -56,7 +56,7 @@ try {
  $ticket=DB::insert('support_tickets',['user_id'=>$owner,'subject'=>'Security support fixture']);
  $name='audit-security-'.bin2hex(random_bytes(6)).'.txt';
  DB::insert('support_messages',['ticket_id'=>$ticket,'sender_id'=>$owner,'message'=>'fixture','attachment'=>$name]);
- foreach (['App\\Controllers\\FileController'=>'KarlixLaravel\\Auth\\Authentication','KarlixLaravel\\Http\\Controllers\\FileController'=>'KarlixLaravel\\Auth\\Authentication'] as $controller=>$auth) {
+ foreach (['KarlixLaravel\\Shared\\Http\\Controllers\\FileController'=>'KarlixLaravel\\Shared\\Auth\\Authentication','KarlixLaravel\\Shared\\Http\\Controllers\\FileController'=>'KarlixLaravel\\Shared\\Auth\\Authentication'] as $controller=>$auth) {
   $method=new ReflectionMethod($controller,'allowed');$object=(new ReflectionClass($controller))->newInstanceWithoutConstructor();
   foreach ([['user',null,null,false],['admin','internal','[]',false],['admin','internal','["support_view"]',true],['admin','super',null,true]] as [$role,$admin,$permissions,$expected]) {
    DB::update('users',['role'=>$role,'admin_role'=>$admin,'admin_permissions'=>$permissions],'id=?',[$actor]);$user=DB::one('SELECT * FROM users WHERE id=?',[$actor]);$auth::login($user,KarlixLaravel\Shared\Core\Request::capture());

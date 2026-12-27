@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
 use KarlixLaravel\Shared\Core\Creator;
 use KarlixLaravel\Shared\Core\Env;
 use KarlixLaravel\Shared\Core\Request;
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Auth\Authentication as Legacy;
-use KarlixLaravel\Auth\Authentication as Native;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Legacy;
+use KarlixLaravel\Shared\Auth\Authentication as Native;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 $_SERVER['REMOTE_ADDR']='127.0.0.1';$_SERVER['HTTP_USER_AGENT']='Creator test';$_SERVER['REQUEST_URI']='/login';$_SERVER['REQUEST_METHOD']='POST';
 function creatorCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);echo "PASS $label\n";}
@@ -33,7 +33,7 @@ DB::pdo()->beginTransaction();try{
  creatorCheck(Legacy::verifyPassword(Creator::user(),$password)&&Native::verifyPassword(Creator::user(),$password),'تأیید رمز عملیات حساس در هر دو مسیر از env است');
  creatorCheck(Legacy::confirmTokenPassword($root,$password)===null&&Native::confirmTokenPassword($root,$dbPassword)!==null,'ساخت توکن نیز رمز env را می‌سنجد و رمز دیتابیس را نمی‌پذیرد');
  $ordinary=DB::value('SELECT mobile FROM users WHERE id=?',[$other]);creatorCheck(Native::attempt($ordinary,$dbPassword,$req,false,false)['ok'],'ورود سایر مدیران با دیتابیس حفظ شده است');
- $token=\KarlixLaravel\Repositories\TokenModel::create($root,'Creator fixture',null);$hash=DB::value('SELECT token_hash FROM api_tokens WHERE id=?',[$token['id']]);
+ $token=\KarlixLaravel\Shared\Persistence\Repositories\TokenModel::create($root,'Creator fixture',null);$hash=DB::value('SELECT token_hash FROM api_tokens WHERE id=?',[$token['id']]);
  creatorCheck(hash_equals(Creator::tokenHash($token['token']),$hash)&&!hash_equals(hash('sha256',$token['token']),$hash),'توکن Creator به نسخه اعتبار env گره می‌خورد و راز خام ذخیره نمی‌شود');
  $vars['CREATOR_PASSWORD']='New-'.bin2hex(random_bytes(20));$change($vars);
  creatorCheck(Legacy::passwordVersion(Creator::user())!==$stamp&&!hash_equals(Creator::tokenHash($token['token']),$hash),'تغییر رمز env نسخه نشست و اعتبار توکن قبلی را باطل می‌کند');

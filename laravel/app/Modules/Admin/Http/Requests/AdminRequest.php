@@ -1,7 +1,7 @@
 <?php
 namespace KarlixLaravel\Modules\Admin\Http\Requests;
 // بررسی مجوز نقش در middleware و Policy است؛ قواعد دامنه در سرویس‌های مشترک باقی می‌مانند.
-final class AdminRequest extends \KarlixLaravel\Http\Requests\PanelRequest
+final class AdminRequest extends \KarlixLaravel\Shared\Http\Requests\PanelRequest
 {
     public function rules(): array
     {

@@ -1,18 +1,18 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\Access;
-use KarlixLaravel\Services\BoardConfig;
-use KarlixLaravel\Services\BoardTransitions as R;
-use KarlixLaravel\Services\BoardService as B;
-use KarlixLaravel\Services\MemberAccess as M;
-use KarlixLaravel\Services\ProjectWorkflow as W;
-use KarlixLaravel\Services\WorkflowGraph as G;
-use KarlixLaravel\Services\TaskService as T;
-use KarlixLaravel\Services\ProjectService as P;
-use KarlixLaravel\Repositories\TaskModel;
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig;
+use KarlixLaravel\Shared\Domain\Workflows\Services\BoardTransitions as R;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService as B;
+use KarlixLaravel\Shared\Domain\Workflows\Services\MemberAccess as M;
+use KarlixLaravel\Shared\Domain\Workflows\Services\ProjectWorkflow as W;
+use KarlixLaravel\Shared\Domain\Workflows\Services\WorkflowGraph as G;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService as T;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService as P;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 function accessCheck(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);echo "PASS $msg\n";}
 DB::pdo()->beginTransaction();try{

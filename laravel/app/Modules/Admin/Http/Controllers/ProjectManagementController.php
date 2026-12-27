@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class ProjectManagementController extends AdminController
@@ -127,16 +127,16 @@ final class ProjectManagementController extends AdminController
                         (SELECT COUNT(*) FROM tasks t WHERE t.project_id = pm.project_id AND t.assignee_id = u.id AND t.blocked_at IS NULL)
                     FROM project_members pm JOIN users u ON u.id = pm.user_id JOIN projects pp ON pp.id = pm.project_id WHERE pm.project_id = ? AND pm.user_id <> pp.user_id) x
                 ORDER BY is_creator DESC, added_at, id LIMIT ? OFFSET ?", [$pid, $pid, $per, ($page - 1) * $per]);
-            $roles = \App\Services\Access::ROLES + ['custom' => \App\Services\Access::ROLE_CUSTOM];
+            $roles = \KarlixLaravel\Shared\Domain\Access::ROLES + ['custom' => \KarlixLaravel\Shared\Domain\Access::ROLE_CUSTOM];
             $items = array_map(static fn($m) => ['name' => full_name($m), 'mobile' => $m['mobile'], 'avatar' => avatar_url($m['avatar']), 'added_fa' => jdate((string) $m['added_at']),
-                'role' => $m['is_creator'] ? 'سازنده' : ($roles[\App\Services\Access::memberRole($m)]['label'] ?? 'سفارشی'), 'tasks' => (int) $m['tasks'], 'is_creator' => (bool) $m['is_creator']], $rows);
+                'role' => $m['is_creator'] ? 'سازنده' : ($roles[\KarlixLaravel\Shared\Domain\Access::memberRole($m)]['label'] ?? 'سفارشی'), 'tasks' => (int) $m['tasks'], 'is_creator' => (bool) $m['is_creator']], $rows);
         } else {
             $total = (int) DB::value('SELECT COUNT(*) FROM tasks WHERE project_id = ?', [$pid]);
             $pages = max(1, (int) ceil($total / $per));
             $page = min($pages, max(1, (int) ($this->request->query['page'] ?? 1)));
             $rows = DB::all('SELECT t.id, t.title, t.priority, t.priority_percent, t.is_completed, t.board_status, t.archived_at, t.blocked_at, t.due_date, t.created_at, ua.first_name, ua.last_name
                 FROM tasks t LEFT JOIN users ua ON ua.id = t.assignee_id WHERE t.project_id = ? ORDER BY t.created_at DESC, t.id DESC LIMIT ? OFFSET ?', [$pid, $per, ($page - 1) * $per]);
-            $stl = static fn(array $t): array => \App\Services\BoardConfig::info($pid, (string) $t['board_status']);
+            $stl = static fn(array $t): array => \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::info($pid, (string) $t['board_status']);
             $items = array_map(static fn($t) => ['title' => $t['title'], 'assignee' => $t['first_name'] !== null ? full_name($t) : '—',
                 'status' => $t['blocked_at'] ? 'مسدود' : ($t['archived_at'] ? 'آرشیو' : $stl($t)['label']),
                 'tone' => $t['blocked_at'] ? 'danger' : ($t['archived_at'] ? 'muted' : $stl($t)['tone']),

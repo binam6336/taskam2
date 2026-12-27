@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-use KarlixLaravel\Services\RoleWorkflow;
+use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflow;
 
-require dirname(__DIR__) . '/laravel/app/Services/RoleWorkflow.php';
+require_once dirname(__DIR__) . '/laravel/app/Shared/Domain/Workflows/Services/RoleWorkflow.php';
 
 function check(bool $valid, string $message): void
 {

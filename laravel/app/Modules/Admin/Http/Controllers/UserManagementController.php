@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class UserManagementController extends AdminController
@@ -37,7 +37,7 @@ final class UserManagementController extends AdminController
         $this->need('view_users');
         $this->need('manage_admins');
         $this->view('admin/user_category_defaults', [
-            'categories' => \App\Services\AccountCategory::settings(),
+            'categories' => \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::settings(),
             'supportUnread' => SupportModel::unreadForAdmin(),
         ], ['title' => 'ویرایش پیش‌فرض دسته‌ها', 'page' => 'admin-user-category-defaults'], 'admin');
     }
@@ -50,13 +50,13 @@ final class UserManagementController extends AdminController
         $this->denyImpersonation($path);
         $settings = [];
         $submitted = $this->request->arr('categories');
-        foreach (array_keys(\App\Services\AccountCategory::TIERS) as $tier) {
+        foreach (array_keys(\KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::TIERS) as $tier) {
             $row = $submitted[$tier] ?? null;
             if (!is_array($row) || !in_array($row['board'] ?? null, ['0', '1'], true)) {
                 $this->respond(false, 'تنظیمات پیش‌فرض دسته‌ها کامل یا معتبر نیست.', $path);
             }
             $settings[$tier]['board'] = $row['board'] === '1';
-            foreach (\App\Services\AccountCategory::NUMBERS as $field => [, $min, $max]) {
+            foreach (\KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::NUMBERS as $field => [, $min, $max]) {
                 $raw = $row[$field] ?? null;
                 $value = is_string($raw) || is_int($raw) ? Validate::digits(trim((string) $raw)) : null;
                 if ($value === '') {
@@ -68,7 +68,7 @@ final class UserManagementController extends AdminController
                 }
             }
         }
-        \App\Services\AccountCategory::save($settings, $this->uid());
+        \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::save($settings, $this->uid());
         Audit::log($this->uid(), 'admin_account_category_defaults_changed', $settings);
         $this->respond(true, 'پیش‌فرض‌های دسته‌ها ذخیره شدند.', $path);
     }
@@ -86,13 +86,13 @@ final class UserManagementController extends AdminController
         }
         $q = trim(mb_substr((string) ($r->query['q'] ?? ''), 0, 100));
         $tier = $r->str('tier', 20);
-        if (!isset(\App\Services\OpenTaskQuota::TIERS[$tier])) $tier = '';
+        if (!isset(\KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::TIERS[$tier])) $tier = '';
         $total = UserModel::pageForAdmin($q, 1, 0, $tier)['total'];
         $pages = max(1, (int) ceil($total / $per));
         $page = min($pages, max(1, (int) ($r->query['page'] ?? 1)));
         $res = UserModel::pageForAdmin($q, $per, ($page - 1) * $per, $tier);
         $owners = array_column($res['rows'], 'id');
-        $categories = \App\Services\AccountCategory::settings();
+        $categories = \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::settings();
         $colleagueCounts = $categoryMode && $owners ? array_column(DB::all(
             'SELECT user_id, COUNT(*) AS used FROM colleagues WHERE user_id IN (' . DB::in($owners) . ') GROUP BY user_id',
             $owners
@@ -106,7 +106,7 @@ final class UserManagementController extends AdminController
             'colleagueLimits' => array_map(static fn(array $category): ?int => $category['colleagues'], $categories),
             'colleagueCounts' => $colleagueCounts,
             'categoryMode' => $categoryMode,
-            'openTasks' => $categoryMode ? \App\Services\OpenTaskQuota::counts(DB::pdo(), $owners) : [],
+            'openTasks' => $categoryMode ? \KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::counts(DB::pdo(), $owners) : [],
         ], $categoryMode
             ? ['title' => 'دسته‌بندی کاربران', 'page' => 'admin-user-categories']
             : ['title' => 'مدیریت کاربران', 'page' => 'admin-users'], 'admin');
@@ -118,7 +118,7 @@ final class UserManagementController extends AdminController
         $this->need('edit_user');
         $this->denyImpersonation('/admin');
         $tier = $this->request->str('task_quota_tier', 20);
-        if (!isset(\App\Services\OpenTaskQuota::TIERS[$tier])) {
+        if (!isset(\KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::TIERS[$tier])) {
             $this->respond(false, 'دستهٔ سهمیهٔ تسک نامعتبر است.', '/admin');
         }
         $target = UserModel::find((int) $id);
@@ -130,7 +130,7 @@ final class UserManagementController extends AdminController
             Audit::log($this->uid(), 'admin_task_quota_tier_changed', ['id' => (int) $id, 'tier' => $tier]);
         }
         $this->respond(true, 'دستهٔ سهمیهٔ تسک ذخیره شد.', '/admin', [
-            'category' => ['key' => $tier, 'label' => \App\Services\AccountCategory::TIERS[$tier]],
+            'category' => ['key' => $tier, 'label' => \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::TIERS[$tier]],
         ]);
     }
 
@@ -156,7 +156,7 @@ final class UserManagementController extends AdminController
         $data = ['first_name' => $first, 'last_name' => $last, 'mobile' => $mobile, 'email' => $email !== '' ? $email : null];
         if ($editId === null && $this->isSuper() && $r->input('task_quota_tier') !== null) {
             $tier = $r->str('task_quota_tier', 20);
-            if (!isset(\App\Services\OpenTaskQuota::TIERS[$tier])) {
+            if (!isset(\KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::TIERS[$tier])) {
                 return [null, 'دستهٔ سهمیهٔ تسک نامعتبر است.'];
             }
             $data['task_quota_tier'] = $tier;
@@ -184,7 +184,7 @@ final class UserManagementController extends AdminController
         [$role, $adminRole] = $this->isSuper() ? $this->roleInput() : ['user', null];
         $status = Validate::enum($this->request->input('status'), Auth::STATUSES, 'active');
         $id = DB::insert('users', $d + ['password_hash' => Auth::hash($pass), 'role' => $role, 'status' => $status, 'admin_role' => $adminRole]);
-        \App\Services\Karlix\Quota::ensure($id);          // v7.21: سهمیه‌ی پیش‌فرض هوش مصنوعی
+        \KarlixLaravel\Shared\Domain\AI\Services\Quota::ensure($id);          // v7.21: سهمیه‌ی پیش‌فرض هوش مصنوعی
         Audit::log($this->uid(), 'admin_user_created', ['id' => $id, 'role' => $role]);
         if ($role === 'user') {
             ProjectService::createSample($id);
@@ -232,12 +232,12 @@ final class UserManagementController extends AdminController
         }
         DB::update('users', $d, 'id = ?', [(int) $id]);
         if ($pass !== '') {
-            \App\Models\TokenModel::revokeAll((int) $id);   // با تغییر رمز، توکن‌های API قبلی باطل می‌شوند
+            \KarlixLaravel\Shared\Persistence\Repositories\TokenModel::revokeAll((int) $id);   // با تغییر رمز، توکن‌های API قبلی باطل می‌شوند
         }
         Audit::log($this->uid(), 'admin_user_updated', ['id' => (int) $id, 'password' => $pass !== '', 'mobile' => $mobileChanged]);
         if (($pass !== '' || $mobileChanged) && (int) $id !== $this->uid()) {
             $what = $pass !== '' && $mobileChanged ? 'رمز عبور و شماره موبایل' : ($pass !== '' ? 'رمز عبور' : 'شماره موبایل');
-            \App\Services\Notifier::send((int) $id, "🔐 {$what} حساب شما توسط مدیر سیستم تغییر کرد. اگر از این تغییر خبر ندارید، با پشتیبانی تماس بگیرید.");
+            \KarlixLaravel\Shared\Domain\Notifications\Services\Notifier::send((int) $id, "🔐 {$what} حساب شما توسط مدیر سیستم تغییر کرد. اگر از این تغییر خبر ندارید، با پشتیبانی تماس بگیرید.");
         }
         $this->respond(true, 'اطلاعات کاربر ذخیره شد.', '/admin');
     }
@@ -282,8 +282,8 @@ final class UserManagementController extends AdminController
             $this->fail('کاربر یافت نشد.', 404);
         }
         $uid = (int) $u['id'];
-        $t = DB::one('SELECT COUNT(*) total, COALESCE(SUM(t.is_completed = 1),0) done, COALESCE(SUM(' . \App\Models\TaskModel::WAITING . '),0) review,
-                COALESCE(SUM(t.is_completed = 0 AND ' . \App\Models\TaskModel::OVERDUE . '),0) late FROM tasks t WHERE t.assignee_id = ? AND t.blocked_at IS NULL', [$uid]) ?? [];
+        $t = DB::one('SELECT COUNT(*) total, COALESCE(SUM(t.is_completed = 1),0) done, COALESCE(SUM(' . \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::WAITING . '),0) review,
+                COALESCE(SUM(t.is_completed = 0 AND ' . \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::OVERDUE . '),0) late FROM tasks t WHERE t.assignee_id = ? AND t.blocked_at IS NULL', [$uid]) ?? [];
         $created = (int) DB::value('SELECT COUNT(*) FROM tasks WHERE user_id = ? AND blocked_at IS NULL', [$uid]);
         $canEnter = Auth::adminCan('impersonate') && $u['role'] !== 'admin' && $u['status'] === 'active';
         $projects = [];
@@ -292,26 +292,26 @@ final class UserManagementController extends AdminController
                 FROM projects p WHERE p.user_id = ? OR p.id IN (SELECT project_id FROM project_members WHERE user_id = ?) ORDER BY p.blocked_at IS NOT NULL, p.title', [$uid, $uid, $uid]) as $p) {
             $creator = (int) $p['user_id'] === $uid;
             $pm = $creator ? null : DB::one('SELECT permissions, task_permissions, board_permissions, board_view_users FROM project_members WHERE project_id = ? AND user_id = ?', [(int) $p['id'], $uid]);
-            $roles = \App\Services\Access::ROLES + ['custom' => \App\Services\Access::ROLE_CUSTOM];
+            $roles = \KarlixLaravel\Shared\Domain\Access::ROLES + ['custom' => \KarlixLaravel\Shared\Domain\Access::ROLE_CUSTOM];
             // تسک‌های کل پروژه (با دسترسی تحلیل) یا فقط تسک‌های خودش در همان پروژه
-            $all = $creator || \App\Services\Access::projectCan((int) $p['id'], $uid, 'view_analytics');
+            $all = $creator || \KarlixLaravel\Shared\Domain\Access::projectCan((int) $p['id'], $uid, 'view_analytics');
             $projects[] = ['id' => pid('projects', $p['id']), 'title' => $p['title'], 'members' => (int) $p['members'], 'my_tasks' => (int) $p['my_tasks'], 'blocked' => $p['blocked_at'] !== null,
-                'role' => $creator ? 'سازنده' : ($roles[\App\Services\Access::memberRole($pm ?? [])]['label'] ?? 'سفارشی'),
+                'role' => $creator ? 'سازنده' : ($roles[\KarlixLaravel\Shared\Domain\Access::memberRole($pm ?? [])]['label'] ?? 'سفارشی'),
                 'to' => $all ? '/tasks?scope=project&project=' . pid('projects', $p['id']) . '&status=all' : '/tasks?scope=mine&status=all&project=' . pid('projects', $p['id'])];
         }
         $last = $u['last_active_at'] ?? $u['last_login_at'] ?? null;
-        $tiers = \App\Services\AccountCategory::TIERS;
+        $tiers = \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::TIERS;
         $canEditCategory = $this->isSuper() && Auth::adminCan('edit_user') && !Auth::isImpersonating();
         $quotas = ['ai' => null, 'storage' => null];
         if (Auth::adminCan('manage_ai_usage') || Auth::adminCan('manage_storage')) {
-            $defaults = \App\Services\AccountCategory::forUser($uid);
+            $defaults = \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::forUser($uid);
             if (Auth::adminCan('manage_ai_usage')) {
-                $quotas['ai'] = ['limits' => \App\Services\Karlix\Quota::limits($uid),
+                $quotas['ai'] = ['limits' => \KarlixLaravel\Shared\Domain\AI\Services\Quota::limits($uid),
                     'defaults' => array_intersect_key($defaults, array_flip(['daily', 'monthly', 'total']))];
             }
             if (Auth::adminCan('manage_storage')) {
                 $quotas['storage'] = ['limits' => ['storage' => $u['storage_custom'] ? ($u['storage_limit_mb'] === null ? null : (int) $u['storage_limit_mb']) : $defaults['storage'],
-                    'custom' => (bool) $u['storage_custom']], 'defaults' => ['storage' => $defaults['storage']], 'max' => \App\Services\StorageQuota::MAX_MB];
+                    'custom' => (bool) $u['storage_custom']], 'defaults' => ['storage' => $defaults['storage']], 'max' => \KarlixLaravel\Shared\Domain\StorageQuota::MAX_MB];
             }
         }
         $this->ok('', ['user' => [
@@ -345,14 +345,14 @@ final class UserManagementController extends AdminController
         $page = min($pages, max(1, (int) ($this->request->query['page'] ?? 1)));
         $rows = DB::all('SELECT t.id, t.title, t.priority, t.priority_percent, t.is_completed, t.board_status, t.project_id, t.archived_at, t.blocked_at, t.due_date, t.created_at, t.share_token, p.title AS project_title
             FROM tasks t LEFT JOIN projects p ON p.id = t.project_id WHERE t.assignee_id = ? ORDER BY t.is_completed, t.created_at DESC, t.id DESC LIMIT ? OFFSET ?', [$uid, $per, ($page - 1) * $per]);
-        $stl = static fn(array $x): array => \App\Services\BoardConfig::info($x['project_id'] !== null ? (int) $x['project_id'] : null, (string) $x['board_status']);
+        $stl = static fn(array $x): array => \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::info($x['project_id'] !== null ? (int) $x['project_id'] : null, (string) $x['board_status']);
         $items = array_map(static fn($x) => ['title' => $x['title'], 'project' => $x['project_title'] ?? '—',
             'status' => $x['blocked_at'] ? 'مسدود' : ($x['archived_at'] ? 'آرشیو' : ($x['project_id'] !== null ? $stl($x)['label'] : ($x['is_completed'] ? 'انجام‌شده' : 'باز'))),
             'tone' => $x['blocked_at'] ? 'danger' : ($x['archived_at'] ? 'muted' : $stl($x)['tone']),
             'priority' => $x['priority_percent'] !== null ? fa_num((int) $x['priority_percent']) . '٪' : ['low' => 'کم', 'medium' => 'متوسط', 'high' => 'زیاد'][$x['priority']],
             'due_fa' => $x['due_date'] ? jdate($x['due_date'] . ' 00:00:00', false) : '—', 'late' => !$x['is_completed'] && $x['due_date'] && $x['due_date'] < date('Y-m-d'),
             'created_fa' => jdate((string) $x['created_at']),
-            'to' => '/tasks?task=' . ($x['share_token'] ?: \App\Models\TaskModel::ensureShareToken((int) $x['id']))], $rows);
+            'to' => '/tasks?task=' . ($x['share_token'] ?: \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::ensureShareToken((int) $x['id']))], $rows);
         $this->ok('', ['items' => $items, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per' => $per]);
     }
 

@@ -1,4 +1,4 @@
-<?php /** @var array $group */ use KarlixLaravel\Services\DocsHelper as D; ?>
+<?php /** @var array $group */ use KarlixLaravel\Shared\Domain\DocsHelper as D; ?>
 <article class="dx-article">
 <h1><i class="fa-solid <?= e($group['icon']) ?>" data-css="color:var(--g-400)"></i> <?= e($group['title']) ?></h1>
 <p class="muted"><?= e($group['desc']) ?></p>

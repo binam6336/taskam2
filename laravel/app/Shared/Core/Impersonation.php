@@ -7,8 +7,8 @@ use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\AdminLog;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * ورود مدیر به پنل کاربر در تب جداگانه (v5.1)

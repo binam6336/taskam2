@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 require BASE_PATH . '/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Repositories\TaskModel;
-use KarlixLaravel\Services\BoardService;
-use KarlixLaravel\Services\TaskHistory;
-use KarlixLaravel\Services\NotificationCenter;
-use KarlixLaravel\Services\Meetings\MeetingService;
-use KarlixLaravel\Services\Meetings\LiveKitClient;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
+use KarlixLaravel\Shared\Domain\Boards\Services\BoardService;
+use KarlixLaravel\Shared\Domain\Tasks\Services\TaskHistory;
+use KarlixLaravel\Shared\Domain\Notifications\Services\NotificationCenter;
+use KarlixLaravel\Shared\Domain\Meetings\Services\MeetingService;
+use KarlixLaravel\Shared\Domain\Meetings\Services\LiveKitClient;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) { exit(1); }
 class InviteCloudFixture extends LiveKitClient {
  public function requireConfigured():void{}
@@ -30,9 +30,9 @@ try {
  verifyFix($s->invitations($outsider)===[],'دعوت پروژه برای بیگانه نمایش داده نمی‌شود');
  $feed=NotificationCenter::feed($member);$item=$feed['items'][0];
  verifyFix($item['kind']==='meeting' && $item['meeting_id']===$meeting['id'] && $item['action_label']==='پیوستن به جلسه' && str_ends_with($item['url'],'/meetings/'.$meeting['id']),'اعلان زنگ با دکمه و مسیر مستقیم جلسه');
- $bot=KarlixLaravel\Repositories\UserModel::botId();
+ $bot=KarlixLaravel\Shared\Persistence\Repositories\UserModel::botId();
  $msg=DB::one('SELECT * FROM chat_messages WHERE receiver_id=? AND sender_id=? ORDER BY id DESC LIMIT 1',[$member,$bot]);
- verifyFix(str_contains(KarlixLaravel\Repositories\ChatModel::open($msg['message'],$bot,$member),'[[meeting:'.$meeting['id'].']]'),'پیام خصوصی رمزگذاری‌شده حاوی پیوند پیوستن به جلسه است');
+ verifyFix(str_contains(KarlixLaravel\Shared\Persistence\Repositories\ChatModel::open($msg['message'],$bot,$member),'[[meeting:'.$meeting['id'].']]'),'پیام خصوصی رمزگذاری‌شده حاوی پیوند پیوستن به جلسه است');
  $s->invite($mid,$owner,[pid('users',$member)]);
  verifyFix(count(NotificationCenter::feed($member)['items'])===1,'تکرار دعوت باز، پیام و اعلان تکراری نمی‌سازد');
  $s->respond($mid,$member,false);verifyFix($s->invitations($member)===[],'رد دعوت از پیشخوان حذف می‌شود');

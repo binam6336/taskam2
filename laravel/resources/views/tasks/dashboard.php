@@ -30,7 +30,7 @@ $taskRow = static function (array $t, string $kind) use ($prioName): string {
     } else {
         $due = '<span class="chip-s"><i class="fa-regular fa-calendar" aria-hidden="true"></i>' . e(jdate($t['due_date'] . ' 00:00:00', false)) . ($time !== '' ? ' ' . e($time) : '') . '</span>';
     }
-    $st = \KarlixLaravel\Services\BoardConfig::label(isset($t['project_id']) ? (int) $t['project_id'] : null, (string) ($t['board_status'] ?? ''));
+    $st = \KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig::label(isset($t['project_id']) ? (int) $t['project_id'] : null, (string) ($t['board_status'] ?? ''));
     $lbl = $t['subject_title'] ? '<span class="chip-s is-outline"><span class="dot" data-css="background:' . e((string) $t['subject_color']) . '" aria-hidden="true"></span>' . e($t['subject_title']) . '</span>' : '';
     $notes = (int) ($t['notes_count'] ?? 0) ? '<span class="tr-cnt"><i class="fa-regular fa-comment" aria-hidden="true"></i>' . e(fa_num((int) $t['notes_count'])) . '</span>' : '';
     return '<a class="dash-task tr p-' . e($pr) . '" data-prio="' . e($pr) . '" href="' . e(url('/tasks?task=' . $t['share_token'])) . '" data-open-task="' . e(pid('tasks', $t)) . '">'

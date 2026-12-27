@@ -3,7 +3,7 @@ $this->bodyClass = trim($this->bodyClass . ' kx-workflow');
 $this->scripts[] = 'workflow_canvas';
 $this->scripts[] = 'role_workflow_designer';
 $this->boot['roleWorkflow'] = $designer;
-$this->boot['workflowTemplates'] = \KarlixLaravel\Services\WorkflowTemplates::all();
+$this->boot['workflowTemplates'] = \KarlixLaravel\Shared\Domain\Workflows\Services\WorkflowTemplates::all();
 ?>
 <section class="wf wf-designer" id="workflow" data-endpoint="<?= e(url('/projects/' . $project['id'] . '/workflow')) ?>" aria-labelledby="wf-title">
     <nav class="wf-crumb" aria-label="مسیر صفحه">

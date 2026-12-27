@@ -2,14 +2,14 @@
 declare(strict_types=1);
 
 // دیتابیس توسعه‌ی پیکربندی‌شده؛ داده‌های آزمون در پایان کاملاً rollback می‌شوند.
-require dirname(__DIR__, 2) . '/app/bootstrap.php';
+require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Auth\Authentication as Auth;
-use App\Services\BlockService;
-use App\Services\GlobalSearch;
-use App\Services\LabelService;
-use App\Models\TextModel;
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Domain\BlockService;
+use KarlixLaravel\Shared\Domain\GlobalSearch;
+use KarlixLaravel\Shared\Domain\Tasks\Services\LabelService;
+use KarlixLaravel\Shared\Persistence\Repositories\TextModel;
 
 $check = static function (bool $ok, string $label): void {
     if (!$ok) {

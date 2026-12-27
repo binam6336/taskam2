@@ -1,4 +1,4 @@
-<?php /** @var array $spec */ use KarlixLaravel\Services\DocsHelper as D; ?>
+<?php /** @var array $spec */ use KarlixLaravel\Shared\Domain\DocsHelper as D; ?>
 <article class="dx-article">
 <h1>قالب پاسخ و کد خطاها</h1>
 <p class="muted">در صورت خطا، وضعیت HTTP متناسب برمی‌گردد و بدنه شامل <code>message</code> (فارسی) و <code>error_code</code> (برای برنامه‌ی شما) است.</p>

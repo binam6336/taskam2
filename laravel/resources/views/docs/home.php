@@ -26,7 +26,7 @@ $sample = ['success' => true, 'status' => 'success', 'message' => 'پیام اخ
     <li><b>توکن را بفرستید.</b> در هدر <code>Authorization: Bearer YOUR_TOKEN</code> — راهنمای کامل در <a href="<?= e(url('/docs/authentication')) ?>">صفحه‌ی ارسال توکن</a>.</li>
     <li><b>درخواست بزنید.</b> مثلاً دریافت اطلاعات خودتان:</li>
 </ol>
-<?= \KarlixLaravel\Services\DocsHelper::codeBox("curl -X GET \"" . $baseUrl . "/me\" \\\n  -H \"Authorization: Bearer YOUR_TOKEN\" \\\n  -H \"Accept: application/json\"", 'bash') ?>
+<?= \KarlixLaravel\Shared\Domain\DocsHelper::codeBox("curl -X GET \"" . $baseUrl . "/me\" \\\n  -H \"Authorization: Bearer YOUR_TOKEN\" \\\n  -H \"Accept: application/json\"", 'bash') ?>
 
 <h2 class="dx-h">بخش‌های API</h2>
 <div class="grid grid-auto">
@@ -45,8 +45,8 @@ $sample = ['success' => true, 'status' => 'success', 'message' => 'پیام اخ
     <tr><td><?= e(fa_num($i)) ?></td><td><code><?= e($k) ?></code></td><td><code class="dx-type"><?= e($t) ?></code></td><td><?= e($fields['common'][$k]) ?></td></tr>
 <?php endforeach; ?></tbody></table>
 <div class="grid grid-2 mt-2">
-    <div><div class="muted small mb-1">پاسخ موفق</div><?= \KarlixLaravel\Services\DocsHelper::codeBox(\KarlixLaravel\Services\DocsHelper::pretty($sample)) ?></div>
-    <div><div class="muted small mb-1">پاسخ خطا</div><?= \KarlixLaravel\Services\DocsHelper::codeBox(\KarlixLaravel\Services\DocsHelper::pretty(['success' => false, 'status' => 'error', 'message' => 'توضیح خطا', 'error_code' => 'TASK_NOT_FOUND'])) ?></div>
+    <div><div class="muted small mb-1">پاسخ موفق</div><?= \KarlixLaravel\Shared\Domain\DocsHelper::codeBox(\KarlixLaravel\Shared\Domain\DocsHelper::pretty($sample)) ?></div>
+    <div><div class="muted small mb-1">پاسخ خطا</div><?= \KarlixLaravel\Shared\Domain\DocsHelper::codeBox(\KarlixLaravel\Shared\Domain\DocsHelper::pretty(['success' => false, 'status' => 'error', 'message' => 'توضیح خطا', 'error_code' => 'TASK_NOT_FOUND'])) ?></div>
 </div>
 
 <h2 class="dx-h">قراردادها</h2>

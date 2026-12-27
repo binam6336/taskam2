@@ -8,7 +8,7 @@ return array (
     'regex' => '#^/$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'home',
     ),
     'mw' =>
@@ -22,7 +22,7 @@ return array (
     'regex' => '#^/login$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'showLogin',
     ),
     'mw' =>
@@ -37,7 +37,7 @@ return array (
     'regex' => '#^/login$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'login',
     ),
     'mw' =>
@@ -53,7 +53,7 @@ return array (
     'regex' => '#^/captcha$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'captcha',
     ),
     'mw' =>
@@ -68,7 +68,7 @@ return array (
     'regex' => '#^/register$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'register',
     ),
     'mw' =>
@@ -84,7 +84,7 @@ return array (
     'regex' => '#^/logout$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'logout',
     ),
     'mw' =>
@@ -100,7 +100,7 @@ return array (
     'regex' => '#^/reauth$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'showReauth',
     ),
     'mw' =>
@@ -114,7 +114,7 @@ return array (
     'regex' => '#^/reauth$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'reauth',
     ),
     'mw' =>
@@ -129,7 +129,7 @@ return array (
     'regex' => '#^/reauth/cancel$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'reauthCancel',
     ),
     'mw' =>
@@ -144,7 +144,7 @@ return array (
     'regex' => '#^/pending$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'pending',
     ),
     'mw' =>
@@ -159,7 +159,7 @@ return array (
     'regex' => '#^/pending/status$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\AuthController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\AuthController',
       1 => 'pendingStatus',
     ),
     'mw' =>
@@ -174,7 +174,7 @@ return array (
     'regex' => '#^/manifest$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'manifest',
     ),
     'mw' =>
@@ -188,7 +188,7 @@ return array (
     'regex' => '#^/service-worker$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'serviceWorker',
     ),
     'mw' =>
@@ -202,7 +202,7 @@ return array (
     'regex' => '#^/offline$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'offline',
     ),
     'mw' =>
@@ -216,7 +216,7 @@ return array (
     'regex' => '#^/docs$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'index',
     ),
     'mw' =>
@@ -230,7 +230,7 @@ return array (
     'regex' => '#^/docs/authentication$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'auth',
     ),
     'mw' =>
@@ -244,7 +244,7 @@ return array (
     'regex' => '#^/docs/errors$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'errors',
     ),
     'mw' =>
@@ -258,7 +258,7 @@ return array (
     'regex' => '#^/docs/openapi.json$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'openapi',
     ),
     'mw' =>
@@ -272,7 +272,7 @@ return array (
     'regex' => '#^/docs/swagger$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'swagger',
     ),
     'mw' =>
@@ -286,7 +286,7 @@ return array (
     'regex' => '#^/docs/swagger/token$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'swaggerToken',
     ),
     'mw' =>
@@ -301,7 +301,7 @@ return array (
     'regex' => '#^/docs/(?P<group>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'group',
     ),
     'mw' =>
@@ -315,7 +315,7 @@ return array (
     'regex' => '#^/docs/(?P<group>[^/]+)/(?P<slug>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DocsController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\DocsController',
       1 => 'endpoint',
     ),
     'mw' =>
@@ -329,7 +329,7 @@ return array (
     'regex' => '#^/dashboard$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\DashboardController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\DashboardController',
       1 => 'index',
     ),
     'mw' =>
@@ -344,7 +344,7 @@ return array (
     'regex' => '#^/search$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SearchController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\SearchController',
       1 => 'global',
     ),
     'mw' =>
@@ -359,7 +359,7 @@ return array (
     'regex' => '#^/tasks$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'index',
     ),
     'mw' =>
@@ -374,7 +374,7 @@ return array (
     'regex' => '#^/calendar$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\CalendarController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\CalendarController',
       1 => 'index',
     ),
     'mw' =>
@@ -389,7 +389,7 @@ return array (
     'regex' => '#^/calendar/data$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\CalendarController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\CalendarController',
       1 => 'data',
     ),
     'mw' =>
@@ -404,7 +404,7 @@ return array (
     'regex' => '#^/tasks$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'store',
     ),
     'mw' =>
@@ -420,7 +420,7 @@ return array (
     'regex' => '#^/tasks/quick-options$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'quickOptions',
     ),
     'mw' =>
@@ -435,7 +435,7 @@ return array (
     'regex' => '#^/blocked/(?P<kind>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BlockController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\BlockController',
       1 => 'index',
     ),
     'mw' =>
@@ -450,7 +450,7 @@ return array (
     'regex' => '#^/block/(?P<kind>[^/]+)/(?P<id>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BlockController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\BlockController',
       1 => 'block',
     ),
     'mw' =>
@@ -466,7 +466,7 @@ return array (
     'regex' => '#^/unblock/(?P<kind>[^/]+)/(?P<id>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BlockController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\BlockController',
       1 => 'unblock',
     ),
     'mw' =>
@@ -482,7 +482,7 @@ return array (
     'regex' => '#^/tasks/review/pending$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'reviewPending',
     ),
     'mw' =>
@@ -497,7 +497,7 @@ return array (
     'regex' => '#^/tasks/review/bulk-approve$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'reviewBulkApprove',
     ),
     'mw' =>
@@ -513,7 +513,7 @@ return array (
     'regex' => '#^/tasks/bulk-options$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'bulkOptions',
     ),
     'mw' =>
@@ -528,7 +528,7 @@ return array (
     'regex' => '#^/tasks/bulk$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'bulk',
     ),
     'mw' =>
@@ -544,7 +544,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'show',
     ),
     'mw' =>
@@ -559,7 +559,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'update',
     ),
     'mw' =>
@@ -575,7 +575,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/toggle$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'toggle',
     ),
     'mw' =>
@@ -591,7 +591,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/withdraw$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'withdraw',
     ),
     'mw' =>
@@ -607,7 +607,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/undo-done$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'undoDone',
     ),
     'mw' =>
@@ -623,7 +623,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/share$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'share',
     ),
     'mw' =>
@@ -638,7 +638,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/history$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'history',
     ),
     'mw' =>
@@ -653,7 +653,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/advance$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'advance',
     ),
     'mw' =>
@@ -669,7 +669,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/status$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'status',
     ),
     'mw' =>
@@ -685,7 +685,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/notes$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'addNote',
     ),
     'mw' =>
@@ -701,7 +701,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/notes/(?P<note>[^/]+)/karlix$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'assistantRun',
     ),
     'mw' =>
@@ -717,7 +717,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/attachments$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'addFiles',
     ),
     'mw' =>
@@ -733,7 +733,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/attachments/(?P<file>[^/]+)/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'removeFile',
     ),
     'mw' =>
@@ -749,7 +749,7 @@ return array (
     'regex' => '#^/notes/(?P<note>[^/]+)/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'updateNote',
     ),
     'mw' =>
@@ -765,7 +765,7 @@ return array (
     'regex' => '#^/notifications/due$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'due',
     ),
     'mw' =>
@@ -780,7 +780,7 @@ return array (
     'regex' => '#^/notifications/ack$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'dueAck',
     ),
     'mw' =>
@@ -796,7 +796,7 @@ return array (
     'regex' => '#^/notifications/feed$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\NotificationController',
+      0 => 'KarlixLaravel\\Modules\\Notifications\\Http\\Controllers\\NotificationController',
       1 => 'feed',
     ),
     'mw' =>
@@ -811,7 +811,7 @@ return array (
     'regex' => '#^/notifications/read$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\NotificationController',
+      0 => 'KarlixLaravel\\Modules\\Notifications\\Http\\Controllers\\NotificationController',
       1 => 'read',
     ),
     'mw' =>
@@ -827,7 +827,7 @@ return array (
     'regex' => '#^/tasks/quick$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'quick',
     ),
     'mw' =>
@@ -843,7 +843,7 @@ return array (
     'regex' => '#^/board$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'index',
     ),
     'mw' =>
@@ -858,7 +858,7 @@ return array (
     'regex' => '#^/board/tasks/(?P<task>[^/]+)/move$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'move',
     ),
     'mw' =>
@@ -874,7 +874,7 @@ return array (
     'regex' => '#^/board/archive$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'archive',
     ),
     'mw' =>
@@ -889,7 +889,7 @@ return array (
     'regex' => '#^/board/archive-done$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'archiveDone',
     ),
     'mw' =>
@@ -905,7 +905,7 @@ return array (
     'regex' => '#^/board/projects$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'projects',
     ),
     'mw' =>
@@ -920,7 +920,7 @@ return array (
     'regex' => '#^/board/settings$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'settings',
     ),
     'mw' =>
@@ -935,7 +935,7 @@ return array (
     'regex' => '#^/board/settings$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardController',
+      0 => 'KarlixLaravel\\Modules\\Boards\\Http\\Controllers\\BoardController',
       1 => 'saveSettings',
     ),
     'mw' =>
@@ -951,7 +951,7 @@ return array (
     'regex' => '#^/board/ai/session$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'session',
     ),
     'mw' =>
@@ -966,7 +966,7 @@ return array (
     'regex' => '#^/board/ai/session/new$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'newSession',
     ),
     'mw' =>
@@ -982,7 +982,7 @@ return array (
     'regex' => '#^/board/ai/session/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'deleteSession',
     ),
     'mw' =>
@@ -998,7 +998,7 @@ return array (
     'regex' => '#^/board/ai/message$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'message',
     ),
     'mw' =>
@@ -1014,7 +1014,7 @@ return array (
     'regex' => '#^/board/ai/status$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'status',
     ),
     'mw' =>
@@ -1029,7 +1029,7 @@ return array (
     'regex' => '#^/board/ai/set$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'setPage',
     ),
     'mw' =>
@@ -1044,7 +1044,7 @@ return array (
     'regex' => '#^/board/ai/quick$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'quick',
     ),
     'mw' =>
@@ -1060,7 +1060,7 @@ return array (
     'regex' => '#^/board/ai/apply$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'apply',
     ),
     'mw' =>
@@ -1076,7 +1076,7 @@ return array (
     'regex' => '#^/board/ai/undo$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'undo',
     ),
     'mw' =>
@@ -1092,7 +1092,7 @@ return array (
     'regex' => '#^/board/ai/cancel$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'cancel',
     ),
     'mw' =>
@@ -1108,7 +1108,7 @@ return array (
     'regex' => '#^/board/ai/export$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'export',
     ),
     'mw' =>
@@ -1124,7 +1124,7 @@ return array (
     'regex' => '#^/board/ai/download$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\BoardAiController',
+      0 => 'KarlixLaravel\\Modules\\AI\\Http\\Controllers\\BoardAiController',
       1 => 'download',
     ),
     'mw' =>
@@ -1139,7 +1139,7 @@ return array (
     'regex' => '#^/labels$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SubjectController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\SubjectController',
       1 => 'index',
     ),
     'mw' =>
@@ -1154,7 +1154,7 @@ return array (
     'regex' => '#^/labels$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SubjectController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\SubjectController',
       1 => 'store',
     ),
     'mw' =>
@@ -1170,7 +1170,7 @@ return array (
     'regex' => '#^/labels/(?P<label>[^/]+)/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SubjectController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\SubjectController',
       1 => 'update',
     ),
     'mw' =>
@@ -1186,7 +1186,7 @@ return array (
     'regex' => '#^/labels/(?P<label>[^/]+)/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SubjectController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\SubjectController',
       1 => 'destroy',
     ),
     'mw' =>
@@ -1202,7 +1202,7 @@ return array (
     'regex' => '#^/subjects$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SubjectController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\SubjectController',
       1 => 'legacy',
     ),
     'mw' =>
@@ -1217,7 +1217,7 @@ return array (
     'regex' => '#^/notes$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'index',
     ),
     'mw' =>
@@ -1232,7 +1232,7 @@ return array (
     'regex' => '#^/texts$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'legacy',
     ),
     'mw' =>
@@ -1247,7 +1247,7 @@ return array (
     'regex' => '#^/notes/data$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'data',
     ),
     'mw' =>
@@ -1262,7 +1262,7 @@ return array (
     'regex' => '#^/notes$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'store',
     ),
     'mw' =>
@@ -1278,7 +1278,7 @@ return array (
     'regex' => '#^/notes/reorder$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'reorder',
     ),
     'mw' =>
@@ -1294,7 +1294,7 @@ return array (
     'regex' => '#^/notes/item/(?P<id>[^/]+)/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'update',
     ),
     'mw' =>
@@ -1310,7 +1310,7 @@ return array (
     'regex' => '#^/notes/item/(?P<id>[^/]+)/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TextController',
+      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\TextController',
       1 => 'destroy',
     ),
     'mw' =>
@@ -1326,7 +1326,7 @@ return array (
     'regex' => '#^/colleagues$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'index',
     ),
     'mw' =>
@@ -1341,7 +1341,7 @@ return array (
     'regex' => '#^/colleagues/search$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'search',
     ),
     'mw' =>
@@ -1356,7 +1356,7 @@ return array (
     'regex' => '#^/colleagues$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'add',
     ),
     'mw' =>
@@ -1372,7 +1372,7 @@ return array (
     'regex' => '#^/colleagues/requests/(?P<colreq>[^/]+)/accept$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'accept',
     ),
     'mw' =>
@@ -1388,7 +1388,7 @@ return array (
     'regex' => '#^/colleagues/requests/(?P<colreq>[^/]+)/reject$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'reject',
     ),
     'mw' =>
@@ -1404,7 +1404,7 @@ return array (
     'regex' => '#^/colleagues/(?P<user>[^/]+)/remove$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'remove',
     ),
     'mw' =>
@@ -1420,7 +1420,7 @@ return array (
     'regex' => '#^/colleagues/followers/(?P<user>[^/]+)/remove$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'removeFollower',
     ),
     'mw' =>
@@ -1436,7 +1436,7 @@ return array (
     'regex' => '#^/colleagues/(?P<user>[^/]+)/block$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'block',
     ),
     'mw' =>
@@ -1452,7 +1452,7 @@ return array (
     'regex' => '#^/colleagues/unblock-key$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'unblockKey',
     ),
     'mw' =>
@@ -1468,7 +1468,7 @@ return array (
     'regex' => '#^/colleagues/(?P<user>[^/]+)/unblock$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ColleagueController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ColleagueController',
       1 => 'unblock',
     ),
     'mw' =>
@@ -1484,7 +1484,7 @@ return array (
     'regex' => '#^/tasks/(?P<task>[^/]+)/confidential$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TaskController',
+      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController',
       1 => 'confidential',
     ),
     'mw' =>
@@ -1500,7 +1500,7 @@ return array (
     'regex' => '#^/projects$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'index',
     ),
     'mw' =>
@@ -1515,7 +1515,7 @@ return array (
     'regex' => '#^/projects$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'store',
     ),
     'mw' =>
@@ -1531,7 +1531,7 @@ return array (
     'regex' => '#^/projects/history/clear$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'clearHistory',
     ),
     'mw' =>
@@ -1547,7 +1547,7 @@ return array (
     'regex' => '#^/projects/requests/(?P<projreq>[^/]+)/respond$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'respondRequest',
     ),
     'mw' =>
@@ -1563,7 +1563,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/analytics$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'analytics',
     ),
     'mw' =>
@@ -1578,7 +1578,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/analytics/speed$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'speed',
     ),
     'mw' =>
@@ -1593,7 +1593,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/analytics/export$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'analyticsExport',
     ),
     'mw' =>
@@ -1608,7 +1608,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/workload$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'workload',
     ),
     'mw' =>
@@ -1623,7 +1623,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/workload/reassign$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'workloadReassign',
     ),
     'mw' =>
@@ -1639,7 +1639,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/workload/capacity$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'workloadCapacity',
     ),
     'mw' =>
@@ -1655,7 +1655,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/update$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'update',
     ),
     'mw' =>
@@ -1671,7 +1671,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/leave$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'leave',
     ),
     'mw' =>
@@ -1687,7 +1687,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/block$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'block',
     ),
     'mw' =>
@@ -1703,7 +1703,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/unblock$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'unblock',
     ),
     'mw' =>
@@ -1719,7 +1719,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'memberPermissions',
     ),
     'mw' =>
@@ -1735,7 +1735,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/task-permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'memberTaskPermissions',
     ),
     'mw' =>
@@ -1751,7 +1751,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/board-permissions$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'memberBoardPermissions',
     ),
     'mw' =>
@@ -1767,7 +1767,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/members/add$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'addMember',
     ),
     'mw' =>
@@ -1783,7 +1783,7 @@ return array (
     'regex' => '#^/projects/(?P<project>[^/]+)/members/(?P<user>[^/]+)/remove$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProjectController',
+      0 => 'KarlixLaravel\\Modules\\Projects\\Http\\Controllers\\ProjectController',
       1 => 'removeMember',
     ),
     'mw' =>
@@ -1799,7 +1799,7 @@ return array (
     'regex' => '#^/chat$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'index',
     ),
     'mw' =>
@@ -1814,7 +1814,7 @@ return array (
     'regex' => '#^/chat/api/time$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'time',
     ),
     'mw' =>
@@ -1829,7 +1829,7 @@ return array (
     'regex' => '#^/chat/api/list$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'contacts',
     ),
     'mw' =>
@@ -1844,7 +1844,7 @@ return array (
     'regex' => '#^/chat/api/fetch$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'fetch',
     ),
     'mw' =>
@@ -1859,7 +1859,7 @@ return array (
     'regex' => '#^/chat/api/search$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'search',
     ),
     'mw' =>
@@ -1874,7 +1874,7 @@ return array (
     'regex' => '#^/chat/api/unread_counts$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'unreadCounts',
     ),
     'mw' =>
@@ -1889,7 +1889,7 @@ return array (
     'regex' => '#^/chat/api/total_unread$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'totalUnread',
     ),
     'mw' =>
@@ -1904,7 +1904,7 @@ return array (
     'regex' => '#^/chat/api/latest_unread$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'latestUnread',
     ),
     'mw' =>
@@ -1919,7 +1919,7 @@ return array (
     'regex' => '#^/chat/api/heartbeat$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'heartbeat',
     ),
     'mw' =>
@@ -1934,7 +1934,7 @@ return array (
     'regex' => '#^/chat/api/user_status$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'userStatus',
     ),
     'mw' =>
@@ -1949,7 +1949,7 @@ return array (
     'regex' => '#^/chat/api/users_status$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'usersStatus',
     ),
     'mw' =>
@@ -1964,7 +1964,7 @@ return array (
     'regex' => '#^/chat/api/saved_info$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'savedInfo',
     ),
     'mw' =>
@@ -1979,7 +1979,7 @@ return array (
     'regex' => '#^/chat/api/send$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'send',
     ),
     'mw' =>
@@ -1995,7 +1995,7 @@ return array (
     'regex' => '#^/chat/api/start$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'start',
     ),
     'mw' =>
@@ -2011,7 +2011,7 @@ return array (
     'regex' => '#^/chat/api/accept$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'accept',
     ),
     'mw' =>
@@ -2027,7 +2027,7 @@ return array (
     'regex' => '#^/chat/api/send_file$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'sendFile',
     ),
     'mw' =>
@@ -2043,7 +2043,7 @@ return array (
     'regex' => '#^/chat/api/mark_read$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'markRead',
     ),
     'mw' =>
@@ -2059,7 +2059,7 @@ return array (
     'regex' => '#^/chat/api/edit$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'edit',
     ),
     'mw' =>
@@ -2075,7 +2075,7 @@ return array (
     'regex' => '#^/chat/api/forward$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'forward',
     ),
     'mw' =>
@@ -2091,7 +2091,7 @@ return array (
     'regex' => '#^/chat/api/clear_history$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ChatController',
+      0 => 'KarlixLaravel\\Modules\\Chat\\Http\\Controllers\\ChatController',
       1 => 'clearHistory',
     ),
     'mw' =>
@@ -2107,7 +2107,7 @@ return array (
     'regex' => '#^/tokens$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TokenController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\TokenController',
       1 => 'index',
     ),
     'mw' =>
@@ -2122,7 +2122,7 @@ return array (
     'regex' => '#^/tokens$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TokenController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\TokenController',
       1 => 'store',
     ),
     'mw' =>
@@ -2138,7 +2138,7 @@ return array (
     'regex' => '#^/tokens/(?P<token>[^/]+)/toggle$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TokenController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\TokenController',
       1 => 'toggle',
     ),
     'mw' =>
@@ -2154,7 +2154,7 @@ return array (
     'regex' => '#^/tokens/(?P<token>[^/]+)/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TokenController',
+      0 => 'KarlixLaravel\\Modules\\Auth\\Http\\Controllers\\TokenController',
       1 => 'destroy',
     ),
     'mw' =>
@@ -2170,7 +2170,7 @@ return array (
     'regex' => '#^/support$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SupportController',
+      0 => 'KarlixLaravel\\Modules\\Support\\Http\\Controllers\\SupportController',
       1 => 'index',
     ),
     'mw' =>
@@ -2185,7 +2185,7 @@ return array (
     'regex' => '#^/support$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SupportController',
+      0 => 'KarlixLaravel\\Modules\\Support\\Http\\Controllers\\SupportController',
       1 => 'store',
     ),
     'mw' =>
@@ -2201,7 +2201,7 @@ return array (
     'regex' => '#^/support/(?P<ticket>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SupportController',
+      0 => 'KarlixLaravel\\Modules\\Support\\Http\\Controllers\\SupportController',
       1 => 'show',
     ),
     'mw' =>
@@ -2216,7 +2216,7 @@ return array (
     'regex' => '#^/support/(?P<ticket>[^/]+)/reply$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SupportController',
+      0 => 'KarlixLaravel\\Modules\\Support\\Http\\Controllers\\SupportController',
       1 => 'reply',
     ),
     'mw' =>
@@ -2232,7 +2232,7 @@ return array (
     'regex' => '#^/support/(?P<ticket>[^/]+)/close$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SupportController',
+      0 => 'KarlixLaravel\\Modules\\Support\\Http\\Controllers\\SupportController',
       1 => 'close',
     ),
     'mw' =>
@@ -2248,7 +2248,7 @@ return array (
     'regex' => '#^/support/(?P<ticket>[^/]+)/reopen$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\SupportController',
+      0 => 'KarlixLaravel\\Modules\\Support\\Http\\Controllers\\SupportController',
       1 => 'reopen',
     ),
     'mw' =>
@@ -2264,7 +2264,7 @@ return array (
     'regex' => '#^/profile$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'index',
     ),
     'mw' =>
@@ -2279,7 +2279,7 @@ return array (
     'regex' => '#^/profile/info$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'updateInfo',
     ),
     'mw' =>
@@ -2295,7 +2295,7 @@ return array (
     'regex' => '#^/profile/password$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'updatePassword',
     ),
     'mw' =>
@@ -2311,7 +2311,7 @@ return array (
     'regex' => '#^/profile/avatar$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'avatar',
     ),
     'mw' =>
@@ -2327,7 +2327,7 @@ return array (
     'regex' => '#^/profile/avatar/delete$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'removeAvatar',
     ),
     'mw' =>
@@ -2343,7 +2343,7 @@ return array (
     'regex' => '#^/profile/privacy$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'privacy',
     ),
     'mw' =>
@@ -2359,7 +2359,7 @@ return array (
     'regex' => '#^/profile/task-security$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'taskSecurity',
     ),
     'mw' =>
@@ -2375,7 +2375,7 @@ return array (
     'regex' => '#^/profile/appearance$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'appearance',
     ),
     'mw' =>
@@ -2391,7 +2391,7 @@ return array (
     'regex' => '#^/profile/storage/(?P<project>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'storageFiles',
     ),
     'mw' =>
@@ -2406,7 +2406,7 @@ return array (
     'regex' => '#^/profile/ai-usage$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'aiUsage',
     ),
     'mw' =>
@@ -2421,7 +2421,7 @@ return array (
     'regex' => '#^/profile/sessions/revoke$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'revokeSession',
     ),
     'mw' =>
@@ -2437,7 +2437,7 @@ return array (
     'regex' => '#^/profile/sessions/revoke-others$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\ProfileController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\ProfileController',
       1 => 'revokeOtherSessions',
     ),
     'mw' =>
@@ -2453,7 +2453,7 @@ return array (
     'regex' => '#^/tour$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TourController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\TourController',
       1 => 'update',
     ),
     'mw' =>
@@ -2469,7 +2469,7 @@ return array (
     'regex' => '#^/tour/start$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\TourController',
+      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\TourController',
       1 => 'start',
     ),
     'mw' =>
@@ -2484,7 +2484,7 @@ return array (
     'regex' => '#^/files/(?P<type>[^/]+)/(?P<name>[^/]+)$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\FileController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\FileController',
       1 => 'serve',
     ),
     'mw' =>
@@ -2499,7 +2499,7 @@ return array (
     'regex' => '#^/live/poll$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\LiveController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\LiveController',
       1 => 'poll',
     ),
     'mw' =>
@@ -2514,7 +2514,7 @@ return array (
     'regex' => '#^/install$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'install',
     ),
     'mw' =>
@@ -2529,7 +2529,7 @@ return array (
     'regex' => '#^/install/android/check$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'apkCheck',
     ),
     'mw' =>
@@ -2544,7 +2544,7 @@ return array (
     'regex' => '#^/install/android$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'apk',
     ),
     'mw' =>
@@ -2559,7 +2559,7 @@ return array (
     'regex' => '#^/push/key$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'pushKey',
     ),
     'mw' =>
@@ -2574,7 +2574,7 @@ return array (
     'regex' => '#^/push/subscribe$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'subscribe',
     ),
     'mw' =>
@@ -2590,7 +2590,7 @@ return array (
     'regex' => '#^/push/unsubscribe$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'unsubscribe',
     ),
     'mw' =>
@@ -2606,7 +2606,7 @@ return array (
     'regex' => '#^/push/test$#u',
     'handler' =>
     array (
-      0 => 'KarlixLaravel\\Http\\Controllers\\PwaController',
+      0 => 'KarlixLaravel\\Shared\\Http\\Controllers\\PwaController',
       1 => 'test',
     ),
     'mw' =>
@@ -2615,7 +2615,7 @@ return array (
       1 => 'csrf',
     ),
   ),
-  array('path'=>'/notifications/preferences','method'=>'GET','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\NotificationController','preferences'),'mw'=>array('panel')),
-  array('path'=>'/notifications/preferences','method'=>'POST','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\NotificationController','savePreferences'),'mw'=>array('panel','csrf')),
-  array('path'=>'/tasks/{task}/checklist','method'=>'POST','regex'=>'#^/tasks/(?P<task>[^/]+)/checklist$#u','handler'=>array('KarlixLaravel\\Http\\Controllers\\TaskController','checklist'),'mw'=>array('panel','csrf')),
+  array('path'=>'/notifications/preferences','method'=>'GET','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Modules\\Notifications\\Http\\Controllers\\NotificationController','preferences'),'mw'=>array('panel')),
+  array('path'=>'/notifications/preferences','method'=>'POST','regex'=>'#^/notifications/preferences$#u','handler'=>array('KarlixLaravel\\Modules\\Notifications\\Http\\Controllers\\NotificationController','savePreferences'),'mw'=>array('panel','csrf')),
+  array('path'=>'/tasks/{task}/checklist','method'=>'POST','regex'=>'#^/tasks/(?P<task>[^/]+)/checklist$#u','handler'=>array('KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\TaskController','checklist'),'mw'=>array('panel','csrf')),
 );

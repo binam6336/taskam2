@@ -2,8 +2,8 @@
 $this->bodyClass = trim($this->bodyClass . ' kx-profile');
 /** @var array $u @var array $stats @var array|null $sessions */
 $name = full_name($u);
-$accountTier = isset(\App\Services\AccountCategory::TIERS[$u['task_quota_tier'] ?? '']) ? $u['task_quota_tier'] : 'normal';
-$accountLabel = \App\Services\AccountCategory::TIERS[$accountTier];
+$accountTier = isset(\KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::TIERS[$u['task_quota_tier'] ?? '']) ? $u['task_quota_tier'] : 'normal';
+$accountLabel = \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::TIERS[$accountTier];
 $creatorEnv = \KarlixLaravel\Shared\Core\Creator::isId((int)$u['id']);
 $this->scripts[] = 'profile';
 ?>
@@ -105,10 +105,10 @@ $this->boot['aiUsage'] = $ai;
         <form method="post" action="<?= e(url('/profile/task-security')) ?>" data-ajax data-keep-open data-autosave data-after="none"><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
             <div class="field"><label for="task-link-access">دسترسی به مشاهده‌ی تسک از طریق لینک برای</label>
                 <div class="flex items-center gap-1 wrap"><select class="dc-dd76ed input" id="task-link-access" name="task_link_access">
-                    <?php foreach (\KarlixLaravel\Services\TaskService::LINK_ACCESS as $k => [$label]): ?><option value="<?= e($k) ?>" <?= ($u['task_link_access'] ?? 'members') === $k ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+                    <?php foreach (\KarlixLaravel\Shared\Domain\Tasks\Services\TaskService::LINK_ACCESS as $k => [$label]): ?><option value="<?= e($k) ?>" <?= ($u['task_link_access'] ?? 'members') === $k ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
                 </select><span class="muted">فعال است.</span></div></div>
             <ul class="dc-3ecf14 hint mb-2">
-                <?php foreach (\KarlixLaravel\Services\TaskService::LINK_ACCESS as [$label, $desc]): ?><li><b><?= e($label) ?>:</b> <?= e($desc) ?></li><?php endforeach; ?>
+                <?php foreach (\KarlixLaravel\Shared\Domain\Tasks\Services\TaskService::LINK_ACCESS as [$label, $desc]): ?><li><b><?= e($label) ?>:</b> <?= e($desc) ?></li><?php endforeach; ?>
             </ul>
             <p class="hint mb-2">سازنده، مسئول و همکارانی که به تسک‌هایتان دسترسی داده‌اید همیشه تسک را می‌بینند. اگر کسی بدون دسترسی لینک را باز کند، پیام خطا می‌گیرد و به صفحه‌ی تسک‌های خودش برمی‌گردد.</p>
             <p class="hint autosave-hint"><i class="fa-solid fa-cloud-arrow-up"></i> تغییرات خودکار ذخیره می‌شود.</p></fieldset></form></div>

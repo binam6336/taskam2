@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { exit; }
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/laravel/bootstrap/app.php';
 $native = !in_array('--legacy', $argv, true);
 if ($native) { require BASE_PATH . '/laravel/bootstrap/app.php'; }
 if (!str_ends_with((string) env('DB_NAME'), '_test')) { exit(1); }
@@ -28,8 +28,8 @@ final class ReminderModelFixture
 $prefix = $native ? 'KarlixLaravel\\Services\\Karlix\\' : 'App\\Services\\Karlix\\';
 class_alias(ReminderModelFixture::class, $prefix . 'Agnes');
 $actions = $prefix . 'Actions'; $assistant = $prefix . 'Assistant';
-$db = $native ? KarlixLaravel\Database\DB::class : KarlixLaravel\Database\DB::class;
-$tasks = $native ? KarlixLaravel\Repositories\TaskModel::class : App\Models\TaskModel::class;
+$db = $native ? KarlixLaravel\Shared\Database\DB::class : KarlixLaravel\Shared\Database\DB::class;
+$tasks = $native ? KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class : KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class;
 $checks = 0;
 function aiReminderCheck(bool $ok, string $label): void
 {

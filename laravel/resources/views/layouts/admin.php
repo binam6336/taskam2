@@ -56,9 +56,9 @@ $filterItems = static function (array $items) use (&$filterItems, $need): array 
         }
         $key = $i[0] ?? '';
         $allowed = match ($key) {
-            'admin-access', 'admin-side-panels' => \KarlixLaravel\Auth\Authentication::isSuperAdmin(),
-            'admin-user-category-defaults' => \KarlixLaravel\Auth\Authentication::adminCan('view_users') && \KarlixLaravel\Auth\Authentication::adminCan('manage_admins'),
-            default => !isset($need[$key]) || \KarlixLaravel\Auth\Authentication::adminCan($need[$key]),
+            'admin-access', 'admin-side-panels' => \KarlixLaravel\Shared\Auth\Authentication::isSuperAdmin(),
+            'admin-user-category-defaults' => \KarlixLaravel\Shared\Auth\Authentication::adminCan('view_users') && \KarlixLaravel\Shared\Auth\Authentication::adminCan('manage_admins'),
+            default => !isset($need[$key]) || \KarlixLaravel\Shared\Auth\Authentication::adminCan($need[$key]),
         };
         if ($allowed) {
             $out[] = $i;
@@ -76,7 +76,7 @@ $badgeAs = ['admin-support' => 'support'];
 <body class="<?= e($this->bodyClass) ?>" data-layout="admin">
 <div class="app">
     <?php $sb = [
-        'home' => url('/admin'), 'title' => 'پنل مدیریت', 'sub' => 'کارلیکس', 'user' => $u, 'user_sub' => \KarlixLaravel\Auth\Authentication::ADMIN_ROLES[\KarlixLaravel\Auth\Authentication::adminRole(\KarlixLaravel\Auth\Authentication::user() ?? []) ?? 'internal']['label'],
+        'home' => url('/admin'), 'title' => 'پنل مدیریت', 'sub' => 'کارلیکس', 'user' => $u, 'user_sub' => \KarlixLaravel\Shared\Auth\Authentication::ADMIN_ROLES[\KarlixLaravel\Shared\Auth\Authentication::adminRole(\KarlixLaravel\Shared\Auth\Authentication::user() ?? []) ?? 'internal']['label'],
         'logout' => 'خروج از حساب', 'desc' => [], 'admin' => true,
     ];
     require __DIR__ . '/../partials/sidebar.php'; ?>

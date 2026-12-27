@@ -4,7 +4,7 @@
    نشان نوار وضعیت اندروید از همان شکل به صورت تک‌رنگ ساخته می‌شود. */
 const { execFileSync } = require('child_process'), path = require('path'), fs = require('fs'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'public/assets/img');
-const php = code => execFileSync(process.env.PHP_BIN || 'php', ['-r', `require ${JSON.stringify(ROOT + '/app/bootstrap.php')}; ${code}`], { cwd: ROOT }).toString();
+const php = code => execFileSync(process.env.PHP_BIN || 'php', ['-r', `require ${JSON.stringify(ROOT + '/laravel/bootstrap/app.php')}; ${code}`], { cwd: ROOT }).toString();
 const themes = ['violet-dark', 'violet-light', 'green-dark', 'green-light', 'momentum-dark', 'momentum-light'];
 const icon = php("echo logo_svg('icon');"), full = php("echo logo_svg('icon', null, true);");
 (async () => {

@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class ReportsController extends AdminController
@@ -31,8 +31,8 @@ final class ReportsController extends AdminController
         $stats = [
             'users' => UserModel::counts(),
             // DATA-008 (v7.7): همان دامنه‌ی پنل کاربر = بدون تسک‌های مسدود و بدون پروژه‌های نمونه (مثل کارت «پروژه‌ها»)؛ مسدودها جدا شمرده می‌شوند
-            'tasks' => array_map('intval', DB::one("SELECT COUNT(*) total, COALESCE(SUM(t.is_completed = 1),0) done, COALESCE(SUM(" . \App\Models\TaskModel::WAITING . "),0) waiting,
-                COALESCE(SUM(" . \App\Models\TaskModel::UNDELIVERED . "),0) open, COALESCE(SUM(t.priority = 'high'),0) high, COALESCE(SUM(t.priority = 'medium'),0) medium, COALESCE(SUM(t.priority = 'low'),0) low
+            'tasks' => array_map('intval', DB::one("SELECT COUNT(*) total, COALESCE(SUM(t.is_completed = 1),0) done, COALESCE(SUM(" . \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::WAITING . "),0) waiting,
+                COALESCE(SUM(" . \KarlixLaravel\Shared\Persistence\Repositories\TaskModel::UNDELIVERED . "),0) open, COALESCE(SUM(t.priority = 'high'),0) high, COALESCE(SUM(t.priority = 'medium'),0) medium, COALESCE(SUM(t.priority = 'low'),0) low
                 FROM tasks t WHERE $tw") ?? []) + ['blocked' => $c('SELECT COUNT(*) FROM tasks t WHERE t.blocked_at IS NOT NULL AND ' . $notSample)],
             'misc' => ['notes' => $c('SELECT COUNT(*) FROM task_notes'), 'texts' => $c('SELECT COUNT(*) FROM texts'), 'projects' => $c('SELECT COUNT(*) FROM projects WHERE is_sample = 0'), 'members' => $c('SELECT COUNT(*) FROM project_members'), 'messages' => $c('SELECT COUNT(*) FROM chat_messages'), 'tokens' => $c('SELECT COUNT(*) FROM api_tokens WHERE is_active = 1'), 'support_open' => $c("SELECT COUNT(*) FROM support_tickets WHERE status <> 'closed'")],
         ];
@@ -64,7 +64,7 @@ final class ReportsController extends AdminController
     public function panelDocs()
     {
         $this->need('view_panel_docs');
-        $this->view('admin/panel_docs', ['cards' => \App\Services\PanelDocs::cards(), 'supportUnread' => SupportModel::unreadForAdmin()],
+        $this->view('admin/panel_docs', ['cards' => \KarlixLaravel\Modules\Admin\Services\PanelDocs::cards(), 'supportUnread' => SupportModel::unreadForAdmin()],
             ['title' => 'مستندات پنل', 'page' => 'admin-panel-docs'], 'admin');
     }
 

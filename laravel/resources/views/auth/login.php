@@ -1,4 +1,4 @@
-<?php /** @var string $tab */ $this->boot['loginVideo'] = true; $isReg = $tab === 'register'; $cap = \KarlixLaravel\Auth\Captcha::enabled(); ?>
+<?php /** @var string $tab */ $this->boot['loginVideo'] = true; $isReg = $tab === 'register'; $cap = \KarlixLaravel\Shared\Auth\Captcha::enabled(); ?>
 <?php /* v7.16 (دموی UI): تب‌های سگمنتی ورود/ثبت‌نام، عنوان و توضیح هر فرم، کد امنیتی داخل خود فرم */ ?>
 <div class="tabs auth-tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
     <button type="button" role="tab" id="t-login" aria-controls="form-login" aria-selected="<?= $isReg ? 'false' : 'true' ?>" class="tab <?= $isReg ? '' : 'active' ?>" data-auth-tab="login">ورود</button>
@@ -17,7 +17,7 @@
     <?php if ($cap): ?>
     <div class="field"><label for="l-captcha">کد امنیتی</label>
         <div class="captcha-row">
-            <input class="input ltr captcha-input" id="l-captcha" name="captcha" data-captcha maxlength="<?= \KarlixLaravel\Auth\Captcha::LENGTH ?>" lang="en" inputmode="latin" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="<?= e(ph('login_captcha')) ?>" required>
+            <input class="input ltr captcha-input" id="l-captcha" name="captcha" data-captcha maxlength="<?= \KarlixLaravel\Shared\Auth\Captcha::LENGTH ?>" lang="en" inputmode="latin" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="<?= e(ph('login_captcha')) ?>" required>
             <img decoding="async" class="captcha-img" alt="تصویر کد امنیتی" width="120" height="40" data-captcha-img>
             <button type="button" class="tb-ib" data-captcha-refresh title="کد جدید" aria-label="نمایش کد امنیتی جدید"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
         </div>

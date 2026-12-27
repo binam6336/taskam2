@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit;
-require dirname(__DIR__,2).'/app/bootstrap.php';
+require dirname(__DIR__,2).'/laravel/bootstrap/app.php';
 require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 if (!str_ends_with((string)env('DB_NAME'),'_test')) exit(1);
 $f=json_decode($argv[1]??'{}',true);$p=KarlixLaravel\Shared\Core\Pid::id('projects',$f['project']);$u=$f['users']['creator']['id'];$member=$f['users']['member']['id'];
 DB::run('UPDATE tasks SET user_id=?,assignee_id=? WHERE project_id=?',[$u,$u,$p]);

@@ -2,22 +2,22 @@
 declare(strict_types=1);
 namespace KarlixLaravel\Modules\Admin\Http\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
-use KarlixLaravel\Auth\Authentication as Auth;
+use KarlixLaravel\Shared\Auth\Authentication as Auth;
 
 use KarlixLaravel\Shared\Core\Crypto;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use KarlixLaravel\Http\Response;
+use KarlixLaravel\Shared\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Validate;
-use App\Models\ContentModel;
-use App\Models\SidebarModel;
-use App\Models\SupportModel;
-use App\Models\UserModel;
-use App\Services\ProjectService;
-use App\Services\SupportDesk;
+use KarlixLaravel\Shared\Persistence\Repositories\ContentModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
+use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
+use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
+use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
 final class QuotaController extends AdminController
@@ -31,8 +31,8 @@ final class QuotaController extends AdminController
         $per = in_array($per, self::USERS_PER_PAGE, true) ? $per : self::USERS_PER_PAGE[1];
         $f = isset(self::AI_FILTERS[$r['f'] ?? '']) ? (string) $r['f'] : 'all';
         $q = trim(mb_substr((string) ($r['q'] ?? ''), 0, 60));
-        $categories = \App\Services\AccountCategory::settings();
-        $p = \App\Services\Karlix\Quota::periods();
+        $categories = \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::settings();
+        $p = \KarlixLaravel\Shared\Domain\AI\Services\Quota::periods();
         $lim = static function (string $col, string $k) use ($categories): string {
             $sqlValue = static fn(?int $limit): string => $limit === null ? 'NULL' : (string) $limit;
             return "CASE WHEN q.is_custom = 1 THEN q.$col WHEN u.task_quota_tier = 'special' THEN "
@@ -71,7 +71,7 @@ final class QuotaController extends AdminController
             FROM ai_usage_counters", [$p['daily'], $p['monthly'], $p['daily']]);
         $this->view('admin/ai_usage', [
             'rows' => $rows, 'total' => $total, 'pg' => $pg, 'pages' => $pages, 'per' => $per, 'perOptions' => self::USERS_PER_PAGE,
-            'f' => $f, 'filters' => self::AI_FILTERS, 'q' => $q, 'sum' => $sum, 'month' => \App\Services\Karlix\Common::now()['jalali_month'],
+            'f' => $f, 'filters' => self::AI_FILTERS, 'q' => $q, 'sum' => $sum, 'month' => \KarlixLaravel\Shared\Domain\AI\Services\Common::now()['jalali_month'],
             'supportUnread' => SupportModel::unreadForAdmin(),
         ], ['title' => 'میزان مصرف', 'page' => 'admin-ai-usage'], 'admin');
     }
@@ -86,7 +86,7 @@ final class QuotaController extends AdminController
             }
             $v = str_replace([',', '٬', ' '], '', strtr((string) $this->request->input($k, ''), ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']));
             if (!preg_match('/^\d{1,12}$/', $v)) {
-                $this->fail('سقف ' . \App\Services\Karlix\Quota::KINDS[$k] . ' باید عدد صحیح (توکن) یا «نامحدود» باشد.');
+                $this->fail('سقف ' . \KarlixLaravel\Shared\Domain\AI\Services\Quota::KINDS[$k] . ' باید عدد صحیح (توکن) یا «نامحدود» باشد.');
             }
             $out[$k] = (int) $v;
         }
@@ -99,7 +99,7 @@ final class QuotaController extends AdminController
             return null;
         }
         $v = strtr(trim((string) $this->request->input('storage', '')), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9']);
-        if (!preg_match('/^\d{1,10}$/', $v) || (float) $v > \App\Services\StorageQuota::MAX_MB) {
+        if (!preg_match('/^\d{1,10}$/', $v) || (float) $v > \KarlixLaravel\Shared\Domain\StorageQuota::MAX_MB) {
             $this->fail('سقف فضای ذخیره‌سازی باید عدد صحیح نامنفی بر حسب مگابایت یا «نامحدود» باشد.');
         }
         return (int) $v;
@@ -121,7 +121,7 @@ final class QuotaController extends AdminController
         }
         $reset = (string) $this->request->input('reset', '') === '1';
         $lim = $reset ? null : $this->aiLimits();
-        \App\Services\Karlix\Quota::setUser($uid, $lim, $this->uid());
+        \KarlixLaravel\Shared\Domain\AI\Services\Quota::setUser($uid, $lim, $this->uid());
         Audit::log($this->uid(), 'ai_quota_user', ['user' => $uid] + ($lim ?? ['reset' => true]));
         $this->respond(true, $reset ? 'سهمیه‌ی کاربر به پیش‌فرض برگشت.' : 'سهمیه‌ی کاربر ذخیره شد؛ سوابق مصرف دست نخورد.', '/admin/ai-usage');
     }
@@ -132,7 +132,7 @@ final class QuotaController extends AdminController
         $this->rateLimit('admin_storage_quota', 30);
         if (!DB::value('SELECT id FROM users WHERE id = ?', [(int) $user])) { $this->fail('کاربر یافت نشد.', 404); }
         $reset = (bool) $this->request->input('reset');
-        \App\Services\StorageQuota::setUser((int) $user, $reset ? null : $this->storageLimit(), !$reset);
+        \KarlixLaravel\Shared\Domain\StorageQuota::setUser((int) $user, $reset ? null : $this->storageLimit(), !$reset);
         $this->respond(true, 'سقف مشترک کاربر ذخیره شد.', '/admin/storage/users/' . pid('users', (int) $user));
     }
 
@@ -166,7 +166,7 @@ final class QuotaController extends AdminController
         $pages = max(1, (int) ceil($total / 30));
         $pg = max(1, min($pages, (int) ($this->request->query['page'] ?? 1)));
         $rows = DB::all('SELECT id, pid, title, blocked_at FROM projects WHERE user_id = ? ORDER BY id DESC LIMIT 30 OFFSET ' . (($pg - 1) * 30), [(int) $user]);
-        foreach ($rows as &$row) { $row['storage'] = \App\Services\StorageQuota::status((int) $row['id']); }
+        foreach ($rows as &$row) { $row['storage'] = \KarlixLaravel\Shared\Domain\StorageQuota::status((int) $row['id']); }
         unset($row);
         $this->view('admin/storage', ['mode' => 'projects', 'rows' => $rows, 'owner' => $owner, 'pg' => $pg, 'pages' => $pages], ['title' => 'فضای پروژه‌ها', 'page' => 'admin-storage'], 'admin');
     }
@@ -177,7 +177,7 @@ final class QuotaController extends AdminController
         $this->rateLimit('admin_list', 60);
         $p = DB::one('SELECT * FROM projects WHERE id = ?', [(int) $project]);
         if (!$p) { $this->fail('پروژه یافت نشد.', 404); }
-        $this->view('admin/storage', ['mode' => 'quota', 'project' => $p, 'storage' => \App\Services\StorageQuota::status((int) $project)], ['title' => 'سقف فضای پروژه', 'page' => 'admin-storage'], 'admin');
+        $this->view('admin/storage', ['mode' => 'quota', 'project' => $p, 'storage' => \KarlixLaravel\Shared\Domain\StorageQuota::status((int) $project)], ['title' => 'سقف فضای پروژه', 'page' => 'admin-storage'], 'admin');
     }
 
     public function storageSave(string $project)
@@ -186,7 +186,7 @@ final class QuotaController extends AdminController
         $this->rateLimit('admin_storage_quota', 30);
         if (!DB::value('SELECT id FROM projects WHERE id = ?', [(int) $project])) { $this->fail('پروژه یافت نشد.', 404); }
         $limit = $this->storageLimit();
-        \App\Services\StorageQuota::setLimit((int) $project, $limit);
+        \KarlixLaravel\Shared\Domain\StorageQuota::setLimit((int) $project, $limit);
         Audit::log($this->uid(), 'project_storage_quota', ['project_id' => (int) $project, 'storage_mb' => $limit]);
         $this->respond(true, 'سقف فضای پروژه ذخیره شد.', '/admin/storage/projects/' . pid('projects', (int) $project));
     }

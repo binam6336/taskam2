@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
 use KarlixLaravel\Shared\Core\ContentCipher;
-use KarlixLaravel\Database\DB;
+use KarlixLaravel\Shared\Database\DB;
 
 /**
  * جستجوی متنی پنل (v5.14).

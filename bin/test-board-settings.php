@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit;
-require dirname(__DIR__).'/app/bootstrap.php';require BASE_PATH.'/laravel/bootstrap/app.php';
-use KarlixLaravel\Database\DB;
-use KarlixLaravel\Services\BoardConfig as B;
+require dirname(__DIR__).'/laravel/bootstrap/app.php';require BASE_PATH.'/laravel/bootstrap/app.php';
+use KarlixLaravel\Shared\Database\DB;
+use KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig as B;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 function boardCheck(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);echo "PASS $msg\n";}
 $input=B::BUILTIN;$input['columns']=array_reverse($input['columns']);$input['start']='done';foreach($input['columns'] as &$c)if($c['key']==='done'){$c['label']='پایان';$c['tone']='teal';$c['icon']='fa-flag';$c['desc']='تغییر ماهیت جعلی';}unset($c);$n=B::normalize($input);$done=end($n['columns']);
@@ -23,7 +23,7 @@ DB::pdo()->beginTransaction();try{
  $u=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>'آزمون بورد','password_hash'=>'fixture','status'=>'active']);$p=DB::insert('projects',['user_id'=>$u,'title'=>'قفل انجام‌شده']);
  $t=DB::insert('tasks',['user_id'=>$u,'assignee_id'=>$u,'project_id'=>$p,'title'=>'کار تمام‌شده','board_status'=>'done','is_completed'=>1]);
  $oldTask=DB::insert('tasks',['user_id'=>$u,'assignee_id'=>$u,'project_id'=>$p,'title'=>'کار برگشتی قدیمی','board_status'=>'rework','blocked_reason'=>'علت قدیمی','rework_count'=>1]);
- boardCheck(\KarlixLaravel\Services\BoardService::statusOf(['project_id'=>$p,'board_status'=>'rework','is_completed'=>0])===B::start($p)&&B::counts($p)[B::start($p)]===1,'تسک قدیمی بازبینی در ستون شروع نمایش و شمارش می‌شود');
+ boardCheck(\KarlixLaravel\Shared\Domain\Boards\Services\BoardService::statusOf(['project_id'=>$p,'board_status'=>'rework','is_completed'=>0])===B::start($p)&&B::counts($p)[B::start($p)]===1,'تسک قدیمی بازبینی در ستون شروع نمایش و شمارش می‌شود');
  $cfg=B::BUILTIN;$cfg['columns']=array_values(array_filter($cfg['columns'],static fn($c)=>$c['key']!=='done'));$r=B::saveProject($p,$u,$cfg);
  $after=B::project($p);$working=array_values(array_filter($after['columns'],static fn($c)=>$c['key']!=='cancelled'));boardCheck($r[0]&&end($working)['key']==='done','حذف انجام‌شده از payload باعث حذف ستون ثابت نمی‌شود');
  $row=DB::one('SELECT board_status,is_completed FROM tasks WHERE id=?',[$t]);boardCheck($row['board_status']==='done'&&(int)$row['is_completed']===1,'تسک تکمیل‌شده با تغییر تنظیمات یا درخواست حذف ستون دست‌نخورده می‌ماند');

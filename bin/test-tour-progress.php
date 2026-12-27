@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-require __DIR__.'/../app/Services/TourProgress.php';
-use App\Services\TourProgress as P;
+require_once __DIR__.'/../laravel/app/Shared/Domain/Users/Services/TourProgress.php';
+use KarlixLaravel\Shared\Domain\Users\Services\TourProgress as P;
 $checks=0;
 function check(bool $ok): void {global $checks; $checks++;if(!$ok)throw new RuntimeException('check '.$checks);}
 $s = P::NEW_ACCOUNT;
