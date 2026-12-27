@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use App\Services\DocsHelper;
 
 /** مستندات API (عمومی): خانه، ارسال توکن، خطاها، صفحه‌ی هر گروه و هر endpoint. */

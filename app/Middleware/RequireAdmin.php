@@ -6,7 +6,7 @@ namespace App\Middleware;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\HttpException;
 use KarlixLaravel\Shared\Core\Request;
-use App\Core\Response;
+use KarlixLaravel\Http\Response;
 
 /** فقط ادمین واقعی (نه نشست impersonate‌شده). */
 final class RequireAdmin

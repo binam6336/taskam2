@@ -6,7 +6,7 @@ namespace App\Middleware;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\HttpException;
 use KarlixLaravel\Shared\Core\Request;
-use App\Core\Response;
+use KarlixLaravel\Http\Response;
 
 /** هر کاربر واردشده (حتی pending/مسدود) — برای صفحه‌ی وضعیت حساب. */
 final class AuthAny

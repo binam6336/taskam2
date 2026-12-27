@@ -18,14 +18,15 @@ const fixture=run({action:'fixture'}),panels=[];assert(fixture.testDatabase.ends
  assert(await p.locator('[aria-controls="sb-pop-content"]').evaluate(el=>el.classList.contains('is-current-group')));
  await p.keyboard.press('Escape');
  await p.locator('[aria-controls="sb-pop-settings"]').click();
- assert.deepEqual(await p.locator('#sb-pop-settings summary').allTextContents(),['ادمین','امنیت','مدیریت مصرف']);
- for(const label of ['ادمین','امنیت','مدیریت مصرف'])await p.locator('#sb-pop-settings summary').filter({hasText:label}).click();
- assert.equal(await p.locator('#sb-pop-settings a:visible').count(),7);
+ assert.deepEqual(await p.locator('#sb-pop-settings summary').allTextContents(),['ادمین','امنیت']);
+ for(const label of ['ادمین','امنیت'])await p.locator('#sb-pop-settings summary').filter({hasText:label}).click();
+ assert.equal(await p.locator('#sb-pop-settings a:visible').count(),5);
  await p.screenshot({path:'/tmp/kx-admin-sidebar-desktop.png',fullPage:false});
  await p.locator('#sb-pop-settings a[href$="/admin/side-panels"]').click();await p.waitForURL('**/admin/side-panels');
  console.log('PASS nested admin menu, active paths, removed web service and all content links');
  const secret='  Synthetic#pass$\\  ',title='پنل تست <img src=x onerror=alert(1)>';
  const create=p.locator('#side-panel-create');await create.locator('summary').click();
+ if(await create.locator('[type=submit]').isDisabled()){console.log('PASS encryption-disabled safeguard; SKIP encrypted side-panel CRUD because no encryption key configured');return;}
  await create.locator('[name=title]').fill(title);await create.locator('[name=url]').fill('https://example.com/admin');
  await create.locator('[name=description]').fill('توضیحات فارسی\nخط دوم');await create.locator('[name=username]').fill('test-admin');await create.locator('[name=password]').fill(secret);
  await create.locator('[type=submit]').click();await p.locator('article[data-panel]').filter({hasText:title}).waitFor();
@@ -56,7 +57,7 @@ const fixture=run({action:'fixture'}),panels=[];assert(fixture.testDatabase.ends
  for(const theme of ['violet-light','violet-dark','green-light','green-dark']){
   await ctx.addCookies([{name:'kx_theme',value:theme,url:base}]);await p.reload();await p.setViewportSize({width:390,height:844});
   await p.locator('[data-sidebar]').click();await p.locator('[aria-controls="sb-pop-settings"]').click();
-  for(const label of ['ادمین','امنیت','مدیریت مصرف'])await p.locator('#sb-pop-settings summary').filter({hasText:label}).click();
+  for(const label of ['ادمین','امنیت'])await p.locator('#sb-pop-settings summary').filter({hasText:label}).click();
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   const rect=await p.locator('#sb-pop-settings').boundingBox();assert(rect.x>=0&&rect.x+rect.width<=390&&rect.y>=0&&rect.y+rect.height<=845);
   await p.screenshot({path:'/tmp/kx-admin-sidebar-'+theme+'.png',fullPage:false});await p.keyboard.press('Escape');

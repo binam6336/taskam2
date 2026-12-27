@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Core;
+use KarlixLaravel\Http\Response;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Database\DB;
 

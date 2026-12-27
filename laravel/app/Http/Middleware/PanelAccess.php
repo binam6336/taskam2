@@ -2,7 +2,7 @@
 namespace KarlixLaravel\Http\Middleware;
 final class PanelAccess
 {
-    private const CHECKS=['auth'=>'Authenticate','authany'=>'AuthAny','panel'=>'UserPanel','guest'=>'Guest','csrf'=>'VerifyCsrf','api'=>'ApiAuth'];
+    private const CHECKS=['auth'=>'Authenticate','authany'=>'AuthAny','panel'=>'UserPanel','guest'=>'Guest','csrf'=>'VerifyCsrf','api'=>'ApiAuth','admin'=>'RequireAdmin'];
     public function handle(\Illuminate\Http\Request $request, \Closure $next, string $kind)
     {
         if(!isset(self::CHECKS[$kind]))throw new \LogicException('Unknown panel middleware');

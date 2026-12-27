@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Shared\Core\Pid;
 use App\Services\Karlix\Agnes;
 use App\Services\Karlix\BoardAgent;

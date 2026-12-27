@@ -5,7 +5,7 @@ namespace App\Middleware;
 
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Request;
-use App\Core\Response;
+use KarlixLaravel\Http\Response;
 
 /** صفحات ورود/ثبت‌نام: کاربر واردشده به خانه هدایت می‌شود. */
 final class Guest

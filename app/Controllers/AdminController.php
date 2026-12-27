@@ -5,11 +5,11 @@ namespace App\Controllers;
 
 use KarlixLaravel\Shared\Core\Audit;
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Shared\Core\Crypto;
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Shared\Core\Impersonation;
-use App\Core\Response;
+use KarlixLaravel\Http\Response;
 use KarlixLaravel\Shared\Core\ErrorText;
 use KarlixLaravel\Shared\Core\PlaceholderText;
 use KarlixLaravel\Shared\Core\Session;
@@ -915,7 +915,7 @@ final class AdminController extends Controller
         $credentials = \App\Services\SidePanels::credentials($panel);
         Audit::log($this->uid(), 'side_panel_revealed', ['panel' => $panel]);
         header('Cache-Control: no-store, private');
-        \App\Core\Response::json(['status' => 'success', 'data' => $credentials]);
+        \KarlixLaravel\Http\Response::json(['status' => 'success', 'data' => $credentials]);
     }
 
     public function sidePanelDelete(string $panel)

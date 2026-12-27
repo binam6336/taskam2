@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Controller;
-use App\Core\Response;
+use KarlixLaravel\Http\Controllers\Controller;
+use KarlixLaravel\Http\Response;
 use App\Services\GlobalSearch;
 
 /** جستجوی سراسری نوار بالا (v7.13): GET /search?q=… → گروه‌های نتیجه (App\Services\GlobalSearch) */

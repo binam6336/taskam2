@@ -6,7 +6,7 @@ namespace App\Middleware;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\HttpException;
 use KarlixLaravel\Shared\Core\Request;
-use App\Core\Response;
+use KarlixLaravel\Http\Response;
 use KarlixLaravel\Shared\Core\Throttle;
 
 /** کاربر واردشده با وضعیت active (مدیر مسدود/غیرفعال هم استثنا ندارد). */

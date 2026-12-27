@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Http\Requests;
 
 /** اعتبارسنجی نوع ورودی در Laravel؛ قواعد دامنه/مجوز در Service نگه داشته می‌شوند. */
-final class PanelRequest extends \Illuminate\Foundation\Http\FormRequest
+class PanelRequest extends \Illuminate\Foundation\Http\FormRequest
 {
     public function authorize(): bool { return true; }
     public function rules(): array

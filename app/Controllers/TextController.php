@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
 use App\Models\TextModel;
 

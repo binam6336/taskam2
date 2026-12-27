@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
 
 /** راهنمای پنل: ثبت اولین نمایش هر صفحه روی حساب تازه‌ثبت‌نام‌شده. */

@@ -5,7 +5,7 @@ namespace App\Controllers;
 
 use KarlixLaravel\Shared\Core\Audit;
 use KarlixLaravel\Auth\Authentication as Auth;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Shared\Core\Throttle;
 use KarlixLaravel\Files\Uploader;

@@ -16,7 +16,9 @@ final class ResolvePanelRoute
                 $value=(string)$id;
             }
             $params[$name]=$value;
+            $route->setParameter($name, $value);
         }
+        foreach(array_keys($route->parameters()) as $key) if(str_starts_with($key,'_panel_')) $route->forgetParameter($key);
         \KarlixLaravel\Shared\Core\Request::capture()->params=$params;
         return $next($request);
     }

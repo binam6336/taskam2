@@ -47,14 +47,12 @@ final class Bridge
                 })->where('any', '.*');
 
                 foreach ($routes as $route) {
-                    if (str_starts_with($route['path'], '/admin')) {
-                        continue;
-                    }
                     $middleware = [ResolvePanelRoute::class];
                     foreach ($route['mw'] as $name) {
                         $middleware[] = 'panel.check:' . $name;
                     }
-                    Route::match([$route['method']], $route['path'], EndpointController::class)
+                    if (str_starts_with($route['handler'][0], 'KarlixLaravel\\Modules\\Admin\\')) $middleware[] = \KarlixLaravel\Modules\Admin\Http\Middleware\ValidateAdminInput::class;
+                    Route::match([$route['method']], $route['path'], str_starts_with($route['handler'][0], 'KarlixLaravel\\Modules\\Admin\\') ? $route['handler'] : EndpointController::class)
                         ->defaults('_panel_method', $route['method'])
                         ->defaults('_panel_path', $route['path'])
                         ->defaults('_panel_handler', $route['handler'])
@@ -72,7 +70,7 @@ final class Bridge
         $kernel = $app->make(Kernel::class);
         $kernel->bootstrap();
         // هدر، Session و تبدیل PID توسط ورودی مشترک و middlewareهای سازگار انجام می‌شوند.
-        $kernel->setGlobalMiddleware([]);
+        $kernel->setGlobalMiddleware([\KarlixLaravel\Http\Middleware\BootstrapPanel::class]);
         $app['router']->aliasMiddleware('panel.check', PanelAccess::class);
         $app['config']->set('database.default', 'karlix');
         $app['config']->set('database.connections.karlix', [
@@ -93,7 +91,7 @@ final class Bridge
         return self::$instance = $app;
     }
 
-    public static function dispatch(Router $catalog, Request $panel): void
+    public static function dispatch(Request $panel): void
     {
         $app = self::application();
         register_shutdown_function(static function (): void {

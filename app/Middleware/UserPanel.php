@@ -5,7 +5,7 @@ namespace App\Middleware;
 
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Request;
-use App\Core\Response;
+use KarlixLaravel\Http\Response;
 
 /** پنل کاربری: کاربر فعال؛ ادمین (بدون impersonate) به پنل مدیریت هدایت می‌شود. */
 final class UserPanel

@@ -85,6 +85,6 @@ register_shutdown_function(function () use ($root) {
     }
 });
 
-require $root . '/app/bootstrap.php';
+require $root . '/laravel/bootstrap/app.php';
 
-App\Core\App::run();
+KarlixLaravel\Runtime::run();

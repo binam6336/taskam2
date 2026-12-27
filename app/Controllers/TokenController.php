@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use KarlixLaravel\Shared\Core\Audit;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Database\DB;
 use KarlixLaravel\Shared\Core\Session;
 use App\Models\TokenModel;

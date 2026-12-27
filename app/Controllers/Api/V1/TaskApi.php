@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api\V1;
 
-use App\Core\ApiController;
+use KarlixLaravel\Http\Controllers\ApiController;
 use KarlixLaravel\Database\DB;
 use App\Models\TaskModel;
 use App\Services\Access;
@@ -94,6 +94,6 @@ final class TaskApi extends ApiController
             $this->ok($res['data'], $res['message']);
         }
         // هیچ موردی تأیید نشد: پاسخ خطا ولی با فهرست ناموفق‌ها (هر کدام با error_code، مثلاً FORBIDDEN)
-        \App\Core\Response::json(['success' => false, 'status' => 'error', 'message' => $res['message'], 'error_code' => $res['code'], 'data' => $res['data']], $res['http'] === 422 ? 400 : $res['http']);
+        \KarlixLaravel\Http\Response::json(['success' => false, 'status' => 'error', 'message' => $res['message'], 'error_code' => $res['code'], 'data' => $res['data']], $res['http'] === 422 ? 400 : $res['http']);
     }
 }

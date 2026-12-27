@@ -180,7 +180,7 @@ final class Push
         if (!self::$queue) {
             return;
         }
-        \App\Core\Response::finish();      // fastcgi / litespeed / بستن اتصال (v5.13.1)
+        \KarlixLaravel\Http\Response::finish();      // fastcgi / litespeed / بستن اتصال (v5.13.1)
         $q = self::$queue;
         self::$queue = [];
         foreach ($q as [$uid, $n]) {

@@ -48,8 +48,10 @@ final class Session
         ini_set('session.gc_maxlifetime', (string) (self::rememberSeconds() + 86400));
         // بدون lazy_write: هر درخواست فایل نشست را لمس می‌کند تا GC سرور نشست فعال را قبل از موعد پاک نکند
         ini_set('session.lazy_write', '0');
-        ini_set('session.sid_length', '48');
-        ini_set('session.sid_bits_per_character', '6');
+        if (PHP_VERSION_ID < 80400) {
+            ini_set('session.sid_length', '48');
+            ini_set('session.sid_bits_per_character', '6');
+        }
 
         $savePath = STORAGE_PATH . '/cache/sessions';
         if (self::usesDb()) {

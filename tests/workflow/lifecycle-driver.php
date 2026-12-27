@@ -18,6 +18,7 @@ if(($payload['action']??'')==='fixture'){
   $current=W::publication($p);W::publish($p,$f['users'][$key==='A'?'actor':'owner']['id'],$current['revision'],$draft,false,$key==='B'?['planning'=>'plan','todo'=>'plan','backlog'=>'plan']:[]);
   if($key==='B'){$config=json_decode(DB::value('SELECT workflow_config FROM projects WHERE id=?',[$p]),true);$config['role_workflow']['owner_pid']=$f['users']['unit']['pid'];DB::update('projects',['workflow_config'=>json_encode($config)],'id=?',[$p]);}
  }
+ foreach($f['users'] as $testUser) DB::update('users',['task_quota_tier'=>'special'],'id=?',[$testUser['id']]);
  $foreign=DB::insert('projects',['user_id'=>$f['users']['outsider']['id'],'title'=>'پروژهٔ مرز دسترسی']);[$t,$pr,$b,$all]=Access::rolePackage('member');DB::insert('project_members',['project_id'=>$foreign,'user_id'=>$f['users']['ceo']['id'],'task_permissions'=>json_encode($t),'permissions'=>json_encode($pr),'board_permissions'=>json_encode($b),'board_view_users'=>'"all"']);$task=DB::insert('tasks',['user_id'=>$f['users']['outsider']['id'],'project_id'=>$foreign,'title'=>'تسک غیرمدیریتی','board_status'=>'todo']);$f['foreign']=['project'=>pid('projects',$foreign),'task'=>pid('tasks',$task)];echo json_encode($f);
 }elseif(($payload['action']??'')==='revoke_fixture_member'){
  $project=DB::one('SELECT id,title FROM projects WHERE pid=?',[$payload['project']]);$user=DB::one('SELECT id,first_name FROM users WHERE pid=?',[$payload['user']]);

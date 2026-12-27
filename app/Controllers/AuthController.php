@@ -6,7 +6,7 @@ namespace App\Controllers;
 use KarlixLaravel\Shared\Core\Audit;
 use KarlixLaravel\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Captcha;
-use App\Core\Controller;
+use KarlixLaravel\Http\Controllers\Controller;
 use KarlixLaravel\Shared\Core\Session;
 use KarlixLaravel\Shared\Core\Throttle;
 use KarlixLaravel\Shared\Core\Validate;
@@ -113,7 +113,7 @@ final class AuthController extends Controller
         // «خروج» داخل پنجره‌ی ورود به پنل کاربر فقط همان پنجره را می‌بندد؛ نشست مدیر نه
         if (($c = \KarlixLaravel\Shared\Core\Impersonation::current()) !== null) {
             \KarlixLaravel\Shared\Core\Impersonation::end((int) $c['id'], 'exit');
-            \App\Core\Response::redirect(app_base() . '/admin');
+            \KarlixLaravel\Http\Response::redirect(app_base() . '/admin');
         }
         $ep = $this->request->str('push_endpoint', 1000);
         if ($ep !== '' && ($uid = Auth::id())) {
