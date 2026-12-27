@@ -1,0 +1,31 @@
+karlix-design-test.log
+PASS 20 style/palette combinations at 1440px
+PASS 20 style/palette combinations at 820px
+PASS 20 style/palette combinations at 390px
+PASS 20 independent secondary palette selections and persistence
+PASS 20 light-preference combinations at 1440px
+PASS 10 soft navigation transitions: glass
+PASS 10 soft navigation transitions: aurora
+PASS glass colleague action hierarchy, grid/list, sort, 3 widths
+PASS aurora colleague action hierarchy, grid/list, sort, 3 widths
+PASS Aurora 3-axis tilt and Z depth, entry/cleanup, reduced motion; Liquid Glass backdrop blur
+PASS task dialog and notifications
+PASS 80 combinations, persistence, valid default reset; no JS errors or appearance writes
+
+
+karlix-design-pages.log
+PASS 48 page/style/theme checks at 390px
+PASS 48 page/style/theme checks at 820px
+PASS 48 page/style/theme checks at 1440px
+PASS Kanban DOM identity and horizontal scroll retained across style changes
+PASS 72 admin page/style/theme/width checks
+PASS collapsed sidebar in both styles
+PASS 218 responsive checks, task popup, no JavaScript errors or HTTP 500
+
+
+karlix-drag-glass.log
+PASS whole-card/title drag, one POST, Escape cancellation, stationary edge scrolling RTL/LTR, title opens details, done/cancelled destination picker keyboard menu and real touch dragging
+
+
+karlix-drag-aurora.log
+PASS whole-card/title drag, one POST, Escape cancellation, stationary edge scrolling RTL/LTR, title opens details, done/cancelled destination picker keyboard menu and real touch dragging

@@ -72,7 +72,10 @@ $badgeAs = ['admin-support' => 'support'];
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
-<head><?php require __DIR__ . '/head.php'; ?></head>
+<head><?php require __DIR__ . '/head.php'; ?>
+<link rel="stylesheet" href="<?= e(asset('css/design-demo.css')) ?>">
+<script src="<?= e(asset('js/design-demo.js')) ?>"></script>
+</head>
 <body class="<?= e($this->bodyClass) ?>" data-layout="admin">
 <div class="app">
     <?php $sb = [
@@ -86,6 +89,7 @@ $badgeAs = ['admin-support' => 'support'];
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
             <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span><h1 class="tb-h"><?= e($this->title) ?></h1></div>
             <?php require __DIR__ . '/../partials/topbar_search.php'; ?>
+            <?php require __DIR__ . '/../partials/design_demo.php'; ?>
             <div class="tb-acts"><?php $admDark = (themes()[user_theme($u)]['mode'] ?? 'light') === 'dark'; ?><button type="button" class="tb-ib" data-theme-toggle aria-label="<?= $admDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $admDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $admDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button></div>
         </header>
         <main class="content" id="main-content" tabindex="-1"><?= $content ?></main>

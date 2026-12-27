@@ -58,6 +58,7 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     ['soon', '۷ روز آینده', $nSoon, $focus['upcoming'], 'در هفت روز آینده سررسیدی ندارید.', '/tasks?status=open']];
 ?>
 <?php /* v7.16 (دموی UI): سربرگ سلام، چهار کارت آمار، «کارهای من» با سه بازهٔ هم‌زمان امروز/عقب‌افتاده/۷ روز آینده، ستون کناری پیشنهاد/منتظر اقدام/ترکیب/تیم/آمار */ ?>
+<div class="demo-dashboard">
 <section class="kx-dashboard-overview" aria-label="نمای کلی روز"><div class="page-head dash-head">
     <div class="ph-text">
         <time class="dash-date" datetime="<?= e($nowTeh->format('Y-m-d')) ?>"><?= e(jdate($nowTeh->format('Y-m-d H:i:s'), false, true)) ?></time>
@@ -67,7 +68,7 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
     <div class="ph-actions kx-dashboard-actions"><a class="btn" href="<?= e(url('/calendar')) ?>"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> برنامهٔ کاری</a><button type="button" class="btn btn-primary" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> تسک جدید</button></div>
 </div>
 
-<?php require __DIR__ . '/../partials/design_demo.php'; ?>
+
 <section data-live="dash-meetings" id="dashboard-meeting-invites" aria-label="دعوت‌های جلسه">
 <?php foreach ($meetingInvitations ?? [] as $invitation): ?>
     <article class="card meeting-invite-card" data-meeting-invite="<?= e($invitation['id']) ?>"><span class="avatar lg"><?php if ($invitation['host_avatar']): ?><img src="<?= e($invitation['host_avatar']) ?>" alt=""><?php else: ?><?= e(initial($invitation['host_name'])) ?><?php endif; ?></span><div class="grow"><span class="meeting-invite-kicker">دعوت به جلسهٔ <?= $invitation['mode'] === 'audio' ? 'صوتی' : 'تصویری' ?></span><h3><?= e($invitation['project_title']) ?></h3><p><?= e($invitation['host_name']) ?> شما را به جلسه دعوت کرده است.</p></div><div class="meeting-invite-buttons"><button type="button" class="btn btn-primary" data-meeting-accept="<?= e($invitation['id']) ?>"><i class="fa-solid fa-phone" aria-hidden="true"></i> پیوستن به جلسه</button><button type="button" class="btn btn-ghost" data-meeting-decline="<?= e($invitation['id']) ?>">رد دعوت</button></div></article>
@@ -297,5 +298,6 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
 </div></details>
 </div>
 
+</div>
 <?php $this->partial('task_modals', ['subjects' => $subjects, 'projects' => $projects, 'assignees' => $assignees, 'shared' => null, 'context' => 'dashboard']); ?>
 <?php if ($w['review'] || $w['reviewer']) { $this->partial('review_inbox'); } ?>

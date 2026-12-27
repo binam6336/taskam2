@@ -125,7 +125,8 @@ document.addEventListener('tk:ready', () => {
     cancelAnimationFrame(session.frame);session.ghost?.remove();session.card.classList.remove('kb-dragging');
     if(session.card.hasPointerCapture(session.id))session.card.releasePointerCapture(session.id);
     TK.qsa('.kb-col.kb-over,.kb-col.kb-deny').forEach(col=>col.classList.remove('kb-over','kb-deny'));
-    if(session.started){const eat=e=>{e.preventDefault();e.stopPropagation();};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),0);}
+    // پس از Escape ممکن است pointerup در نوبت بعد برسد؛ کلیک همان کارت نباید منوی انتقال باز کند.
+    if(session.started){const eat=e=>{if(session.card.contains(e.target)){e.preventDefault();e.stopPropagation();}};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),350);}
   };
   const dragColumn = session => {
     const col=document.elementFromPoint(session.x,session.y)?.closest('.kb-col');

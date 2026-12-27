@@ -64,6 +64,7 @@ $badges['notifs'] = $tbNotifs;
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
             <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>
             <?php require __DIR__ . '/../partials/topbar_search.php'; ?>
+            <?php require __DIR__ . '/../partials/design_demo.php'; ?>
             <div class="tb-acts">
                 <button type="button" class="tb-ib tb-hide-sm" data-theme-toggle aria-pressed="<?= $tbDark ? 'true' : 'false' ?>" aria-label="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $tbDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>
                 <button type="button" class="tb-ib" id="nt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nt-panel" aria-label="تنظیمات اطلاع‌رسانی" title="تنظیمات اطلاع‌رسانی"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>

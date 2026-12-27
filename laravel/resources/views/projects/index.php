@@ -90,10 +90,12 @@ $this->scripts[] = 'projects';
                 <?php endif; ?>
                 </div></div>
         </div>
+        <div class="pc-overview">
         <p class="pc-desc" title="<?= e((string) $p['description']) ?>"><?= $p['description'] ? e($p['description']) : '<span class="faint">بدون توضیح</span>' ?></p>
         <div class="pc-prog"><span><?= e(fa_num($delivered)) ?> از <?= e(fa_num($all)) ?> تحویل‌شده</span><span><?= e(fa_num($all ? (int) round($delivered * 100 / $all) : 0)) ?>٪</span></div>
         <div class="progress dual" role="img" aria-label="<?= e('تأییدشده ' . fa_num($pct) . '٪، منتظر تأیید ' . fa_num($pctW) . '٪') ?>"><div data-css="width:<?= $pct ?>%"></div><div class="p-wait" data-css="width:<?= $pctW ?>%"></div></div>
         <div class="pc-stats">تأییدشده <?= e(fa_num($p['tasks_done'])) ?> · منتظر تأیید <?= e(fa_num($p['tasks_review'])) ?></div>
+        </div>
         <div class="pc-foot"><span class="pc-mem" title="تعداد اعضای فعلی از سقف اعضای پروژه"><i class="fa-solid fa-users" aria-hidden="true"></i> <?= e(fa_num($p['members_count'])) ?> عضو از <?= e(fa_num($p['max_members'])) ?></span>
             <button class="btn btn-ghost btn-sm" data-project="<?= e(pid('projects', $p)) ?>"><i class="fa-solid fa-gear"></i> مدیریت</button></div>
         <div class="pc-acts">
