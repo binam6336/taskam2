@@ -1,0 +1,30 @@
+aurora-soft-pages.log
+PASS 24 page/theme checks at 390px
+PASS 24 page/theme checks at 820px
+PASS 24 page/theme checks at 1440px
+PASS Kanban DOM identity and horizontal scroll retained across theme changes
+PASS 36 admin page/theme/width checks
+PASS collapsed sidebar in fixed Aurora
+PASS 109 responsive checks, task popup, no JavaScript errors or HTTP 500
+
+
+aurora-soft-public-contrast.log
+PASS 36 guest/auth/docs/Swagger checks; search, video autoplay/mute/loop attributes, fixed palette, WCAG text/button/focus contrast, legacy preference cleanup; no console, JS or HTTP errors
+
+
+aurora-soft-workload-php.log
+PASS 01_sample.input.json
+  PASS apply-all: 3 پیشنهاد، بالای ۱۰۰ مجاز: سینا محمدی 125% nothing_movable
+PASS 02_wip_limit.input.json
+  PASS apply-all: 1 پیشنهاد
+PASS 03_no_target.input.json
+  PASS apply-all: 0 پیشنهاد، بالای ۱۰۰ مجاز: A 117% no_target
+PASS 04_exclusions.input.json
+  PASS apply-all: 0 پیشنهاد
+
+
+aurora-soft-workload-js.log
+PASS 01_sample.input.json
+PASS 02_wip_limit.input.json
+PASS 03_no_target.input.json
+PASS 04_exclusions.input.json

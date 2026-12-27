@@ -4,25 +4,25 @@ html[data-mode="dark"] {
   --bg:#0E171A; --bg-2:#111D20; --surface:#172529; --surface-0:#132024; --surface-2:#1C2D31; --surface-3:#263B40;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
   --input-focus-bg:#223B3F;
-  --text:#EEF7F5; --muted:#B3CBC8; --faint:#9DB7B4; --border:#30464B; --border-2:#456369; --control-border:#67878A;
-  --main:#7DE0CE; --main-ink:#7DE0CE; --acc:var(--main-ink); --accent-rgb:125,224,206;
+  --text:#E5EEEC; --muted:#B3CBC8; --faint:#9DB7B4; --border:#30464B; --border-2:#456369; --control-border:#67878A;
+  --main:#68B0A3; --main-ink:#8CB8B0; --acc:var(--main-ink); --accent-rgb:104,176,163;
   --btn-bg:#08685E; --btn-bg-hover:#087D72; --c-sel:#193D3A; --c-sel-strong:#25534D;
   --danger:#E57A8C; --danger-ink:#F2A5B0; --danger-bg:#38232D;
   --warn:#D6AC73; --warn-ink:#E8C994; --warn-bg:#342B25;
   --rework-ink:#E6A0AE; --rework-bg:#392831;
-  --info:#7DE0CE; --info-ink:#7DE0CE; --info-bg:#203B40;
-  --ok:#25B995; --ok-ink:#65DABC; --ok-bg:#153B35;
-  --chart-reviewed:#25B995; --chart-waiting:var(--secondary); --chart-open:#7DE0CE;
+  --info:#68B0A3; --info-ink:#8CB8B0; --info-bg:#203B40;
+  --ok:#4FA28F; --ok-ink:#88B9AC; --ok-bg:#1C3330;
+  --chart-reviewed:#54A894; --chart-waiting:var(--secondary); --chart-open:#68B0A3;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#30464B; --focus-ring:#7DE0CE; --nav-grad:linear-gradient(115deg,#7DE0CE,#087D72);
+  --ui-edge:#30464B; --focus-ring:#8CB8B0; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
 }
 html[data-mode="light"] {
-  --bg:#EFF6F5; --bg-2:#FBFEFD; --surface:#FFFFFF; --surface-0:#F9FCFB; --surface-2:#F0F6F4; --surface-3:#E6F0EE;
+  --bg:#E8ECEA; --bg-2:#ECEFEC; --surface:#F3F4EF; --surface-0:#EEF1ED; --surface-2:#E9EDE7; --surface-3:#E1E7E1;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
-  --input-focus-bg:#E7F5F1;
-  --text:#203739; --muted:#526F70; --faint:#637F80; --border:#DDE9E7; --border-2:#C7DBD7; --control-border:#9EBDB7;
+  --input-focus-bg:#E5EDE7;
+  --text:#203739; --muted:#4F6866; --faint:#566D6B; --border:#D0DBD5; --border-2:#C0D1C8; --control-border:#A4B5AF;
   --main:#087D72; --main-ink:#08685E; --acc:var(--main-ink); --accent-rgb:8,125,114;
-  --btn-bg:#08685E; --btn-bg-hover:#075B53; --c-sel:#E7F4F0; --c-sel-strong:#D5EBE5;
+  --btn-bg:#08685E; --btn-bg-hover:#075B53; --c-sel:#E1EBE5; --c-sel-strong:#D2E2D9;
   --danger:#B23D59; --danger-ink:#96354E; --danger-bg:#FAE8EE;
   --warn:#99652B; --warn-ink:#795225; --warn-bg:#F6EEE1;
   --rework-ink:#8D3E55; --rework-bg:#F5E9EE;
@@ -30,7 +30,7 @@ html[data-mode="light"] {
   --ok:#13846D; --ok-ink:#126A59; --ok-bg:#E0F5EF;
   --chart-reviewed:#4D7DC4; --chart-waiting:var(--secondary); --chart-open:#087D72;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#DDE9E7; --focus-ring:#08685E; --nav-grad:linear-gradient(115deg,#7DE0CE,#087D72);
+  --ui-edge:#D0DBD5; --focus-ring:#08685E; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
 }
 :root {
   --g-50:color-mix(in srgb,var(--main-ink) 5%,var(--c-card));
@@ -57,7 +57,7 @@ html[data-mode="dark"] { color-scheme:dark; }
 html[data-mode="light"] { color-scheme:light; }
 
 /* زمینهٔ کم‌رنگِ نمونه؛ ساختار و چیدمان صفحات به عهدهٔ workspace است. */
-html[data-mode="light"] { --page-wash:linear-gradient(155deg,#EDF7F3 0%,#EFF6F5 48%,#E9E5F5 100%); }
+html[data-mode="light"] { --page-wash:linear-gradient(155deg,#E6EBE8 0%,#EBEDE8 65%,#E8E8ED 100%); }
 html[data-mode="light"] body, html[data-mode="light"] .app { background:var(--page-wash); background-attachment:fixed; }
 html[data-mode="light"] .auth { background:transparent; }
 html[data-mode="light"] .topbar, html[data-mode="light"] .sidebar { background:var(--c-card); }
@@ -65,6 +65,6 @@ html[data-mode="light"] .card, html[data-mode="light"] .auth-card { box-shadow:0
 html[data-mode="light"] .auth-card .input { background:var(--c-subtle); }
 
 /* هویت ثابت Aurora در همهٔ قالب‌ها؛ کلیدهای قدیمی تم فقط روشن/تیره را نگه می‌دارند. */
-:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#7de0ce;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:125,224,206; }
+:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#8cb8b0;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:104,176,163; }
 html[data-mode="dark"] { --chart-open:var(--main);--info:var(--main);--info-ink:var(--main-ink); }
 html[data-mode="light"] { --chart-open:var(--main);--focus-ring:var(--main-ink); }
