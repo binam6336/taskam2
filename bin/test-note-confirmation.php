@@ -7,7 +7,7 @@ if(in_array('--empty-app-key',$argv,true)){$f=tempnam(sys_get_temp_dir(),'ai-key
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 final class ConfirmationModelFixture{public static array $plan=[];public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'confirmation-fixture';}public static function chat(array $m,int $n=700,array $meta=[]):array{return ['ok'=>true,'tokens'=>1,'content'=>json_encode(['reply_type'=>'actions','actions'=>self::$plan,'message'=>'مدل می‌گوید اجرا شد'])];}}
-class_alias(ConfirmationModelFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');class_alias(ConfirmationModelFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');
+if (!class_alias(ConfirmationModelFixture::class, \KarlixLaravel\Shared\Domain\AI\Services\Agnes::class)) throw new RuntimeException('Canonical AI fixture could not be installed');
 $n=0;function confirmCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);$GLOBALS['n']++;echo "PASS $label\n";}
 confirmCheck(!C::needed([['type'=>'change_status','status'=>'done']]),'status alone executes without extra confirmation');
 confirmCheck(C::needed([['type'=>'change_status','status'=>'done'],['type'=>'assign_user']]),'mixed sensitive changes still require confirmation');

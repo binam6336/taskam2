@@ -9,7 +9,9 @@ final class IntentModelFixture {
     public static function chat(array $messages,int $maxTokens=700,array $meta=[]):array{self::$messages=$messages;return ['ok'=>true,'tokens'=>10,'content'=>json_encode(self::$plan,JSON_UNESCAPED_UNICODE)];}
 }
 $ns=$native?'KarlixLaravel\\Services\\':'App\\Services\\';$db=$native?KarlixLaravel\Shared\Database\DB::class:KarlixLaravel\Shared\Database\DB::class;$tasks=$native?KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class:KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class;
-class_alias(IntentModelFixture::class,$ns.'Karlix\\Agnes');$assistant=$ns.'Karlix\\Assistant';$actions=$ns.'Karlix\\Actions';$agent=$ns.'Karlix\\BoardAgent';$ops=$ns.'Karlix\\BoardOps';$context=$ns.'Karlix\\BoardContext';$access=$ns.'Access';$boardConfig=$ns.'BoardConfig';
+// هر نام سازگاری به همین کلاس واقعی می‌رسد؛ fixture باید نام canonical را جایگزین کند.
+if (!class_alias(IntentModelFixture::class, \KarlixLaravel\Shared\Domain\AI\Services\Agnes::class)) throw new RuntimeException('Canonical AI fixture could not be installed');
+$assistant=$ns.'Karlix\\Assistant';$actions=$ns.'Karlix\\Actions';$agent=$ns.'Karlix\\BoardAgent';$ops=$ns.'Karlix\\BoardOps';$context=$ns.'Karlix\\BoardContext';$access=$ns.'Access';$boardConfig=$ns.'BoardConfig';
 set_exception_handler(static function(Throwable $e):void{fwrite(STDERR,$e->getMessage()."\n".$e->getTraceAsString()."\n");exit(1);});
 $n=0;function intentCheck(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);++$GLOBALS['n'];echo "PASS $msg\n";}
 $db::pdo()->beginTransaction();try{

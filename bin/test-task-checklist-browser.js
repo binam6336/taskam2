@@ -12,7 +12,28 @@ const {chromium}=require('playwright'),{execFileSync}=require('child_process'),p
   }
   await p.setViewportSize({width:1280,height:900});
  };
- const p=await b.newPage({serviceWorkers:'block'}),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));await p.goto(base+'/login');await p.locator('[name=mobile]').first().fill(f.users.actor.mobile);await p.locator('[name=password]').first().fill(f.users.actor.password);await p.locator('#form-login [type=submit]').click();await p.waitForURL(/dashboard/);await p.goto(base+'/tasks');await p.evaluate(id=>TK.tasks.open(id),f.tasks.A);
+ const p=await b.newPage({serviceWorkers:'block'}),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
+ // Track only the checklist module's observers, not independent global DOM observers.
+ await p.addInitScript(()=>{
+  const NativeObserver=window.MutationObserver, stats=window.__checklistObservers={active:0,created:0};
+  window.MutationObserver=class extends NativeObserver{
+   constructor(fn){super(fn);this.tracked=(new Error().stack||'').includes('checklist_editor.js');this.active=false;if(this.tracked)stats.created++;}
+   observe(...args){super.observe(...args);if(this.tracked&&!this.active){this.active=true;stats.active++;}}
+   disconnect(){super.disconnect();if(this.tracked&&this.active){this.active=false;stats.active--;}}
+  };
+ });
+ await p.goto(base+'/login');await p.locator('[name=mobile]').first().fill(f.users.actor.mobile);await p.locator('[name=password]').first().fill(f.users.actor.password);await p.locator('#form-login [type=submit]').click();await p.waitForURL(/dashboard/);await p.goto(base+'/tasks');
+ // Soft navigation keeps the same document/body. Each departing editor must disconnect.
+ await p.waitForFunction(()=>window.__checklistObservers.active===1);
+ await p.evaluate(()=>{window.__checklistSoftNavigation=true;});
+ for(const [route,wantsChecklist] of [['projects',false],['board',true],['calendar',true],['tasks',true],['projects',false],['tasks',true]]){
+  await p.evaluate(url=>TK.visit(url),base+'/'+route+(route==='board'?'?project='+f.projects.A:''));
+  await p.waitForURL(url=>url.pathname.endsWith('/'+route));
+  const stats=await p.evaluate(()=>({sameDocument:window.__checklistSoftNavigation,observerCount:window.__checklistObservers.active,editor:!!window.TK.checklistEditor}));
+  assert.deepEqual(stats,{sameDocument:true,observerCount:Number(wantsChecklist),editor:wantsChecklist},route+' lifecycle');
+  assert.deepEqual(errors,[],route+' JS errors');
+ }
+ await p.evaluate(id=>TK.tasks.open(id),f.tasks.A);
  const desc=p.locator('.td-desc [data-task-checklist]');const [first]=await Promise.all([p.waitForResponse(r=>r.url().endsWith('/checklist')),desc.first().check()]);assert.equal(first.status(),200,await first.text());await p.waitForFunction(()=>document.querySelector('.td-desc .task-checklist-item')?.classList.contains('is-checked'));await p.locator('#f-note [name=note]').fill('متن ذخیره‌نشده');await desc.nth(1).check();await p.waitForFunction(()=>document.querySelectorAll('.td-desc .is-checked').length===2);assert.equal(await p.locator('#f-note [name=note]').inputValue(),'متن ذخیره‌نشده');
  const ta=p.locator('#f-note [name=note]');await ta.fill('مقدمه یادداشت\nخط دوم');await ta.evaluate(el=>el.select());await p.locator('#f-note [data-checklist-add]').click();const composer=p.locator('#f-note .checklist-composer');assert.equal(await composer.locator('.checklist-prose').inputValue(),'مقدمه یادداشت\nخط دوم');assert.equal(await composer.locator('.checklist-compose-row').count(),1);await composer.locator('input[type=text]').first().fill('مرحله اول');await composer.locator('input[type=text]').first().press('Enter');await composer.locator('input[type=text]').nth(1).fill('مرحله دوم');assert(await ta.isHidden());assert.equal(await composer.locator('input[type=checkbox]').count(),2);assert((await ta.inputValue()).includes('\n- [ ] مرحله دوم'));
  await composer.locator('.checklist-compose-add').click();assert.equal(await composer.locator('input[type=checkbox]').count(),3);await composer.locator('.checklist-compose-row').last().getByRole('button',{name:'حذف این خط'}).click();assert.equal(await composer.locator('input[type=checkbox]').count(),2);

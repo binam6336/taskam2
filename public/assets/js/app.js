@@ -1384,7 +1384,9 @@
    */
   const nativeAdd = EventTarget.prototype.addEventListener;
   const nativeInterval = window.setInterval.bind(window);
-  const pageScope = { on: false, listeners: [], intervals: [] };
+  const pageScope = { on: false, listeners: [], intervals: [], disposers: [] };
+  // منابع ماژول‌های صفحه که با حذف DOM خودکار آزاد نمی‌شوند (مثل MutationObserver).
+  TK.onPageDispose = fn => { if (typeof fn === 'function' && pageScope.on) pageScope.disposers.push(fn); };
   EventTarget.prototype.addEventListener = function (type, fn, opts) {
     if (pageScope.on && (this === document || this === window || this === window.visualViewport)) pageScope.listeners.push([this, type, fn, opts]);
     return nativeAdd.call(this, type, fn, opts);
@@ -1395,6 +1397,8 @@
     return id;
   };
   const teardown = () => {
+    const disposers = pageScope.disposers.splice(0);
+    disposers.forEach(fn => { try { fn(); } catch (err) { console.error(err); } });
     pageScope.listeners.forEach(([t, type, fn, o]) => t.removeEventListener(type, fn, o));
     pageScope.intervals.forEach((id) => clearInterval(id));
     pageScope.listeners = []; pageScope.intervals = [];

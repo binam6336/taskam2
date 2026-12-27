@@ -219,8 +219,8 @@ final class Access
     public const CONFIDENTIAL_MAX = 3;
 
     /**
-     * تسک محرمانه (v6.1): فقط سازنده‌ی تسک، مسئول و حداکثر CONFIDENTIAL_MAX کاربر انتخابی (task_viewers)؛
-     * بقیه — حتی سازنده‌ی پروژه — نه در فهرست‌ها، نه در جستجو و نه با لینک تسک را نمی‌بینند.
+     * تسک محرمانه: مدیرعامل همان پروژه (v9.12)، سازنده‌ی تسک، مسئول و حداکثر CONFIDENTIAL_MAX بینندهٔ انتخابی (task_viewers).
+     * سایر کاربران نه در فهرست‌ها، نه در جستجو و نه با لینک تسک را نمی‌بینند.
      */
     public static function canSeeConfidential(array $task, int $uid): bool
     {

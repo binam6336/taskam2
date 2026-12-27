@@ -106,6 +106,10 @@ document.addEventListener('tk:ready', () => {
       mount(ta, true); const next = editors.get(ta); next.paint(next.rows.length - 1); ta.dispatchEvent(new Event('input', {bubbles: true}));
     }
   };
-  new MutationObserver(() => TK.checklistEditor.syncAll()).observe(document.body, {childList: true, subtree: true});
-  TK.checklistEditor.syncAll();
+  const editor = TK.checklistEditor;
+  // روی body باقی‌مانده در ناوبری نرم، observer متعلق به صفحه قبلی نباید فعال بماند.
+  const observer = new MutationObserver(() => editor.syncAll());
+  observer.observe(document.body, {childList: true, subtree: true});
+  TK.onPageDispose(() => observer.disconnect());
+  editor.syncAll();
 });

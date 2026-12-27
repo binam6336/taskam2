@@ -26,7 +26,8 @@ final class ReminderModelFixture
     }
 }
 $prefix = $native ? 'KarlixLaravel\\Services\\Karlix\\' : 'App\\Services\\Karlix\\';
-class_alias(ReminderModelFixture::class, $prefix . 'Agnes');
+// تست باید ارائه‌دهنده را در namespace واقعی جایگزین کند، نه یک alias قدیمی.
+if (!class_alias(ReminderModelFixture::class, \KarlixLaravel\Shared\Domain\AI\Services\Agnes::class)) throw new RuntimeException('Canonical AI fixture could not be installed');
 $actions = $prefix . 'Actions'; $assistant = $prefix . 'Assistant';
 $db = $native ? KarlixLaravel\Shared\Database\DB::class : KarlixLaravel\Shared\Database\DB::class;
 $tasks = $native ? KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class : KarlixLaravel\Shared\Persistence\Repositories\TaskModel::class;

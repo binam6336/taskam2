@@ -10,7 +10,7 @@ use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;use KarlixLaravel\Sha
 use KarlixLaravel\Shared\Domain\AI\Services\Actions;
 if(!str_ends_with((string)env('DB_NAME'),'_test'))exit(1);
 final class WorkflowModelFixture{public static array $plan=[],$messages=[];public static function enabled():bool{return true;}public static function timeout():int{return 5;}public static function model():string{return 'workflow-fixture';}public static function chat(array $messages,int $maxTokens=700,array $meta=[]):array{self::$messages=$messages;return ['ok'=>true,'tokens'=>10,'content'=>json_encode(self::$plan,JSON_UNESCAPED_UNICODE)];}}
-class_alias(WorkflowModelFixture::class,'KarlixLaravel\\Shared\\Domain\\AI\\Services\\Agnes');
+if (!class_alias(WorkflowModelFixture::class, \KarlixLaravel\Shared\Domain\AI\Services\Agnes::class)) throw new RuntimeException('Canonical AI fixture could not be installed');
 $n=0;function aiWorkflowCheck(bool $ok,string $label):void{if(!$ok)throw new RuntimeException($label);++$GLOBALS['n'];echo "PASS $label\n";}
 DB::pdo()->beginTransaction();try{
  $users=[];foreach(['owner','expert','supervisor'] as $name)$users[$name]=DB::insert('users',['mobile'=>'099'.random_int(10000000,99999999),'first_name'=>$name,'status'=>'active','password_hash'=>'fixture']);
