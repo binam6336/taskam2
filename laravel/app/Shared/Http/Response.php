@@ -109,6 +109,7 @@ final class Response
             }
         }
         http_response_code($status);
+        if (str_starts_with(\KarlixLaravel\Shared\Core\Request::capture()->path(), '/admin')) header('Content-Type: text/html; charset=UTF-8');
         header('Location: ' . $to);
         self::saveSession();
         if (session_status() === PHP_SESSION_ACTIVE) {

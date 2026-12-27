@@ -10,7 +10,7 @@ $users = [];
 for ($i = 0; $i < 2; $i++) {
     $mobile = '099' . random_int(10000000, 99999999);
     $password = bin2hex(random_bytes(12)) . '!A7';
-    $id = KarlixLaravel\Shared\Database\DB::insert('users', ['mobile' => $mobile, 'first_name' => 'مهاجرت', 'last_name' => 'آزمایشی', 'password_hash' => password_hash($password, PASSWORD_DEFAULT), 'status' => 'active', 'tour' => 'done']);
+    $id = KarlixLaravel\Shared\Database\DB::insert('users', ['mobile' => $mobile, 'first_name' => 'مهاجرت', 'last_name' => 'آزمایشی', 'password_hash' => password_hash($password, PASSWORD_DEFAULT), 'status' => 'active', 'tour' => 'done', 'task_quota_tier' => 'special']);
     $write = KarlixLaravel\Shared\Persistence\Repositories\TokenModel::create($id, 'test-write', null, 'write');
     $read = KarlixLaravel\Shared\Persistence\Repositories\TokenModel::create($id, 'test-read', null, 'read');
     $users[] = ['testDatabase' => $database, 'id' => $id, 'mobile' => $mobile, 'password' => $password, 'pid' => pid('users', $id), 'token' => $write['token'], 'read' => $read['token']];

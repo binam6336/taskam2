@@ -1,0 +1,38 @@
+{
+  "test-laravel-contracts.js": {
+    "exit": 0,
+    "passes": 71
+  },
+  "test-laravel-flows.js": {
+    "exit": 0,
+    "passes": 3
+  },
+  "test-laravel-sessions.js": {
+    "exit": 0,
+    "passes": 2
+  },
+  "test-laravel-browser.js": {
+    "exit": 0,
+    "passes": 10
+  },
+  "test-admin-sidebar-browser.js": {
+    "exit": 0,
+    "passes": 2
+  },
+  "session-interop": {
+    "exit": 0,
+    "passes": 2
+  },
+  "api-workflow-audit": {
+    "exit": 0,
+    "passes": 1
+  },
+  "security-http": {
+    "exit": 0,
+    "passes": 1
+  },
+  "encryption-interop": {
+    "exit": 0,
+    "passes": 2
+  }
+}
