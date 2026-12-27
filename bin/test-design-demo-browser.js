@@ -11,7 +11,7 @@ const fixture=data=>JSON.parse(execFileSync(php,[root+'/tests/workflow/audit-dri
 const styles=['glass','dark','spatial','aurora','editorial'];
 const colors=['violet','indigo','blue','cyan','teal','emerald','lime','amber','coral','rose'];
 (async()=>{
- const f=fixture({action:'fixture',ui_bugs:true});
+ const f=fixture({action:'fixture',ui_bugs:true,ui_colleagues:true});
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
   const p=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block',reducedMotion:'reduce'});
@@ -82,6 +82,69 @@ const colors=['violet','indigo','blue','cyan','teal','emerald','lime','amber','c
    }
    console.log('PASS 10 soft navigation transitions: '+style);
   }
+
+  // دو سبک اصلاح‌شده: کنترل‌های واقعی همکاران، حالت فهرست و کارت، انتخاب مرتب‌سازی و صفحه‌بندی.
+  for (const style of ['glass','aurora']) {
+   await selectStyle(style);
+   await p.evaluate(url=>TK.visit(url),base+'/colleagues');await p.waitForURL(base+'/colleagues');
+   await p.locator('.col-item').first().waitFor();
+   assert.equal(await p.locator('.col-item').count(),3);
+   const css=await p.locator('.col-actions').first().evaluate(el=>Array.from(el.querySelectorAll('button,a')).map(b=>({bg:getComputedStyle(b).backgroundImage+'|'+getComputedStyle(b).backgroundColor,color:getComputedStyle(b).color})));
+   assert.equal(new Set(css.map(x=>x.bg)).size,4,'action hierarchy '+style);
+   await p.locator('[data-add-to-project]').first().click();
+   await p.locator('#m-add-proj.open').waitFor();
+   await p.locator('#m-add-proj.open [data-close]').first().click();
+   await p.locator('#m-add-proj.open').waitFor({state:'hidden'});
+   const grid=p.locator('[data-col-view="grid"]'),list=p.locator('[data-col-view="list"]');
+   await grid.click();assert.equal(await grid.getAttribute('aria-pressed'),'true');
+   await list.click();assert.equal(await list.getAttribute('aria-pressed'),'true');
+   await p.locator('#col-sort').selectOption('alpha');
+   await p.waitForFunction(()=>document.querySelector('#col-sort')?.value==='alpha');
+   for(const width of [1440,820,390]){
+    await p.setViewportSize({width,height:900});
+    assert(!(await metrics()).overflow,style+' colleagues '+width);
+    assert(await p.locator('.col-actions .col-grow .lbl').first().evaluate(el=>el.getBoundingClientRect().width>10),style+' visible action label '+width);
+    assert(await p.locator('.col-actions .col-grow').evaluateAll(bs=>bs.every(b=>{const r=b.getBoundingClientRect(),l=b.querySelector('.lbl').getBoundingClientRect();return l.left>=r.left-1&&l.right<=r.right+1;})),style+' labels contained '+width);
+    if(process.env.DEMO_SCREENSHOTS)await p.screenshot({path:path.join(process.env.DEMO_SCREENSHOTS,style+'-colleagues-'+width+'.png')});
+   }
+   await p.setViewportSize({width:1440,height:1000});
+   await p.evaluate(url=>TK.visit(url),base+'/dashboard');await p.waitForURL(base+'/dashboard');await p.locator('#design-lab').waitFor();
+   console.log('PASS '+style+' colleague action hierarchy, grid/list, sort, 3 widths');
+  }
+  // 3D واقعی در سه محور و عمق Z، فقط در Aurora با ماوس و حرکت مجاز.
+  await selectStyle('glass');
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  await selectStyle('aurora');
+  assert(await p.locator('[data-demo-enter]').count()>0,'entry animation absent');
+  await p.waitForFunction(()=>document.querySelectorAll('[data-demo-enter]').length===0);
+  const card=p.locator('.dash-stats > .stat').first();
+  await card.scrollIntoViewIfNeeded();
+  const box=await card.boundingBox();
+  await p.mouse.move(box.x+box.width*.72,box.y+box.height*.27);
+  const tilt=()=>card.evaluate(el=>({rx:parseFloat(el.style.getPropertyValue('--demo-rx')),ry:parseFloat(el.style.getPropertyValue('--demo-ry')),rz:parseFloat(el.style.getPropertyValue('--demo-rz')),z:parseFloat(el.style.getPropertyValue('--demo-z')),transform:getComputedStyle(el).transform}));
+  await p.waitForFunction(()=>document.querySelector('.dash-stats > .stat[data-demo-tilting]')?.style.getPropertyValue('--demo-rz'));
+  await p.waitForTimeout(260);
+  const one=await tilt();
+  assert(one.rx>0 && one.ry>0 && one.rz<0 && one.z>0 && one.transform.startsWith('matrix3d'),JSON.stringify(one));
+  await p.mouse.move(box.x+box.width*.27,box.y+box.height*.72);
+  await p.waitForTimeout(260);
+  const two=await tilt();
+  assert(two.rx<0 && two.ry<0 && two.rz<0 && two.z<=9,JSON.stringify(two));
+  assert.equal(await p.locator('[data-demo-tilting]').count(),1);
+  await p.mouse.move(2,2);
+  await p.waitForFunction(()=>!document.querySelector('[data-demo-tilting]'));
+  assert.equal(await card.evaluate(el=>el.style.getPropertyValue('--demo-rx')),'');
+  await p.mouse.move(box.x+box.width*.72,box.y+box.height*.27);
+  await p.waitForFunction(()=>document.querySelector('[data-demo-tilting]'));
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.waitForFunction(()=>!document.querySelector('[data-demo-tilting]'));
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.body,'::before').animationName),'none');
+  await p.mouse.move(box.x+box.width*.27,box.y+box.height*.72);
+  assert.equal(await p.locator('[data-demo-tilting]').count(),0);
+  await selectStyle('glass');
+  assert(await p.evaluate(()=>getComputedStyle(document.querySelector('.sidebar')).backdropFilter.includes('blur')));
+  assert.equal(await p.locator('[data-demo-enter]').count(),0);
+  console.log('PASS Aurora 3-axis tilt and Z depth, entry/cleanup, reduced motion; Liquid Glass backdrop blur');
   await selectStyle('spatial');
   await p.locator('#btn-new-task').click();
   await p.locator('#m-task.open').waitFor();

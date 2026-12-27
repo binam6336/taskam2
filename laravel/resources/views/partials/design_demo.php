@@ -1,10 +1,10 @@
 <?php
 // آزمایشگاه طراحی: انتخاب‌ها فقط در مرورگر ذخیره می‌شوند، نه در حساب یا دیتابیس.
 $demoStyles = [
-    'glass' => ['Liquid Glass', 'شیشهٔ شفاف و نور نرم', 'fa-droplet'],
+    'glass' => ['Liquid Glass', 'شیشهٔ چندلایه، بازتاب و نور واقعی', 'fa-droplet'],
     'dark' => ['Refined Dark Mode', 'تیرهٔ مستقل، آرام و دقیق', 'fa-moon'],
     'spatial' => ['Spatial UI', 'عمق و سطوح لایه‌دار', 'fa-layer-group'],
-    'aurora' => ['Living Gradients & Aurora UI', 'نورهای زنده و رنگ‌های سیال', 'fa-wand-magic-sparkles'],
+    'aurora' => ['Living Gradients & Aurora UI', 'نور زنده، ورود نرم و حرکت سه‌بعدی', 'fa-wand-magic-sparkles'],
     'editorial' => ['Editorial Minimalism', 'تیتر برجسته و خطوط ساده', 'fa-align-right'],
 ];
 $demoColors = [
