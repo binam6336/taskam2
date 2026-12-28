@@ -159,7 +159,7 @@ html[data-ui="aurora"] body.docs { background:var(--bg); }
 .docs .dx-main-wrap { min-width:0; }
 /* ورود: هندسه، فرم و ویدیوی قبلی ثابت‌اند؛ نور اولیه سبزآبی است. */
 .auth-body { background:var(--bg); }
-.auth-brand-video::before { background:linear-gradient(135deg,rgba(8,125,114,.25),rgba(var(--ui2-rgb),.13)); }
+.auth-brand-video::before { background:linear-gradient(135deg,rgba(var(--accent-rgb),.25),rgba(var(--ui2-rgb),.13)); }
 .auth-brand-video::after { background:linear-gradient(180deg,rgba(8,20,23,.24),rgba(8,20,23,.58)); }
 .auth-body .btn-primary { background:linear-gradient(115deg,var(--btn-bg),color-mix(in srgb,var(--btn-bg) 85%,var(--secondary)));border:1px solid transparent;box-shadow:0 3px 8px #0002; }
 .auth-body .btn-primary:hover { background:var(--btn-bg-hover); }
@@ -183,12 +183,12 @@ html[data-ui="aurora"] body.docs { background:var(--bg); }
 /* پنل ویدیو همیشه تیره است؛ نشان روی آن از درجهٔ روشن همان رنگ اولیه استفاده می‌کند. */
 .auth-brand { --main-ink:var(--ui-bright); }
 /* نوار نمونه‌کد همیشه تیره است؛ دکمهٔ کپی در لایت هم سطح و متن خوانا دارد. */
-html[data-ui="aurora"] .docs .code-bar .btn { background:#24342E;color:#E5EEEC;border-color:#536961; }
-html[data-ui="aurora"] .docs .code-bar .btn:hover { background:#30433B; }
-.docs .code-bar .code-lang { color:#ACC3B9; }
-.docs .code { color:#B4C7BE; }
-.docs .tok-s { color:#91B9A1; }
-.docs .tok-b { color:#9BBAB5; }
+html[data-ui="aurora"] .docs .code-bar .btn { background:var(--surface-2);color:var(--text);border-color:var(--border-2); }
+html[data-ui="aurora"] .docs .code-bar .btn:hover { background:var(--surface-3); }
+.docs .code-bar .code-lang { color:var(--main-ink); }
+.docs .code { color:var(--main-ink); }
+.docs .tok-s { color:var(--main-ink); }
+.docs .tok-b { color:var(--main-ink); }
 
 /* دارک خنثی‌تر: سبز زمینه در سطوح بزرگ حذف و فقط تأکید آرام حفظ می‌شود. */
 html[data-ui="aurora"][data-mode="dark"] { --ui-rgb:68,90,85;--ui-backdrop:radial-gradient(ellipse at 95% 0%,rgba(68,90,85,.05),transparent 45%),radial-gradient(ellipse at 5% 80%,rgba(var(--ui2-rgb),.04),transparent 48%),var(--bg);--aurora-sheen:linear-gradient(125deg,rgba(68,90,85,.04),transparent 55%,rgba(var(--ui2-rgb),.025)); }

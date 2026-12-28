@@ -59,7 +59,7 @@ html[data-experience] body[data-layout=app] .ux-home .dash-task { display:flex;w
 html[data-experience] body[data-layout=app] .ux-home .dash-task .tr-main { min-width:0;flex:1; }
 html[data-experience] body[data-layout=app] .ux-home .dash-task .tr-title { display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere; }
 /* Studio: فضای پروژه‌محور؛ ورود افقی به بخش‌ها و صف‌های موازی کار. */
-html[data-experience=studio] { --ux-radius:20px;--ui-bright:#D2B9FA; }
+html[data-experience=studio] { --ux-radius:20px;--ui-bright:#D7B5FA; }
 html[data-experience=studio][data-mode=dark] { --bg:#17112D;--bg-2:#211337;--surface:#291A43;--surface-0:#211535;--surface-2:#35214F;--surface-3:#432C61;--border:#503761;--border-2:#60466F;--text:#F0E9FC;--muted:#C7B6DC;--faint:#B9A6CD;--main:#C296F4;--main-ink:#D7B5FA;--btn-bg:#7951B7;--btn-bg-hover:#8860C2;--c-sel:#48325F;--c-sel-strong:#593B72;--focus-ring:#D7B5FA;--input-focus-bg:#3D2B53;--chart-open:#D59FED;--chart-reviewed:#73BDAF;--ui-edge:var(--border);--ui-panel:var(--surface);--ui-well:var(--surface-0);--ui-floating:var(--surface);--ui-bright:#D7B5FA; }
 html[data-experience=studio][data-mode=light] { --bg:#F1EAF8;--bg-2:#F7F1FB;--surface:#FFFBFF;--surface-0:#F0E7F5;--surface-2:#EBDEEF;--text:#3C2551;--muted:#70577E;--faint:#765D84;--main:#8050B1;--main-ink:#70429A;--btn-bg:#7746A5;--btn-bg-hover:#663791;--border:#DFCCE6;--c-sel:#E8D9F0;--c-sel-strong:#DBC6E7;--input-focus-bg:#E4D6ED;--focus-ring:#8050B1; }
 .ux-studio-nav { display:flex;gap:6px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:0 0 26px;overflow:auto; }
