@@ -5,7 +5,7 @@ $this->boot['flash'] = Session::pullFlash();
 $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 'dark';
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
+<html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head><?php require __DIR__ . '/head.php'; ?></head>
 <body class="auth-body">
 <?php /* v7.16 (دموی UI): دوستونه — پنل برند تیره (فقط دسکتاپ) + فرم */ ?>

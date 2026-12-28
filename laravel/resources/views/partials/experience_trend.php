@@ -1,0 +1,1 @@
+<section class="ux-trend card"><header class="ux-section-head"><div><span class="ux-eyebrow">۷ روز اخیر</span><h3>تازه واگذارشده به من</h3></div><a href="<?= e(url('/tasks?scope=mine')) ?>">مشاهدهٔ وظایف</a></header><div class="chart" id="ch-trend"></div></section>

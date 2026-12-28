@@ -50,7 +50,7 @@ document.addEventListener('tk:ready', () => {
     byDay = {};
     items.forEach((t) => (byDay[t.date] = byDay[t.date] || []).push(t));
     render(c);
-    if (openDay) showDay(openDay, true);
+    showDay(openDay || todayIso, true);
   };
   // بعد از ویرایش/تکمیل/یادداشت در پنجره‌های تسک، به‌جای رفرش صفحه فقط تقویم تازه شود
   TK.reload = load;
@@ -70,7 +70,7 @@ document.addEventListener('tk:ready', () => {
       const iso = isoOf(y, m, d), list = byDay[iso] || [], open = list.filter((t) => !t.done).length;
       const heat = open >= 5 ? 'h3' : open >= 3 ? 'h2' : open ? 'h1' : '';
       const g = iso.split('-');
-      return `<div class="cal-day${cur ? '' : ' out'}${iso === todayIso ? ' today' : ''}${i % 7 === 6 ? ' fri' : ''}${iso < todayIso ? ' past' : ''}" role="button" tabindex="0" data-day="${iso}" aria-label="${F(d)} ${J.MONTHS[m - 1]}${list.length ? '، ' + F(list.length) + ' تسک' : ''}">
+      return `<div class="cal-day${cur ? '' : ' out'}${iso === todayIso ? ' today' : ''}${i % 7 === 6 ? ' fri' : ''}${iso < todayIso ? ' past' : ''}" data-load="${open >= 5 ? 'high' : open >= 3 ? 'medium' : open ? 'low' : 'empty'}" role="button" tabindex="0" data-day="${iso}" aria-label="${F(d)} ${J.MONTHS[m - 1]}${list.length ? '، ' + F(list.length) + ' تسک' : ''}">
         <div class="cal-day-head"><span class="cal-num">${F(d)}</span>${iso === todayIso ? '<span class="cal-today-tag">امروز</span>' : ''}<span class="cal-g">${F(+g[2])} ${GM[+g[1] - 1]}</span>
           ${list.length ? `<span class="cal-count ${heat}" title="${F(list.length)} تسک${open !== list.length ? '، ' + F(list.length - open) + ' انجام‌شده' : ''}">${F(list.length)}</span>` : ''}</div>
         <div class="cal-chips">${list.slice(0, 3).map(chip).join('')}${list.length > 3 ? `<div class="cal-more">+${F(list.length - 3)} تسک دیگر</div>` : ''}</div>
@@ -121,7 +121,8 @@ document.addEventListener('tk:ready', () => {
           ${t.can_edit ? `<button type="button" class="btn btn-sm btn-icon" data-cal-edit="${t.id}" title="ویرایش و زمان‌بندی دوباره" aria-label="ویرایش"><i class="fa-solid fa-pen"></i></button>` : ''}
         </div>
       </div>`).join('') : `<div class="cal-empty"><i class="fa-regular fa-calendar-check"></i><p>برای این روز تسکی ثبت نشده است.</p></div>`;
-    if (!keep) TK.modal.open('m-cal-day');
+    TK.qsa('[data-day]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.day===iso)));
+    if (!keep && innerWidth<1000) TK.qs('#m-cal-day').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   };
   TK.qs('#m-cal-day').addEventListener('tk:close', () => (openDay = null));
 

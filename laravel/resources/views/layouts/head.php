@@ -33,3 +33,5 @@
 
 <link rel="stylesheet" href="<?= e(asset('css/aurora.css')) ?>">
 <script src="<?= e(asset('js/aurora.js')) ?>"></script>
+
+<link rel="stylesheet" href="<?= e(asset('css/experience.css')) ?>">

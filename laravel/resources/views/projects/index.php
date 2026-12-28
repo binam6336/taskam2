@@ -39,6 +39,7 @@ foreach ($boot as $bp) {
 $projData = ['limitDefs' => $limitDefs, 'list' => $boot, 'colleagues' => $colleagues, 'permDefs' => $permDefs, 'taskPermDefs' => $taskPermDefs, 'boardPermDefs' => $boardPermDefs, 'roles' => $roleDefs, 'me' => (int) $currentUser['id']];
 $this->scripts[] = 'projects';
 ?>
+<section class="ux-start-steps" aria-label="شروع همکاری"><a href="<?= e(url('/projects?new=1')) ?>"><b>۱</b> ساخت پروژه</a><a href="<?= e(url('/colleagues')) ?>"><b>۲</b> دعوت همکار</a><span><b>۳</b> اعضا با نقش پیش‌فرض</span><a href="<?= e(url('/tasks?new=1')) ?>"><b>۴</b> اولین وظیفه</a></section>
 <div class="page-head"><div class="ph-text"><h2>پروژه‌ها</h2><p class="ph-desc">پروژه‌هایی که سازنده یا عضو آن‌ها هستید. نقش شما در هر پروژه روی کارتش آمده است.</p></div>
     <div class="ph-actions"><?php $this->partial('blocked_button', ['kind' => 'projects', 'count' => $blockedCount ?? 0, 'label' => 'پروژه‌های مسدودشده', 'text' => 'موارد مسدود']); ?>
     <button class="btn btn-primary" id="btn-new-project" data-create-default><i class="fa-solid fa-plus"></i> پروژه‌ی جدید</button></div></div>
@@ -98,12 +99,12 @@ $this->scripts[] = 'projects';
         </div>
         <div class="pc-foot"><span class="pc-mem" title="تعداد اعضای فعلی از سقف اعضای پروژه"><i class="fa-solid fa-users" aria-hidden="true"></i> <?= e(fa_num($p['members_count'])) ?> عضو از <?= e(fa_num($p['max_members'])) ?></span>
             <button class="btn btn-ghost btn-sm" data-project="<?= e(pid('projects', $p)) ?>"><i class="fa-solid fa-gear"></i> مدیریت</button></div>
-        <div class="pc-acts">
+        <div class="pc-acts"><button type="button" class="btn btn-primary btn-sm" data-project="<?= e(pid('projects', $p)) ?>">دعوت و اعضا</button>
             <a class="btn btn-sm" href="<?= e(url('/board?project=' . pid('projects', $p))) ?>" title="بورد پروژه"><i class="fa-solid fa-table-columns"></i> بورد</a>
-            <?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a><?php endif; ?>
+            <details class="ux-project-more"><summary>ابزارهای پروژه</summary><div><?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a><?php endif; ?>
             <a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project"></i> فرآیند</a>
             <?php if (in_array('view_analytics', $p['perms'], true) && \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?>
-        </div>
+</div></details>        </div>
     </div>
 <?php endforeach; ?>
 </div>
@@ -122,17 +123,18 @@ $this->scripts[] = 'projects';
         <div class="modal-head"><h3><i class="fa-solid fa-diagram-project"></i> <span id="proj-title-h">پروژه جدید</span></h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
         <div class="modal-body">
             <input type="hidden" name="members_present" value="1" id="members-present">
-            <div class="field"><label>نام پروژه *</label><input class="input" name="project_title" maxlength="255" required></div>
+            <div data-ux-project-stage="basics"><div class="field"><label>نام پروژه *</label><input class="input" name="project_title" maxlength="255" required></div>
             <div class="field"><label>توضیحات</label><textarea class="input" name="project_description" rows="3"></textarea></div>
-            <div class="row"><div class="field"><label>حداکثر اعضا</label><input class="input" type="number" name="max_members" min="1" max="100" value="10"></div>
+            <details class="ux-advanced"><summary>تنظیمات پیشرفتهٔ پروژه</summary>            <div class="row"><div class="field"><label>حداکثر اعضا</label><input class="input" type="number" name="max_members" min="1" max="100" value="10"></div>
                 <div class="field"><label>تصویر پروژه</label><input class="input" type="file" name="profile_image" accept="image/*"></div></div>
             <div class="field"><label>نوع اولویت تسک‌ها</label>
                 <div class="seg-radio"><?php foreach (\KarlixLaravel\Shared\Domain\Tasks\Services\Priority::TYPES as $pk => $pl): ?><label><input type="radio" name="priority_type" value="<?= e($pk) ?>" <?= $pk === 'category' ? 'checked' : '' ?>><span><i class="fa-solid <?= $pk === 'percent' ? 'fa-percent' : 'fa-layer-group' ?>"></i> <?= e($pl) ?></span></label><?php endforeach; ?></div>
                 <div class="hint">در حالت درصدی، اولویت هنگام ثبت/ویرایش با نوار انتخاب می‌شود (مضرب ۵٪). با تغییر به درصدی: کم = ۲۵٪، متوسط = ۵۰٪، زیاد = ۷۵٪.</div></div>
-            <div class="field" id="members-field"><label>اعضا (از همکاران شما)</label><div id="members-list" class="dc-b3014d perm-grid"></div>
+</details>
+</div><div data-ux-project-stage="people"><p class="hint">همکاران را انتخاب کنید. نقش و دسترسی پیش‌فرض حفظ می‌شود؛ بعداً از مدیریت پروژه قابل تغییر است.</p><div class="field" id="members-field"><label>اعضا (از همکاران شما)</label><div id="members-list" class="dc-b3014d perm-grid"></div>
                 <div class="hint">اگر کاربری تأیید دستی عضویت را فعال کرده باشد، برایش درخواست ارسال می‌شود.</div></div>
         </div>
-        <div class="modal-foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn btn-primary">ذخیره</button></div>
+</div><div class="modal-foot"><span data-ux-project-progress class="muted small"></span><button type="button" class="btn" data-ux-project-back hidden>قبلی</button><button type="button" class="btn" data-close>انصراف</button><button type="button" class="btn btn-primary" data-ux-project-next hidden>انتخاب همکاران ←</button><button class="btn btn-primary" data-ux-project-save>ساخت پروژه</button></div>
     </form></div></div>
 
 <!-- مدیریت اعضا -->

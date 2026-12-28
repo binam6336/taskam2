@@ -10,7 +10,7 @@ $this->scripts[] = 'calendar';
     </div>
 </div>
 
-<section class="card is-flush cal" id="cal" aria-label="تقویم تسک‌ها">
+<div class="ux-calendar-layout"><section class="card is-flush cal" id="cal" aria-label="تقویم تسک‌ها">
     <div class="cal-bar">
         <div class="cal-nav">
             <button type="button" class="btn btn-icon btn-sm" data-cal-prev title="ماه قبل" aria-label="ماه قبل"><i class="fa-solid fa-chevron-right"></i></button>
@@ -34,9 +34,10 @@ $this->scripts[] = 'calendar';
 </section>
 
 <!-- تسک‌های یک روز -->
-<div class="modal" id="m-cal-day"><div class="modal-box"><div class="modal-head"><h3><i class="fa-regular fa-calendar"></i> <span id="cal-day-title"></span></h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
+<aside class="ux-agenda card" id="m-cal-day" aria-label="برنامهٔ روز انتخاب‌شده"><div><div class="modal-head"><h3><i class="fa-regular fa-calendar"></i> <span id="cal-day-title">یک روز را انتخاب کنید</span></h3></div>
     <div class="modal-body"><div id="cal-day-list" class="cal-day-list"></div></div>
     <div class="modal-foot"><button type="button" class="btn btn-primary" data-cal-day-new><i class="fa-solid fa-plus"></i> تسک جدید برای این روز</button></div>
-</div></div>
+</div></aside>
 
+</div>
 <?php $this->partial('task_modals', ['subjects' => $subjects, 'projects' => $projects, 'assignees' => $assignees, 'shared' => null, 'context' => 'calendar']); ?>
