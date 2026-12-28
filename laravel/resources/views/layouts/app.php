@@ -7,7 +7,17 @@ $name = full_name($u);
 $active = $this->page;
 $menu = \KarlixLaravel\Shared\Persistence\Repositories\SidebarModel::nav(); // چیدمان از «محتوا ← سایدبار» در پنل ادمین (پیش‌فرض: config/sidebar.php)
 $experience = require BASE_PATH . '/config/experience.php';
+$configuredMenu = $menu;
 $menu = require BASE_PATH . '/config/experience_nav.php';
+$extraLinks = [];
+$collectLinks = static function (array $items) use (&$collectLinks, &$extraLinks): void {
+    foreach ($items as $item) {
+        if (isset($item['items'])) $collectLinks($item['items']);
+        elseif (isset($item['link'])) $extraLinks[] = $item;
+    }
+};
+$collectLinks($configuredMenu);
+if ($extraLinks) $menu[] = ['group'=>'custom-links','icon'=>'fa-link','label'=>'پیوندهای سازمان','items'=>$extraLinks];
 $this->scripts[] = 'experience';
 $badges = array_fill_keys(['tasks', 'colleagues', 'projects', 'chat', 'support'], 0);
 $this->boot['flash'] = Session::pullFlash();
