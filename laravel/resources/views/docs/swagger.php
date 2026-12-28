@@ -6,7 +6,7 @@
  */
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
+<html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="<?= e(asset('css/palette.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/aurora.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/swagger.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/experience.css')) ?>">
 </head>
 <body>
 <header class="sw-top">

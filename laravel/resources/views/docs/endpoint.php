@@ -20,7 +20,7 @@ $input = $isPost ? $body : $query;
 ?>
 <article class="dx-article dx-simple">
     <nav class="dx-crumb"><a href="<?= e(url('/docs')) ?>">خانه</a> / <a href="<?= e(url('/docs/' . $gid)) ?>"><?= e($group['title']) ?></a> / <span><?= e($ep['path']) ?></span></nav>
-    <h1><?= e($ep['summary']) ?></h1>
+    <h1><?= e($ep['summary']) ?></h1><p class="dx-purpose"><?= e($ep['description'] ?? $ep['summary']) ?></p>
     <div class="dx-url"><span class="dx-method m-<?= strtolower($ep['method']) ?>"><?= e($ep['method']) ?></span><code title="<?= e($shownUrl) ?>"><?= e($shownUrl) ?></code><button class="btn btn-xs" aria-label="کپی نشانی" title="کپی نشانی" data-copy="<?= e($shownUrl) ?>"><i class="fa-regular fa-copy"></i></button>
         <a class="btn btn-xs dx-try" href="<?= e(url('/docs/swagger') . '#/' . rawurlencode($group['title'])) ?>" title="امتحان همین endpoint در تست API (Swagger)"><i class="fa-solid fa-flask"></i> تست API</a></div>
     <p class="muted small"><?= e(($ep['authentication'] ?? 'نیازمند توکن API.') . ' ' . ($ep['authorization'] ?? '')) ?> پاسخ موفق <code>success / status / data</code> و پاسخ خطا <code>message / error_code</code> دارد.</p>

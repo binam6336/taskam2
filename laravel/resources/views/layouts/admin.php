@@ -71,7 +71,7 @@ $badges = ['admin-support' => (int) ($supportUnread ?? 0)];
 $badgeAs = ['admin-support' => 'support'];
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
+<html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head><?php require __DIR__ . '/head.php'; ?>
 </head>
 <body class="<?= e($this->bodyClass) ?>" data-layout="admin">

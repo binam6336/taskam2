@@ -1,15 +1,11 @@
-<?php
-/* مسیرهای پرکاربرد فضای کار؛ امکانات کامل در سایدبار قابل دسترس‌اند. */
-$workspaceLinks = [
-    ['dashboard', '/dashboard', 'fa-house', 'نمای کلی'],
-    ['tasks', '/tasks', 'fa-list-check', 'تسک‌ها'],
-    ['projects', '/projects', 'fa-folder', 'پروژه‌ها'],
-    ['board', '/board', 'fa-table-columns', 'کانبان'],
-    ['calendar', '/calendar', 'fa-calendar-days', 'تقویم'],
-];
-?>
-<nav class="kx-workspace-nav" aria-label="نماهای فضای کار">
-    <?php foreach ($workspaceLinks as [$workspaceKey, $workspacePath, $workspaceIcon, $workspaceLabel]): ?>
-    <a href="<?= e(url($workspacePath)) ?>"<?= $active === $workspaceKey ? ' aria-current="page"' : '' ?>><i class="fa-solid <?= e($workspaceIcon) ?>" aria-hidden="true"></i><span><?= e($workspaceLabel) ?></span></a>
-    <?php endforeach; ?>
-</nav>
+<?php $contextProject = $project ?? null; ?>
+<?php if (is_array($contextProject) && !empty($contextProject['id'])): $contextPid = pid('projects', $contextProject); ?>
+<nav class="ux-project-nav" aria-label="فضای اختصاصی پروژه">
+ <a href="<?= e(url('/projects')) ?>">پروژه‌ها</a><span aria-hidden="true">/</span><strong><?= e($contextProject['title']) ?></strong>
+ <a href="<?= e(url('/board?project='.$contextPid)) ?>">بورد</a>
+ <details class="ux-project-tools"><summary>ابزارهای پروژه</summary><div>
+ <a href="<?= e(url('/projects/'.$contextPid.'/workflow')) ?>">فرآیند و دسترسی‌ها</a>
+ <a href="<?= e(url('/projects/'.$contextPid.'/analytics')) ?>">تحلیل پروژه</a>
+ <a href="<?= e(url('/projects/'.$contextPid.'/workload')) ?>">بار کاری</a>
+ </div></details>
+</nav><?php endif; ?>

@@ -1,0 +1,4 @@
+<div class="ux-studio-stage"><section class="ux-studio-command"><span class="ux-eyebrow">فضای تیم</span><h3>از پروژه تا نتیجه</h3><p>پروژه را انتخاب کنید و کار را جلو ببرید.</p><div class="ux-project-shortcuts"><?php foreach (array_slice($projects,0,4) as $p): ?><a href="<?= e(url('/board?project='.pid('projects',$p))) ?>"><span class="proj-ic"><?= e(initial($p['title'])) ?></span><b><?= e($p['title']) ?></b><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a><?php endforeach; ?><a href="<?= e(url('/projects?new=1')) ?>">+ پروژهٔ جدید</a></div></section><?php require __DIR__.'/experience_metrics.php'; ?></div>
+<?php require __DIR__.'/experience_work.php'; ?>
+<div class="ux-studio-bottom"><?php require __DIR__.'/experience_trend.php'; ?><aside><?php require __DIR__.'/experience_wait.php'; ?><?php require __DIR__.'/experience_meetings.php'; ?></aside></div>
+<?php require __DIR__.'/experience_reports.php'; ?>
