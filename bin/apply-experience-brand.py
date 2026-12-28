@@ -30,4 +30,3 @@ p=r/'public/assets/css/aurora.css';t=p.read_text().replace('rgba(8,125,114,.25)'
 for color in ['#ACC3B9','#B4C7BE','#91B9A1','#9BBAB5']:t=t.replace('color:'+color,'color:var(--main-ink)')
 p.write_text(t)
 p=r/'public/assets/css/swagger.css';t=p.read_text().replace('background:#151F23!important;color:#C4CECF!important','background:var(--surface-0)!important;color:var(--text)!important').replace('background-color:#3A4B50;border:1px solid #6B7E82','background-color:var(--surface-2);border:1px solid var(--border-2)');p.write_text(t)
-p=r/'laravel/resources/views/pwa/offline.php';t=p.read_text().replace('#0a1614',bg);p.write_text(t)
