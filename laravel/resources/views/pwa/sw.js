@@ -10,7 +10,7 @@ const abs = (p) => new URL(p || '', SCOPE).href;
 const BRAND = '__BRAND__';
 const brandIcon = name => abs('assets/img/' + name + '?brand=' + BRAND);
 const OFFLINE = abs('offline');
-const PRECACHE = [OFFLINE, abs('assets/css/offline.css'), abs('assets/vendor/noto-sans-arabic/noto-sans-arabic.css'), abs('assets/vendor/noto-sans-arabic/fonts/NotoSansArabic-arabic.woff2'), abs('assets/vendor/noto-sans-arabic/fonts/NotoSansArabic-latin.woff2'), brandIcon('icon-192.png'), brandIcon('badge-96.png'), abs('assets/img/brand/karlix-favicon.svg?brand=' + BRAND)];
+const PRECACHE = [OFFLINE, abs('assets/css/palette.css'), abs('assets/css/offline.css'), abs('assets/vendor/noto-sans-arabic/noto-sans-arabic.css'), abs('assets/vendor/noto-sans-arabic/fonts/NotoSansArabic-arabic.woff2'), abs('assets/vendor/noto-sans-arabic/fonts/NotoSansArabic-latin.woff2'), brandIcon('icon-192.png'), brandIcon('badge-96.png'), abs('assets/img/brand/karlix-favicon.svg?brand=' + BRAND)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
