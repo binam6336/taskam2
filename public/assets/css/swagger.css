@@ -69,9 +69,9 @@ html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-fam
 #swagger .swagger-ui :is(.responses-table,.parameters,.model-box) { border-color:var(--border); }
 #swagger .swagger-ui :is(.tab li.active,.tab-header .tab-item.active) { border-color:var(--main-ink); }
 /* پس‌زمینهٔ pre درون‌خطیِ syntax highlighter است؛ فقط همین لایه به رنگ کد مشترک محدود می‌شود. */
-#swagger .swagger-ui .microlight { background:#151F23!important;color:#C4CECF!important;border:1px solid var(--border);border-radius:8px; }
+#swagger .swagger-ui .microlight { background:var(--surface-0)!important;color:var(--text)!important;border:1px solid var(--border);border-radius:8px; }
 #swagger .swagger-ui .highlight-code>.microlight { max-width:100%; }
-#swagger .swagger-ui .copy-to-clipboard button { background-color:#3A4B50;border:1px solid #6B7E82; }
+#swagger .swagger-ui .copy-to-clipboard button { background-color:var(--surface-2);border:1px solid var(--border-2); }
 #swagger .swagger-ui .download-contents { background:var(--surface-2);color:var(--text);border:1px solid var(--border-2); }
 #swagger .swagger-ui .btn { box-shadow:none;text-shadow:none; }
 #swagger .swagger-ui .btn:focus-visible { outline:2px solid var(--focus-ring);outline-offset:3px; }

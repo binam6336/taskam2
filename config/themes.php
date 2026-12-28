@@ -1,21 +1,16 @@
 <?php
-declare(strict_types=1);
-
+// رنگ مرجع همین شاخه؛ شناسه‌های قبلی تم برای سازگاری روشن/تیره حفظ شده‌اند.
 return [
     'violet-dark' => [
-        'title' => 'Aurora تیره',
-        'desc' => 'سطوح مات و تیره با تأکید سبزآبی',
-        'mode' => 'dark',
-        'meta' => '#111416',
-        'palette' => ['#161B1D', '#32695D', '#79B5A4', '#22292D', '#111416'],
-        'preview' => ['#111416', '#161B1D', '#1C2225', '#79B5A4'],
+        'title' => 'میزکار سرمه‌ای تیره', 'desc' => 'هویت یکپارچهٔ همین تجربه', 'mode' => 'dark',
+        'meta' => '#0D1224',
+        'palette' => ['#11182D','#3A56AB','#B1C4FF','#161F3A','#0D1224'],
+        'preview' => ['#0D1224','#11182D','#161F3A','#8CA9FF'],
     ],
     'violet-light' => [
-        'title' => 'Aurora روشن',
-        'desc' => 'سطوح سفیدِ مات با تأکید سبزآبی ملایم',
-        'mode' => 'light',
-        'meta' => '#E8ECEA',
-        'palette' => ['#161B1D', '#08685E', '#08685E', '#F3F4EF', '#E8ECEA'],
-        'preview' => ['#E8ECEA', '#ECEFEC', '#F3F4EF', '#08685E'],
+        'title' => 'میزکار سرمه‌ای روشن', 'desc' => 'هویت یکپارچهٔ همین تجربه', 'mode' => 'light',
+        'meta' => '#EFF2F9',
+        'palette' => ['#F5F7FC','#405EAD','#3651A1','#FFFFFF','#EFF2F9'],
+        'preview' => ['#EFF2F9','#F5F7FC','#FFFFFF','#405EBD'],
     ],
 ];

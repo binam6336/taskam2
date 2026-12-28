@@ -1,28 +1,28 @@
 /* پالت مرجع کارلیکس؛ تنها منبع رنگ‌های مشترک پوسته و فرم‌ها. */
 
 html[data-mode="dark"] {
-  --bg:#111416; --bg-2:#161B1D; --surface:#1C2225; --surface-0:#181E21; --surface-2:#22292D; --surface-3:#2B3439;
+  --bg:#0D1224; --bg-2:#11182D; --surface:#161F3A; --surface-0:#111A30; --surface-2:#1B2745; --surface-3:#243252;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
-  --input-focus-bg:#2E383D;
-  --text:#E1E6E5; --muted:#B6C0BF; --faint:#9EA9A8; --border:#343F43; --border-2:#48575B; --control-border:#657174;
-  --main:#79B5A4; --main-ink:#9BCBBE; --acc:var(--main-ink); --accent-rgb:121,181,164;
-  --btn-bg:#32695D; --btn-bg-hover:#3B7868; --c-sel:#29433B; --c-sel-strong:#34564A;
+  --input-focus-bg:#263650;
+  --text:#E6ECFA; --muted:#AFBBD6; --faint:#A2B0CC; --border:#2B3755; --border-2:#3B4967; --control-border:#4C5B79;
+  --main:#8CA9FF; --main-ink:#B1C4FF; --acc:var(--main-ink); --accent-rgb:140,169,255;
+  --btn-bg:#3A56AB; --btn-bg-hover:#4666BF; --c-sel:#25345A; --c-sel-strong:#30436C;
   --danger:#E57A8C; --danger-ink:#F2A5B0; --danger-bg:#38232D;
   --warn:#D6AC73; --warn-ink:#E8C994; --warn-bg:#342B25;
   --rework-ink:#E6A0AE; --rework-bg:#392831;
   --info:#79B5A4; --info-ink:#9BCBBE; --info-bg:#263439;
   --ok:#4FA28F; --ok-ink:#88B9AC; --ok-bg:#1C3330;
-  --chart-reviewed:#61A78F; --chart-waiting:var(--secondary); --chart-open:#79B5A4;
+  --chart-reviewed:#73BBA9; --chart-waiting:var(--secondary); --chart-open:#8CA9FF;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#343F43; --focus-ring:#9BCBBE; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
+  --ui-edge:#2B3755; --focus-ring:#ABC1FF; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
 }
 html[data-mode="light"] {
-  --bg:#E8ECEA; --bg-2:#ECEFEC; --surface:#F3F4EF; --surface-0:#EEF1ED; --surface-2:#E9EDE7; --surface-3:#E1E7E1;
+  --bg:#EFF2F9; --bg-2:#F5F7FC; --surface:#FFFFFF; --surface-0:#F1F4FA; --surface-2:#E9EEF8; --surface-3:#DFE7F5;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
-  --input-focus-bg:#E5EDE7;
-  --text:#203739; --muted:#4F6866; --faint:#566D6B; --border:#D0DBD5; --border-2:#C0D1C8; --control-border:#A4B5AF;
-  --main:#087D72; --main-ink:#08685E; --acc:var(--main-ink); --accent-rgb:8,125,114;
-  --btn-bg:#08685E; --btn-bg-hover:#075B53; --c-sel:#E1EBE5; --c-sel-strong:#D2E2D9;
+  --input-focus-bg:#E4EAF6;
+  --text:#202C48; --muted:#536280; --faint:#61708C; --border:#D7DFED; --border-2:#C0D1C8; --control-border:#A4B5AF;
+  --main:#405EBD; --main-ink:#3651A1; --acc:var(--main-ink); --accent-rgb:64,94,189;
+  --btn-bg:#405EAD; --btn-bg-hover:#354C93; --c-sel:#E2E9FA; --c-sel-strong:#D5E0F5;
   --danger:#B23D59; --danger-ink:#96354E; --danger-bg:#FAE8EE;
   --warn:#99652B; --warn-ink:#795225; --warn-bg:#F6EEE1;
   --rework-ink:#8D3E55; --rework-bg:#F5E9EE;
@@ -30,7 +30,7 @@ html[data-mode="light"] {
   --ok:#13846D; --ok-ink:#126A59; --ok-bg:#E0F5EF;
   --chart-reviewed:#4D7DC4; --chart-waiting:var(--secondary); --chart-open:#087D72;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#D0DBD5; --focus-ring:#08685E; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
+  --ui-edge:var(--border); --focus-ring:#405EBD; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
 }
 :root {
   --g-50:color-mix(in srgb,var(--main-ink) 5%,var(--c-card));
@@ -65,8 +65,8 @@ html[data-mode="light"] .card, html[data-mode="light"] .auth-card { box-shadow:0
 html[data-mode="light"] .auth-card .input { background:var(--c-subtle); }
 
 /* هویت ثابت Aurora در همهٔ قالب‌ها؛ کلیدهای قدیمی تم فقط روشن/تیره را نگه می‌دارند. */
-:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#9bcbbe;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:121,181,164; }
+:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#405EBD;--ui-bright:#B1C4FF;--ui-strong:#3651A1;--ui-rgb:8,125,114;--ui-light-rgb:177,196,255; }
 html[data-mode="dark"] { --chart-open:var(--main);--info:var(--main);--info-ink:var(--main-ink); }
 html[data-mode="light"] { --chart-open:var(--main);--focus-ring:var(--main-ink); }
 
-html[data-mode="dark"] { --ui-strong:var(--btn-bg); }
+html[data-mode="dark"] { --ui-strong:#3651A1; }
