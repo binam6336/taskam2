@@ -1,14 +1,13 @@
 /* «تست API» (v7.8): نوار بالا و کارت‌های توکن؛ بدنه‌ی Swagger با استایل خودش (swagger-ui.css) و چپ‌به‌راست */
-:root { --sw-main: #087d72; --sw-ink: #1b3d38; --sw-muted: var(--muted); --sw-bg: #f9fffe; --sw-line: #e1f7f4; }
 html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-family: 'Noto Sans Arabic', Tahoma, system-ui, sans-serif; }
-.sw-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--sw-line); position: sticky; top: 0; z-index: 10; }
+.sw-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--sw-line); position: sticky; top: 0; z-index: 10; }
 .sw-brand { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; font-size: 1.05rem; }
 .sw-logo { width: 34px; height: 34px; display: block; border-radius: 10px; overflow: hidden; }
 .sw-logo svg { width: 100%; height: 100%; display: block; }
-.sw-tag { font-size: .7rem; padding: 2px 8px; border-radius: 99px; background: #eafffc; color: var(--sw-main); font-weight: 700; }
+.sw-tag { font-size: .7rem; padding: 2px 8px; border-radius: 99px; background: var(--c-sel); color: var(--sw-main); font-weight: 700; }
 .sw-back { color: var(--sw-main); text-decoration: none; font-size: .85rem; }
 .sw-auth { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; max-width: 1460px; margin: 18px auto 0; padding: 0 20px; }
-.sw-card { background: #fff; border: 1px solid var(--sw-line); border-radius: 16px; padding: 14px 16px; }
+.sw-card { background: var(--surface); border: 1px solid var(--sw-line); border-radius: 16px; padding: 14px 16px; }
 .sw-card h2 { margin: 0 0 4px; font-size: .95rem; }
 .sw-card p { margin: 0 0 10px; font-size: .8rem; color: var(--sw-muted); line-height: 1.9; }
 .sw-row { display: flex; gap: 8px; align-items: center; }
@@ -17,16 +16,16 @@ html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-fam
 .sw-field label { font-size: .8rem; font-weight: 700; }
 .sw-field input { box-sizing: border-box; width: 100%; }
 .sw-row:has(.sw-field) { align-items: flex-end; }
-.sw-row input { flex: 1; min-width: 140px; padding: 9px 12px; border: 1px solid var(--sw-line); border-radius: 10px; font: inherit; font-size: .85rem; background: #fcffff; }
-.sw-row input:focus { outline: 2px solid rgba(74,255,228, .35); border-color: var(--sw-main); }
-.sw-row button { padding: 9px 16px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #6afce6, #43e8cf); color: #fff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.sw-row input { flex: 1; min-width: 140px; padding: 9px 12px; border: 1px solid var(--sw-line); border-radius: 10px; font: inherit; font-size: .85rem; background: var(--surface-0);color:var(--text); }
+.sw-row input:focus { outline: 2px solid var(--focus-ring); outline-offset:2px; border-color: var(--sw-main); }
+.sw-row button { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--btn-bg); color: #fff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .sw-row button:disabled { opacity: .6; cursor: wait; }
 .sw-cap { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
-.sw-cap img { border-radius: 8px; border: 1px solid var(--sw-line); background: #fff; }
-.sw-cap button { background: #eafffc; color: var(--sw-main); padding: 8px 12px; }
-.sw-state { grid-column: 1 / -1; padding: 10px 14px; border-radius: 12px; background: #fff7e6; border: 1px solid #f5d9a8; font-size: .82rem; }
-.sw-state.ok { background: #ecfdf3; border-color: #a6e9c3; }
-.sw-state.err { background: #fef2f2; border-color: #f8b4b4; }
+.sw-cap img { border-radius: 8px; border: 1px solid var(--sw-line); background: var(--surface); }
+.sw-cap button { background: var(--c-sel); color: var(--sw-main); padding: 8px 12px; }
+.sw-state { grid-column: 1 / -1; padding: 10px 14px; border-radius: 12px; background: var(--warn-bg); border: 1px solid var(--warn); font-size: .82rem; }
+.sw-state.ok { background: var(--ok-bg); border-color: var(--ok); }
+.sw-state.err { background: var(--danger-bg); border-color: var(--danger); }
 #swagger { max-width: 1460px; margin: 0 auto; padding: 0 20px 40px; }
 #swagger .swagger-ui .info .title, #swagger .swagger-ui .opblock-tag, #swagger .swagger-ui .opblock .opblock-summary-description, #swagger .swagger-ui .markdown p, #swagger .swagger-ui table tbody tr td .renderedMarkdown, #swagger .swagger-ui .parameter__name { font-family: 'Noto Sans Arabic', Tahoma, system-ui, sans-serif; }
 #swagger .swagger-ui .opblock-tag small, #swagger .swagger-ui .opblock .opblock-summary-description, #swagger .swagger-ui .markdown p, #swagger .swagger-ui .renderedMarkdown p { direction: rtl; text-align: right; unicode-bidi: plaintext; }
@@ -60,3 +59,20 @@ html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-fam
 .sw-state.err { background:var(--danger-bg);color:var(--danger-ink);border-color:var(--danger); }
 #swagger .swagger-ui .loading-container .loading:after { color:var(--muted); }
 #swagger .swagger-ui :is(.opblock-control-arrow,.expand-operation,.model-toggle) svg { fill:var(--text); }
+
+/* حالت‌های باز، Try it out و پاسخ واقعی: رنگ‌های پیش‌فرض روشن Swagger نباید نشت کنند. */
+#swagger .swagger-ui :is(h1,h2,h3,h4,h5,h6,legend,caption,.responses-header td,.response-col_description,.response-control-media-type__title,.response-control-media-type__accept-message,.opblock-external-docs-wrapper,.parameter__deprecated) { color:var(--text); }
+#swagger .swagger-ui :is(.tab-header .tab-item,.tab-header .tab-item h4,.tab-header .tab-item h4 span,.tab li button) { color:var(--text); }
+#swagger .swagger-ui .opblock .opblock-section-header { background:var(--surface-0);box-shadow:none;border-block:1px solid var(--border); }
+#swagger .swagger-ui .opblock .opblock-section-header label { color:var(--muted); }
+#swagger .swagger-ui :is(.responses-inner,.opblock-body) { color:var(--text); }
+#swagger .swagger-ui :is(.responses-table,.parameters,.model-box) { border-color:var(--border); }
+#swagger .swagger-ui :is(.tab li.active,.tab-header .tab-item.active) { border-color:var(--main-ink); }
+/* پس‌زمینهٔ pre درون‌خطیِ syntax highlighter است؛ فقط همین لایه به رنگ کد مشترک محدود می‌شود. */
+#swagger .swagger-ui .microlight { background:#151F23!important;color:#C4CECF!important;border:1px solid var(--border);border-radius:8px; }
+#swagger .swagger-ui .highlight-code>.microlight { max-width:100%; }
+#swagger .swagger-ui .copy-to-clipboard button { background-color:#3A4B50;border:1px solid #6B7E82; }
+#swagger .swagger-ui .download-contents { background:var(--surface-2);color:var(--text);border:1px solid var(--border-2); }
+#swagger .swagger-ui .btn { box-shadow:none;text-shadow:none; }
+#swagger .swagger-ui .btn:focus-visible { outline:2px solid var(--focus-ring);outline-offset:3px; }
+#swagger .swagger-ui .btn.execute:hover { background:var(--btn-bg-hover); }

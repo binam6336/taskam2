@@ -5,16 +5,16 @@ html[data-mode="dark"] {
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
   --input-focus-bg:#223B3F;
   --text:#E5EEEC; --muted:#B3CBC8; --faint:#9DB7B4; --border:#30464B; --border-2:#456369; --control-border:#67878A;
-  --main:#68B0A3; --main-ink:#8CB8B0; --acc:var(--main-ink); --accent-rgb:104,176,163;
-  --btn-bg:#08685E; --btn-bg-hover:#087D72; --c-sel:#193D3A; --c-sel-strong:#25534D;
+  --main:#75A89F; --main-ink:#91B1AA; --acc:var(--main-ink); --accent-rgb:117,168,159;
+  --btn-bg:#315F59; --btn-bg-hover:#3A7068; --c-sel:#193D3A; --c-sel-strong:#25534D;
   --danger:#E57A8C; --danger-ink:#F2A5B0; --danger-bg:#38232D;
   --warn:#D6AC73; --warn-ink:#E8C994; --warn-bg:#342B25;
   --rework-ink:#E6A0AE; --rework-bg:#392831;
-  --info:#68B0A3; --info-ink:#8CB8B0; --info-bg:#203B40;
+  --info:#75A89F; --info-ink:#91B1AA; --info-bg:#203B40;
   --ok:#4FA28F; --ok-ink:#88B9AC; --ok-bg:#1C3330;
-  --chart-reviewed:#54A894; --chart-waiting:var(--secondary); --chart-open:#68B0A3;
+  --chart-reviewed:#54A894; --chart-waiting:var(--secondary); --chart-open:#75A89F;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#30464B; --focus-ring:#8CB8B0; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
+  --ui-edge:#30464B; --focus-ring:#91B1AA; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
 }
 html[data-mode="light"] {
   --bg:#E8ECEA; --bg-2:#ECEFEC; --surface:#F3F4EF; --surface-0:#EEF1ED; --surface-2:#E9EDE7; --surface-3:#E1E7E1;
@@ -65,6 +65,8 @@ html[data-mode="light"] .card, html[data-mode="light"] .auth-card { box-shadow:0
 html[data-mode="light"] .auth-card .input { background:var(--c-subtle); }
 
 /* هویت ثابت Aurora در همهٔ قالب‌ها؛ کلیدهای قدیمی تم فقط روشن/تیره را نگه می‌دارند. */
-:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#8cb8b0;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:104,176,163; }
+:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#91b1aa;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:117,168,159; }
 html[data-mode="dark"] { --chart-open:var(--main);--info:var(--main);--info-ink:var(--main-ink); }
 html[data-mode="light"] { --chart-open:var(--main);--focus-ring:var(--main-ink); }
+
+html[data-mode="dark"] { --ui-strong:var(--btn-bg); }

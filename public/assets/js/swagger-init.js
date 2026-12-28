@@ -9,6 +9,8 @@
   const ui = window.SwaggerUIBundle({
     url: box.dataset.openapi, dom_id: '#swagger', deepLinking: true, docExpansion: 'none', defaultModelsExpandDepth: -1,
     displayRequestDuration: true, tryItOutEnabled: true, persistAuthorization: false, filter: true,
+    // پالت syntax خاموش‌تر؛ سبز نئونیِ پیش‌فرض در Curl و پاسخ نمایش داده نمی‌شود.
+    syntaxHighlight: { activate: true, theme: 'nord' },
     presets: [window.SwaggerUIBundle.presets.apis], layout: 'BaseLayout',
     requestInterceptor: (req) => { if (token && !req.headers.Authorization) req.headers.Authorization = 'Bearer ' + token; req.headers.Accept = 'application/json'; return req; },
     onComplete: () => { if (token) apply(token, false); },
