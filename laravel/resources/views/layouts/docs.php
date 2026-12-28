@@ -4,7 +4,7 @@ $this->scripts[] = 'docs';
 $isActive = static fn(string $k): string => $current === $k ? ' active' : '';
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
+<html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head><?php require __DIR__ . '/head.php'; ?></head>
 <body class="docs" data-layout="docs">
 <header class="dx-nav">

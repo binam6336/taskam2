@@ -6,6 +6,9 @@ $u = $currentUser;
 $name = full_name($u);
 $active = $this->page;
 $menu = \KarlixLaravel\Shared\Persistence\Repositories\SidebarModel::nav(); // چیدمان از «محتوا ← سایدبار» در پنل ادمین (پیش‌فرض: config/sidebar.php)
+$experience = require BASE_PATH . '/config/experience.php';
+$menu = require BASE_PATH . '/config/experience_nav.php';
+$this->scripts[] = 'experience';
 $badges = array_fill_keys(['tasks', 'colleagues', 'projects', 'chat', 'support'], 0);
 $this->boot['flash'] = Session::pullFlash();
 $this->boot['live'] = ['scope' => $active, 'uid' => pid('users', $u)];
@@ -14,9 +17,9 @@ $this->boot['clock'] = ['now' => time(), 'tz' => (int) date('Z')];   // v7.7: «
 $tourPage = $this->boot['tourPage'] ?? \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
 $tourState = \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::decode($u['tour'] ?? null);
 $manualTour = ($_GET['tour'] ?? '') === 'start';
-$this->boot['tourAuto'] = !Auth::isImpersonating() && $tourState['automatic'];
+$this->boot['tourAuto'] = false; // شروع مستقل از تور؛ راهنما همچنان دستی در منوی حساب در دسترس است.
 if (!Auth::isImpersonating() && in_array($tourPage, \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::PAGES, true)
-    && ($manualTour || !\KarlixLaravel\Shared\Domain\Users\Services\TourProgress::seen($tourState, $tourPage))) {
+    && $manualTour) {
     $this->boot['tour'] = ['page' => $tourPage,
         'restart' => $manualTour, 'texts' => \KarlixLaravel\Shared\Persistence\Repositories\ContentModel::tour(),
         'pages' => require BASE_PATH . '/config/tour_pages.php'];
@@ -34,10 +37,10 @@ $tbNotifs = \KarlixLaravel\Shared\Domain\Notifications\Services\NotificationCent
 $badges['notifs'] = $tbNotifs;
 ?>
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
+<html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head><?php require __DIR__ . '/head.php'; ?>
 </head>
-<body class="<?= e($this->bodyClass) ?>" data-layout="app">
+<body class="<?= e($this->bodyClass) ?>" data-layout="app" data-experience="<?= e($experience) ?>">
 <div class="app">
     <?php $sb = [
         'home' => url('/dashboard'), 'title' => 'کارلیکس', 'sub' => 'مدیریت وظایف و تیم', 'user' => $u, 'user_sub' => fa_num((string) $u['mobile']), 'user_sub_ltr' => true,
@@ -80,6 +83,7 @@ $badges['notifs'] = $tbNotifs;
                 </div>
             </div>
         </header>
+        <?php require __DIR__ . '/../partials/experience_navigation.php'; ?>
         <?php if (!in_array($active, ['chat', 'support'], true)) { require __DIR__ . '/../partials/workspace_nav.php'; } ?><main class="content" id="main-content" tabindex="-1"><?= $content ?></main>
     </div>
 </div>

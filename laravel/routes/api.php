@@ -1,5 +1,5 @@
 <?php
-// قرارداد مسیرهای کاربری؛ مسیرهای ادمین در این مجموعه نیستند.
+// قراردادهای عمومی API؛ عملیات داخلی پنل در routes/panel.php حفظ شده‌اند.
 return array (
   0 =>
   array (
@@ -183,141 +183,6 @@ return array (
   ),
   12 =>
   array (
-    'path' => '/api/v1/reviews/pending',
-    'method' => 'GET',
-    'regex' => '#^/api/v1/reviews/pending$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
-      1 => 'reviewsPending',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  13 =>
-  array (
-    'path' => '/api/v1/reviews/bulk-approve',
-    'method' => 'POST',
-    'regex' => '#^/api/v1/reviews/bulk-approve$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Tasks\\Http\\Controllers\\Api\\TaskApi',
-      1 => 'reviewsBulkApprove',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  14 =>
-  array (
-    'path' => '/api/v1/search',
-    'method' => 'GET',
-    'regex' => '#^/api/v1/search$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Users\\Http\\Controllers\\Api\\SearchApi',
-      1 => 'search',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  15 =>
-  array (
-    'path' => '/api/v1/texts/list',
-    'method' => 'GET',
-    'regex' => '#^/api/v1/texts/list$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
-      1 => 'list',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  16 =>
-  array (
-    'path' => '/api/v1/texts/show',
-    'method' => 'GET',
-    'regex' => '#^/api/v1/texts/show$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
-      1 => 'show',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  17 =>
-  array (
-    'path' => '/api/v1/texts/stats',
-    'method' => 'GET',
-    'regex' => '#^/api/v1/texts/stats$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
-      1 => 'stats',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  18 =>
-  array (
-    'path' => '/api/v1/texts/create',
-    'method' => 'POST',
-    'regex' => '#^/api/v1/texts/create$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
-      1 => 'create',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  19 =>
-  array (
-    'path' => '/api/v1/texts/update',
-    'method' => 'POST',
-    'regex' => '#^/api/v1/texts/update$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
-      1 => 'update',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  20 =>
-  array (
-    'path' => '/api/v1/texts/delete',
-    'method' => 'POST',
-    'regex' => '#^/api/v1/texts/delete$#u',
-    'handler' =>
-    array (
-      0 => 'KarlixLaravel\\Modules\\Notes\\Http\\Controllers\\Api\\TextApi',
-      1 => 'delete',
-    ),
-    'mw' =>
-    array (
-      0 => 'api',
-    ),
-  ),
-  21 =>
-  array (
     'path' => '/api/v1/colleagues/list',
     'method' => 'GET',
     'regex' => '#^/api/v1/colleagues/list$#u',
@@ -331,7 +196,7 @@ return array (
       0 => 'api',
     ),
   ),
-  22 =>
+  13 =>
   array (
     'path' => '/api/v1/colleagues/followers',
     'method' => 'GET',
@@ -346,7 +211,7 @@ return array (
       0 => 'api',
     ),
   ),
-  23 =>
+  14 =>
   array (
     'path' => '/api/v1/colleagues/followers/remove',
     'method' => 'POST',
@@ -361,7 +226,7 @@ return array (
       0 => 'api',
     ),
   ),
-  24 =>
+  15 =>
   array (
     'path' => '/api/v1/colleagues/blocked',
     'method' => 'GET',
@@ -376,7 +241,7 @@ return array (
       0 => 'api',
     ),
   ),
-  25 =>
+  16 =>
   array (
     'path' => '/api/v1/colleagues/show',
     'method' => 'GET',
@@ -391,7 +256,7 @@ return array (
       0 => 'api',
     ),
   ),
-  26 =>
+  17 =>
   array (
     'path' => '/api/v1/colleagues/stats',
     'method' => 'GET',
@@ -406,7 +271,7 @@ return array (
       0 => 'api',
     ),
   ),
-  27 =>
+  18 =>
   array (
     'path' => '/api/v1/colleagues/search',
     'method' => 'GET',
@@ -421,7 +286,7 @@ return array (
       0 => 'api',
     ),
   ),
-  28 =>
+  19 =>
   array (
     'path' => '/api/v1/colleagues/create',
     'method' => 'POST',
@@ -436,7 +301,7 @@ return array (
       0 => 'api',
     ),
   ),
-  29 =>
+  20 =>
   array (
     'path' => '/api/v1/colleagues/delete',
     'method' => 'POST',
@@ -451,7 +316,7 @@ return array (
       0 => 'api',
     ),
   ),
-  30 =>
+  21 =>
   array (
     'path' => '/api/v1/colleagues/permissions',
     'method' => 'POST',
@@ -466,7 +331,7 @@ return array (
       0 => 'api',
     ),
   ),
-  31 =>
+  22 =>
   array (
     'path' => '/api/v1/colleagues/block',
     'method' => 'POST',
@@ -481,7 +346,7 @@ return array (
       0 => 'api',
     ),
   ),
-  32 =>
+  23 =>
   array (
     'path' => '/api/v1/colleagues/unblock',
     'method' => 'POST',
@@ -496,7 +361,7 @@ return array (
       0 => 'api',
     ),
   ),
-  33 =>
+  24 =>
   array (
     'path' => '/api/v1/labels/list',
     'method' => 'GET',
@@ -511,7 +376,7 @@ return array (
       0 => 'api',
     ),
   ),
-  34 =>
+  25 =>
   array (
     'path' => '/api/v1/labels/create',
     'method' => 'POST',
@@ -526,7 +391,7 @@ return array (
       0 => 'api',
     ),
   ),
-  35 =>
+  26 =>
   array (
     'path' => '/api/v1/labels/update',
     'method' => 'POST',
@@ -541,7 +406,7 @@ return array (
       0 => 'api',
     ),
   ),
-  36 =>
+  27 =>
   array (
     'path' => '/api/v1/labels/delete',
     'method' => 'POST',
@@ -556,7 +421,7 @@ return array (
       0 => 'api',
     ),
   ),
-  37 =>
+  28 =>
   array (
     'path' => '/api/v1/board/list',
     'method' => 'GET',
@@ -571,7 +436,7 @@ return array (
       0 => 'api',
     ),
   ),
-  38 =>
+  29 =>
   array (
     'path' => '/api/v1/board/archive',
     'method' => 'GET',
@@ -586,7 +451,7 @@ return array (
       0 => 'api',
     ),
   ),
-  39 =>
+  30 =>
   array (
     'path' => '/api/v1/board/move',
     'method' => 'POST',
@@ -601,7 +466,7 @@ return array (
       0 => 'api',
     ),
   ),
-  40 =>
+  31 =>
   array (
     'path' => '/api/v1/board/archive-done',
     'method' => 'POST',
@@ -616,7 +481,7 @@ return array (
       0 => 'api',
     ),
   ),
-  41 =>
+  32 =>
   array (
     'path' => '/api/v1/projects/list',
     'method' => 'GET',
@@ -631,7 +496,7 @@ return array (
       0 => 'api',
     ),
   ),
-  42 =>
+  33 =>
   array (
     'path' => '/api/v1/projects/show',
     'method' => 'GET',
@@ -646,7 +511,7 @@ return array (
       0 => 'api',
     ),
   ),
-  43 =>
+  34 =>
   array (
     'path' => '/api/v1/projects/members',
     'method' => 'GET',
@@ -661,7 +526,7 @@ return array (
       0 => 'api',
     ),
   ),
-  44 =>
+  35 =>
   array (
     'path' => '/api/v1/projects/stats',
     'method' => 'GET',
@@ -676,7 +541,7 @@ return array (
       0 => 'api',
     ),
   ),
-  45 =>
+  36 =>
   array (
     'path' => '/api/v1/projects/workload',
     'method' => 'GET',
@@ -691,7 +556,7 @@ return array (
       0 => 'api',
     ),
   ),
-  46 =>
+  37 =>
   array (
     'path' => '/api/v1/projects/workload/reassign',
     'method' => 'POST',
@@ -706,7 +571,7 @@ return array (
       0 => 'api',
     ),
   ),
-  47 =>
+  38 =>
   array (
     'path' => '/api/v1/projects/workload/capacity',
     'method' => 'POST',
@@ -721,7 +586,7 @@ return array (
       0 => 'api',
     ),
   ),
-  48 =>
+  39 =>
   array (
     'path' => '/api/v1/projects/create',
     'method' => 'POST',
@@ -736,7 +601,7 @@ return array (
       0 => 'api',
     ),
   ),
-  49 =>
+  40 =>
   array (
     'path' => '/api/v1/projects/update',
     'method' => 'POST',
@@ -751,7 +616,7 @@ return array (
       0 => 'api',
     ),
   ),
-  50 =>
+  41 =>
   array (
     'path' => '/api/v1/projects/leave',
     'method' => 'POST',
@@ -766,7 +631,7 @@ return array (
       0 => 'api',
     ),
   ),
-  51 =>
+  42 =>
   array (
     'path' => '/api/v1/projects/block',
     'method' => 'POST',
@@ -781,7 +646,7 @@ return array (
       0 => 'api',
     ),
   ),
-  52 =>
+  43 =>
   array (
     'path' => '/api/v1/projects/blocked-projects',
     'method' => 'GET',
@@ -796,7 +661,7 @@ return array (
       0 => 'api',
     ),
   ),
-  53 =>
+  44 =>
   array (
     'path' => '/api/v1/projects/block-project',
     'method' => 'POST',
@@ -811,7 +676,7 @@ return array (
       0 => 'api',
     ),
   ),
-  54 =>
+  45 =>
   array (
     'path' => '/api/v1/projects/unblock-project',
     'method' => 'POST',
@@ -826,7 +691,7 @@ return array (
       0 => 'api',
     ),
   ),
-  55 =>
+  46 =>
   array (
     'path' => '/api/v1/projects/member-add',
     'method' => 'POST',
@@ -841,7 +706,7 @@ return array (
       0 => 'api',
     ),
   ),
-  56 =>
+  47 =>
   array (
     'path' => '/api/v1/projects/member-remove',
     'method' => 'POST',
@@ -856,7 +721,7 @@ return array (
       0 => 'api',
     ),
   ),
-  57 =>
+  48 =>
   array (
     'path' => '/api/v1/projects/member-permissions',
     'method' => 'POST',
@@ -871,7 +736,7 @@ return array (
       0 => 'api',
     ),
   ),
-  58 =>
+  49 =>
   array (
     'path' => '/api/v1/projects/task-permissions',
     'method' => 'POST',
@@ -886,7 +751,7 @@ return array (
       0 => 'api',
     ),
   ),
-  59 =>
+  50 =>
   array (
     'path' => '/api/v1/projects/board-permissions',
     'method' => 'POST',
@@ -901,7 +766,7 @@ return array (
       0 => 'api',
     ),
   ),
-  60 =>
+  51 =>
   array (
     'path' => '/api/v1/projects/member-role',
     'method' => 'POST',

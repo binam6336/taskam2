@@ -10,6 +10,7 @@ $fCount = ($filters['when'] !== '' ? 1 : 0) + ($filters['prio'] !== '' ? 1 : 0) 
 $keep = array_filter(['scope' => $scope, 'status' => $status, 'q' => $q, 'sort' => $filters['sort'] !== 'smart' ? $filters['sort'] : '', 'flow' => $filters['flow'], 'when' => $filters['when'], 'prio' => $filters['prio'], 'project' => $filters['project'] ? pid('projects', $filters['project']) : '', 'assignee' => $filters['assignee'] ? pid('users', $filters['assignee']) : '', 'label' => $filters['label'] ? pid('subjects', $filters['label']) : '']);
 ?>
 <?php /* v7.16 (دموی UI): سربرگ صفحه با دکمه‌ها، کارت کنترل (دامنه + ابزار / وضعیت + فیلتر سریع) و ردیف جستجوی جدا */ ?>
+
 <div class="page-head">
     <div class="ph-text">
         <?php if ($projScope): ?>

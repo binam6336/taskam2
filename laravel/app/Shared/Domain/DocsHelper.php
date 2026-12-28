@@ -231,7 +231,7 @@ final class DocsHelper
         foreach ($spec['groups'] as $g) {
             $tags[] = ['name' => $g['title'], 'description' => $g['desc'] ?? ''];
             foreach ($g['endpoints'] as $ep) {
-                $op = ['tags' => [$g['title']], 'summary' => mb_strimwidth((string) $ep['summary'], 0, 120, '…'), 'description' => (string) $ep['summary'] . "\n\n" . ($ep['authentication'] ?? '') . "\n" . ($ep['authorization'] ?? ''),
+                $op = ['tags' => [$g['title']], 'summary' => mb_strimwidth((string) $ep['summary'], 0, 120, '…'), 'description' => (string) ($ep['description'] ?? $ep['summary']) . "\n\n" . ($ep['authentication'] ?? '') . "\n" . ($ep['authorization'] ?? ''),
                     'operationId' => strtolower($ep['method']) . '_' . trim((string) preg_replace('/[^a-z0-9]+/i', '_', $ep['path']), '_') ?: 'root'];
                 $params = [];
                 $props = [];
