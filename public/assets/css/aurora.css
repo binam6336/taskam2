@@ -10,13 +10,12 @@ html[data-ui="aurora"] body[data-layout] :is(.card, .note-card, .table-wrap, .pf
 html[data-ui="aurora"] body[data-layout] :is(.modal-box, .ri-dialog, .sb-palette, .nt-panel, .tb-menu, .dropdown-menu, .rselect-pop, .jcal, .toast) { background: var(--ui-floating); border: 1px solid var(--ui-edge); border-radius: var(--ui-radius); box-shadow: var(--ui-overlay); color: var(--text); }
 html[data-ui="aurora"] body[data-layout] :is(.modal-head, .modal-foot) { background: transparent; border-color: var(--border); }
 html[data-ui="aurora"] body[data-layout] :is(.input, .rselect-btn, .tb-search, .col-search, .col-select, textarea, select.input) { background: var(--ui-well); border-color: var(--control-border); border-radius: var(--ui-small); box-shadow: var(--ui-inset); color: var(--text); }
-html[data-ui="aurora"] body[data-layout] :is(.input, textarea, select):focus { border-color: var(--focus-ring); }
 html[data-ui="aurora"] body[data-layout] .btn { border-radius: var(--ui-small); box-shadow: none; text-shadow: none; }
 html[data-ui="aurora"] body[data-layout] .btn-primary { background: var(--btn-grad); color: rgb(255, 255, 255); border: 1px solid transparent; box-shadow: rgba(16,38,35, 0.565) 0px 3px 7px -5px, rgba(255, 255, 255, 0.157) 0px 1px 0px inset; }
 html[data-ui="aurora"] body[data-layout] .btn-primary:hover { background: var(--btn-bg-hover); box-shadow: rgba(16,38,35, 0.565) 0px 4px 9px -6px; }
 html[data-ui="aurora"] body[data-layout] :is(.btn, .tb-ib):active { box-shadow: rgba(0, 0, 0, 0.133) 0px 2px 4px inset; }
 html[data-ui="aurora"] body[data-layout] :is(.btn:disabled, [aria-disabled="true"]) { box-shadow: none; transform: none; }
-html[data-ui="aurora"] :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+html[data-ui="aurora"] :is(button, a, summary, [tabindex]):not(input,textarea,select,[contenteditable="true"],.rselect-btn,[role="combobox"]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 html[data-ui="aurora"] body[data-layout] :is(.sb-it, .sb-grp-btn, .sb-section-btn) { min-height: 44px; }
 html[data-ui="aurora"] body[data-layout] :is(.st-label > i, .card-head h3 > i, .kx-workspace-mark) { width: 32px; height: 32px; border-radius: 11px; background: var(--c-sel); color: var(--main-ink); box-shadow: none; display: inline-grid; place-items: center; font-size: 14px; flex: 0 0 auto; }
 html[data-ui="aurora"] body[data-layout] .topbar { height: auto; min-height: 68px; gap: 12px; overflow: visible; }
@@ -164,7 +163,6 @@ html[data-ui="aurora"] body.docs { background:var(--bg); }
 .auth-brand-video::after { background:linear-gradient(180deg,rgba(8,20,23,.24),rgba(8,20,23,.58)); }
 .auth-body .btn-primary { background:linear-gradient(115deg,var(--btn-bg),color-mix(in srgb,var(--btn-bg) 85%,var(--secondary)));border:1px solid transparent;box-shadow:0 3px 8px #0002; }
 .auth-body .btn-primary:hover { background:var(--btn-bg-hover); }
-.auth-body .input:focus { border-color:var(--focus-ring);box-shadow:0 0 0 2px var(--c-sel-strong); }
 @media (max-width:760px) { .docs :is(.dx-info,.dx-box,.dx-feature,.dx-ex,.dx-article,.dx-hero) { padding:16px; } }
 
 /* شکل اصلی برند ثابت، رنگ نشان و نوشته از رنگ اولیهٔ همان حالت خوانده می‌شود. */
@@ -191,3 +189,16 @@ html[data-ui="aurora"] .docs .code-bar .btn:hover { background:#30433B; }
 .docs .code { color:#B4C7BE; }
 .docs .tok-s { color:#91B9A1; }
 .docs .tok-b { color:#9BBAB5; }
+
+/* دارک خنثی‌تر: سبز زمینه در سطوح بزرگ حذف و فقط تأکید آرام حفظ می‌شود. */
+html[data-ui="aurora"][data-mode="dark"] { --ui-rgb:68,90,85;--ui-backdrop:radial-gradient(ellipse at 95% 0%,rgba(68,90,85,.05),transparent 45%),radial-gradient(ellipse at 5% 80%,rgba(var(--ui2-rgb),.04),transparent 48%),var(--bg);--aurora-sheen:linear-gradient(125deg,rgba(68,90,85,.04),transparent 55%,rgba(var(--ui2-rgb),.025)); }
+html[data-ui="aurora"] body[data-layout] :is(.tb-search,.col-search) { border-color:transparent;box-shadow:none; }
+/* فیلدها قاب و هاله ندارند؛ فوکوس با سطح پُر و caret مشخص است، نه خط مستطیلی. */
+html[data-ui="aurora"] body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="button"],[type="submit"],[type="reset"],[type="color"]),textarea,select,.rselect-btn,[contenteditable="true"]):not([aria-invalid="true"],.is-invalid) { border-color:transparent;box-shadow:none; }
+html[data-ui="aurora"] body :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"],[type="button"],[type="submit"],[type="reset"],[type="color"]),textarea,select,.rselect-btn,[contenteditable="true"]):is(:focus,:focus-visible) { outline:none;box-shadow:none;background-color:var(--input-focus-bg); }
+html[data-ui="aurora"] body :is(input,textarea,select,.rselect-btn):is([aria-invalid="true"],.is-invalid) { border-color:var(--danger);background-color:var(--danger-bg); }
+html[data-ui="aurora"] .checklist-composer .checklist-compose-row { border-color:transparent; }
+html[data-ui="aurora"] .checklist-composer .checklist-compose-row:focus-within { background:var(--input-focus-bg); }
+html[data-ui="aurora"] .sb-pal-in:focus-within { background:var(--input-focus-bg);border-bottom-color:var(--border);color:var(--text); }
+html[data-ui="aurora"] .sb-palette .sb-pal-q:is(:focus,:focus-visible) { background:transparent;border:0;outline:none;box-shadow:none; }
+@media (forced-colors:active) { html[data-ui="aurora"] body :is(input,textarea,select,.rselect-btn):focus-visible { outline:2px solid Highlight;outline-offset:2px; } }

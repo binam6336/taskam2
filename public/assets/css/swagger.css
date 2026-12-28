@@ -17,7 +17,7 @@ html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-fam
 .sw-field input { box-sizing: border-box; width: 100%; }
 .sw-row:has(.sw-field) { align-items: flex-end; }
 .sw-row input { flex: 1; min-width: 140px; padding: 9px 12px; border: 1px solid var(--sw-line); border-radius: 10px; font: inherit; font-size: .85rem; background: var(--surface-0);color:var(--text); }
-.sw-row input:focus { outline: 2px solid var(--focus-ring); outline-offset:2px; border-color: var(--sw-main); }
+.sw-row input:focus { outline:none;box-shadow:none;background-color:var(--input-focus-bg);border-color:transparent; }
 .sw-row button { padding: 9px 16px; border: 0; border-radius: 10px; background: var(--btn-bg); color: #fff; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .sw-row button:disabled { opacity: .6; cursor: wait; }
 .sw-cap { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; }
@@ -43,7 +43,7 @@ html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-fam
 .sw-row input { background:var(--surface-0);color:var(--text);border-color:var(--control-border); }
 .sw-row button { background:var(--btn-bg);color:#fff; }
 .sw-cap button { background:var(--c-sel);color:var(--main-ink); }
-.sw-row input:focus-visible { outline:2px solid var(--focus-ring);outline-offset:2px;box-shadow:none; }
+.sw-row input:focus-visible { outline:none;box-shadow:none; }
 #swagger .swagger-ui { color:var(--text); }
 #swagger .swagger-ui :is(.info .title,.info p,.info li,.opblock-tag,.opblock-summary-description,.opblock-summary-path,.parameter__name,.parameter__type,.parameter__in,.response-col_status,.response-col_links,.model-title,.model,.tab li,table thead tr th,label,.btn,.opblock-description-wrapper p,.renderedMarkdown p,.renderedMarkdown li,.model-toggle:after) { color:var(--text); }
 #swagger .swagger-ui :is(.scheme-container,.opblock-section-header,.model-container,.model-box,.models) { background:var(--surface);border-color:var(--border); }
@@ -76,3 +76,6 @@ html, body { margin: 0; background: var(--sw-bg); color: var(--sw-ink); font-fam
 #swagger .swagger-ui .btn { box-shadow:none;text-shadow:none; }
 #swagger .swagger-ui .btn:focus-visible { outline:2px solid var(--focus-ring);outline-offset:3px; }
 #swagger .swagger-ui .btn.execute:hover { background:var(--btn-bg-hover); }
+
+#swagger .swagger-ui :is(input:not([type="checkbox"],[type="radio"]),textarea,select):not([aria-invalid="true"],.is-invalid) { border-color:transparent; }
+#swagger .swagger-ui :is(input:not([type="checkbox"],[type="radio"]),textarea,select):is(:focus,:focus-visible) { outline:none;box-shadow:none;background-color:var(--input-focus-bg); }

@@ -1,20 +1,20 @@
 /* پالت مرجع کارلیکس؛ تنها منبع رنگ‌های مشترک پوسته و فرم‌ها. */
 
 html[data-mode="dark"] {
-  --bg:#0E171A; --bg-2:#111D20; --surface:#172529; --surface-0:#132024; --surface-2:#1C2D31; --surface-3:#263B40;
+  --bg:#111416; --bg-2:#161B1D; --surface:#1C2225; --surface-0:#181E21; --surface-2:#22292D; --surface-3:#2B3439;
   --c-page:var(--bg); --c-card:var(--surface); --c-sidebar:var(--bg-2); --c-subtle:var(--surface-2); --c-hover:var(--surface-3); --c-input:var(--surface-0);
-  --input-focus-bg:#223B3F;
-  --text:#E5EEEC; --muted:#B3CBC8; --faint:#9DB7B4; --border:#30464B; --border-2:#456369; --control-border:#67878A;
-  --main:#75A89F; --main-ink:#91B1AA; --acc:var(--main-ink); --accent-rgb:117,168,159;
-  --btn-bg:#315F59; --btn-bg-hover:#3A7068; --c-sel:#193D3A; --c-sel-strong:#25534D;
+  --input-focus-bg:#2E383D;
+  --text:#E1E6E5; --muted:#B6C0BF; --faint:#9EA9A8; --border:#343F43; --border-2:#48575B; --control-border:#657174;
+  --main:#86A49F; --main-ink:#A2B5B1; --acc:var(--main-ink); --accent-rgb:134,164,159;
+  --btn-bg:#354E4A; --btn-bg-hover:#405F58; --c-sel:#293B37; --c-sel-strong:#354B44;
   --danger:#E57A8C; --danger-ink:#F2A5B0; --danger-bg:#38232D;
   --warn:#D6AC73; --warn-ink:#E8C994; --warn-bg:#342B25;
   --rework-ink:#E6A0AE; --rework-bg:#392831;
-  --info:#75A89F; --info-ink:#91B1AA; --info-bg:#203B40;
+  --info:#86A49F; --info-ink:#A2B5B1; --info-bg:#263439;
   --ok:#4FA28F; --ok-ink:#88B9AC; --ok-bg:#1C3330;
-  --chart-reviewed:#54A894; --chart-waiting:var(--secondary); --chart-open:#75A89F;
+  --chart-reviewed:#6E998B; --chart-waiting:var(--secondary); --chart-open:#86A49F;
   --card-bg:var(--c-card); --sidebar-bg:var(--c-sidebar); --topbar-bg:var(--c-card); --tint:var(--c-sel);
-  --ui-edge:#30464B; --focus-ring:#91B1AA; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
+  --ui-edge:#343F43; --focus-ring:#A2B5B1; --nav-grad:linear-gradient(115deg,var(--btn-bg),var(--btn-bg-hover));
 }
 html[data-mode="light"] {
   --bg:#E8ECEA; --bg-2:#ECEFEC; --surface:#F3F4EF; --surface-0:#EEF1ED; --surface-2:#E9EDE7; --surface-3:#E1E7E1;
@@ -65,7 +65,7 @@ html[data-mode="light"] .card, html[data-mode="light"] .auth-card { box-shadow:0
 html[data-mode="light"] .auth-card .input { background:var(--c-subtle); }
 
 /* هویت ثابت Aurora در همهٔ قالب‌ها؛ کلیدهای قدیمی تم فقط روشن/تیره را نگه می‌دارند. */
-:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#91b1aa;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:117,168,159; }
+:root { --secondary:#7953d3;--secondary-ink:#6942b9;--ui2-rgb:121,83,211;--ui2-bright-rgb:188,162,255;--ui-accent:#087d72;--ui-bright:#a2b5b1;--ui-strong:#08685e;--ui-rgb:8,125,114;--ui-light-rgb:134,164,159; }
 html[data-mode="dark"] { --chart-open:var(--main);--info:var(--main);--info-ink:var(--main-ink); }
 html[data-mode="light"] { --chart-open:var(--main);--focus-ring:var(--main-ink); }
 
