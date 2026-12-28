@@ -1,0 +1,41 @@
+task-pagination-test.log
+PASS 81 assertions: POST JSON list/show, 105 seeded tasks, totals/filter/pages, cap/validation, notes, read scope, IDOR, CORS, OpenAPI and documentation
+
+
+task-api-browser.log
+PASS Swagger list/show POST JSON executed with read token; root metadata, count=1000 capped to 100 and notes match
+PASS browser session requires CSRF for read POST; valid CSRF and read X-API-Key work; no JavaScript errors
+
+
+task-api-audit.log
+PASS 594 assertions; cross-project roles, operational policy, IDOR, mass assignment, read tokens and all 82 API authentication boundaries
+
+
+task-api-lifecycle.log
+PASS 137 assertions: default/custom lifecycle, database/API/Kanban parity, CEO authority, negative roles, scoped ownership, audit, reopening and stale-source race
+
+
+task-api-kanban.log
+Kanban A: HTTP 200
+Kanban B: HTTP 200
+Kanban old: HTTP 200
+Kanban overflow: HTTP 200
+PASS Kanban HTML for role-based and legacy projects, creator/member roles, cards and frontend initialization
+
+
+task-api-workload-php.log
+PASS 01_sample.input.json
+  PASS apply-all: 3 پیشنهاد، بالای ۱۰۰ مجاز: سینا محمدی 125% nothing_movable
+PASS 02_wip_limit.input.json
+  PASS apply-all: 1 پیشنهاد
+PASS 03_no_target.input.json
+  PASS apply-all: 0 پیشنهاد، بالای ۱۰۰ مجاز: A 117% no_target
+PASS 04_exclusions.input.json
+  PASS apply-all: 0 پیشنهاد
+
+
+task-api-workload-js.log
+PASS 01_sample.input.json
+PASS 02_wip_limit.input.json
+PASS 03_no_target.input.json
+PASS 04_exclusions.input.json

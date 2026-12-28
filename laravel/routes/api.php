@@ -49,7 +49,7 @@ return array (
   3 =>
   array (
     'path' => '/api/v1/tasks/list',
-    'method' => 'GET',
+    'method' => 'POST',
     'regex' => '#^/api/v1/tasks/list$#u',
     'handler' =>
     array (
@@ -64,7 +64,7 @@ return array (
   4 =>
   array (
     'path' => '/api/v1/tasks/show',
-    'method' => 'GET',
+    'method' => 'POST',
     'regex' => '#^/api/v1/tasks/show$#u',
     'handler' =>
     array (

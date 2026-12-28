@@ -39,9 +39,9 @@ $sample = ['success' => true, 'status' => 'success', 'message' => 'پیام اخ
 </div>
 
 <h2 class="dx-h">قالب پاسخ</h2>
-<p class="muted">همه‌ی پاسخ‌ها JSON (UTF-8) هستند و پوشش یکسان دارند:</p>
+<p class="muted">همه‌ی پاسخ‌ها JSON (UTF-8) هستند. pages و currentpage فقط در پاسخ موفق POST /tasks/list و پیش از سایر فیلدها هستند:</p>
 <table class="dx-table"><thead><tr><th>#</th><th>فیلد</th><th>نوع</th><th>توضیحات</th></tr></thead><tbody>
-<?php $i = 0; foreach ([['success', 'boolean'], ['status', 'string'], ['message', 'string'], ['data', 'object'], ['error_code', 'string']] as [$k, $t]): $i++; ?>
+<?php $i = 0; foreach ([['pages', 'integer'], ['currentpage', 'integer'], ['success', 'boolean'], ['status', 'string'], ['message', 'string'], ['data', 'object'], ['error_code', 'string']] as [$k, $t]): $i++; ?>
     <tr><td><?= e(fa_num($i)) ?></td><td><code><?= e($k) ?></code></td><td><code class="dx-type"><?= e($t) ?></code></td><td><?= e($fields['common'][$k]) ?></td></tr>
 <?php endforeach; ?></tbody></table>
 <div class="grid grid-2 mt-2">

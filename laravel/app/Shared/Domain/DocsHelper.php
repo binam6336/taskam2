@@ -186,7 +186,7 @@ final class DocsHelper
         $out = [['401', $env('توکن نامعتبر یا غیرفعال است.', 'TOKEN_INVALID')],
             ['429', $env('تعداد درخواست‌ها بیش از حد مجاز است.', 'RATE_LIMITED')]];
         if ($ep['method'] === 'POST') {
-            $out[] = ['403', $env('این توکن فقط خواندنی است و اجازه‌ی تغییر داده ندارد.', 'TOKEN_READ_ONLY')];
+            if (empty($ep['read_only'])) $out[] = ['403', $env('این توکن فقط خواندنی است و اجازه‌ی تغییر داده ندارد.', 'TOKEN_READ_ONLY')];
             $out[] = ['419', $env('توکن CSRF نامعتبر است (برای نشست مرورگر هدر X-CSRF-Token لازم است).', 'CSRF_MISMATCH')];
         }
         // نمونه‌های اعتبارسنجی از قرارداد اجراشده می‌آیند؛ نام فیلد مبنای ساخت کد خطای فرضی نیست.
@@ -210,7 +210,14 @@ final class DocsHelper
         if (!is_array($ex)) {
             $o['example'] = $ex;
         }
+        foreach (['minimum','maximum','enum'] as $constraint) if (array_key_exists($constraint, $p)) $o[$constraint] = $p[$constraint];
         return $o;
+    }
+
+    /** پوشش مشترک نمونهٔ پاسخ برای مستندات و Swagger. */
+    public static function success(array $ep): array
+    {
+        return ($ep['response_meta'] ?? []) + ['success'=>true,'status'=>'success','data'=>$ep['example']];
     }
 
     /**
@@ -251,10 +258,19 @@ final class DocsHelper
                     }
                     $op['requestBody'] = ['required' => (bool) $req, 'content' => ['application/json' => ['schema' => $body, 'example' => (object) self::sampleBody($ep)]]];
                 }
-                $op['responses'] = ['200' => ['description' => 'موفق', 'content' => ['application/json' => ['example' => ['success' => true, 'status' => 'success', 'data' => $ep['example']]]]]];
+                $op['responses'] = ['200' => ['description' => 'موفق', 'content' => ['application/json' => ['example' => self::success($ep)]]]];
+                if (isset($ep['response_meta'])) {
+                    $op['responses']['200']['content']['application/json']['schema'] = ['type'=>'object','required'=>['pages','currentpage','success','status','data'],'properties'=>[
+                        'pages'=>['type'=>'integer','minimum'=>0,'description'=>$fields['common']['pages']],
+                        'currentpage'=>['type'=>'integer','minimum'=>1,'description'=>$fields['common']['currentpage']],
+                        'success'=>['type'=>'boolean'],'status'=>['type'=>'string'],'data'=>['type'=>'object'],
+                    ]];
+                }
                 foreach (self::errors($ep, $g['id']) as [$code, $json]) {
                     if (!isset($op['responses'][$code])) $op['responses'][$code] = ['description' => 'خطای درخواست', 'content' => ['application/json' => ['examples' => []]]];
-                    $op['responses'][$code]['content']['application/json']['examples'][$json['error_code']] = ['summary' => $json['message'], 'value' => $json];
+                    $exampleKey = $json['error_code'];
+                    while (isset($op['responses'][$code]['content']['application/json']['examples'][$exampleKey])) $exampleKey .= '_example';
+                    $op['responses'][$code]['content']['application/json']['examples'][$exampleKey] = ['summary' => $json['message'], 'value' => $json];
                 }
                 $paths[$ep['path']][strtolower($ep['method'])] = $op;
             }

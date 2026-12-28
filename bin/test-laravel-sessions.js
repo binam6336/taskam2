@@ -50,6 +50,7 @@ async function login(mobile, password) {
     "late guest response must not overwrite login cookie",
   );
   const old = await fetch(base + "/api/v1/tasks/list", {
+    method: 'POST',
     headers: { ...headers, Cookie: guest },
   });
   assert.equal(

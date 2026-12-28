@@ -2,8 +2,8 @@
 const assert = require("node:assert/strict");
 const legacy = process.env.LEGACY_TEST_URL || "http://127.0.0.1:8081";
 const laravel = process.env.LARAVEL_TEST_URL || "http://127.0.0.1:8082";
+// قراردادهای task list/show از v10 عمداً تغییر کرده‌اند؛ test-task-pagination-http.js آن‌ها را می‌سنجد.
 const cases = [
-  ["GET", "/api/v1/tasks/list"],
   ["GET", "/api/v1/projects/list"],
   ["GET", "/tasks"],
   ["GET", "/path-not-present"],
@@ -14,7 +14,6 @@ const cases = [
   ["OPTIONS", "/tasks"],
   ["OPTIONS", "/route-not-present"],
   ["HEAD", "/login"],
-  ["POST", "/api/v1/tasks/list"],
   ["GET", "/admin/analysis"],
 ];
 async function snapshot(base, method, path, cookie = "") {
@@ -99,12 +98,10 @@ for (const r of routes) {
     }
     const cookies = [await login(legacy), await login(laravel)];
     for (const path of [
-      "/api/v1/tasks/list",
       "/api/v1/projects/list",
       "/api/v1/texts/list",
       "/api/v1/colleagues/list",
       "/api/v1/projects/show?id=123",
-      "/api/v1/tasks/show?id=123",
     ]) {
       const before = await snapshot(legacy, "GET", path, cookies[0]);
       const after = await snapshot(laravel, "GET", path, cookies[1]);

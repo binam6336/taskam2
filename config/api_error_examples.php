@@ -1,7 +1,15 @@
 <?php
 /** نمونه‌های واقعی اعتبارسنجی/شناسه؛ bin/test-api-workflow-audit.js آن‌ها را با HTTP بررسی می‌کند. */
 return [
-    'GET /tasks/show' => [['http' => 400, 'code' => 'INVALID_ID', 'message' => 'پارامتر id الزامی است.']],
+    'POST /tasks/list' => [
+        ['http'=>400,'code'=>'INVALID_COUNT','message'=>'پارامتر count باید عدد صحیح مثبت باشد.'],
+        ['http'=>400,'code'=>'INVALID_PAGE','message'=>'پارامتر page باید عدد صحیح مثبت و در محدودهٔ مجاز باشد.'],
+        ['http'=>400,'code'=>'INVALID_STATUS','message'=>'پارامتر status باید all، pending یا completed باشد.'],
+        ['http'=>415,'code'=>'JSON_REQUIRED','message'=>'بدنهٔ درخواست باید JSON با Content-Type: application/json باشد.'],
+        ['http'=>400,'code'=>'INVALID_JSON','message'=>'بدنهٔ JSON نامعتبر است.'],
+        ['http'=>400,'code'=>'INVALID_JSON','message'=>'بدنهٔ JSON باید یک object باشد.'],
+    ],
+    'POST /tasks/show' => [['http' => 400, 'code' => 'INVALID_ID', 'message' => 'پارامتر id الزامی است.'], ['http'=>415,'code'=>'JSON_REQUIRED','message'=>'بدنهٔ درخواست باید JSON با Content-Type: application/json باشد.'], ['http'=>400,'code'=>'INVALID_JSON','message'=>'بدنهٔ JSON نامعتبر است.']],
     'POST /tasks/create' => [['http' => 400, 'code' => 'TITLE_REQUIRED', 'message' => 'عنوان تسک الزامی است.']],
     'POST /tasks/update' => [['http' => 400, 'code' => 'INVALID_ID', 'message' => 'پارامتر id الزامی است.']],
     'POST /tasks/toggle' => [['http' => 400, 'code' => 'INVALID_ID', 'message' => 'پارامتر id الزامی است.']],

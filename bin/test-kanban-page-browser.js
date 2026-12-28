@@ -30,7 +30,7 @@ const driver = data => JSON.parse(execFileSync(php, [path.join(__dirname, '../te
     for (const project of ['A','B','old','overflow']) {
       const taskResponse=await page.request.get(base+'/tasks/'+fixture.tasks[project],{headers:{Accept:'application/json'}});
       assert.equal(taskResponse.status(),200,'Task detail remains available');
-      const api=await page.request.get(base+'/api/v1/tasks/show?id='+fixture.tasks[project],{headers:{Authorization:'Bearer '+fixture.users.actor.token}});
+      const api=await page.request.post(base+'/api/v1/tasks/show',{data:{id:fixture.tasks[project]},headers:{Authorization:'Bearer '+fixture.users.actor.token}});
       assert.equal(api.status(),200,'Public task API remains available');
       const body=await api.json();
       if(['A','B'].includes(project))assert.equal(body.data.workflow,null,'Old snapshot is inactive in role-based workflow');
@@ -38,7 +38,7 @@ const driver = data => JSON.parse(execFileSync(php, [path.join(__dirname, '../te
       const boardApi=await page.request.get(base+'/api/v1/board/list?project_id='+fixture.projects[project],{headers:{Authorization:'Bearer '+fixture.users.actor.token}});assert.equal(boardApi.status(),200,'Board API remains available');
       const archive=await page.request.get(base+'/board/archive?project='+fixture.projects[project],{headers:{Accept:'application/json'}});assert.equal(archive.status(),200,'Archive can read historical graph snapshots');
     }
-    const list=await page.request.get(base+'/api/v1/tasks/list',{headers:{Authorization:'Bearer '+fixture.users.actor.token}});assert.equal(list.status(),200,'Task list can include retained historical snapshots');
+    const list=await page.request.post(base+'/api/v1/tasks/list',{data:{count:100,page:1},headers:{Authorization:'Bearer '+fixture.users.actor.token}});assert.equal(list.status(),200,'Task list can include retained historical snapshots');
     assert.deepEqual(driver({action:'workflow_snapshots',tasks:Object.keys(originalSnapshots)}),originalSnapshots,'Read paths preserve original stored history byte for byte');
     assert.deepEqual(errors, []);
     console.log('PASS Kanban HTML for role-based and legacy projects, creator/member roles, cards and frontend initialization');

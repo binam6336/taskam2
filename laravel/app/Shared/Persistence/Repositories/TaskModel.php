@@ -201,7 +201,7 @@ final class TaskModel
     }
 
     /** لیست API: تسک‌هایی که کاربر سازنده یا مسئول آن‌هاست. */
-    public static function apiList(int $uid, string $status, int $limit, int $offset): array
+    private static function apiFilter(int $uid, string $status): array
     {
         $where = '(t.user_id = ? OR ' . self::mine($uid) . ' OR '.RoleWorkflowRelease::ceoTaskSql($uid,'t').') AND t.blocked_at IS NULL AND (t.project_id IS NULL OR EXISTS (SELECT 1 FROM projects ap WHERE ap.id=t.project_id AND (ap.user_id='.(int)$uid.' OR EXISTS (SELECT 1 FROM project_members am WHERE am.project_id=ap.id AND am.user_id='.(int)$uid.')))) AND '.self::confidentialSql($uid);
         $params = [$uid, $uid];
@@ -210,6 +210,19 @@ final class TaskModel
         } elseif ($status === 'completed') {
             $where .= ' AND t.is_completed = 1';
         }
+        return [$where, $params];
+    }
+
+    /** شمارش و واکشی از فیلتر مشترک استفاده می‌کنند تا صفحه‌بندی اطلاعات غیرمجاز را نشمارد. */
+    public static function apiTotal(int $uid, string $status): int
+    {
+        [$where, $params] = self::apiFilter($uid, $status);
+        return (int) DB::value('SELECT COUNT(*) FROM tasks t WHERE ' . $where, $params);
+    }
+
+    public static function apiList(int $uid, string $status, int $limit, int $offset): array
+    {
+        [$where, $params] = self::apiFilter($uid, $status);
         return DB::all(self::base() . ' WHERE ' . $where . ' ORDER BY t.created_at DESC, t.id DESC LIMIT ? OFFSET ?', array_merge([$uid], $params, [$limit, $offset]));
     }
 

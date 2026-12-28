@@ -12,6 +12,7 @@ use KarlixLaravel\Shared\Domain\Tasks\Services\TaskService;
 final class TaskApi extends ApiController
 {
     protected const TABLE = 'tasks';
+    public const MAX_COUNT = 100;
 
     public static function format(array $t): array
     {
@@ -34,17 +35,51 @@ final class TaskApi extends ApiController
         ];
     }
 
+    /** فقط بدنهٔ JSON object؛ query و form ورودی این دو عملیات خواندنی نیستند. */
+    private function taskJson(): array
+    {
+        if (strtolower(trim(explode(';', (string) ($this->request->server['CONTENT_TYPE'] ?? ''))[0])) !== 'application/json') {
+            $this->err('بدنهٔ درخواست باید JSON با Content-Type: application/json باشد.', 415, 'JSON_REQUIRED');
+        }
+        try {
+            $body = json_decode((string) file_get_contents('php://input'), false, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            $this->err('بدنهٔ JSON نامعتبر است.', 400, 'INVALID_JSON');
+        }
+        if (!$body instanceof \stdClass) {
+            $this->err('بدنهٔ JSON باید یک object باشد.', 400, 'INVALID_JSON');
+        }
+        return get_object_vars($body);
+    }
+
     public function list()
     {
-        $status = in_array($this->request->query['status'] ?? 'all', ['all', 'pending', 'completed'], true) ? $this->request->query['status'] ?? 'all' : 'all';
-        [$limit, $offset] = $this->paging();
-        $rows = array_map([self::class, 'format'], TaskModel::apiList($this->uid, $status, $limit, $offset));
-        $this->ok(['count' => count($rows), 'limit' => $limit, 'offset' => $offset, 'status' => $status, 'tasks' => $rows]);
+        $in = $this->taskJson();
+        $count = $in['count'] ?? null;
+        if (!(is_int($count) || (is_float($count) && is_finite($count) && floor($count) === $count)) || $count < 1) {
+            $this->err('پارامتر count باید عدد صحیح مثبت باشد.', 400, 'INVALID_COUNT');
+        }
+        // ابتدا تعداد مؤثر را محدود می‌کنیم؛ offset و pages نیز باید بر همین مبنا باشند.
+        $count = (int) min(self::MAX_COUNT, $count);
+        $page = $in['page'] ?? null;
+        if (!is_int($page) || $page < 1 || $page > intdiv(PHP_INT_MAX, $count)) {
+            $this->err('پارامتر page باید عدد صحیح مثبت و در محدودهٔ مجاز باشد.', 400, 'INVALID_PAGE');
+        }
+        $status = array_key_exists('status', $in) ? $in['status'] : 'all';
+        if (!in_array($status, ['all', 'pending', 'completed'], true)) {
+            $this->err('پارامتر status باید all، pending یا completed باشد.', 400, 'INVALID_STATUS');
+        }
+        $offset = ($page - 1) * $count;
+        $total = TaskModel::apiTotal($this->uid, $status);
+        $rows = array_map([self::class, 'format'], TaskModel::apiList($this->uid, $status, $count, $offset));
+        $this->ok(['count' => count($rows), 'limit' => $count, 'offset' => $offset, 'status' => $status, 'total' => $total, 'tasks' => $rows], '', 200,
+            ['pages' => (int) ceil($total / $count), 'currentpage' => $page]);
     }
 
     public function show()
     {
-        $id = $this->id();
+        $in = $this->taskJson();
+        $id = $this->resolveId($in['id'] ?? null);
         $t = TaskModel::find($id, $this->uid);
         if ($t === null || !Access::canTask($t, $this->uid, 'view')) {
             $this->err('تسک یافت نشد.', 404, 'TASK_NOT_FOUND');

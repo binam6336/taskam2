@@ -11,8 +11,9 @@ $query = D::sampleQuery($ep);
 $body = $isPost ? D::sampleBody($ep) : [];
 $fullUrl = $baseUrl . ($ep['path'] === '/' ? '' : $ep['path']);
 $shownUrl = $fullUrl . ($query ? '?' . http_build_query($query) : '');
-$success = ['success' => true, 'status' => 'success', 'data' => $ep['example']];
+$success = D::success($ep);
 $rows = D::flatten($ep['example']);
+$rootRows = D::flatten($ep['response_meta'] ?? []);
 $errs = D::errors($ep, $gid);
 $typeFa = ['integer' => 'int', 'string' => 'str', 'boolean' => 'bool', 'array' => 'array', 'object' => 'object', 'number' => 'float', 'null' => 'null'];
 $input = $isPost ? $body : $query;
@@ -46,6 +47,7 @@ $input = $isPost ? $body : $query;
     <p class="hint">فیلدهای دارای <span class="req">*</span> الزامی هستند.</p>
     <?php endif; ?>
 
+    <?php if ($rootRows): ?><h2 class="dx-h">فیلدهای صفحه‌بندی در ابتدای پاسخ (سطح ریشه)</h2><table class="dx-table"><thead><tr><th>فیلد</th><th>نوع</th><th>توضیحات</th></tr></thead><tbody><?php foreach ($rootRows as [$path,$type]): ?><tr><td><code><?= e($path) ?></code></td><td><?= e($type) ?></td><td><?= e(D::describe($fields,$gid,$path)) ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?>
     <h2 class="dx-h">فیلدهای پاسخ (<code>data</code>)</h2>
     <div class="table-wrap"><table class="dx-table"><thead><tr><th>#</th><th>فیلد</th><th>نوع</th><th>توضیحات</th></tr></thead><tbody>
     <?php foreach ($rows as $i => [$path, $type]): ?>

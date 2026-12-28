@@ -34,10 +34,10 @@ const run=data=>JSON.parse(execFileSync(php,[driver,JSON.stringify(data)]).toStr
  run({action:'age',task:f.task});await Promise.all([p.evaluate(()=>TK.live.poll()),other.evaluate(()=>TK.live.poll())]);counts=await Promise.all([p.evaluate(()=>capturedDue.length),other.evaluate(()=>capturedDue.length)]);assert.equal(counts[0]+counts[1],2);
  console.log('PASS two tabs deliver once per cycle; same task alerts again after interval despite legacy localStorage marker');
  const headers={Authorization:'Bearer '+f.token};const api=await p.request.post(base+'/api/v1/tasks/update',{headers,data:{id,reminder_every:2,reminder_unit:'day'}});assert.equal(api.status(),200);
- const apiDetail=await p.request.get(base+'/api/v1/tasks/show?id='+id,{headers});const apiTask=(await apiDetail.json()).data;assert.equal(apiTask.reminder_every,2);assert.equal(apiTask.reminder_unit,'day');
+ const apiDetail=await p.request.post(base+'/api/v1/tasks/show',{headers,data:{id}});const apiTask=(await apiDetail.json()).data;assert.equal(apiTask.reminder_every,2);assert.equal(apiTask.reminder_unit,'day');
  console.log('PASS API update and show expose the same settings');
  const member=await browser.newContext({serviceWorkers:'block'}),mp=await member.newPage();await login(mp,f.users[1]);await mp.goto(base+'/tasks?project='+f.project);await mp.waitForFunction(()=>!!TK.tasks);await mp.evaluate(id=>TK.tasks.open(id),id);
  const csrf=await mp.evaluate(()=>TK.csrf);const forbidden=await mp.request.post(base+'/tasks/'+id+'/update',{headers:{'X-CSRF-Token':csrf,'X-Requested-With':'XMLHttpRequest'},form:{reminder_every:'1',reminder_unit:'minute'}});assert.equal(forbidden.status(),422);assert((await forbidden.json()).message.includes('اجازه'));
- const unchanged=(await (await p.request.get(base+'/api/v1/tasks/show?id='+id,{headers})).json()).data;assert.equal(unchanged.reminder_every,2);assert.equal(unchanged.reminder_unit,'day');
+ const unchanged=(await (await p.request.post(base+'/api/v1/tasks/show',{headers,data:{id}})).json()).data;assert.equal(unchanged.reminder_every,2);assert.equal(unchanged.reminder_unit,'day');
  console.log('PASS member without edit_due cannot change reminder settings');assert.deepEqual(errors,[]);
 }finally{await browser?.close();run({action:'cleanup',users:f.users});}})().catch(e=>{console.error(e);process.exitCode=1;});

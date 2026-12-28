@@ -73,7 +73,8 @@ const base = process.env.LARAVEL_TEST_URL || "http://127.0.0.1:8082";
   const n = await note.json();
   assert.equal(n.status, "success", JSON.stringify(n));
   const task = await (
-    await p.request.get(base + "/api/v1/tasks/show?id=" + flows.tid, {
+    await p.request.post(base + "/api/v1/tasks/show", {
+      data: { id: flows.tid },
       headers: { Authorization: "Bearer " + f.token },
     })
   ).json();

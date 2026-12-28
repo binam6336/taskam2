@@ -15,10 +15,12 @@ foreach($routes as $route){
  if(preg_match('/\\\\Modules\\\\(\w+)/',$class,$m))$modules[$m[1]]=($modules[$m[1]]??0)+1;
 }
 foreach(json_decode(file_get_contents(BASE_PATH.'/docs/migration/modular/routes-before.json'),true) as $old){
- $key=$old['method'].' '.$old['path'];
+ // v10: دو عملیات خواندنی با JSON عمداً از GET به POST تغییر کرده‌اند.
+ $method=in_array($old['path'],['/api/v1/tasks/list','/api/v1/tasks/show'],true)?'POST':$old['method'];
+ $key=$method.' '.$old['path'];
  if(!isset($index[$key])||$index[$key]['mw']!==$old['mw'])throw new RuntimeException('Contract changed '.$key);
 }
-architectureCheck(true,count($routes).' native endpoint handlers; all original paths/methods/middleware retained');
+architectureCheck(true,count($routes).' native endpoint handlers; original paths/middleware retained; two documented task POST methods');
 foreach(get_included_files() as $file)if(str_starts_with($file,BASE_PATH.'/app/'))throw new RuntimeException('Old runtime file loaded: '.$file);
 architectureCheck(true,'no old MVC file loaded by Laravel');
 $edges=[];

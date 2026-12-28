@@ -44,6 +44,8 @@ final class ApiAuth
             Response::noContent();
         }
 
+        // POSTهای صرفاً خواندنی برای توکن read مجازند؛ CSRF نشست همچنان برای POST بررسی می‌شود.
+        $readOperation = $r->isSafe() || ($r->method() === 'POST' && in_array($r->path(), ['/api/v1/tasks/list', '/api/v1/tasks/show'], true));
         $token = $r->bearerToken();
         if ($token !== null) {
             // حدس زدن توکن: بعد از ۲۰ توکن نامعتبر در ۱۰ دقیقه، آن IP موقتاً مسدود می‌شود
@@ -68,10 +70,10 @@ final class ApiAuth
                 throw new HttpException(401, 'توکن نامعتبر یا غیرفعال است.', 'TOKEN_INVALID');
             }
             // v7.8: حساب غیرفعال با توکن هم فقط خواندنی است
-            if ($row['status'] !== 'active' && !($row['status'] === 'deactivated' && $r->isSafe())) {
+            if ($row['status'] !== 'active' && !($row['status'] === 'deactivated' && $readOperation)) {
                 throw new HttpException(403, $row['status'] === 'deactivated' ? \KarlixLaravel\Shared\Auth\Authentication::INACTIVE_MSG : 'حساب کاربری فعال نیست.', 'ACCOUNT_INACTIVE');
             }
-            if (($row['scope'] ?? 'write') === 'read' && !$r->isSafe()) {
+            if (($row['scope'] ?? 'write') === 'read' && !$readOperation) {
                 throw new HttpException(403, 'این توکن فقط خواندنی است و اجازه‌ی تغییر داده ندارد.', 'TOKEN_READ_ONLY');
             }
             DB::run('UPDATE api_tokens SET last_used_at = NOW(), last_ip = ? WHERE id = ?', [$r->ip(), (int) $row['token_id']]);
@@ -89,7 +91,7 @@ final class ApiAuth
             }
             throw new HttpException(401, 'دسترسی غیرمجاز. توکن ارسال کنید یا وارد شوید.', 'UNAUTHORIZED');
         }
-        if ($u['status'] !== 'active' && !($u['status'] === 'deactivated' && $r->isSafe())) {
+        if ($u['status'] !== 'active' && !($u['status'] === 'deactivated' && $readOperation)) {
             throw new HttpException(403, $u['status'] === 'deactivated' ? Auth::INACTIVE_MSG : 'حساب کاربری فعال نیست.', 'ACCOUNT_INACTIVE');
         }
         if (!$r->isSafe() && !Csrf::verify($r)) {

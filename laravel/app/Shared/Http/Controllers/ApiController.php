@@ -19,9 +19,9 @@ abstract class ApiController extends \Illuminate\Routing\Controller
         $this->uid = (int) ($request->params['_api_user'] ?? 0);
     }
 
-    protected function ok($data = null, string $message = '', int $http = 200)
+    protected function ok($data = null, string $message = '', int $http = 200, array $meta = [])
     {
-        $out = ['success' => true, 'status' => 'success'];
+        $out = $meta + ['success' => true, 'status' => 'success'];
         if ($message !== '') {
             $out['message'] = $message;
         }
@@ -60,7 +60,16 @@ abstract class ApiController extends \Illuminate\Routing\Controller
     /** پارامتر id (شناسه‌ی عمومی ۱۲ نویسه‌ای) → id داخلی؛ عدد یا شناسه‌ی ناموجود = INVALID_ID / NOT_FOUND */
     protected function id(?string $table = null): int
     {
-        $raw = (string) ($this->request->query['id'] ?? $this->request->input('id', ''));
+        return $this->resolveId($this->request->query['id'] ?? $this->request->input('id', ''), $table);
+    }
+
+    /** حل شناسه از منبع صریح؛ اندپوینت JSON نباید به query fallback کند. */
+    protected function resolveId(mixed $raw, ?string $table = null): int
+    {
+        if ($raw !== null && !is_string($raw) && !is_int($raw)) {
+            $this->err('پارامتر id نامعتبر است؛ شناسه‌ها رشته‌ی ۱۲ نویسه‌ای‌اند (نه عدد).', 400, 'INVALID_ID');
+        }
+        $raw = (string) $raw;
         if (trim($raw) === '') {
             $this->err('پارامتر id الزامی است.', 400, 'INVALID_ID');
         }
