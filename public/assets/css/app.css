@@ -1707,20 +1707,10 @@ html[data-mode="light"] .dp-row { background: var(--surface-0); }
 .dash-flow-row:hover b { color: var(--g-300); }
 #ch-prio svg text { font-size: 14px; }
 #ch-prio svg text.bar-v { font-size: 15px; }
-/* برد (v4.1): ستون‌های خالی جمع‌شده (باریک با شمارنده)؛ کلیک یا کشیدن کارت روی آن بازش می‌کند */
+/* ستون‌های بورد با عرض کامل و پیمایش افقی */
 .kb-board { display: flex; }
 .kb-board > .kb-col { flex: 1 0 var(--kb-col); min-width: var(--kb-col); }
-/* در همه‌ی عرض‌ها (v4.1.2: موبایل و تبلت هم)؛ ستون باز در موبایل همان ۸۲vw می‌ماند */
-@media all {
-  .kb-board > .kb-col.kb-collapsed { flex: 0 0 58px; min-width: 58px; width: 58px; cursor: pointer; min-height: 220px; scroll-snap-align: none; }
-  .kb-col.kb-collapsed .kb-list, .kb-col.kb-collapsed .kb-col-foot, .kb-col.kb-collapsed .kb-col-head .grow span,
-  .kb-col.kb-collapsed .kb-col-head > button, .kb-col.kb-collapsed .kb-limit-pop { display: none; }
-  .kb-col.kb-collapsed .kb-col-head { flex-direction: column; align-items: center; gap: .5rem; padding: .7rem .2rem; border-bottom: 0; }
-  .kb-col.kb-collapsed .kb-col-head .grow { writing-mode: vertical-rl; white-space: nowrap; flex: none; }
-  .kb-col.kb-collapsed:hover { border-color: var(--border-2); background: var(--surface); }
-  .kb-arranging > .kb-col.kb-collapsed { flex: 1 0 var(--kb-col); min-width: var(--kb-col); width: auto; }
-}
-@media (max-width: 860px) { .kb-board > .kb-col.kb-collapsed { min-height: 160px; } .kb-board > .kb-col:not(.kb-collapsed) { flex: 0 0 var(--kb-col); } }
+@media (max-width: 860px) { .kb-board > .kb-col { flex: 0 0 var(--kb-col); } }
 .rselect-group { padding: .45rem .6rem .2rem; font-size: .72rem; font-weight: 700; color: var(--muted); }
 /* سرتیتر تاشو (v5.14: «گروه‌های این پروژه» در انتخاب مسئول) */
 .rselect-opt[hidden] { display: none !important; }
@@ -2357,11 +2347,6 @@ body:not([data-layout]) .toasts { left: 50%; transform: translateX(-50%); bottom
   .table-cards td.tc-acts > .flex { flex-wrap: wrap; }
   .table-wrap:has(.table-cards) { overflow: visible; border: 0; background: none; }
 }
-/* UI-013: ستون جمع‌شده‌ی بورد با نام افقی کوتاه (بدون متن عمودی)؛ زیرعنوان انگلیسی ستون‌ها برداشته شد */
-@media (min-width: 1px) {
-  .kb-col.kb-collapsed .kb-col-head .grow { writing-mode: horizontal-tb; white-space: normal; text-align: center; width: 100%; }
-  .kb-col.kb-collapsed .kb-col-head .grow b { white-space: normal; overflow: visible; font-size: .7rem; line-height: 1.5; display: block; word-break: break-word; }
-}
 /* UI-014: نشانی‌های LTR داخل متن فارسی مستندات یک تکه می‌مانند؛ پیوندهای متن مستندات زیرخط دارند */
 .docs p code, .docs li code, .dx-inline-url { unicode-bidi: isolate; direction: ltr; overflow-wrap: anywhere; }
 .dx-inline-url { display: inline-block; max-width: 100%; }
@@ -2407,7 +2392,6 @@ body:not([data-layout]) .toasts { left: 50%; transform: translateX(-50%); bottom
 .dc-acca12.dc-acca12 { border-color:rgba(251,191,36,.4); }
 .dc-ae18a0.dc-ae18a0 { max-width:420px; }
 .dc-b202c6.dc-b202c6 { cursor:pointer; }
-.dc-b3014d.dc-b3014d { max-height:220px;overflow:auto; }
 .dc-ca0ead.dc-ca0ead { padding:.2rem .5rem .4rem; }
 .dc-d04413.dc-d04413 { font-size:3rem;color:var(--border-2); }
 .dc-d19037.dc-d19037 { position:absolute;top:-2px;left:-2px; }
@@ -2467,16 +2451,6 @@ p .ac-def { position: static; }
 .ro-bar { display: flex; align-items: center; gap: .6rem; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--warn-bg, rgba(251, 191, 36, .14)); color: var(--text); border: 1px solid rgba(217, 119, 6, .35); font-size: .85rem; }
 .ro-bar i { color: var(--warn-ink); }
 
-/* v7.8: انیمیشن جمع/باز شدن سایدبار (app.js → sbRailToggle: کلاس‌های sb-anim و sb-fade) */
-@media (min-width: 961px) {
-  html.sb-anim .sidebar { transition: width .28s cubic-bezier(.4, 0, .2, 1), transform .25s ease; }
-  html.sb-anim .main { transition: margin .28s cubic-bezier(.4, 0, .2, 1); }
-  html.sb-anim .sidebar { overflow: hidden; }
-  html.sb-anim .sb-it, html.sb-anim .sb-top, html.sb-anim .sb-me { white-space: nowrap; }
-  .sb-lbl, .sb-chev, .sb-me-t, .sb-brand-t, .sb-hint { transition: opacity .16s ease; }
-  html.sb-fade .sb-lbl, html.sb-fade .sb-chev, html.sb-fade .sb-me-t, html.sb-fade .sb-brand-t, html.sb-fade .sb-hint, html.sb-fade .sb-badge { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { html.sb-anim .sidebar, html.sb-anim .main { transition: none; } }
 
 /* v7.8: پنجره‌ی پیشرفت آپلود (TK.upload) */
 .up-pop { position: fixed; inset-inline: 0; bottom: 24px; z-index: 300; display: flex; justify-content: center; pointer-events: none; animation: up-in .2s ease; }
@@ -3123,3 +3097,11 @@ html.sb-rail .sb-brand-wordmark { display: none; }
 .dx-brand .brand-wordmark { width: 144px; }
 /* مرحلهٔ الزامی تور تا تکمیل ورودی قابل عبور نیست. */
 .tour [data-tour-ok]:disabled { opacity: .35; cursor: not-allowed; }
+
+[data-layout] .topbar { transition: transform 160ms ease, opacity 140ms ease; }
+[data-layout] .topbar.topbar-away:not(:focus-within) {
+  transform:translateY(calc(-100% - 16px)); opacity:0; pointer-events:none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-layout] .topbar { transition:none; }
+}

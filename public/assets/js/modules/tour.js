@@ -5,7 +5,7 @@
   if (!boot) return;
   const T = boot.texts || {}, pages = boot.pages || {};
   const page = boot.page;
-  let ui = null, raf = 0, cur = null, saving = false, preparing = false, previousGuard = null;
+  let ui = null, waitTimer = 0, stopTracking = null, cur = null, saving = false, preparing = false, previousGuard = null;
   const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const find = selector => TK.qsa(selector).find(visible) || null;
   const sel = step => step?.target || '#main-content';
@@ -20,8 +20,10 @@
     field(17,'more',{action:'click',prepare:()=>{const b=TK.qs('#f-task [data-more-toggle]');if(b?.getAttribute('aria-expanded')==='true')b.click();}}),
     field(9,'priority'),field(10,'label'),field(12,'due'),field(14,'files'),field(15,'save',{action:'submit'})
   );
-  steps.push({target:'#sb-user-menu a[href$="/tour/start"]',text:T.help_location,help:true,
-    prepare:()=>{if(matchMedia('(max-width: 960px)').matches&&!TK.qs('.sidebar')?.classList.contains('open'))TK.qs('.menu-btn')?.click();const b=TK.qs('[data-user-menu]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}});
+  if (page === 'dashboard') {
+    steps.push({target:'#sb-user-menu a[href$="/tour/start"]',text:T.help_location,help:true,
+      prepare:()=>{if(matchMedia('(max-width: 960px)').matches&&!TK.qs('.sidebar')?.classList.contains('open'))TK.qs('.menu-btn')?.click();const b=TK.qs('[data-user-menu]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}});
+  }
   const STEPS = steps;
   const save = async action => {
     const r = await TK.post('/tour',{action,page});
@@ -53,13 +55,19 @@
     document.addEventListener('keydown',onKey,true);
     document.addEventListener('tk:done',onSaved,true);
   };
+  const stopPositioning = () => {
+    clearTimeout(waitTimer);
+    stopTracking?.();
+    stopTracking = null;
+  };
   const finish = () => {
-    cancelAnimationFrame(raf);
+    stopPositioning();
     for(const type of ['pointerdown','mousedown','click','contextmenu','submit'])document.removeEventListener(type,block,true);
     document.removeEventListener('click',onClick,true);document.removeEventListener('submit',onSubmit,true);document.removeEventListener('focusin',onFocus,true);document.removeEventListener('keydown',onKey,true);document.removeEventListener('tk:done',onSaved,true);
     if(TK.leaveGuard===guard)TK.leaveGuard=previousGuard;
     ui?.remove();ui=null;cur=null;
   };
+  TK.onPageDispose(finish);
   const complete = async action => {
     if(saving)return;saving=true;
     if(action==='skip' && !boot.restart && !(await save('skip'))){saving=false;return;}
@@ -94,33 +102,52 @@
     }
   };
   const run = id => {
-    cancelAnimationFrame(raf);if(!ui)build();cur=id;const step=STEPS[id];
+    stopPositioning();if(!ui)build();cur=id;const step=STEPS[id];
     preparing=true;step.prepare?.();preparing=false;
     const pop=ui.querySelector('.tour-pop');
     ui.querySelector('.tour-body').innerHTML=`<div class="tour-step">${TK.fa(id+1)} / ${TK.fa(STEPS.length)}</div><p>${TK.esc(step.text||'')}</p><div class="tour-foot">${act(step)==='ok'?'<button type="button" class="btn btn-primary btn-sm" data-tour-ok>ادامه</button>':'<span class="tour-hint">'+(act(step)==='submit'?'فرم را بررسی کنید و «ثبت تسک» را بزنید.':'روی بخش مشخص‌شده کلیک کنید.')+'</span>'}<button type="button" class="tour-exit" data-tour-exit>رد کردن آموزش</button></div>`;
     const button=ui.querySelector('[data-tour-ok]');if(button)button.disabled=!valid(step);
     const start=performance.now();
-    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}raf=requestAnimationFrame(wait);return;}
+    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}waitTimer=setTimeout(wait, 50);return;}
       el.scrollIntoView({block:'nearest'});pop.classList.add('in');track(el);
     };wait();
   };
   const track = (el) => {
     const [top, right, bottom, left] = ui.querySelectorAll('.tour-shade');
     const ring = ui.querySelector('.tour-ring'), pop = ui.querySelector('.tour-pop'), arrow = ui.querySelector('.tour-arrow');
+    let frameId = 0;
     let shown = new Set();
+    const listeners = new AbortController();
+    const schedule = () => {
+      if (!frameId) frameId = requestAnimationFrame(update);
+    };
+    const size = new ResizeObserver(schedule);
+    const changes = new MutationObserver(schedule);
+    const observeTarget = () => {
+      size.disconnect();
+      changes.disconnect();
+      size.observe(el);
+      size.observe(pop);
+      changes.observe(el.closest('.modal, #sidebar') || el, {
+        childList: true, subtree: true, attributes: true,
+        attributeFilter: ['class', 'hidden', 'open', 'aria-expanded'],
+      });
+    };
     const set = (n, x, y, w, h) => Object.assign(n.style, { left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
-    const frame = () => {
+    const update = () => {
+      frameId = 0;
       const next = ui.querySelector('[data-tour-ok]');
       if (next) next.disabled = !valid(STEPS[cur]);
       if (cur !== null && (!el.isConnected || !visible(el))) {
         const step = STEPS[cur];
         const again = find(sel(step));
-        if (again) el = again;
+        if (again) { el = again; observeTarget(); }
         else if (step.back !== undefined) { run(step.back); return; } // مثلاً پنجره‌ی تسک بسته شد
-        else { raf = requestAnimationFrame(frame); return; }
+        else return;
       }
       const vw = window.innerWidth, vh = window.innerHeight, pad = 6;
-      let b = el.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      const pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 16, m = 12;
       let l = b.left, t = b.top, r = b.right, btm = b.bottom;
       const open = new Set();
       el.querySelectorAll(POPUPS).forEach((p) => {
@@ -139,7 +166,6 @@
       set(ring, x1, y1, x2 - x1, y2 - y1);
 
       // جای پنجره‌ی توضیح: سمت چپ بخش (سایدبار سمت راست است)، بعد راست، پایین، بالا
-      const pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 16, m = 12;
       const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
       let side, px, py;
       if (x1 - gap - pw >= m) { side = 'left'; px = x1 - gap - pw; py = cy - ph / 2; }
@@ -153,10 +179,25 @@
       pop.dataset.side = side;
       if (side === 'left' || side === 'right') { arrow.style.top = Math.max(14, Math.min(cy - py, ph - 14)) + 'px'; arrow.style.left = ''; }
       else { arrow.style.left = Math.max(14, Math.min(cx - px, pw - 14)) + 'px'; arrow.style.top = ''; }
-      raf = requestAnimationFrame(frame);
     };
-    cancelAnimationFrame(raf);
-    frame();
+    const signal = listeners.signal;
+    document.addEventListener('scroll', schedule, {capture: true, passive: true, signal});
+    window.addEventListener('resize', schedule, {passive: true, signal});
+    window.visualViewport?.addEventListener('resize', schedule, {passive: true, signal});
+    document.addEventListener('tk:live', schedule, {signal});
+    document.addEventListener('input', schedule, {signal});
+    document.addEventListener('change', schedule, {signal});
+    document.addEventListener('transitionend', e => {
+      if (e.target.contains(el)) schedule();
+    }, {signal});
+    stopTracking = () => {
+      cancelAnimationFrame(frameId);
+      listeners.abort();
+      size.disconnect();
+      changes.disconnect();
+    };
+    observeTarget();
+    schedule();
   };
   document.addEventListener('tk:ready', async () => {
     if(!pages[page])return;

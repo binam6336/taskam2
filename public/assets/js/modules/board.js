@@ -69,7 +69,6 @@ document.addEventListener('tk:ready', () => {
   const recount = () => TK.qsa('.kb-col:not([data-col="archived"])').forEach((c) => {
     const n = c.querySelectorAll('.kb-card').length;
     c.querySelectorAll('.kb-count').forEach((x) => { x.textContent = TK.fa(n); });
-    if (n) c.classList.remove('kb-collapsed');
   });
 
   /* انتقال: جابه‌جایی فوری در صفحه، اگر سرور رد کرد برمی‌گردد */
@@ -94,9 +93,7 @@ document.addEventListener('tk:ready', () => {
       return;
     }
     TK.toast(r.message, 'success', 1800);
-    // ستون مقصد باز می‌ماند؛ تازه‌سازی و برجسته‌کردن کارت نباید نمای فعلی بورد را جابه‌جا کند.
-    const dest = list.closest('.kb-col');
-    if (dest) setPref(dest, false);
+    // تازه‌سازی و برجسته‌کردن کارت نباید نمای فعلی بورد را جابه‌جا کند.
     await TK.reload();                         // علت توقف، مرتب‌سازی و شمارنده‌ها از سرور
     const nc = TK.qs('#kb-task-' + CSS.escape(card.dataset.id));
     if (nc) { nc.classList.add('kb-flash'); setTimeout(() => nc.classList.remove('kb-flash'), 1600); }
@@ -131,7 +128,7 @@ document.addEventListener('tk:ready', () => {
   const dragColumn = session => {
     const col=document.elementFromPoint(session.x,session.y)?.closest('.kb-col');
     TK.qsa('.kb-col.kb-over').forEach(item=>{if(item!==col)item.classList.remove('kb-over');});
-    if(col && destinations(session.card,col.dataset.col).length){col.classList.remove('kb-collapsed');col.classList.add('kb-over');return col;}return null;
+    if(col && destinations(session.card,col.dataset.col).length){col.classList.add('kb-over');return col;}return null;
   };
   const followDrag = () => {
     const session=dragSession;if(!session?.started)return;
@@ -164,27 +161,7 @@ document.addEventListener('tk:ready', () => {
   TK.on('contextmenu','#kb-board .kb-card',(e,card)=>{e.preventDefault();showMoveMenu(card);});
   TK.on('click','#kb-board .kb-card',(e,card)=>{if(!e.target.closest('a,button,input,label,.kb-menu')&&!dragSession?.started)showMoveMenu(card);});
 
-  /* ───── ستون‌ها (v7.18، مثل کانبان دمو): جمع/باز کردن هر ستون با دکمه‌ی سربرگ، به تفکیک پروژه در localStorage
-     (پیش‌فرض: ستون خالی جمع است، جز ستون شروع)؛ بعد از تازه‌سازی زنده (tk:live) دوباره اعمال می‌شود ───── */
   const kbRtl = () => getComputedStyle(TK.qs('#kb-board')).direction === 'rtl';
-  const colKey = (c) => 'kx.kb.col.' + (TK.qs('#kb-board')?.dataset.project || '') + '.' + c.dataset.col;
-  const pref = (c) => { try { return localStorage.getItem(colKey(c)); } catch { return null; } };
-  const setPref = (c, v) => { try { localStorage.setItem(colKey(c), v ? '1' : '0'); } catch { /* حالت خصوصی */ } };
-  const applyCols = () => TK.qsa('#kb-board > .kb-col').forEach((c) => {
-    const p = pref(c);
-    if (p !== null) c.classList.toggle('kb-collapsed', p === '1');
-    c.querySelector('.kb-col-strip')?.setAttribute('aria-expanded', String(!c.classList.contains('kb-collapsed')));
-  });
-  applyCols();
-  document.addEventListener('tk:live', applyCols);
-  TK.on('click', '[data-kb-collapse]', (e, b) => {
-    const c = b.closest('.kb-col'); c.classList.add('kb-collapsed'); setPref(c, true);
-    c.querySelector('[data-kb-expand]')?.focus();
-  });
-  TK.on('click', '[data-kb-expand]', (e, b) => {
-    const c = b.closest('.kb-col'); c.classList.remove('kb-collapsed'); setPref(c, false);
-    c.querySelector('[data-kb-collapse]')?.focus();
-  });
   // پیمایش افقی با صفحه‌کلید روی خود بورد (فوکوس‌پذیر)
   document.addEventListener('keydown', (e) => {
     if (e.target.id !== 'kb-board' || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
@@ -194,13 +171,12 @@ document.addEventListener('tk:ready', () => {
     if (e.key === 'End') return b.scrollTo({ left: kbRtl() ? -b.scrollWidth : b.scrollWidth, behavior: 'smooth' });
     b.scrollBy({ left: e.key === 'ArrowLeft' ? -step : step, behavior: 'smooth' });
   });
-  // ستون شروع (مگر کارت برجسته‌ای باشد): تأییدکننده «بررسی سرپرست»، بقیه ستون شروع بورد پروژه؛ اگر خالی بود اولین ستون دارای کارت
+  // جایگاه شروع بورد مستقل از تعداد کارت‌هاست؛ پیوند مستقیم تسک همچنان اولویت دارد.
   if (!TK.qs('.kb-card.kb-focus')) {
     const b = TK.qs('#kb-board');
     const want = b && TK.qs(`#kb-board > .kb-col[data-col="${b.dataset.kbStart}"]`);
-    const first = want && want.querySelector('.kb-card') ? want : TK.qsa('#kb-board > .kb-col').find((c) => c.querySelector('.kb-card'));
-    if (first && b && b.scrollWidth > b.clientWidth + 2) {
-      const br = b.getBoundingClientRect(), fr = first.getBoundingClientRect();
+    if (want && b.scrollWidth > b.clientWidth + 2) {
+      const br = b.getBoundingClientRect(), fr = want.getBoundingClientRect();
       // RTL: ستون را به لبه‌ی شروع (راست) بیاور
       b.scrollLeft += kbRtl() ? fr.right - br.right : fr.left - br.left;
     }

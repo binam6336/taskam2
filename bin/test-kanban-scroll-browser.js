@@ -4,7 +4,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
 const root = path.join(__dirname, '..');
 let revision = 0, status = 'plan', delay = 0, project = 'project-a', requests = 0, boardDirection = 'rtl';
 const html = () => `<!doctype html><html dir="rtl"><head><meta name="base-url" content=""><style>
-body{margin:0}#kb-board{direction:${boardDirection};display:flex;width:100%;overflow:auto;height:400px}.kb-col{flex:0 0 300px}.kb-list{height:300px;overflow:auto}.filler{height:1600px}.kb-card{height:65px}.kb-collapsed{flex-basis:60px}
+body{margin:0}#kb-board{direction:${boardDirection};display:flex;width:100%;overflow:auto;height:400px}.kb-col{flex:0 0 300px}.kb-list{height:300px;overflow:auto}.filler{height:1600px}.kb-card{height:65px}
 </style></head><body data-layout="app"><script type="application/json" id="boot">{}</script>
 <div data-live="board-body"><div id="kb-board" data-project="${project}" data-kb-start="plan" tabindex="0">${['plan','doing','review','done','cancelled','extra','last'].map(col => `<section class="kb-col" data-col="${col}"><header>${col}</header><div class="kb-list" data-drop="${col}">${col === status ? `<div class="kb-card" id="kb-task-example" data-id="example" data-status="${status}" data-moves="plan doing review done cancelled"><button data-kb-menu>Menu</button></div>` : ''}<div class="filler">revision ${revision}</div></div></section>`).join('')}</div></div>
 <script type="application/json" id="kb-data">${JSON.stringify({statuses:Object.fromEntries(['plan','doing','review','done','cancelled'].map(k=>[k,{label:k,icon:'',column:k}])),role_workflow:true})}</script>

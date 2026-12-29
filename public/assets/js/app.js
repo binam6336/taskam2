@@ -399,14 +399,37 @@
 
   /* ───── Global delegated behaviours ───── */
   TK.on('click', '[data-modal]', (e, t) => { e.preventDefault(); TK.modal.open(t.dataset.modal); });
+  TK.on('click', '[data-account-upgrade]', () => document.getElementById('account-upgrade')?.showModal());
   TK.on('click', '[data-close]', (e, t) => { e.preventDefault(); TK.modal.tryClose(t.closest('.modal')); });
   TK.on('mousedown', '.modal', (e, t) => { if (e.target === t) TK.modal.tryClose(t); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = TK.qsa('.modal.open').pop(); if (m) TK.modal.tryClose(m); TK.qsa('.dropdown.open,.qa.open').forEach((d) => d.classList.remove('open')); } });
+  const setDropdown = (dropdown, open) => {
+    dropdown.classList.toggle('open', open);
+    dropdown.querySelector(':scope > [data-toggle][aria-expanded]')?.setAttribute('aria-expanded', String(open));
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const m = TK.qsa('.modal.open').pop(); if (m) TK.modal.tryClose(m);
+    TK.qsa('.dropdown.open').forEach((d) => {
+      if (d.contains(document.activeElement)) d.querySelector(':scope > [data-toggle]')?.focus();
+      setDropdown(d, false);
+    });
+    TK.qs('.qa.open')?.classList.remove('open');
+  });
   TK.on('change', '[data-autosubmit]', (e, t) => (t.form.requestSubmit ? t.form.requestSubmit() : t.form.submit()));
   TK.on('click', '[data-copy]', (e, t) => TK.copy(t.dataset.copy));
   TK.on('click', '[data-copy-target]', (e, t) => TK.copy(TK.qs(t.dataset.copyTarget)?.innerText || ''));
-  TK.on('click', '.dropdown > [data-toggle]', (e, t) => { e.stopPropagation(); const d = t.parentElement; const was = d.classList.contains('open'); TK.qsa('.dropdown.open').forEach((x) => x.classList.remove('open')); if (!was) d.classList.add('open'); });
-  document.addEventListener('click', (e) => { if (!e.target.closest('.dropdown')) TK.qsa('.dropdown.open').forEach((d) => d.classList.remove('open')); if (!e.target.closest('.qa')) TK.qs('.qa')?.classList.remove('open'); });
+  TK.on('click', '.dropdown > [data-toggle]', (e, t) => {
+    e.stopPropagation();
+    const d = t.parentElement, open = !d.classList.contains('open');
+    TK.qsa('.dropdown.open').forEach((x) => setDropdown(x, false));
+    if (open) setDropdown(d, true);
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown') || e.target.closest('.proj-menu .dropdown-menu :is(a, button)')) {
+      TK.qsa('.dropdown.open').forEach((d) => setDropdown(d, false));
+    }
+    if (!e.target.closest('.qa')) TK.qs('.qa')?.classList.remove('open');
+  });
   // دسترس‌پذیری: دکمه‌های فقط‌آیکون نام بگیرند (از title)، دکمه‌ی بستن پنجره «بستن»
   const a11y = () => {
     TK.qsa('[data-close]:not([aria-label]):not([title])').forEach((b) => { if (!b.textContent.trim()) { b.setAttribute('aria-label', 'بستن'); b.title = 'بستن'; } });
@@ -457,14 +480,24 @@
   const sbMobile = window.matchMedia('(max-width: 960px)');
   const sbReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const sbStore = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* حالت خصوصی */ } } };
-  const sbSide = (open) => {
+  const sbSide = (open, restoreFocus = false) => {
     const sb = TK.qs('#sidebar'); if (!sb) return;
+    open = open && sbMobile.matches;
     sb.classList.toggle('open', open); TK.qs('.overlay')?.classList.toggle('show', open);
+    sb.inert = sbMobile.matches && !open;
+    const main = TK.qs('.app > .main'); if (main) main.inert = open;
     TK.qsa('[data-sidebar]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
     if (!open) sbPopClose(false);
+    if (open) TK.qs('[data-sidebar-close]', sb)?.focus();
+    else if (restoreFocus) TK.qs('[data-sidebar]')?.focus();
   };
   TK.on('click', '[data-sidebar]', () => sbSide(!TK.qs('#sidebar')?.classList.contains('open')));
-  TK.on('click', '.overlay', () => sbSide(false));
+  TK.on('click', '.overlay, [data-sidebar-close]', () => sbSide(false, true));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented && !sbPop && TK.qs('#sidebar.open')) {
+      sbSide(false, true);
+    }
+  });
 
   // پاپ‌آپ زیرمنو: هر بار یکی؛ موقعیت کنار سایدبار، فلش (--ay) دقیقاً روبه‌روی دکمه
   let sbPop = null, sbPopBtn = null;
@@ -512,6 +545,9 @@
   const sbBind = () => {
     const nav = TK.qs('.sb-nav'); if (!nav) return;
     nav.addEventListener('scroll', () => { sbPopClose(false); sbTipHide(); }, { passive: true });
+    nav.closest('#sidebar').addEventListener('transitionend', (e) => {
+      if (e.target === e.currentTarget && e.propertyName === 'width') sbFit();
+    });
     // هایلایت متحرک: offsetTop/offsetHeight خود li
     const hl = TK.qs('.sb-hl', nav), list = TK.qs('.sb-list', nav); if (!hl || !list) return;
     const move = (li) => { hl.style.setProperty('transform', 'translateY(' + li.offsetTop + 'px)'); hl.style.setProperty('height', li.offsetHeight + 'px'); hl.classList.add('on'); };
@@ -523,7 +559,7 @@
     sbFit();
   };
   // v7.18: مثل ساختار قبلی (v5.8) هر گروه یک دکمه‌ی عنوان است که با کلیک زیرمنوی خود را در پاپ‌آپ باز/بسته می‌کند (li.sb-grp.is-folded)؛
-  // سایدبار هرگز اسکرول داخلی ندارد: اگر باز هم جا نشد، چگالی فشرده (sb-dense). هیچ آیتمی حذف نمی‌شود.
+  // در ارتفاع کم، ابتدا فهرست فشرده می‌شود؛ اگر باز هم جا نشد، خود فهرست اسکرول می‌خورد.
   function sbFit() {
     const nav = TK.qs('#sidebar .sb-nav'); if (!nav) return;
     TK.qsa('[data-sb-grp]', nav).forEach((g) => g.classList.add('is-folded'));
@@ -543,19 +579,13 @@
       const i = b.querySelector('i'); if (i) { i.classList.toggle('fa-angles-right', !on); i.classList.toggle('fa-angles-left', on); }
     });
   }
-  // v7.8: جمع/باز شدن نرم: اول نوشته‌ها محو می‌شوند، بعد عرض سایدبار و فاصله‌ی محتوا با انیمیشن عوض می‌شود، در آخر نوشته‌ها پدیدار می‌شوند
-  let sbAnimT = 0;
+  // عرض پوسته و وضعیت دکمه از یک کلاس خوانده می‌شوند.
   const sbRailToggle = () => {
+    if (sbMobile.matches) return;
     const html = document.documentElement, on = !html.classList.contains('sb-rail');
+    html.classList.toggle('sb-rail', on);
     sbStore.set('tk.sb.rail', on ? '1' : '0'); sbPopClose(false); sbTipHide();
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || sbMobile.matches) { html.classList.toggle('sb-rail', on); sbRailSync(); sbFit(); return; }
-    clearTimeout(sbAnimT);
-    html.classList.add('sb-anim', 'sb-fade');
-    sbAnimT = setTimeout(() => {
-      html.classList.toggle('sb-rail', on); sbRailSync(); sbFit();
-      sbAnimT = setTimeout(() => { html.classList.remove('sb-fade'); sbAnimT = setTimeout(() => html.classList.remove('sb-anim'), 200); }, 280);
-    }, on ? 140 : 0);
+    sbRailSync(); sbFit();
   };
   TK.on('click', '.sb-rail-btn', sbRailToggle);
   // tooltip در حالت rail
@@ -692,9 +722,27 @@
   const sbKbd = () => { if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) TK.qsa('.sb-kbd').forEach((k) => { k.textContent = '⌘ K'; }); };
 
   const sbSync = () => { gsCancel(); sbPop = null; sbPopBtn = null; sbSide(false); sbBind(); sbKbd(); };
-  sbMobile.addEventListener?.('change', () => { sbPopClose(false); sbTipHide(); sbRailSync(); sbFit(); });
+  sbMobile.addEventListener?.('change', () => { sbSide(false); sbTipHide(); sbRailSync(); sbFit(); });
   sbSync();
   TK.afterSwap.push(sbSync);
+
+  // هدر در مسیر اسکرول پایین کنار می‌رود و برای پیمایش رو به بالا بازمی‌گردد.
+  let headerY = Math.max(0, window.scrollY);
+  window.addEventListener('scroll', () => {
+    const header = TK.qs('[data-layout] .topbar'); if (!header) return;
+    const y = Math.max(0, window.scrollY);
+    if (y <= 24 || y < headerY - 7) header.classList.remove('topbar-away');
+    else if (y > headerY + 7 && y > header.offsetHeight &&
+      !header.matches(':focus-within') && !header.querySelector('[aria-expanded="true"]')) {
+      header.classList.add('topbar-away');
+    } else if (Math.abs(y - headerY) <= 7 && y > 24) return;
+    headerY = y;
+  }, { passive: true });
+  TK.on('focusin', '.topbar', (e, header) => header.classList.remove('topbar-away'));
+  TK.afterSwap.push(() => {
+    headerY = Math.max(0, window.scrollY);
+    TK.qs('.topbar')?.classList.remove('topbar-away');
+  });
 
   TK.on('submit', 'form[data-ajax]', async (e, form) => {
     e.preventDefault();
@@ -1500,6 +1548,9 @@
     document.body.className = doc.body.className;
     [...doc.body.attributes].forEach((a) => document.body.setAttribute(a.name, a.value));
     document.body.replaceChildren(...[...doc.body.childNodes].map((n) => document.adoptNode(n)), ...keep);
+    // دکمه‌های صفحه تا آماده‌شدن ماژول‌های خود کلیک دریافت نمی‌کنند.
+    const shell = TK.qs('.app');
+    if (shell) shell.inert = true;
 
     if (push) history.pushState({ tk: 1, tkIndex: pageIndex + 1 }, '', url);
     rememberPageEntry();
@@ -1510,6 +1561,7 @@
     for (const src of srcs) {
       await new Promise((ok) => { const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = sc.onerror = ok; document.body.appendChild(sc); });
     }
+    if (shell) shell.inert = false;
     TK.afterSwap.forEach((fn) => { try { fn(); } catch (err) { console.error(err); } });
     document.dispatchEvent(new CustomEvent('tk:ready'));
     restoreBoardViewport(boardViewport);
@@ -1525,7 +1577,7 @@
       if (!normalLink(a, e)) return;
       if (!navUrl(a.href)) return;
       e.preventDefault();
-      TK.qs('.sidebar')?.classList.remove('open'); TK.qs('.overlay')?.classList.remove('show'); TK.visit(a.href);
+      sbSide(false); TK.visit(a.href);
     });
     // فرم‌های GET (جستجو و فیلترها) هم بدون بارگذاری
     TK.on('submit', 'form', (e, f) => {

@@ -11,10 +11,20 @@ const driver=data=>JSON.parse(execFileSync(php,[root+'/tests/workflow/audit-driv
   await p.setViewportSize({width,height:1000});await p.evaluate(mode=>{document.documentElement.dataset.mode=mode;document.documentElement.dataset.theme='violet-'+mode;},mode);
   assert(await p.locator('.dash-task').count(),'long task is rendered');
   const failures=await p.evaluate(()=>{
-   const issues=[];for(const col of document.querySelectorAll('.dash-col,.dash-side')){const a=col.getBoundingClientRect();for(const child of col.children){const c=child.getBoundingClientRect();if(c.left<a.left-1||c.right>a.right+1)issues.push(child.className);}}
-   const a=document.querySelector('.dash-col').getBoundingClientRect(),b=document.querySelector('.dash-side').getBoundingClientRect();if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)issues.push('columns overlap');return issues;
+   const columns = [...document.querySelectorAll('.ux-work, .ux-desk-aside')];
+   const issues = [];
+   for (const col of columns) {
+    const a = col.getBoundingClientRect();
+    for (const child of col.children) {
+     const c = child.getBoundingClientRect();
+     if(c.left<a.left-1||c.right>a.right+1) issues.push(child.className);
+    }
+   }
+   const [a,b] = columns.map(el => el.getBoundingClientRect());
+   if(a && b && a.left<b.right-1 && b.left<a.right-1 && a.top<b.bottom-1 && b.top<a.bottom-1) issues.push('columns overlap');
+   return issues;
   });assert.deepEqual(failures,[],width+' '+mode);
-  if(out)await p.locator('.dash-main').screenshot({path:path.join(out,'dashboard-'+width+'-'+mode+'.png'),animations:'disabled'});
+  if(out)await p.locator('.ux-home').screenshot({path:path.join(out,'dashboard-'+width+'-'+mode+'.png'),animations:'disabled'});
  }
  await p.setViewportSize({width:1440,height:1000});await p.goto(base+'/projects/'+f.projects.A+'/workflow');
  const dialog=p.locator('[data-wf-role-settings]'),undo=p.locator('[data-wf-undo]'),redo=p.locator('[data-wf-redo]');

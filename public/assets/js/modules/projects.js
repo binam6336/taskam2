@@ -20,7 +20,7 @@ document.addEventListener('tk:ready', () => {
     const selected = new Set(members.map((m) => m.id));
     const rows = [...names].filter(([id]) => !hide.has(id));
     const keep = members.filter((m) => hide.has(m.id)).map((m) => `<input type="hidden" name="members[]" value="${m.id}">`).join('');
-    list.innerHTML = keep + (rows.map(([id, name]) => `<label class="check"><input type="checkbox" name="members[]" value="${id}" ${selected.has(id) || pendingIds.includes(id) ? 'checked' : ''}><div><b>${E(name)}</b>${pendingIds.includes(id) ? '<span>در انتظار تأیید کاربر</span>' : ''}</div></label>`).join('') || '<div class="muted small">همکار دیگری برای افزودن وجود ندارد. از بخش «همکاران» همکار اضافه کنید.</div>');
+    list.innerHTML = keep + (rows.map(([id, name]) => `<label class="project-person"><input type="checkbox" name="members[]" value="${id}" ${selected.has(id) || pendingIds.includes(id) ? 'checked' : ''}><span class="project-person-name"><b>${E(name)}</b>${pendingIds.includes(id) ? '<small>در انتظار تأیید کاربر</small>' : ''}</span></label>`).join('') || '<div class="muted small">همکار دیگری برای افزودن وجود ندارد. از بخش «همکاران» همکار اضافه کنید.</div>');
   };
 
   TK.qs('#btn-new-project').addEventListener('click', () => {

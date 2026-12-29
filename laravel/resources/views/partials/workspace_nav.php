@@ -6,6 +6,8 @@
  <details class="ux-project-tools"><summary>ابزارهای پروژه</summary><div>
  <a href="<?= e(url('/projects/'.$contextPid.'/workflow')) ?>">فرآیند و دسترسی‌ها</a>
  <a href="<?= e(url('/projects/'.$contextPid.'/analytics')) ?>">تحلیل پروژه</a>
+ <?php if (\KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled()): ?>
  <a href="<?= e(url('/projects/'.$contextPid.'/workload')) ?>">بار کاری</a>
+ <?php endif; ?>
  </div></details>
 </nav><?php endif; ?>

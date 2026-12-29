@@ -8,15 +8,6 @@ $time = static fn(array $t) => !empty($t['c']) ? duration_fa((float) $t['a']) : 
 $med = static fn(array $t) => !empty($t['c']) ? duration_fa((float) $t['med']) : '—';
 $nToday = $focus['today_count'];
 $nLate = $focus['overdue_count'];
-if ($nToday && $nLate) {
-    $summary = 'امروز ' . fa_num($nToday) . ' تسک و ' . fa_num($nLate) . ' تسک با تأخیر دارید.';
-} elseif ($nToday) {
-    $summary = 'امروز ' . fa_num($nToday) . ' تسک دارید.';
-} elseif ($nLate) {
-    $summary = 'امروز تسکی ندارید، ولی ' . fa_num($nLate) . ' تسک با تأخیر دارید.';
-} else {
-    $summary = 'امروز تسکی ندارید و هیچ تسکی هم عقب نیفتاده است.';
-}
 $prioName = ['high' => 'بالا', 'medium' => 'متوسط', 'low' => 'پایین'];
 /** یک ردیف تسک «کارهای من» (v7.16، ردیف .tr دمو): عنوان، چیپ وضعیت/سررسید/لیبل/یادداشت؛ پروژه و نقطه‌ی اولویت (کلیک = جزئیات در همین صفحه) */
 $taskRow = static function (array $t, string $kind) use ($prioName): string {
@@ -45,21 +36,25 @@ $hr = (int) $nowTeh->format('G');
 $greet = $hr < 11 ? 'صبح بخیر' : ($hr < 16 ? 'ظهر بخیر' : ($hr < 20 ? 'عصر بخیر' : 'شب بخیر'));
 $mix = $focus['mix'];
 $mixTotal = $mix['high'] + $mix['medium'] + $mix['low'];
-$sg = $focus['suggest'];
 $w = $waiting;
 $wCount = count($w['mentions']) + count($w['chats']) + count($w['colleagues']) + count($w['invites']) + count($w['review']) + count($w['rework']);
-?>
-<?php
-$todayPast = count(array_filter($focus['today'], static fn($t) => $t['due_time'] && strtotime($t['due_date'] . ' ' . $t['due_time']) < time()));
-$oldest = $focus['overdue'] ? max(array_map(static fn($t) => (int) ($t['late_days'] ?? 0), $focus['overdue'])) : 0;
 $nSoon = $focus['upcoming_count'];
-$tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز تسکی ندارید.', '/tasks?when=today'],
-    ['late', 'عقب‌افتاده', $nLate, $focus['overdue'], 'تسک عقب‌افتاده‌ای ندارید.', '/tasks?when=overdue'],
-    ['soon', '۷ روز آینده', $nSoon, $focus['upcoming'], 'در هفت روز آینده سررسیدی ندارید.', '/tasks?status=open']];
+$tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز تسکی ندارید.', '/tasks?scope=mine&when=today'],
+    ['late', 'عقب‌افتاده', $nLate, $focus['overdue'], 'تسک عقب‌افتاده‌ای ندارید.', '/tasks?scope=mine&when=overdue'],
+    ['soon', '۷ روز آینده', $nSoon, $focus['upcoming'], 'در هفت روز آینده سررسیدی ندارید.', '/tasks?scope=mine&status=open']];
 ?>
 <?php $experience = require BASE_PATH . '/config/experience.php'; ?>
 <div class="ux-home ux-home-<?= e($experience) ?>">
-<header class="ux-welcome"><div><span class="ux-eyebrow"><?= e(jdate($nowTeh->format('Y-m-d H:i:s'), false, true)) ?></span><h2><?= e($greet) ?>، <?= e($me['first_name'] ?: full_name($me)) ?></h2><p><?= e($summary) ?></p></div><div class="ux-welcome-actions"><a class="btn" href="<?= e(url('/calendar')) ?>">برنامهٔ روزانه</a><button type="button" class="btn btn-primary" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> وظیفه جدید</button></div></header>
+<header class="ux-welcome">
+    <div>
+        <span class="ux-eyebrow"><?= e(jdate($nowTeh->format('Y-m-d H:i:s'), false, true)) ?></span>
+        <h2><?= e($greet) ?>، <?= e($me['first_name'] ?: full_name($me)) ?></h2>
+    </div>
+    <div class="ux-welcome-actions">
+        <button type="button" class="btn btn-primary" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> وظیفهٔ جدید</button>
+        <a class="btn" href="<?= e(url('/projects')) ?>">پروژه‌ها</a>
+    </div>
+</header>
 <?php if (!$projects): ?><section class="ux-start card"><div><span class="ux-eyebrow">شروع آسان</span><h3>اولین پروژهٔ تیم‌تان را بسازید</h3><p>یک نام کافی است. سپس همکاران را دعوت کنید و اولین وظیفه را بسازید؛ فرآیند پیش‌فرض آمادهٔ کار است.</p></div><a class="btn btn-primary" href="<?= e(url('/projects?new=1')) ?>">ساخت پروژه</a></section><?php endif; ?>
 <?php require __DIR__.'/../partials/experience_home_'.$experience.'.php'; ?>
 </div>

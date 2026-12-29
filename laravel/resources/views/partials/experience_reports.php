@@ -45,6 +45,7 @@
     </section>
     </div></details>
 <details class="dash-secondary dash-report" data-dashboard-report><summary><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i> گزارش‌ها و روند کار</span><small>نمودارها، گردش کار و زمان انجام</small><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary><div class="dash-secondary-body">
+<?php if (($experience ?? '') === 'focus') require __DIR__ . '/experience_trend.php'; ?>
 <div class="grid grid-2 dash-charts"><section class="card"><h3>نرخ تکمیل</h3><div id="ch-ratio"></div></section>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-flag"></i> اولویت تسک‌های در جریان</h3><span class="xs faint">تحویل‌نشده</span></div><div class="chart" id="ch-prio"></div></div>
     <div class="card"><div class="card-head"><h3><i class="fa-solid fa-people-arrows"></i> گردش کار</h3></div>

@@ -39,10 +39,13 @@ foreach ($boot as $bp) {
 $projData = ['limitDefs' => $limitDefs, 'list' => $boot, 'colleagues' => $colleagues, 'permDefs' => $permDefs, 'taskPermDefs' => $taskPermDefs, 'boardPermDefs' => $boardPermDefs, 'roles' => $roleDefs, 'me' => (int) $currentUser['id']];
 $this->scripts[] = 'projects';
 ?>
-<section class="ux-start-steps" aria-label="شروع همکاری"><a href="<?= e(url('/projects?new=1')) ?>"><b>۱</b> ساخت پروژه</a><a href="<?= e(url('/colleagues')) ?>"><b>۲</b> دعوت همکار</a><span><b>۳</b> اعضا با نقش پیش‌فرض</span><a href="<?= e(url('/tasks?new=1')) ?>"><b>۴</b> اولین وظیفه</a></section>
-<div class="page-head"><div class="ph-text"><h2>پروژه‌ها</h2><p class="ph-desc">پروژه‌هایی که سازنده یا عضو آن‌ها هستید. نقش شما در هر پروژه روی کارتش آمده است.</p></div>
+<div class="page-head"><div class="ph-text"><h2>پروژه‌ها</h2></div>
     <div class="ph-actions"><?php $this->partial('blocked_button', ['kind' => 'projects', 'count' => $blockedCount ?? 0, 'label' => 'پروژه‌های مسدودشده', 'text' => 'موارد مسدود']); ?>
     <button class="btn btn-primary" id="btn-new-project" data-create-default><i class="fa-solid fa-plus"></i> پروژه‌ی جدید</button></div></div>
+<details class="project-onboarding" <?= $projects ? '' : 'open' ?>>
+    <summary>شروع همکاری</summary>
+    <div class="ux-start-steps"><a href="<?= e(url('/projects?new=1')) ?>"><b>۱</b> ساخت پروژه</a><a href="<?= e(url('/colleagues')) ?>"><b>۲</b> دعوت همکار</a><span><b>۳</b> اعضا با نقش پیش‌فرض</span><a href="<?= e(url('/tasks?new=1')) ?>"><b>۴</b> اولین وظیفه</a></div>
+</details>
 
 <div data-live="proj-body"><section class="kx-portfolio" aria-label="خلاصهٔ پروژه‌های این فهرست">
     <div><span>پروژه‌های من</span><b><?= e(fa_num(count($projects))) ?></b></div>
@@ -67,21 +70,32 @@ $this->scripts[] = 'projects';
 <?php foreach ($projects as $p):
     // DATA-003 (v7.7): نوار دوبخشی = تأییدشده + منتظر تأیید (تحویل‌شده)؛ عدد همان تعریف خلاصه‌ی تحلیل پروژه
     [$pct, $pctW] = (int) $p['tasks_count'] > 0 ? array_values(\KarlixLaravel\Shared\Domain\Projects\Services\TaskAnalytics::percents(['d' => (int) $p['tasks_done'], 'w' => (int) $p['tasks_review'], 'o' => max(0, (int) $p['tasks_count'] - (int) $p['tasks_done'] - (int) $p['tasks_review'])])) : [0, 0]; ?>
-    <?php $delivered = (int) $p['tasks_done'] + (int) $p['tasks_review']; $all = (int) $p['tasks_count']; ?>
-    <div class="card proj-card" id="proj-<?= e(pid('projects', $p)) ?>">
+    <?php
+    $delivered = (int) $p['tasks_done'] + (int) $p['tasks_review'];
+    $all = (int) $p['tasks_count'];
+    $ppid = pid('projects', $p);
+    $projectPath = '/projects/' . $ppid;
+    $canAnalyze = in_array('view_analytics', $p['perms'], true);
+    $ongoingMeeting = $meetingSummary[$p['id']] ?? null;
+    ?>
+    <article class="card proj-card" id="proj-<?= e($ppid) ?>" data-meeting-project="<?= e($ppid) ?>">
         <div class="pc-head">
-            <span class="proj-ic lg pc-ic" title="<?= e($p['title']) ?>"><?php if ($p['profile_image']): ?><img loading="lazy" decoding="async" src="<?= e(project_image_url($p['profile_image'])) ?>" alt="" loading="lazy"><?php else: ?><?= e(initial($p['title'])) ?><?php endif; ?></span>
-            <div class="pc-ttl"><div class="pc-name"><?= e($p['title']) ?></div>
-                <div class="meeting-project-actions" data-meeting-project="<?= e(pid('projects', $p)) ?>">
-                    <?php foreach (['video' => ['تصویری', 'fa-video'], 'audio' => ['صوتی', 'fa-phone']] as $mode => [$label, $icon]): ?>
-                    <button type="button" class="btn btn-icon btn-sm" data-meeting-start="<?= e($mode) ?>" aria-label="جلسهٔ <?= e($label) ?> پروژه" title="جلسهٔ <?= e($label) ?>"><i class="fa-solid <?= e($icon) ?>" aria-hidden="true"></i></button>
-                    <?php endforeach; ?>
-                    <button type="button" class="btn btn-ghost btn-xs" data-meeting-history>جلسه‌ها <span data-meeting-active><?= isset($meetingSummary[$p['id']]) ? ($meetingSummary[$p['id']]['status'] === 'waiting' ? '● منتظر شروع' : '● فعال') : '' ?></span></button>
-                </div>
+            <span class="proj-ic lg pc-ic" aria-hidden="true"><?php if ($p['profile_image']): ?><img loading="lazy" decoding="async" src="<?= e(project_image_url($p['profile_image'])) ?>" alt=""><?php else: ?><?= e(initial($p['title'])) ?><?php endif; ?></span>
+            <div class="pc-ttl"><h3 class="pc-name" title="<?= e($p['title']) ?>"><?= e($p['title']) ?></h3>
                 <div class="pc-badges"><?php if ($p['is_creator']): ?><span class="badge green"><i class="fa-solid fa-star"></i> سازنده</span><?php else: $rl = $roles[$p['my_role']] ?? $roles['custom']; ?><span class="badge role-badge <?= e($rl['tone']) ?>" title="نقش شما در این پروژه: <?= e($rl['desc']) ?>"><i class="fa-solid <?= e($rl['icon']) ?>"></i> <?= e($rl['label']) ?></span><?php endif; ?>
                     <?php if ((int) $p['is_blocked_by_me'] > 0): ?><span class="badge red">مسدود</span><?php endif; ?></div></div>
-            <div class="dropdown proj-menu"><button type="button" class="btn btn-ghost btn-icon btn-sm" data-toggle title="گزینه‌های بیشتر" aria-label="گزینه‌های بیشتر پروژه"><i class="fa-solid fa-ellipsis-vertical"></i></button>
-                <div class="dropdown-menu">
+            <div class="dropdown proj-menu">
+                <button type="button" class="btn btn-ghost btn-icon btn-sm" data-toggle aria-expanded="false" aria-controls="proj-menu-<?= e($ppid) ?>" title="ابزارهای پروژه" aria-label="ابزارهای پروژهٔ <?= e($p['title']) ?>"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
+                <div class="dropdown-menu" id="proj-menu-<?= e($ppid) ?>">
+                    <a href="<?= e(url($projectPath . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> فرآیند</a>
+                    <?php if ($canAnalyze): ?><a href="<?= e(url($projectPath . '/analytics')) ?>"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> تحلیل</a><?php endif; ?>
+                    <?php if ($canAnalyze && \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled()): ?><a href="<?= e(url($projectPath . '/workload')) ?>"><i class="fa-solid fa-kx-scale" aria-hidden="true"></i> بار کاری</a><?php endif; ?>
+                    <div class="menu-sep"></div>
+                    <button type="button" data-meeting-history><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> جلسه‌ها</button>
+                    <?php foreach (['video' => ['تصویری', 'fa-video'], 'audio' => ['صوتی', 'fa-phone']] as $mode => [$label, $icon]): ?>
+                    <button type="button" data-meeting-start="<?= e($mode) ?>"><i class="fa-solid <?= e($icon) ?>" aria-hidden="true"></i> جلسهٔ <?= e($label) ?></button>
+                    <?php endforeach; ?>
+                    <div class="menu-sep"></div>
                 <?php if (!$p['is_creator']): ?>
                     <?php if ((int) $p['is_blocked_by_me'] > 0): ?><button type="button" data-post="<?= e(url('/projects/' . pid('projects', $p) . '/unblock')) ?>"><i class="fa-solid fa-lock-open"></i> رفع مسدودی</button>
                     <?php else: ?><button type="button" data-post="<?= e(url('/projects/' . pid('projects', $p) . '/block')) ?>" data-confirm="دیگر دعوتی از این پروژه نمی‌خواهید؟"><i class="fa-solid fa-ban"></i> مسدود کردن دعوت‌ها</button><?php endif; ?>
@@ -91,21 +105,21 @@ $this->scripts[] = 'projects';
                 <?php endif; ?>
                 </div></div>
         </div>
+        <?php if ($p['description']): ?><p class="pc-desc" title="<?= e((string) $p['description']) ?>"><?= e($p['description']) ?></p><?php endif; ?>
         <div class="pc-overview">
-        <p class="pc-desc" title="<?= e((string) $p['description']) ?>"><?= $p['description'] ? e($p['description']) : '<span class="faint">بدون توضیح</span>' ?></p>
-        <div class="pc-prog"><span><?= e(fa_num($delivered)) ?> از <?= e(fa_num($all)) ?> تحویل‌شده</span><span><?= e(fa_num($all ? (int) round($delivered * 100 / $all) : 0)) ?>٪</span></div>
-        <div class="progress dual" role="img" aria-label="<?= e('تأییدشده ' . fa_num($pct) . '٪، منتظر تأیید ' . fa_num($pctW) . '٪') ?>"><div data-css="width:<?= $pct ?>%"></div><div class="p-wait" data-css="width:<?= $pctW ?>%"></div></div>
-        <div class="pc-stats">تأییدشده <?= e(fa_num($p['tasks_done'])) ?> · منتظر تأیید <?= e(fa_num($p['tasks_review'])) ?></div>
+            <div class="pc-prog"><span><?= e(fa_num($delivered)) ?> از <?= e(fa_num($all)) ?> تحویل‌شده</span><strong><?= e(fa_num($all ? (int) round($delivered * 100 / $all) : 0)) ?>٪</strong></div>
+            <div class="progress dual" role="img" aria-label="<?= e('تأییدشده ' . fa_num($pct) . '٪، منتظر تأیید ' . fa_num($pctW) . '٪') ?>"><div data-css="width:<?= $pct ?>%"></div><div class="p-wait" data-css="width:<?= $pctW ?>%"></div></div>
+            <div class="pc-stats"><span>تأییدشده <?= e(fa_num($p['tasks_done'])) ?></span><span>منتظر تأیید <?= e(fa_num($p['tasks_review'])) ?></span></div>
         </div>
-        <div class="pc-foot"><span class="pc-mem" title="تعداد اعضای فعلی از سقف اعضای پروژه"><i class="fa-solid fa-users" aria-hidden="true"></i> <?= e(fa_num($p['members_count'])) ?> عضو از <?= e(fa_num($p['max_members'])) ?></span>
-            <button class="btn btn-ghost btn-sm" data-project="<?= e(pid('projects', $p)) ?>"><i class="fa-solid fa-gear"></i> مدیریت</button></div>
-        <div class="pc-acts"><button type="button" class="btn btn-primary btn-sm" data-project="<?= e(pid('projects', $p)) ?>">دعوت و اعضا</button>
-            <a class="btn btn-sm" href="<?= e(url('/board?project=' . pid('projects', $p))) ?>" title="بورد پروژه"><i class="fa-solid fa-table-columns"></i> بورد</a>
-            <details class="ux-project-more"><summary>ابزارهای پروژه</summary><div><?php if (in_array('view_analytics', $p['perms'], true)): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/analytics')) ?>"><i class="fa-solid fa-chart-line"></i> تحلیل</a><?php endif; ?>
-            <a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project"></i> فرآیند</a>
-            <?php if (in_array('view_analytics', $p['perms'], true) && \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled()): ?><a class="btn btn-sm" href="<?= e(url('/projects/' . pid('projects', $p) . '/workload')) ?>" title="چه کسی پربار است و چه کسی جا دارد"><i class="fa-solid fa-kx-scale"></i> بار کاری</a><?php endif; ?>
-</div></details>        </div>
-    </div>
+        <footer class="pc-foot">
+            <span class="pc-mem" title="تعداد اعضای فعلی از سقف اعضای پروژه"><i class="fa-solid fa-users" aria-hidden="true"></i> <?= e(fa_num($p['members_count'])) ?> عضو از <?= e(fa_num($p['max_members'])) ?></span>
+            <?php if ($ongoingMeeting): ?><button type="button" class="btn btn-ghost btn-sm" data-meeting-history><i class="fa-solid fa-video" aria-hidden="true"></i><?= $ongoingMeeting['status'] === 'waiting' ? 'جلسه منتظر شروع' : 'جلسه فعال' ?></button><?php endif; ?>
+            <div class="pc-acts">
+                <a class="btn btn-primary" href="<?= e(url('/board?project=' . $ppid)) ?>"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> بورد پروژه</a>
+                <button type="button" class="btn" data-project="<?= e($ppid) ?>"><i class="fa-solid fa-users" aria-hidden="true"></i> اعضا و مدیریت</button>
+            </div>
+        </footer>
+    </article>
 <?php endforeach; ?>
 </div>
 <?php endif; ?>
@@ -123,7 +137,11 @@ $this->scripts[] = 'projects';
         <div class="modal-head"><h3><i class="fa-solid fa-diagram-project"></i> <span id="proj-title-h">پروژه جدید</span></h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark"></i></button></div>
         <div class="modal-body">
             <input type="hidden" name="members_present" value="1" id="members-present">
-            <div data-ux-project-stage="basics"><div class="field"><label>نام پروژه *</label><input class="input" name="project_title" maxlength="255" required></div>
+            <div class="project-steps" data-ux-project-steps="1" hidden>
+                <span data-ux-project-progress role="status"></span>
+                <div class="project-step-track" aria-hidden="true"><span></span><span></span></div>
+            </div>
+            <div data-ux-project-stage="basics"><div class="field"><label for="project-title-input">نام پروژه *</label><input class="input" id="project-title-input" name="project_title" maxlength="255" required></div>
             <div class="field"><label>توضیحات</label><textarea class="input" name="project_description" rows="3"></textarea></div>
             <details class="ux-advanced"><summary>تنظیمات پیشرفتهٔ پروژه</summary>            <div class="row"><div class="field"><label>حداکثر اعضا</label><input class="input" type="number" name="max_members" min="1" max="100" value="10"></div>
                 <div class="field"><label>تصویر پروژه</label><input class="input" type="file" name="profile_image" accept="image/*"></div></div>
@@ -131,10 +149,18 @@ $this->scripts[] = 'projects';
                 <div class="seg-radio"><?php foreach (\KarlixLaravel\Shared\Domain\Tasks\Services\Priority::TYPES as $pk => $pl): ?><label><input type="radio" name="priority_type" value="<?= e($pk) ?>" <?= $pk === 'category' ? 'checked' : '' ?>><span><i class="fa-solid <?= $pk === 'percent' ? 'fa-percent' : 'fa-layer-group' ?>"></i> <?= e($pl) ?></span></label><?php endforeach; ?></div>
                 <div class="hint">در حالت درصدی، اولویت هنگام ثبت/ویرایش با نوار انتخاب می‌شود (مضرب ۵٪). با تغییر به درصدی: کم = ۲۵٪، متوسط = ۵۰٪، زیاد = ۷۵٪.</div></div>
 </details>
-</div><div data-ux-project-stage="people"><p class="hint">همکاران را انتخاب کنید. نقش و دسترسی پیش‌فرض حفظ می‌شود؛ بعداً از مدیریت پروژه قابل تغییر است.</p><div class="field" id="members-field"><label>اعضا (از همکاران شما)</label><div id="members-list" class="dc-b3014d perm-grid"></div>
+</div><div data-ux-project-stage="people"><p class="hint">همکاران را انتخاب کنید. نقش و دسترسی پیش‌فرض حفظ می‌شود؛ بعداً از مدیریت پروژه قابل تغییر است.</p><div class="field" id="members-field"><h4 id="project-members-label" class="project-people-title" tabindex="-1">اعضا (از همکاران شما)</h4><div id="members-list" class="project-people" role="group" aria-labelledby="project-members-label"></div>
                 <div class="hint">اگر کاربری تأیید دستی عضویت را فعال کرده باشد، برایش درخواست ارسال می‌شود.</div></div>
         </div>
-</div><div class="modal-foot"><span data-ux-project-progress class="muted small"></span><button type="button" class="btn" data-ux-project-back hidden>قبلی</button><button type="button" class="btn" data-close>انصراف</button><button type="button" class="btn btn-primary" data-ux-project-next hidden>انتخاب همکاران ←</button><button class="btn btn-primary" data-ux-project-save>ساخت پروژه</button></div>
+</div>
+        <div class="modal-foot project-wizard-foot">
+            <div class="project-wizard-nav">
+                <button type="button" class="btn" data-ux-project-back hidden><i class="fa-solid fa-chevron-right" aria-hidden="true"></i> مرحلهٔ قبل</button>
+                <button type="button" class="btn btn-ghost" data-close>انصراف</button>
+            </div>
+            <button type="button" class="btn btn-primary" data-ux-project-next hidden>انتخاب همکاران <i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <button type="submit" class="btn btn-primary" data-ux-project-save>ساخت پروژه</button>
+        </div>
     </form></div></div>
 
 <!-- مدیریت اعضا -->

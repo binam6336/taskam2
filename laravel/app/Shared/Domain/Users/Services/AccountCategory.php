@@ -12,6 +12,12 @@ use PDO;
 final class AccountCategory
 {
     public const TIERS = ['normal' => 'عادی', 'special' => 'ویژه', 'professional' => 'حرفه‌ای'];
+    public const DESCRIPTION_MAX = 500;
+    private const DESCRIPTIONS = [
+        'normal' => 'برای مدیریت کارهای روزمره و شروع کار با کارلیکس.',
+        'special' => 'برای تیم‌هایی که به کانبان و ظرفیت بیشتری برای مدیریت پروژه‌ها نیاز دارند.',
+        'professional' => 'برای مدیریت هم‌زمان پروژه‌ها و تیم‌ها با فضای ذخیره‌سازی و سهمیهٔ بیشتر.',
+    ];
     public const DEFAULTS = [
         'normal' => ['board' => false, 'projects' => 1, 'open_tasks' => 20, 'daily' => 1000, 'monthly' => 15000, 'total' => 100000, 'storage' => 200, 'members' => 3, 'colleagues' => 1],
         'special' => ['board' => true, 'projects' => 20, 'open_tasks' => 1000, 'daily' => 80000, 'monthly' => 200000, 'total' => null, 'storage' => 10240, 'members' => null, 'colleagues' => 100],
@@ -36,11 +42,12 @@ final class AccountCategory
         $statement->execute([self::KEY]);
         $stored = json_decode((string) $statement->fetchColumn(), true);
         $settings = self::DEFAULTS;
-        if (!is_array($stored)) return $settings;
         foreach (array_keys(self::TIERS) as $tier) {
-            if (!array_key_exists($tier, $stored)) continue;
+            $settings[$tier]['description'] = self::DESCRIPTIONS[$tier];
+            if (!is_array($stored) || !array_key_exists($tier, $stored)) continue;
             // سازگاری با تنظیم ذخیره‌شده‌ای که فقط سقف تسک باز داشت.
             $row = is_array($stored[$tier]) ? $stored[$tier] : ['open_tasks' => $stored[$tier]];
+            if (is_string($row['description'] ?? null)) $settings[$tier]['description'] = $row['description'];
             if (is_bool($row['board'] ?? null)) $settings[$tier]['board'] = $row['board'];
             foreach (self::NUMBERS as $field => [, $min, $max]) {
                 if (!array_key_exists($field, $row)) continue;

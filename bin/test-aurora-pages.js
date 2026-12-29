@@ -27,7 +27,7 @@ const driver=(file,data)=>JSON.parse(execFileSync(php,[root+'/'+file,JSON.string
  }
  // هویت کارت‌ها، وضعیت‌ها و اسکرول افقی هنگام تعویض سبک حفظ می‌شوند.
  await page.goto(base+'/board?project='+f.projects.A);await page.locator('#kb-board').waitFor();
- await page.evaluate(()=>{const b=document.querySelector('#kb-board');b.querySelectorAll('.kb-col').forEach(el=>el.classList.remove('kb-collapsed'));b.scrollLeft=-160;window.__board=b;window.__cards=[...b.querySelectorAll('.kb-card')];window.__left=b.scrollLeft;});
+ await page.evaluate(()=>{const b=document.querySelector('#kb-board');b.scrollLeft=-160;window.__board=b;window.__cards=[...b.querySelectorAll('.kb-card')];window.__left=b.scrollLeft;});
  for(const style of ['aurora','glass']){await theme(page,style,'light');assert(await page.evaluate(()=>window.__board===document.querySelector('#kb-board')&&window.__cards.every(c=>c.isConnected)&&Math.abs(window.__board.scrollLeft-window.__left)<=1),'board state '+style);}
  console.log('PASS Kanban DOM identity and horizontal scroll retained across theme changes');
  // مودال باز هم بلافاصله سبک جدید می‌گیرد و اطلاعات تسک عوض نمی‌شود.

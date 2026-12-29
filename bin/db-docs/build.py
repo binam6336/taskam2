@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """ساخت docs/database.pdf از database/schema.sql + توضیحات bin/db-docs/describe.py.
 اجرا از ریشه‌ی پروژه:  python3 bin/db-docs/build.py   (نیاز: Node + Playwright با Chromium)"""
-import html, os, re, subprocess, sys, datetime, json
+import html, os, re, subprocess, sys, datetime, json, tempfile
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.dirname(__file__))
@@ -10,7 +11,8 @@ from describe import TABLES, GROUPS, COMMON  # noqa: E402
 
 sql = open(os.path.join(ROOT, 'database', 'schema.sql'), encoding='utf-8').read()
 version = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()
-schema_ver = re.search(r"VERSION = '(\d+)'", open(os.path.join(ROOT, 'app', 'Core', 'Schema.php'), encoding='utf-8').read()).group(1)
+schema_file = Path(ROOT, 'laravel', 'app', 'Shared', 'Core', 'Schema.php')
+schema_ver = re.search(r"VERSION = '(\d+)'", schema_file.read_text(encoding='utf-8')).group(1)
 
 def parse():
     out = {}
@@ -151,7 +153,7 @@ for gname, ts in GROUPS:
 </section>''')
 
 total_cols = sum(len(d['cols']) for d in S.values())
-font = 'file://' + os.path.join(ROOT, 'public/assets/vendor/vazirmatn/fonts/webfonts')
+font = Path(ROOT, 'public/assets/vendor/vazirmatn/fonts/webfonts').as_uri()
 today = datetime.date.today().isoformat()
 doc = f'''<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>مستندات دیتابیس کارلیکس</title>
 <style>
@@ -229,8 +231,9 @@ td.nl {{ text-align: center; }}
 {"".join(parts)}
 </body></html>'''
 
-out_html = os.path.join('/tmp', 'karlix-db-docs.html')
-open(out_html, 'w', encoding='utf-8').write(doc)
 pdf = os.path.join(ROOT, 'docs', 'database.pdf')
-subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'render.js'), out_html, pdf, version], check=True)
+with tempfile.TemporaryDirectory(prefix='karlix-db-docs-') as temp_dir:
+    out_html = Path(temp_dir, 'database.html')
+    out_html.write_text(doc, encoding='utf-8')
+    subprocess.run(['node', os.path.join(os.path.dirname(__file__), 'render.js'), str(out_html), pdf, version], check=True)
 print('ok:', pdf, len(S), 'tables', total_cols, 'columns')

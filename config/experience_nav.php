@@ -5,7 +5,6 @@ return [
  ['board','/board','fa-table-columns','بورد'],
  ['projects','/projects','fa-folder','پروژه‌ها'],
  ['colleagues','/colleagues','fa-users','همکاران'],
- ['profile','/profile','fa-user','پروفایل و تنظیمات'],
  ['group'=>'planning','icon'=>'fa-calendar-days','label'=>'برنامه‌ریزی','items'=>[
   ['calendar','/calendar','fa-calendar-days','تقویم'],['texts','/notes','fa-note-sticky','یادداشت‌ها'],['subjects','/labels','fa-tag','لیبل‌ها'],['chat','/chat','fa-comments','گفتگو']]],
  ['group'=>'connect','icon'=>'fa-code','label'=>'اتصال و راهنما','items'=>[

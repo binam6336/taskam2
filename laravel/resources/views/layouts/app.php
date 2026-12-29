@@ -1,6 +1,7 @@
 <?php
 use KarlixLaravel\Shared\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Domain\Users\Services\TourProgress;
 
 $u = $currentUser;
 $name = full_name($u);
@@ -24,15 +25,24 @@ $this->boot['flash'] = Session::pullFlash();
 $this->boot['live'] = ['scope' => $active, 'uid' => pid('users', $u)];
 $this->boot['clock'] = ['now' => time(), 'tz' => (int) date('Z')];   // v7.7: «امروز» در JS = تاریخ سرور (TK.jalali.now)
 // آموزش مستقل هر صفحه؛ پیشرفت حساب و متن‌های قابل ویرایش در پنل مدیر.
-$tourPage = $this->boot['tourPage'] ?? \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
-$tourState = \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::decode($u['tour'] ?? null);
+$tourPage = $this->boot['tourPage'] ?? TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+$tourState = TourProgress::decode($u['tour'] ?? null);
 $manualTour = ($_GET['tour'] ?? '') === 'start';
-$this->boot['tourAuto'] = false; // شروع مستقل از تور؛ راهنما همچنان دستی در منوی حساب در دسترس است.
-if (!Auth::isImpersonating() && in_array($tourPage, \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::PAGES, true)
-    && $manualTour) {
+$tourAvailable = !Auth::isImpersonating() && in_array($tourPage, TourProgress::PAGES, true);
+$autoTour = $tourAvailable && $tourState['automatic'] && !TourProgress::seen($tourState, $tourPage);
+$this->boot['tourAuto'] = $autoTour;
+if ($tourAvailable && ($manualTour || $autoTour)) {
+    $tourPages = require BASE_PATH . '/config/tour_pages.php';
+    $tourTexts = array_filter(
+        \KarlixLaravel\Shared\Persistence\Repositories\ContentModel::tour(),
+        static fn(string $id): bool => str_starts_with($id, 'page_' . $tourPage . '_')
+            || ($tourPage === 'tasks' && str_starts_with($id, 'step_'))
+            || ($tourPage === 'dashboard' && $id === 'help_location'),
+        ARRAY_FILTER_USE_KEY
+    );
     $this->boot['tour'] = ['page' => $tourPage,
-        'restart' => $manualTour, 'texts' => \KarlixLaravel\Shared\Persistence\Repositories\ContentModel::tour(),
-        'pages' => require BASE_PATH . '/config/tour_pages.php'];
+        'restart' => $manualTour, 'texts' => $tourTexts,
+        'pages' => array_intersect_key($tourPages, [$tourPage => true])];
     $this->scripts[] = 'tour';
 }
 $meetingInvitations = $meetingInvitations ?? (Auth::isImpersonating() ? [] : (new \KarlixLaravel\Shared\Domain\Meetings\Services\MeetingService())->invitations((int) $u['id']));
@@ -71,6 +81,12 @@ $badges['notifs'] = $tbNotifs;
         <?php if (\KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u)): // v7.8: حساب غیرفعال = فقط مشاهده ?>
         <div class="ro-bar" role="status"><i class="fa-solid fa-eye" aria-hidden="true"></i> <span>حساب شما <b>غیرفعال</b> است: همه‌چیز را می‌بینید ولی ثبت، ارسال پیام یا تغییر وضعیت ممکن نیست. برای فعال‌سازی با مدیر تماس بگیرید.</span></div>
         <?php endif; ?>
+        <button type="button" class="account-upgrade-banner" data-account-upgrade aria-haspopup="dialog" aria-controls="account-upgrade">
+            <i class="fa-solid fa-crown account-upgrade-icon" aria-hidden="true"></i>
+            <strong>ارتقای حساب</strong>
+            <span class="account-upgrade-caption">مقایسهٔ طرح‌ها</span>
+            <i class="fa-solid fa-arrow-left account-upgrade-arrow" aria-hidden="true"></i>
+        </button>
         <header class="topbar">
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
             <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>
@@ -119,6 +135,7 @@ $badges['notifs'] = $tbNotifs;
 </div>
 <?php require __DIR__ . '/../partials/quick_task.php'; ?>
 <?php require __DIR__ . '/../partials/blocked_modal.php'; ?>
+<?php require __DIR__ . '/../partials/account_upgrade.php'; ?>
 <?php require __DIR__ . '/../partials/confirm.php'; ?>
 <?php require __DIR__ . '/scripts.php'; ?>
 </body>

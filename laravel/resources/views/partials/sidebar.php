@@ -1,8 +1,8 @@
 <?php
 /**
  * سایدبار مشترک پنل کاربر و ادمین (v5.8، ظاهر کارتی v7.1، بخش‌بندی v7.15): برند + جمع کردن (rail)، کارت کاربر و خروج.
- * v7.18: مثل ساختار v5.8 هر گروه دکمه‌ی عنوانی است که زیرمنوی خود را در پاپ‌آپ (.sb-pop) باز/بسته می‌کند؛ سایدبار هرگز اسکرول داخلی ندارد
- * (اگر جا نشود app.js/sbFit چگالی فشرده می‌گذارد). پروفایل، نصب، آموزش و پشتیبانی در منوی حساب (کارت کاربر) هستند + دکمه‌ی خروج کنارش.
+ * هر گروه دکمه‌ای دارد که زیرمنو را در پاپ‌آپ (.sb-pop) باز می‌کند. در ارتفاع کم، گزینه‌ها فشرده می‌شوند و فهرست قابل اسکرول می‌ماند.
+ * پروفایل، نصب، آموزش و پشتیبانی در منوی حساب قرار دارند.
  * دکمه‌ی جستجو/پالت (Ctrl+K) از v7.1 در نوار بالاست (partials/topbar_search.php)؛ خود پالت همین‌جاست.
  * رفتار در app.js (بخش «سایدبار v5.8»)، کلاس sb-rail روی <html> را assets/js/rail.js پیش از رندر می‌گذارد.
  * @var array  $menu    آیتم‌ها: [key, path, icon, label] | ['group' => id, 'icon', 'label', 'items' => [...]] | ['soon' => true, …] | ['link' => url, …]
@@ -40,6 +40,7 @@ $sidebarKeys = static function (array $items) use (&$sidebarKeys): array {
     <div class="sb-top">
         <a class="brand" href="<?= e($sb['home']) ?>" aria-label="<?= e($sb['title']) ?> — صفحه اصلی"><span class="sb-brand-wordmark"><?= brand_lockup_svg('fa', $sb['title']) ?></span></a>
         <button type="button" class="sb-icon-btn sb-rail-btn" aria-pressed="false" aria-label="جمع کردن منو"><i class="fa-solid fa-kx-panel" aria-hidden="true"></i></button>
+        <button type="button" class="sb-icon-btn sb-drawer-close" data-sidebar-close aria-label="بستن منو"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
 
     <nav class="sb-nav" aria-label="منوی اصلی">
@@ -79,7 +80,7 @@ $sidebarKeys = static function (array $items) use (&$sidebarKeys): array {
         <form method="post" action="<?= e(url('/logout')) ?>" class="sb-out" data-no-nav><?= csrf_field() ?><button type="submit" class="sb-icon-btn sb-out-btn" aria-label="<?= e($sb['logout']) ?>" data-tip="<?= e($sb['logout']) ?>"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button></form>
         <div class="tb-menu sb-user-menu" id="sb-user-menu" role="menu" aria-label="حساب کاربری" hidden>
             <div class="menu-label"><?= e($suName) ?></div>
-            <a role="menuitem" href="<?= e(url('/profile')) ?>"><i class="fa-solid fa-user" aria-hidden="true"></i><span>پروفایل و تنظیمات</span></a>
+            <a role="menuitem" href="<?= e(url('/profile')) ?>"<?= $active === 'profile' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-user" aria-hidden="true"></i><span>پروفایل و تنظیمات</span></a>
             <a role="menuitem" href="<?= e(url('/profile#appearance')) ?>"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>تنظیمات ظاهری</span></a>
             <a role="menuitem" href="<?= e(url('/profile#ai')) ?>"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>میزان مصرف</span></a>
             <?php if (empty($sb['admin'])): ?><a role="menuitem" href="<?= e(url('/profile#security')) ?>"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>امنیت و نشست‌ها</span></a><?php endif; ?>

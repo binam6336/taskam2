@@ -17,6 +17,7 @@ use KarlixLaravel\Shared\Persistence\Repositories\SidebarModel;
 use KarlixLaravel\Shared\Persistence\Repositories\SupportModel;
 use KarlixLaravel\Shared\Persistence\Repositories\UserModel;
 use KarlixLaravel\Shared\Domain\Projects\Services\ProjectService;
+use KarlixLaravel\Shared\Domain\Users\Services\AccountCategory;
 use KarlixLaravel\Modules\Support\Services\SupportDesk;
 
 
@@ -37,7 +38,7 @@ final class UserManagementController extends AdminController
         $this->need('view_users');
         $this->need('manage_admins');
         $this->view('admin/user_category_defaults', [
-            'categories' => \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::settings(),
+            'categories' => AccountCategory::settings(),
             'supportUnread' => SupportModel::unreadForAdmin(),
         ], ['title' => 'ویرایش پیش‌فرض دسته‌ها', 'page' => 'admin-user-category-defaults'], 'admin');
     }
@@ -50,13 +51,23 @@ final class UserManagementController extends AdminController
         $this->denyImpersonation($path);
         $settings = [];
         $submitted = $this->request->arr('categories');
-        foreach (array_keys(\KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::TIERS) as $tier) {
+        foreach (array_keys(AccountCategory::TIERS) as $tier) {
             $row = $submitted[$tier] ?? null;
             if (!is_array($row) || !in_array($row['board'] ?? null, ['0', '1'], true)) {
                 $this->respond(false, 'تنظیمات پیش‌فرض دسته‌ها کامل یا معتبر نیست.', $path);
             }
             $settings[$tier]['board'] = $row['board'] === '1';
-            foreach (\KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::NUMBERS as $field => [, $min, $max]) {
+            if (array_key_exists('description', $row)) {
+                $description = $row['description'] ?? '';
+                if (!is_string($description) || mb_strlen($description) > AccountCategory::DESCRIPTION_MAX) {
+                    $this->respond(false, 'تنظیمات پیش‌فرض دسته‌ها کامل یا معتبر نیست.', $path);
+                }
+                $settings[$tier]['description'] = trim($description);
+            } else {
+                $previous ??= AccountCategory::settings();
+                $settings[$tier]['description'] = $previous[$tier]['description'];
+            }
+            foreach (AccountCategory::NUMBERS as $field => [, $min, $max]) {
                 $raw = $row[$field] ?? null;
                 $value = is_string($raw) || is_int($raw) ? Validate::digits(trim((string) $raw)) : null;
                 if ($value === '') {
@@ -68,7 +79,7 @@ final class UserManagementController extends AdminController
                 }
             }
         }
-        \KarlixLaravel\Shared\Domain\Users\Services\AccountCategory::save($settings, $this->uid());
+        AccountCategory::save($settings, $this->uid());
         Audit::log($this->uid(), 'admin_account_category_defaults_changed', $settings);
         $this->respond(true, 'پیش‌فرض‌های دسته‌ها ذخیره شدند.', $path);
     }

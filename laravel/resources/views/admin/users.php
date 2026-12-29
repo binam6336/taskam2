@@ -58,18 +58,19 @@ $me = (int) $currentUser['id'];
     $isAdmin = $u['role'] === 'admin'; $self = (int) $u['id'] === $me; $isSuperRow = (int) $u['id'] === $superId;
     $protected = $self || $isSuperRow || ($isAdmin && !$isSuper);
     $ar = \KarlixLaravel\Shared\Auth\Authentication::adminRole($u);       // super | internal | support | null
-    $editData = ['first_name' => $u['first_name'], 'last_name' => $u['last_name'], 'mobile' => $u['mobile'], 'email' => $u['email'], 'role' => $ar ?? 'user'];
-    $accountTier = $u['task_quota_tier'];
-    $limit = $limits[$accountTier];
-    $used = $openTasks[$u['id']] ?? 0;
-    $colleagueLimit = $colleagueLimits[$accountTier];
-    $colleagueCount = (int) ($colleagueCounts[$u['id']] ?? 0);
-    $full = $limit !== null && $used >= $limit; ?>
+    $editData = ['first_name' => $u['first_name'], 'last_name' => $u['last_name'], 'mobile' => $u['mobile'], 'email' => $u['email'], 'role' => $ar ?? 'user']; ?>
     <tr data-search="<?= e(mb_strtolower(full_name($u) . ' ' . $u['mobile'])) ?>">
         <td><div class="flex items-center gap-1"><?php $this->partial('avatar', ['name' => full_name($u), 'src' => avatar_url($u['avatar']), 'size' => 'sm']); ?><div><div class="bold"><?= e(full_name($u)) ?></div><div class="xs muted"><?= e($u['email'] ?? '') ?></div></div></div></td>
         <td class="ltr" data-label="موبایل"><?= e(fa_num((string) $u['mobile'])) ?></td>
         <?php if (!$categoryMode): ?><td data-label="نقش"><?php if ($ar !== null): ?><span class="badge <?= e($adminRoles[$ar]['tone']) ?>"><?= e($adminRoles[$ar]['label']) ?></span><?php else: ?><span class="badge">کاربر</span><?php endif; ?></td><?php endif; ?>
-        <?php if ($categoryMode): ?><td data-label="دسته و سهمیه‌ها">
+        <?php if ($categoryMode):
+            $accountTier = isset($tiers[$u['task_quota_tier'] ?? '']) ? $u['task_quota_tier'] : 'normal';
+            $limit = $limits[$accountTier];
+            $used = $openTasks[$u['id']] ?? 0;
+            $colleagueLimit = $colleagueLimits[$accountTier];
+            $colleagueCount = (int) ($colleagueCounts[$u['id']] ?? 0);
+            $full = $limit !== null && $used >= $limit;
+        ?><td data-label="دسته و سهمیه‌ها">
             <?php if ($isSuper && $can('edit_user')): ?>
                 <button type="button" class="btn btn-xs" data-edit-quota="<?= e(url('/admin/users/' . pid('users', $u) . '/task-quota')) ?>" data-tier="<?= e($accountTier) ?>" data-name="<?= e(full_name($u)) ?>" title="تغییر دستهٔ <?= e(full_name($u)) ?>">
                     <i class="fa-solid fa-pen" aria-hidden="true"></i> <?= e($tiers[$accountTier]) ?>

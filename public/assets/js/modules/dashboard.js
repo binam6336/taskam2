@@ -11,12 +11,15 @@ document.addEventListener('tk:ready', () => {
   const renderCharts=()=>{
     if(!report?.isConnected){document.removeEventListener('tk:theme',renderCharts);return;}
     const colors=getComputedStyle(document.body);
-    TK.charts.line(TK.qs('#ch-trend'), { labels: d.trend.labels, height: 174, smooth: true, areaOpacity: .48, series: [{ name: 'تسک تازه', data: d.trend.tasks, color: colors.getPropertyValue('--main').trim() }], empty: 'در ۷ روز اخیر تسک تازه‌ای به شما واگذار نشده است' });
+    const trend = TK.qs('#ch-trend');
+    if (report.open || !report.contains(trend)) {
+      TK.charts.line(trend, { labels: d.trend.labels, height: 174, smooth: true, areaOpacity: .48, series: [{ name: 'تسک تازه', data: d.trend.tasks, color: colors.getPropertyValue('--main').trim() }], empty: 'در ۷ روز اخیر تسک تازه‌ای به شما واگذار نشده است' });
+    }
+    if (!report.open) return;
     // DATA-003: تأییدشده / منتظر تأیید / در جریان (تحویل‌نشده)؛ مرکز = درصد تأییدشده
     const ratio = d.stats.total ? Math.round((d.stats.completed / d.stats.total) * 100) : 0;
     TK.charts.donut(TK.qs('#ch-ratio'), { rounded: true, items: [{ label: 'تأییدشده', value: d.stats.completed, color: colors.getPropertyValue('--chart-reviewed').trim() }, { label: 'منتظر تأیید', value: d.stats.waiting || 0, color: colors.getPropertyValue('--chart-waiting').trim() }, { label: 'در جریان', value: d.stats.pending, color: colors.getPropertyValue('--chart-open').trim() }],
       center: '<div>' + TK.fa(ratio) + '٪<div class="donut-l">تأییدشده</div></div>', empty: 'هنوز تسکی که مسئولش شما باشید ثبت نشده است' });
-    if (!report.open) return;
     const po = d.prio_open || d.stats;   // پایه‌ی شمارش: فقط تسک‌های باز (همان تب «در جریان»)
     TK.charts.bars(TK.qs('#ch-prio'), { height: 190, empty: 'تسک در جریانی ندارید', items: [{ label: 'زیاد', value: po.high, color: colors.getPropertyValue('--danger-ink').trim() }, { label: 'متوسط', value: po.medium, color: colors.getPropertyValue('--warn-ink').trim() }, { label: 'کم', value: po.low, color: colors.getPropertyValue('--main').trim() }] });
   };
@@ -28,7 +31,7 @@ document.addEventListener('tk:ready', () => {
 
 // پیشخوان v5.6: فیلتر اولویت، بخش‌های تاشو، چیپ‌های پرش، انیمیشن ورود، کیبورد (N و ↑/↓)
 document.addEventListener('tk:ready', () => {
-  if (!TK.qs('.dash-main')) return;
+  if (!TK.qs('[data-live="dash-main"]')) return;
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* حالت خصوصی */ } },
@@ -37,6 +40,7 @@ document.addEventListener('tk:ready', () => {
   const NAMES = { high: 'بالا', medium: 'متوسط', low: 'پایین' };
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const expanded = new Set();
+  const lanes = new Map();
   let prio = store.get(PK); if (!['all', 'high', 'medium', 'low'].includes(prio)) prio = 'all';
 
   const applyFilter = (announce) => {
@@ -67,7 +71,15 @@ document.addEventListener('tk:ready', () => {
   const init = (anim) => { applySections(); applyFilter(false); if (anim) animate(); };
   init(true);
   // به‌روزرسانی زنده‌ی بخش بالای پیشخوان (data-live) HTML را عوض می‌کند → وضعیت دوباره اعمال شود
-  document.addEventListener('tk:live', () => init(false));
+  document.addEventListener('toggle', (e) => {
+    if (e.target.matches?.('[data-dash-lane]')) lanes.set(e.target.dataset.dashLane, e.target.open);
+  }, true);
+  document.addEventListener('tk:live', () => {
+    TK.qsa('[data-dash-lane]').forEach((lane) => {
+      if (lanes.has(lane.dataset.dashLane)) lane.open = lanes.get(lane.dataset.dashLane);
+    });
+    init(false);
+  });
 
   TK.on('click', '[data-dash-prio]', (e, b) => { prio = b.dataset.dashPrio; store.set(PK, prio); applyFilter(true); });
   // هر سه بازه همیشه دیده می‌شوند؛ نوار بالا فقط به بخش انتخابی پرش می‌کند.
@@ -99,7 +111,7 @@ document.addEventListener('tk:ready', () => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const el = document.activeElement;
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && el && el.classList.contains('dash-task')) {
-      const rows = TK.qsa('.dash-focus .dash-task').filter((r) => !r.hidden && r.offsetParent !== null);
+      const rows = TK.qsa('[data-live="dash-main"] .dash-task').filter((r) => !r.hidden && r.offsetParent !== null);
       const i = rows.indexOf(el), next = rows[i + (e.key === 'ArrowDown' ? 1 : -1)];
       if (next) { e.preventDefault(); next.focus(); }
       return;

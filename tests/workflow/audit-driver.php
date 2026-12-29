@@ -22,6 +22,17 @@ if(($in['action']??'')==='fixture'){
  $private=DB::insert('tasks',['user_id'=>$users['owner']['id'],'project_id'=>KarlixLaravel\Shared\Core\Pid::id('projects',$projects['B']),'title'=>'محرمانهٔ ممیزی','is_confidential'=>1]);$tasks['private']=pid('tasks',$private);
  $file='audit-'.bin2hex(random_bytes(12)).'.txt';file_put_contents(KarlixLaravel\Shared\Files\Uploader::dir('task_attachments').'/'.$file,'SYNTHETIC AUDIT FILE');DB::insert('task_attachments',['task_id'=>KarlixLaravel\Shared\Core\Pid::id('tasks',$tasks['B']),'user_id'=>$users['owner']['id'],'file_name'=>'audit.txt','file_path'=>$file,'file_size'=>20]);
  if (!empty($in['ui_bugs'])) DB::update('tasks', ['title'=>str_repeat('عنوان بسیار طولانی تسک آزمایشی ', 6), 'due_date'=>date('Y-m-d'), 'board_status'=>'todo'], 'pid=?', [$tasks['A']]);
+ if (!empty($in['ui_dashboard'])) {
+     $uid = $users['actor']['id'];
+     $projectId = KarlixLaravel\Shared\Core\Pid::id('projects', $projects['A']);
+     for ($day = 1; $day <= 6; $day++) {
+         DB::insert('tasks', [
+             'user_id' => $uid, 'assignee_id' => $uid, 'project_id' => $projectId,
+             'title' => 'تسک عقب‌افتادهٔ آزمایشی ' . $day,
+             'due_date' => date('Y-m-d', strtotime("-$day days")), 'board_status' => 'todo',
+         ]);
+     }
+ }
  $users['actor']['read_token']=KarlixLaravel\Shared\Persistence\Repositories\TokenModel::create($users['actor']['id'],'Audit read',null,'read')['token'];
  echo json_encode(['users'=>$users,'projects'=>$projects,'tasks'=>$tasks,'file'=>$file]);
 }elseif(($in['action']??'')==='legacy_workflow_snapshots'){

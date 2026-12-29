@@ -18,7 +18,25 @@ const server=http.createServer((req,res)=>{
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 try{const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(8000);const base='http://127.0.0.1:'+server.address().port;
 const next=async()=>{await page.locator('[data-tour-ok]').click();await page.waitForTimeout(100);};
-await page.goto(base+'/dashboard');await page.locator('.tour-pop.in').waitFor();for(let i=0;i<6;i++)await next();await page.locator('.tour').waitFor({state:'detached'});
+await page.goto(base+'/dashboard');await page.locator('.tour-pop.in').waitFor();
+const watchSpotlight = () => page.evaluate(() => {
+  const ring = document.querySelector('.tour-ring');
+  let writes = 0;
+  const observer = new MutationObserver(list => { writes += list.length; });
+  observer.observe(ring, {attributes:true, attributeFilter:['style']});
+  window.tourSpotlight = () => writes;
+  window.stopWatchingSpotlight = () => observer.disconnect();
+});
+await page.waitForTimeout(100);
+await watchSpotlight();
+await page.waitForTimeout(200);
+assert.equal(await page.evaluate(() => window.tourSpotlight()),0,'idle spotlight does not keep writing layout');
+await page.setViewportSize({width:1400,height:1000});
+await page.waitForFunction(() => window.tourSpotlight() > 0);
+await page.evaluate(() => window.stopWatchingSpotlight());
+for(let i=0;i<5;i++)await next();
+assert(await page.locator('#sb-user-menu a').isVisible(),'dashboard ends with the guide link');
+await next();await page.locator('.tour').waitFor({state:'detached'});
 await page.reload();assert.equal(await page.locator('.tour').count(),0,'dashboard never replays');
 await page.goto(base+'/tasks');await page.locator('.tour-pop.in').waitFor();
 assert((await page.locator('.tour-step').innerText()).startsWith('\u06f1 /'));
@@ -27,13 +45,13 @@ await page.evaluate(()=>document.querySelector('#other').click());assert(page.ur
 for(let i=0;i<3;i++)await next();await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'btn-new-task');await page.keyboard.press('Enter');await page.locator('[data-tour-ok]:disabled').waitFor();
 assert((await page.locator('.tour-body').textContent()).includes('عنوان'));assert.equal(await page.evaluate(()=>document.querySelector('#f-task').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))),false,'early submit blocked');await page.evaluate(()=>document.querySelector('[data-tour-ok]').click());assert((await page.locator('.tour-body').textContent()).includes('عنوان'));
 await page.locator('#f-task [name=title]').fill('تسک آموزشی');await page.locator('[data-tour-ok]:enabled').waitFor();await next();await next();await page.locator('[data-tour-ok]:disabled').waitFor();assert((await page.locator('.tour-body').textContent()).includes('پروژه'));
-await page.locator('[name=project_id]').selectOption('demo');await page.locator('[data-tour-ok]:enabled').waitFor();await next();await next();await page.locator('[data-more-toggle]').click();await page.waitForTimeout(350);for(let i=0;i<4;i++)await next();await page.evaluate(()=>document.querySelector('#f-task').dispatchEvent(new CustomEvent('tk:done',{bubbles:true,detail:{status:'error'}})));assert.equal(await page.locator('[data-tour-ok]').count(),0,'failed save does not advance');await page.locator('[data-tour=save]').click();await page.locator('#sb-user-menu a').waitFor({state:'visible'});await next();await page.locator('.tour').waitFor({state:'detached'});
+await page.locator('[name=project_id]').selectOption('demo');await page.locator('[data-tour-ok]:enabled').waitFor();await next();await next();await page.locator('[data-more-toggle]').click();await page.waitForTimeout(350);for(let i=0;i<4;i++)await next();await page.evaluate(()=>document.querySelector('#f-task').dispatchEvent(new CustomEvent('tk:done',{bubbles:true,detail:{status:'error'}})));assert.equal(await page.locator('[data-tour-ok]').count(),0,'failed save does not advance');await page.locator('[data-tour=save]').click();await page.locator('.tour').waitFor({state:'detached'});assert(await page.locator('#sb-user-menu a').isHidden(),'task walkthrough stays in the task form');
 await page.reload();assert.equal(await page.locator('.tour').count(),0,'task tour persisted');
 console.log('PASS active task walkthrough stays on the page and retains form gates');
 await page.locator('#other').click();await page.waitForURL('**/projects');await page.locator('.tour-pop.in').waitFor();
-assert.equal((await page.locator('.tour-step').innerText()).trim(),'\u06f1 / \u06f4');
+assert.equal((await page.locator('.tour-step').innerText()).trim(),'\u06f1 / \u06f3');
 await page.locator('[data-tour-exit]').click();await page.locator('.tour').waitFor({state:'detached'});
-await page.locator('#go-notes').click();await page.waitForURL('**/notes');await page.locator('.tour-pop.in').waitFor();await page.locator('[data-tour-exit]').click();await page.locator('.tour').waitFor({state:'detached'});
+await page.locator('#go-notes').click();await page.waitForURL('**/notes');await page.locator('.tour-pop.in').waitFor();await next();await page.locator('.tour').waitFor({state:'detached'});assert(await page.locator('#sb-user-menu a').isHidden());
 user='b';await page.goto(base+'/dashboard');await page.locator('#go-tasks').click();await page.waitForURL('**/tasks');assert.equal(await page.locator('.tour').count(),0,'older account has no automatic tour');
 await page.goto(base+'/dashboard?tour=start');await page.locator('.tour-pop.in').waitFor();for(let i=0;i<6;i++)await next();await page.locator('.tour').waitFor({state:'detached'});assert(page.url().endsWith('/dashboard'),'manual help does not go to another page');assert.equal(states.b,"done");
 for(const width of [390,820]){states.b='p3:0';await page.setViewportSize({width,height:900});await page.goto(base+'/notes');await page.locator('.tour-pop.in').waitFor();const r=await page.locator('.tour-pop').boundingBox();assert(r.x>=0&&r.x+r.width<=width+1);await page.reload();assert.equal(await page.locator('.tour').count(),0,'an interrupted guide is not replayed');}

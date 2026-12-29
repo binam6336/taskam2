@@ -58,7 +58,7 @@ kbd { font-family: var(--font); font-size: 11px; line-height: 1; padding: 3px 6p
 .sb-brand-t small, .brand small { display: block; margin: 2px 0 0; font-size: 11px; font-weight: 400; color: var(--faint); line-height: 1.3; }
 .sb-icon-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r); border: 0; background: transparent; color: var(--muted); font-size: 16px; }
 .sb-icon-btn:hover { background: var(--c-hover); color: var(--text); }
-.sb-nav { flex: 1; min-height: 0; overflow: hidden; padding: 12px 10px; display: block; }
+.sb-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 10px; display: block; }
 .sb-hl { display: none !important; }
 .sb-nav .sb-list { display: block; list-style: none; margin: 0; padding: 0; }
 .sb-nav .sb-list > li { position: relative; }
@@ -132,6 +132,8 @@ html[data-mode="dark"] .sb-tooltip, html[data-mode="dark"] .sb-tooltip::after { 
 /* rail (جمع‌شده) */
 @media (min-width: 961px) {
   html.sb-rail { --sidebar-w: var(--sidebar-rail); }
+  .sidebar { transition: width 200ms var(--ease); }
+  .main { transition: margin-right 200ms var(--ease); }
   html.sb-rail .sb-top { flex-direction: column; justify-content: center; height: auto; min-height: var(--topbar-h); padding: 8px 0; gap: 2px; }
   html.sb-rail .sb-top .brand { display: none; }
   html.sb-rail .sb-grp > .sb-sec { display: none; }
@@ -150,7 +152,7 @@ html[data-mode="dark"] .sb-tooltip, html[data-mode="dark"] .sb-tooltip::after { 
 /* Topbar */
 .topbar { position: sticky; top: 0; z-index: 40; height: var(--topbar-h); display: flex; align-items: center; gap: 12px; margin: 0; padding: 0 24px;
   background: var(--topbar-bg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; transform: none; }
-.menu-btn { display: none; }
+.topbar .menu-btn, .sidebar .sb-drawer-close { display: none; }
 .tb-title { min-width: 0; }
 .tb-crumbs { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--faint); line-height: 1.4; }
 .tb-crumbs a { color: var(--faint); }
@@ -424,10 +426,14 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 @media (min-width: 961px) and (max-width: 1180px) { .tb-search kbd { display: none; } }
 @media (max-width: 960px) {
   .main { margin-right: 0; }
-  .sidebar { width: min(290px, 86vw); transform: translateX(100%); box-shadow: var(--shadow-lg); }
-  .sidebar.open { transform: none; }
-  .sb-rail-btn { display: none; }
-  .menu-btn { display: inline-grid; }
+  .sidebar {
+    width: min(290px, 86vw); transform: translateX(100%); visibility: hidden; box-shadow: var(--shadow-lg);
+    transition: transform 200ms var(--ease), visibility 0s linear 200ms;
+  }
+  .sidebar.open { transform: none; visibility: visible; transition-delay: 0s; }
+  .sidebar .sb-drawer-close { display: inline-grid; }
+  .sidebar .sb-rail-btn { display: none; }
+  .topbar .menu-btn { display: inline-grid; }
   .topbar { padding: 0 12px; gap: 8px; }
   .tb-search { width: 38px; padding: 0; justify-content: center; }
   .tb-search span, .tb-search kbd { display: none; }
@@ -441,7 +447,7 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
   .qa { bottom: 16px; left: 16px; }
   .nt-panel { left: 8px !important; right: 8px; width: auto; max-height: calc(100vh - 76px); }
 }
-@media (prefers-reduced-motion: reduce) { .sidebar, .tb-ib, .sb-it, .btn, .qa-fab { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sidebar, .main, .tb-ib, .sb-it, .btn, .qa-fab { transition: none; } }
 @media (forced-colors: active) { .sb-it[aria-current="page"], .nt-it.unread .nt-a { outline: 2px solid CanvasText; } .tb-ind.badge-count { border: 1px solid CanvasText; } }
 @media print { .sidebar, .topbar, .qa, .nt-panel { display: none !important; } .main { margin: 0 !important; } }
 
@@ -936,16 +942,6 @@ a.card.stat:hover { border-color: var(--border-2); background: var(--c-subtle); 
 #kb-board .kb-col-foot .kb-more { width: 100%; justify-content: center; }
 #kb-board .kb-empty { text-align: center; color: var(--faint); font-size: var(--fs-xs); padding: 18px 8px; border: 1px dashed var(--border-2); border-radius: var(--r); }
 #kb-board .kb-list:has(.kb-card) > .kb-empty { display: none; }
-/* ستون جمع‌شده — نوار عمودی ۴۸px مثل دمو */
-#kb-board .kb-col-strip { display: none; }
-#kb-board > .kb-col.kb-collapsed { flex: 0 0 48px; width: 48px; min-height: 0; background: transparent; border-style: dashed; cursor: default; }
-#kb-board > .kb-col.kb-collapsed > :not(.kb-col-strip) { display: none; }
-#kb-board > .kb-col.kb-collapsed .kb-col-strip { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 12px 0; color: var(--muted); font-size: var(--fs-sm); font-weight: 600; cursor: pointer; border-radius: var(--r-lg); }
-#kb-board > .kb-col.kb-collapsed .kb-col-strip:hover { background: var(--c-hover); color: var(--text); }
-#kb-board > .kb-col.kb-collapsed .kb-col-strip:focus-visible { outline: 2px solid var(--focus-ring, var(--main)); outline-offset: -2px; }
-#kb-board .kb-col-strip > i { color: var(--tone); font-size: 16px; }
-#kb-board .kb-strip-t { writing-mode: vertical-rl; white-space: nowrap; }
-#kb-board > .kb-col.kb-collapsed.kb-over { border-color: var(--main); background: var(--c-sel); }
 
 /* کارت */
 #kb-board .kb-card { position: relative; background: var(--c-card); border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; box-shadow: var(--shadow-sm); cursor: auto; transition: border-color var(--dur), box-shadow var(--dur), opacity var(--dur); }
@@ -983,7 +979,7 @@ a.card.stat:hover { border-color: var(--border-2); background: var(--c-subtle); 
   .kb-search { width: 100%; order: 5; flex: 1 1 100%; }
   .kb-bar-gap { display: none; }
   .kb-bar-acts { margin-inline-start: auto; }
-  #kb-board > .kb-col:not(.kb-collapsed) { flex-basis: 82vw; width: 82vw; max-height: calc(100vh - 230px); }
+  #kb-board > .kb-col { flex-basis: 82vw; width: 82vw; max-height: calc(100vh - 230px); }
   #kb-board.kb-board { min-height: 0; }
 }
 

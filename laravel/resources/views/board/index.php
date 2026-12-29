@@ -46,14 +46,11 @@ $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ?
 <div class="kb-wrap" id="kb-wrap">
 <div class="kb-board" id="kb-board" tabindex="0" aria-label="ستون‌های بورد (برای پیمایش افقی از کلیدهای جهت استفاده کنید)" data-kb-start="<?= e($startCol) ?>" data-project="<?= e($ppid) ?>">
 <?php foreach ($order as $key): if ($key === 'archived'): ?>
-    <section class="kb-col tone-archive<?= $archive['total'] ? '' : ' kb-collapsed' ?>" data-col="archived" aria-label="آرشیو">
-        <button type="button" class="kb-col-strip" data-kb-expand aria-label="باز کردن ستون آرشیو"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span class="kb-strip-t">آرشیو</span><span class="kb-count"><?= e(fa_num($archive['total'])) ?></span></button>
+    <section class="kb-col tone-archive" data-col="archived" aria-label="آرشیو">
         <header class="kb-col-head" title="تسک‌های انجام‌شده‌ای که بایگانی شده‌اند">
             <span class="kb-col-ic"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></span>
             <h2 class="kb-col-t">آرشیو</h2>
             <span class="kb-count"><?= e(fa_num($archive['total'])) ?></span>
-            <span class="kb-grow"></span>
-            <button type="button" class="kb-ib xs" data-kb-collapse aria-label="جمع کردن ستون آرشیو" title="جمع کردن ستون"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         </header>
         <div class="kb-list" data-drop="archived">
         <?php foreach ($archive['cards'] as $t) { $this->partial('kb_card', ['t' => $t, 'key' => 'archived', 'filters' => $filters]); } ?>
@@ -64,8 +61,7 @@ $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ?
         <?php endif; ?>
     </section>
 <?php continue; endif; $s = $boardColumns[$key]; $cards = $groupCards[$key] ?? []; $ov = $over[$key] ?? []; ?>
-    <section class="kb-col tone-<?= e($s['tone']) ?><?= $ov ? ' kb-limit-over' : '' ?><?= $cards ? '' : ' kb-collapsed' ?>" data-col="<?= e($key) ?>" aria-label="<?= e($s['label']) ?>">
-        <button type="button" class="kb-col-strip" data-kb-expand aria-label="باز کردن ستون <?= e($s['label']) ?>"><i class="fa-solid <?= e($s['icon']) ?>" aria-hidden="true"></i><span class="kb-strip-t"><?= e($s['label']) ?></span><span class="kb-count"><?= e(fa_num(count($cards))) ?></span></button>
+    <section class="kb-col tone-<?= e($s['tone']) ?><?= $ov ? ' kb-limit-over' : '' ?>" data-col="<?= e($key) ?>" aria-label="<?= e($s['label']) ?>">
         <header class="kb-col-head" title="<?= e($s['label'] . ($s['desc'] !== '' ? ' — ' . $s['desc'] : '')) ?>">
             <span class="kb-col-ic"><?php if (isset($s['color'])): ?><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="<?= e($s['color']) ?>"></circle></svg><?php else: ?><i class="fa-solid <?= e($s['icon']) ?>" aria-hidden="true"></i><?php endif; ?></span>
             <h2 class="kb-col-t truncate"><?= e($s['label']) ?></h2>
@@ -80,7 +76,6 @@ $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ?
             <?php endif; ?>
             <span class="kb-grow"></span>
             <?php if ($key === 'done'): ?><button type="button" class="kb-ib xs kb-archive-all" data-kb-archive-all="<?= (int) $archivable ?>" <?= $archivable ? '' : 'disabled' ?> title="<?= $archivable ? 'انتقال همه‌ی تسک‌های انجام‌شده به آرشیو (فقط در برد؛ روی خود تسک‌ها اثری ندارد)' : 'تسک انجام‌شده‌ای برای آرشیو نیست' ?>" aria-label="آرشیو انجام‌شده‌ها"><i class="fa-solid fa-box-archive"></i></button><?php endif; ?>
-            <button type="button" class="kb-ib xs" data-kb-collapse aria-label="جمع کردن ستون <?= e($s['label']) ?>" title="جمع کردن ستون"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         </header>
         <div class="kb-list" data-drop="<?= e($key) ?>">
         <?php foreach ($cards as [$t, $statusKey]) { $this->partial('kb_card', ['t' => $t, 'key' => $statusKey, 'filters' => $filters]); } ?>

@@ -15,6 +15,11 @@ use KarlixLaravel\Shared\Domain\Users\Services\AccountCategory;
             <fieldset class="card">
                 <legend class="bold"><?= e($label) ?></legend>
                 <div class="field">
+                    <label for="category-<?= e($tier) ?>-description">توضیح در پنجرهٔ مقایسه</label>
+                    <textarea class="input" id="category-<?= e($tier) ?>-description" name="categories[<?= e($tier) ?>][description]"
+                        rows="3" maxlength="<?= AccountCategory::DESCRIPTION_MAX ?>"><?= e($category['description']) ?></textarea>
+                </div>
+                <div class="field">
                     <label for="category-<?= e($tier) ?>-board">دسترسی به کانبان</label>
                     <select class="input" id="category-<?= e($tier) ?>-board" name="categories[<?= e($tier) ?>][board]">
                         <option value="1" <?= $category['board'] ? 'selected' : '' ?>>فعال</option>
