@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'dashboard' => 'پیشخوان',
+    'projects' => 'پروژه‌ها',
+    'tasks' => 'تسک‌ها',
+    'board' => 'کانبان',
+    'board-picker' => 'انتخاب پروژهٔ کانبان',
+    'board-locked' => 'کانبان',
+    'calendar' => 'تقویم',
+    'subjects' => 'لیبل‌ها',
+    'texts' => 'یادداشت‌ها',
+    'colleagues' => 'همکاران',
+    'chat' => 'گفتگو',
+    'profile' => 'پروفایل',
+    'support' => 'پشتیبانی',
+    'tokens' => 'توکن API',
+    'workflow' => 'فرآیند',
+    'project-detail' => 'پروژه',
+    'task-detail' => 'تسک',
+    'search' => 'جستجو',
+    'usage' => 'مدیریت مصرف',
+    'install' => 'نصب اپلیکیشن',
+    'project-analysis' => 'تحلیل پروژه',
+    'storage-files' => 'فایل‌های پروژه',
+];

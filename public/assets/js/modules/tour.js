@@ -5,6 +5,7 @@
   if (!boot) return;
   const T = boot.texts || {}, pages = boot.pages || {};
   const page = boot.page;
+  const workflowPractice = page === 'workflow' && TK.boot().roleWorkflow?.can_publish;
   let ui = null, waitTimer = 0, stopTracking = null, cur = null, saving = false, preparing = false, previousGuard = null;
   const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const find = selector => TK.qsa(selector).find(visible) || null;
@@ -21,7 +22,7 @@
     field(9,'priority'),field(10,'label'),field(12,'due'),field(14,'files'),field(15,'save',{action:'submit'})
   );
   if (page === 'dashboard') {
-    steps.push({target:'#sb-user-menu a[href$="/tour/start"]',text:T.help_location,help:true,
+    steps.push({target:'#sb-user-menu [data-page-guide]',text:T.help_location,help:true,
       prepare:()=>{if(matchMedia('(max-width: 960px)').matches&&!TK.qs('.sidebar')?.classList.contains('open'))TK.qs('.menu-btn')?.click();const b=TK.qs('[data-user-menu]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}});
   }
   const STEPS = steps;
@@ -75,7 +76,14 @@
   };
   const advance = () => {
     if(cur===null || saving || !valid(STEPS[cur]))return;
-    if(cur+1>=STEPS.length){complete('finish');return;}
+    if(cur+1>=STEPS.length){
+      const designer = workflowPractice && TK.qs('[data-wf-role-designer]');
+      if (designer?.startPractice) {
+        finish();
+        designer.startPractice(async action => boot.restart || Boolean(await save(action)));
+      } else complete('finish');
+      return;
+    }
     run(cur+1);
   };
   const onClick = e => {
@@ -208,6 +216,7 @@
       run(0);
       return;
     }
+    if (workflowPractice) { run(0); return; }
     const currentBoot = document.getElementById('boot');
     const response = await save('show');
     if (response?.shown && currentBoot === document.getElementById('boot')) run(0);

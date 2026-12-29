@@ -16,7 +16,7 @@ $this->boot['workflowTemplates'] = \KarlixLaravel\Shared\Domain\Workflows\Servic
     </header>
     <section class="wf-role-editor" data-wf-role-designer aria-label="طراح فرآیند">
         <div class="wf-designer-bar">
-            <div class="wf-designer-state"><span class="wf-studio-mark" aria-hidden="true"><i class="fa-solid fa-diagram-project"></i></span><strong>ویرایشگر فرآیند</strong><span class="badge" data-wf-role-state></span></div>
+            <div class="wf-designer-state"><span class="wf-studio-mark" aria-hidden="true"><i class="fa-solid fa-code-branch"></i></span><strong>ویرایشگر فرآیند</strong><span class="badge" data-wf-role-state></span></div>
             <div class="wf-designer-actions">
                 <button type="button" class="btn btn-sm" data-wf-inspector aria-expanded="true" aria-controls="wf-inspector"><i class="fa-solid fa-sliders" aria-hidden="true"></i> <span>جزئیات</span></button>
                 <button type="button" class="btn btn-sm" data-wf-fullscreen aria-pressed="false"><i class="wf-fullscreen-icon" aria-hidden="true"></i> <span>تمام‌صفحه</span></button>
@@ -72,6 +72,7 @@ $this->boot['workflowTemplates'] = \KarlixLaravel\Shared\Domain\Workflows\Servic
                 <header class="wf-edit-heading">
                     <h3 id="wf-role-settings-title"></h3>
                     <p data-wf-settings-description hidden dir="auto"></p>
+                    <p data-wf-practice-hint role="status" hidden></p>
                 </header>
                 <div data-wf-role-settings-fields></div>
                 <div class="wf-role-footer wf-settings-footer">

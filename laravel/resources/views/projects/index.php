@@ -87,7 +87,7 @@ $this->scripts[] = 'projects';
             <div class="dropdown proj-menu">
                 <button type="button" class="btn btn-ghost btn-icon btn-sm" data-toggle aria-expanded="false" aria-controls="proj-menu-<?= e($ppid) ?>" title="ابزارهای پروژه" aria-label="ابزارهای پروژهٔ <?= e($p['title']) ?>"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
                 <div class="dropdown-menu" id="proj-menu-<?= e($ppid) ?>">
-                    <a href="<?= e(url($projectPath . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> فرآیند</a>
+                    <a href="<?= e(url($projectPath . '/workflow')) ?>" data-project-workflow><i class="fa-solid fa-code-branch" aria-hidden="true"></i> فرآیند</a>
                     <?php if ($canAnalyze): ?><a href="<?= e(url($projectPath . '/analytics')) ?>"><i class="fa-solid fa-chart-line" aria-hidden="true"></i> تحلیل</a><?php endif; ?>
                     <?php if ($canAnalyze && \KarlixLaravel\Shared\Domain\Projects\Services\WorkloadService::enabled()): ?><a href="<?= e(url($projectPath . '/workload')) ?>"><i class="fa-solid fa-kx-scale" aria-hidden="true"></i> بار کاری</a><?php endif; ?>
                     <div class="menu-sep"></div>

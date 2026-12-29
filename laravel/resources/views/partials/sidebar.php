@@ -89,7 +89,7 @@ $sidebarKeys = static function (array $items) use (&$sidebarKeys): array {
             <div class="menu-sep" role="separator"></div>
             <a role="menuitem" href="<?= e(url('/support')) ?>"<?= $active === 'support' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-life-ring" aria-hidden="true"></i><span>پشتیبانی و تیکت‌ها</span><?= array_key_exists('support', $badges) ? '<span class="sb-badge is-alert' . ((int) $badges['support'] > 0 ? '' : ' zero') . '" data-badge="support" aria-hidden="true">' . e(fa_num((int) $badges['support'])) . '</span>' : '' ?></a>
             <a role="menuitem" href="<?= e(url('/install')) ?>"<?= $active === 'install' ? ' aria-current="page"' : '' ?>><i class="fa-solid fa-download" aria-hidden="true"></i><span>نصب اپلیکیشن</span></a>
-            <a role="menuitem" href="<?= e(url('/tour/start')) ?>"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>راهنمای کار با کارلیکس</span></a>
+            <?php if (!empty($tourAllowed)): ?><a role="menuitem" data-page-guide href="<?= e($tourHelpHref) ?>"><i class="fa-solid fa-compass" aria-hidden="true"></i><span><?= e($tourHelpLabel) ?></span></a><?php endif; ?>
             <?php endif; ?>
             <div class="menu-sep" role="separator"></div>
             <form method="post" action="<?= e(url('/logout')) ?>" data-no-nav><?= csrf_field() ?><button type="submit" role="menuitem" class="danger"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i><span><?= e($sb['logout']) ?></span></button></form>

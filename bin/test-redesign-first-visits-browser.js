@@ -17,6 +17,13 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
  await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});assert.equal(driver('inspect').tour,'p3:3');
  for(const route of ['/tasks','/board?project='+f.project,'/calendar','/notes','/projects/'+f.project+'/workflow','/projects/'+f.project+'/analytics']){
   await p.goto(base+route);await p.locator('.tour-pop.in').waitFor();await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});await p.reload();assert.equal(await p.locator('.tour').count(),0,'does not repeat '+route);
+  const guide = p.locator('[data-page-guide]');
+  const expectedGuide = new URL(p.url());
+  expectedGuide.searchParams.set('tour', 'start');
+  const guideUrl = new URL(await guide.getAttribute('href'), p.url());
+  assert.equal(guideUrl.pathname, expectedGuide.pathname);
+  assert.equal(guideUrl.search, expectedGuide.search);
+  if (route.endsWith('/workflow')) assert.equal((await guide.textContent()).trim(), 'راهنمای فرآیند');
  }
  // Another browser/session must read the same account history from the database.
  const c=await b.newContext({serviceWorkers:'block'}),other=await c.newPage();await other.goto(base+'/login',{waitUntil:'domcontentloaded'});await other.locator('#form-login [name=mobile]').fill(mobile);await other.locator('#form-login [name=password]').fill(password);await other.locator('#form-login [type=submit]').click({noWaitAfter:true});await other.waitForURL(u=>u.pathname.endsWith('/dashboard'));assert.equal(await other.locator('.tour').count(),0,'history shared across sessions');await c.close();
@@ -25,7 +32,7 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
  await p.goto(base+'/dashboard');
  await p.locator('[data-sidebar]').click();
  await p.locator('[data-user-menu]').click();
- await p.locator('#sb-user-menu a[href$="/tour/start"]').click();
+ await p.locator('#sb-user-menu [data-page-guide]').click();
  await p.locator('.tour-pop.in').waitFor();
  const dashboardTargets = ['.ux-welcome', '.ux-metrics', '.ux-work', '[data-dashboard-report]', '#dash-wait'];
  for (const selector of dashboardTargets) {

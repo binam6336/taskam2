@@ -37,11 +37,18 @@ $this->boot['clock'] = ['now' => time(), 'tz' => (int) date('Z')];   // v7.7: «
 $tourPage = $this->boot['tourPage'] ?? TourProgress::page($active, (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
 $tourState = TourProgress::decode($u['tour'] ?? null);
 $manualTour = ($_GET['tour'] ?? '') === 'start';
-$tourAvailable = !Auth::isImpersonating() && in_array($tourPage, TourProgress::PAGES, true);
-$autoTour = $tourAvailable && $tourState['automatic'] && !TourProgress::seen($tourState, $tourPage);
+$tourAllowed = !Auth::isImpersonating();
+$tourLabels = require BASE_PATH . '/config/tour_page_labels.php';
+$tourHelpLabel = 'راهنمای ' . ($tourLabels[$tourPage] ?? $this->title);
+$tourHelpHref = '?' . http_build_query(array_replace($_GET, ['tour' => 'start']));
+$autoTour = $tourAllowed && $tourState['automatic'] && !TourProgress::seen($tourState, $tourPage);
 $this->boot['tourAuto'] = $autoTour;
-if ($tourAvailable && ($manualTour || $autoTour)) {
+if ($tourAllowed && ($manualTour || $autoTour)) {
     $tourPages = require BASE_PATH . '/config/tour_pages.php';
+    $currentTour = $tourPages[$tourPage] ?? ['steps' => [[
+        'target' => '#main-content',
+        'text' => 'شما در صفحهٔ «' . $this->title . '» هستید. محتوای این بخش در فضای اصلی و گزینه‌های مرتبط در بالای صفحه قرار دارند.',
+    ]]];
     $tourTexts = array_filter(
         \KarlixLaravel\Shared\Persistence\Repositories\ContentModel::tour(),
         static fn(string $id): bool => str_starts_with($id, 'page_' . $tourPage . '_')
@@ -51,7 +58,7 @@ if ($tourAvailable && ($manualTour || $autoTour)) {
     );
     $this->boot['tour'] = ['page' => $tourPage,
         'restart' => $manualTour, 'texts' => $tourTexts,
-        'pages' => array_intersect_key($tourPages, [$tourPage => true])];
+        'pages' => [$tourPage => $currentTour]];
     $this->scripts[] = 'tour';
 }
 $meetingInvitations = $meetingInvitations ?? (Auth::isImpersonating() ? [] : (new \KarlixLaravel\Shared\Domain\Meetings\Services\MeetingService())->invitations((int) $u['id']));
@@ -99,7 +106,7 @@ $badges['notifs'] = $tbNotifs;
         <?php endif; ?>
         <header class="topbar">
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-            <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>
+            <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid <?= $tourPage === 'workflow' ? 'fa-code-branch' : 'fa-layer-group' ?>"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>
             <?php require __DIR__ . '/../partials/topbar_search.php'; ?>
             <div class="tb-acts">
                 <button type="button" class="tb-ib tb-hide-sm" data-theme-toggle aria-pressed="<?= $tbDark ? 'true' : 'false' ?>" aria-label="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $tbDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>
