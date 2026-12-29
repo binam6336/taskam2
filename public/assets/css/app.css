@@ -1138,8 +1138,16 @@ html[data-mode="light"] .kb-menu { box-shadow: 0 16px 36px -14px rgba(var(--shad
 .kb-col-foot { flex: none; padding: .5rem .6rem .6rem; border-top: 1px solid var(--border); }
 .kb-more { width: 100%; justify-content: center; border-style: dashed; color: var(--muted); }
 .kb-empty { text-align: center; padding: 1rem .5rem; }
-.kb-arch-list { max-height: min(60vh, 560px); overflow: auto; }
-.kb-arch-item { align-items: center; } .kb-arch-item a.bold { color: var(--text); text-decoration: none; } .kb-arch-item a.bold:hover { color: var(--g-300); }
+.kb-arch-list { max-height: min(60dvh, 560px); overflow: auto; overscroll-behavior: contain; }
+.kb-arch-list > .kb-arch-item { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.kb-arch-item .grow { overflow-wrap: anywhere; }
+.kb-arch-item [data-kb-restore] { white-space: nowrap; justify-self: start; }
+.kb-arch-item a.bold { color: var(--text); text-decoration: none; }
+.kb-arch-item a.bold:hover { color: var(--g-300); }
+@media (max-width: 480px) {
+  .kb-arch-list > .kb-arch-item { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+  .kb-arch-item [data-kb-restore] { grid-column: 2; }
+}
 
 /* ───── تور آموزشی ───── */
 .tour-ask { position: fixed; inset: 0; z-index: 115; display: grid; place-items: center; padding: 1rem; background: rgba(0, 0, 0, .45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fade .2s; }

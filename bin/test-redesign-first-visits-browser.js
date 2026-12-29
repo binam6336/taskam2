@@ -32,13 +32,13 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
    const practice = p.locator('[data-wf-role-settings]');
    assert.equal(await practice.isVisible(), false, 'spotlight waits for the real create button');
    await p.locator('[data-wf-add-status]').click();
-   await practice.locator('.wf-practice-focus [name=label]').waitFor();
-   await practice.locator('[data-wf-practice-next]').click();
-   assert(await practice.locator('.wf-practice-focus [name=label]').isVisible(), 'empty title keeps the same onboarding step');
+   await practice.locator('.tour-pop.in').waitFor();
+   await practice.locator('[data-wf-tour-target] [name=label]').waitFor();
+   assert(await practice.locator('[data-tour-ok]').isDisabled(), 'empty title keeps the same onboarding step');
    await practice.locator('[name=label]').fill('تمرین');
-   await practice.locator('[data-wf-practice-next]').click();
-   await practice.locator('.wf-practice-focus [name=color]').waitFor();
-   await practice.locator('[value=cancel]').click();
+   await practice.locator('[data-tour-ok]').click();
+   await practice.locator('[data-wf-tour-target] [name=color]').waitFor();
+   await practice.locator('[data-tour-exit]').click();
    await practice.waitFor({state:'hidden'});
   }
  }

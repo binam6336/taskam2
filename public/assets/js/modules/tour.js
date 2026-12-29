@@ -6,13 +6,13 @@
   const T = boot.texts || {}, pages = boot.pages || {};
   const page = boot.page;
   const workflowPractice = page === 'workflow' && TK.boot().roleWorkflow?.can_publish;
-  let ui = null, waitTimer = 0, stopTracking = null, cur = null, saving = false, preparing = false, previousGuard = null;
+  let ui = null, waitTimer = 0, stopTracking = null, cur = null, saving = false, preparing = false, previousGuard = null, workflowStep = null;
   const visible = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const find = selector => TK.qsa(selector).find(visible) || null;
   const sel = step => step?.target || '#main-content';
   const act = step => step?.action || 'ok';
   const POPUPS = '.rselect.open .rselect-menu, .picker-pop:not([hidden])';
-  const valid = step => !step?.required || !!TK.qs('#f-task')?.elements[step.required]?.value.trim();
+  const valid = step => step?.valid ? step.valid() : !step?.required || !!TK.qs('#f-task')?.elements[step.required]?.value.trim();
   const steps = (pages[page]?.steps || []).map((s,i) => ({...s,text:T['page_'+page+'_'+i] || s.text}));
   if (workflowPractice) steps.push(
     {target:'#workflow [data-wf-role-diagram]',text:'هر کارت یک وضعیت است و هر پیکان یک مسیر جابه‌جایی. برای تغییر مسیر، بعد از ساخت کارت باید یک انتقال از آن وضعیت بسازید.'},
@@ -30,6 +30,7 @@
       prepare:()=>{if(matchMedia('(max-width: 960px)').matches&&!TK.qs('.sidebar')?.classList.contains('open'))TK.qs('.menu-btn')?.click();const b=TK.qs('[data-user-menu]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}});
   }
   const STEPS = steps;
+  const currentStep = () => workflowStep || STEPS[cur];
   const save = async action => {
     const r = await TK.post('/tour',{action,page});
     if (!TK.ok(r)) { TK.toast(r?.message || 'ذخیرهٔ وضعیت آموزش انجام نشد؛ دوباره تلاش کنید.','error'); return false; }
@@ -38,13 +39,13 @@
   const allowed = target => {
     if (preparing || !ui) return true;
     if (ui.contains(target)) return true;
-    const step = STEPS[cur];
+    const step = currentStep();
     const area = step && find(sel(step));
     // مراحل توضیحی قابل کلیک نیستند؛ تنها مرحلهٔ تعاملی اجازهٔ ورودی می‌دهد.
-    return !step?.help && !!(step?.required || act(step)!=='ok' || area?.closest('#f-task')) && !!area?.contains(target);
+    return !step?.help && !!(step?.interactive || step?.required || act(step)!=='ok' || area?.closest('#f-task')) && !!area?.contains(target);
   };
   const block = e => {
-    if (e.type==='submit' && e.target.matches('#f-task') && act(STEPS[cur])==='submit') return;
+    if (e.type==='submit' && (e.target === workflowStep?.form || (e.target.matches('#f-task') && act(currentStep())==='submit'))) return;
     if (!allowed(e.target)) {e.preventDefault();e.stopImmediatePropagation();}
   };
   const onFocus = e => { if (!allowed(e.target)) ui.querySelector('[data-tour-ok]:not(:disabled),[data-tour-exit]')?.focus({preventScroll:true}); };
@@ -70,28 +71,39 @@
     for(const type of ['pointerdown','mousedown','click','contextmenu','submit'])document.removeEventListener(type,block,true);
     document.removeEventListener('click',onClick,true);document.removeEventListener('submit',onSubmit,true);document.removeEventListener('focusin',onFocus,true);document.removeEventListener('keydown',onKey,true);document.removeEventListener('tk:done',onSaved,true);
     if(TK.leaveGuard===guard)TK.leaveGuard=previousGuard;
-    ui?.remove();ui=null;cur=null;
+    ui?.remove();ui=null;cur=null;workflowStep=null;
   };
   TK.onPageDispose(finish);
   const complete = async action => {
     if(saving)return;saving=true;
+    if (workflowStep) {
+      try { await workflowStep.skip(); } finally { saving = false; }
+      return;
+    }
     if(action==='skip' && !boot.restart && !(await save('skip'))){saving=false;return;}
     finish();saving=false;
   };
   const advance = () => {
-    if(cur===null || saving || !valid(STEPS[cur]))return;
+    if(cur===null || saving || !valid(currentStep()))return;
+    if (workflowStep) { workflowStep.next?.(); return; }
     if(cur+1>=STEPS.length){
       const designer = workflowPractice && TK.qs('[data-wf-role-designer]');
       if (designer?.startPractice) {
-        finish();
-        designer.startPractice(async action => boot.restart || Boolean(await save(action)));
+        designer.startPractice({
+          present: step => {
+            workflowStep = step;
+            show(step, STEPS.length + step.index, STEPS.length + step.total);
+          },
+          record: async action => boot.restart || Boolean(await save(action)),
+          finish,
+        });
       } else complete('finish');
       return;
     }
     run(cur+1);
   };
   const onClick = e => {
-    const step=STEPS[cur];if(!step||!e.target.closest?.(sel(step)))return;
+    const step=currentStep();if(!step||!e.target.closest?.(sel(step)))return;
     if (act(step) === 'practice') {
       e.preventDefault(); e.stopImmediatePropagation();
       advance();
@@ -107,9 +119,9 @@
   const onSaved = e => {if(e.target.matches('#f-task')&&act(STEPS[cur])==='submit'&&TK.ok(e.detail))advance();};
   const onKey = e => {
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return;}
-    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&act(STEPS[cur])!=='submit'){e.preventDefault();e.stopImmediatePropagation();}
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!currentStep()?.form&&act(currentStep())!=='submit'){e.preventDefault();e.stopImmediatePropagation();}
     if(e.key==='Tab'){
-      const area=find(sel(STEPS[cur]));const controls=[...ui.querySelectorAll('button:not(:disabled)')];
+      const area=find(sel(currentStep()));const controls=[...ui.querySelectorAll('button:not(:disabled)')];
       if(area&&allowed(area)){
         const selector='input:not([type=hidden]),textarea,select,button:not(:disabled),[tabindex="0"]';
         controls.unshift(...area.querySelectorAll(selector));
@@ -120,14 +132,20 @@
     }
   };
   const run = id => {
-    stopPositioning();if(!ui)build();cur=id;const step=STEPS[id];
+    const practiceSteps = workflowPractice ? Number(TK.qs('[data-wf-role-designer]')?.dataset.wfPracticeSteps || 0) : 0;
+    show(STEPS[id], id, STEPS.length + practiceSteps);
+  };
+  const show = (step, id, total) => {
+    stopPositioning();if(!ui)build();cur=id;
+    const mount = step.dialog || document.body;
+    if (ui.parentNode !== mount) mount.append(ui);
     preparing=true;step.prepare?.();preparing=false;
     const pop=ui.querySelector('.tour-pop');
-    ui.querySelector('.tour-body').innerHTML=`<div class="tour-step">${TK.fa(id+1)} / ${TK.fa(STEPS.length)}</div><p>${TK.esc(step.text||'')}</p><div class="tour-foot">${act(step)==='ok'?'<button type="button" class="btn btn-primary btn-sm" data-tour-ok>ادامه</button>':'<span class="tour-hint">'+(act(step)==='submit'?'فرم را بررسی کنید و «ثبت تسک» را بزنید.':'روی بخش مشخص‌شده کلیک کنید.')+'</span>'}<button type="button" class="tour-exit" data-tour-exit>رد کردن آموزش</button></div>`;
+    ui.querySelector('.tour-body').innerHTML=`<div class="tour-step">${TK.fa(id+1)} / ${TK.fa(total)}</div><p>${TK.esc(step.text||'')}</p><div class="tour-foot">${act(step)==='ok'?'<button type="button" class="btn btn-primary btn-sm" data-tour-ok>ادامه</button>':'<span class="tour-hint">'+(act(step)==='submit'?'فرم را بررسی کنید و «ثبت تسک» را بزنید.':'روی بخش مشخص‌شده کلیک کنید.')+'</span>'}<button type="button" class="tour-exit" data-tour-exit>رد کردن آموزش</button></div>`;
     const button=ui.querySelector('[data-tour-ok]');if(button)button.disabled=!valid(step);
     const start=performance.now();
-    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}waitTimer=setTimeout(wait, 50);return;}
-      el.scrollIntoView({block:'nearest'});pop.classList.add('in');track(el);
+    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.dialog){pop.classList.add('in');track(step.dialog);return;}if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}waitTimer=setTimeout(wait, 50);return;}
+      el.scrollIntoView({block:'nearest'});pop.classList.add('in');step.focus?.();track(el);
     };wait();
   };
   const track = (el) => {
@@ -152,12 +170,15 @@
       });
     };
     const set = (n, x, y, w, h) => Object.assign(n.style, { left: x + 'px', top: y + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
+    const updateValidity = () => {
+      const next = ui.querySelector('[data-tour-ok]');
+      if (next) next.disabled = !valid(currentStep());
+    };
     const update = () => {
       frameId = 0;
-      const next = ui.querySelector('[data-tour-ok]');
-      if (next) next.disabled = !valid(STEPS[cur]);
+      updateValidity();
       if (cur !== null && (!el.isConnected || !visible(el))) {
-        const step = STEPS[cur];
+        const step = currentStep();
         const again = find(sel(step));
         if (again) { el = again; observeTarget(); }
         else if (step.back !== undefined) { run(step.back); return; } // مثلاً پنجره‌ی تسک بسته شد
@@ -203,8 +224,9 @@
     window.addEventListener('resize', schedule, {passive: true, signal});
     window.visualViewport?.addEventListener('resize', schedule, {passive: true, signal});
     document.addEventListener('tk:live', schedule, {signal});
-    document.addEventListener('input', schedule, {signal});
-    document.addEventListener('change', schedule, {signal});
+    const onFieldChange = () => { updateValidity(); schedule(); };
+    document.addEventListener('input', onFieldChange, {signal});
+    document.addEventListener('change', onFieldChange, {signal});
     document.addEventListener('transitionend', e => {
       if (e.target.contains(el)) schedule();
     }, {signal});
@@ -215,7 +237,7 @@
       changes.disconnect();
     };
     observeTarget();
-    schedule();
+    update();
   };
   document.addEventListener('tk:ready', async () => {
     if(!pages[page])return;
