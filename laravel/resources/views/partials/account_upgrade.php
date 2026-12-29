@@ -2,8 +2,6 @@
 use KarlixLaravel\Shared\Domain\Users\Services\AccountCategory;
 
 $planSettings = AccountCategory::settings();
-$currentPlan = $u['task_quota_tier'] ?? 'normal';
-if (!isset(AccountCategory::TIERS[$currentPlan])) $currentPlan = 'normal';
 ?>
 <dialog class="account-upgrade-dialog" id="account-upgrade" aria-labelledby="account-upgrade-title" closedby="any">
     <header class="account-upgrade-head">
@@ -45,16 +43,18 @@ if (!isset(AccountCategory::TIERS[$currentPlan])) $currentPlan = 'normal';
                 </tr>
             <?php endforeach; ?>
         </tbody>
-        <tfoot>
+    <?php if ($upgradePlans): ?>
+    <tfoot>
             <tr>
                 <?php foreach (AccountCategory::TIERS as $plan => $label): ?>
                     <td>
-                        <?php if ($plan !== 'normal'): ?>
+                        <?php if (in_array($plan, $upgradePlans, true)): ?>
                             <a class="btn btn-primary account-plan-buy" href="<?= e(url('/dashboard')) ?>" aria-label="<?= e('خرید اشتراک ' . $label) ?>">خرید اشتراک</a>
                         <?php endif; ?>
                     </td>
                 <?php endforeach; ?>
             </tr>
         </tfoot>
+    <?php endif; ?>
     </table>
 </dialog>

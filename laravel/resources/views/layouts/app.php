@@ -1,9 +1,18 @@
 <?php
 use KarlixLaravel\Shared\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Core\Session;
+use KarlixLaravel\Shared\Domain\Users\Services\AccountCategory;
 use KarlixLaravel\Shared\Domain\Users\Services\TourProgress;
 
 $u = $currentUser;
+$currentPlan = $u['task_quota_tier'] ?? 'normal';
+if (!isset(AccountCategory::TIERS[$currentPlan])) $currentPlan = 'normal';
+$upgradePlans = match ($currentPlan) {
+    'normal' => ['special', 'professional'],
+    'special' => ['professional'],
+    'professional' => [],
+};
+$upgradeLabels = array_map(static fn ($tier) => AccountCategory::TIERS[$tier], $upgradePlans);
 $name = full_name($u);
 $active = $this->page;
 $menu = \KarlixLaravel\Shared\Persistence\Repositories\SidebarModel::nav(); // چیدمان از «محتوا ← سایدبار» در پنل ادمین (پیش‌فرض: config/sidebar.php)
@@ -81,12 +90,13 @@ $badges['notifs'] = $tbNotifs;
         <?php if (\KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u)): // v7.8: حساب غیرفعال = فقط مشاهده ?>
         <div class="ro-bar" role="status"><i class="fa-solid fa-eye" aria-hidden="true"></i> <span>حساب شما <b>غیرفعال</b> است: همه‌چیز را می‌بینید ولی ثبت، ارسال پیام یا تغییر وضعیت ممکن نیست. برای فعال‌سازی با مدیر تماس بگیرید.</span></div>
         <?php endif; ?>
-        <button type="button" class="account-upgrade-banner" data-account-upgrade aria-haspopup="dialog" aria-controls="account-upgrade">
-            <i class="fa-solid fa-crown account-upgrade-icon" aria-hidden="true"></i>
-            <strong>ارتقای حساب</strong>
-            <span class="account-upgrade-caption">مقایسهٔ طرح‌ها</span>
-            <i class="fa-solid fa-arrow-left account-upgrade-arrow" aria-hidden="true"></i>
-        </button>
+        <?php if ($upgradePlans): ?>
+            <button type="button" class="account-upgrade-banner" data-account-upgrade aria-haspopup="dialog" aria-controls="account-upgrade">
+                <i class="fa-solid fa-crown account-upgrade-icon" aria-hidden="true"></i>
+                <span>حساب شما <strong><?= e(AccountCategory::TIERS[$currentPlan]) ?></strong> است، به <strong><?= e(implode(' یا ', $upgradeLabels)) ?> ارتقا پیدا کنید</strong></span>
+                <i class="fa-solid fa-arrow-left account-upgrade-arrow" aria-hidden="true"></i>
+            </button>
+        <?php endif; ?>
         <header class="topbar">
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
             <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>

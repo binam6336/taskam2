@@ -61,7 +61,6 @@ html[data-mode="light"] { --page-wash:linear-gradient(155deg,#E6EBE8 0%,#EBEDE8 
 html[data-mode="light"] body, html[data-mode="light"] .app { background:var(--page-wash); background-attachment:fixed; }
 html[data-mode="light"] .auth { background:transparent; }
 html[data-mode="light"] .topbar, html[data-mode="light"] .sidebar { background:var(--c-card); }
-html[data-mode="light"] .card, html[data-mode="light"] .auth-card { box-shadow:0 4px 18px -12px rgb(87 57 115 / 15%); }
 html[data-mode="light"] .auth-card .input { background:var(--c-subtle); }
 
 /* هویت ثابت Aurora در همهٔ قالب‌ها؛ کلیدهای قدیمی تم فقط روشن/تیره را نگه می‌دارند. */

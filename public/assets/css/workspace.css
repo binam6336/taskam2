@@ -9,10 +9,16 @@
   --ui-e2: 0 2px 5px -2px rgb(0 0 0 / 8%);
   --ui-e3: 0 4px 10px -5px rgb(0 0 0 / 12%);
   --ui-e4: 0 8px 24px -8px rgb(0 0 0 / 18%);
+  --ui-card-shadow: 0 3px 6px -4px rgb(37 26 52 / 18%), 0 14px 26px -14px rgb(37 26 52 / 26%);
+  --ui-tab-shadow: 0 2px 3px -1px rgb(37 26 52 / 14%), 0 6px 12px -7px rgb(37 26 52 / 24%);
   --ui-inset: inset 0 1px 2px rgb(0 0 0 / 3%);
   --ui-speed: 160ms;
 }
 html[data-mode="dark"] { --ui-e1:none; --ui-e2:0 2px 5px -2px rgb(0 0 0 / 16%); --ui-e3:0 4px 10px -5px rgb(0 0 0 / 22%); --ui-e4:0 8px 24px -8px rgb(0 0 0 / 32%); }
+html[data-mode="dark"] {
+  --ui-card-shadow: 0 4px 8px -4px rgb(0 0 0 / 36%), 0 16px 30px -14px rgb(0 0 0 / 52%);
+  --ui-tab-shadow: 0 2px 4px -1px rgb(0 0 0 / 26%), 0 7px 12px -6px rgb(0 0 0 / 44%);
+}
 /* پوسته: ناوبری مستقل، نوار ابزار و سطح فضای کار */
 .app, html[data-mode="light"] .app { background:var(--c-page); }
 .sidebar { border:1px solid var(--ui-edge); border-radius:var(--ui-radius); box-shadow:var(--ui-e3); }
@@ -327,7 +333,7 @@ body.page-chat .content { min-height:0; flex:1 1 0; }
 .auth-card input[type="checkbox"] { width:18px; height:18px; accent-color:var(--btn-bg); }
 .auth-tabs { padding:5px; border:0; border-radius:14px; background:var(--c-subtle); gap:4px; }
 .auth-tabs .tab { min-height:42px; border:0; border-radius:10px; }
-.auth-tabs .tab.active { background:var(--c-card); color:var(--main-ink); }
+.tabs.auth-tabs .tab.active { background:var(--c-card); color:var(--main-ink); box-shadow:var(--ui-tab-shadow); }
 .auth-submit { border-radius:999px; }
 .kx-auth-kicker { display:inline-block; padding:8px 14px; margin-bottom:24px; border:1px solid currentColor; border-radius:12px; font-size:12px; }
 /* لمس، ریل و نمایش کوچک؛ کنترل‌های hidden همیشه پنهان می‌مانند */
@@ -413,8 +419,8 @@ body.page-chat .content { min-height:0; flex:1 1 0; }
 .page-dashboard .dash-stats .stat:nth-child(3) .st-label > i { color:var(--warn-ink); background:var(--warn-bg); }
 .page-dashboard .dash-stats .stat:nth-child(4) .st-label > i { color:var(--ok-ink); background:var(--ok-bg); }
 
-/* تناسب اجزای مرجع؛ عمق از اختلاف سطح و نه هالهٔ نور ایجاد می‌شود. */
-body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28px; box-shadow:none; }
+/* سایهٔ نزدیک لبه و سایهٔ نرم زیر سطح کارت. */
+body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28px; box-shadow:var(--ui-card-shadow); }
 .sidebar, .topbar { border-color:transparent; box-shadow:none; }
 .topbar { border-radius:24px; }
 .td-main .td-sec, .td-card, .td-meta { border-color:transparent; border-radius:22px; box-shadow:none; }
@@ -562,9 +568,8 @@ body[data-layout] .card, .auth-card { border-color:transparent; border-radius:28
   cursor:pointer;
 }
 .account-upgrade-banner:hover { border-color:var(--main-ink); background-color:var(--c-hover); }
-.account-upgrade-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:var(--r); background:var(--c-sel); }
-.account-upgrade-caption { color:var(--muted); font-size:.8rem; }
-.account-upgrade-arrow { margin-inline-start:auto; }
+.account-upgrade-icon { display:grid; flex:none; place-items:center; width:30px; height:30px; border-radius:var(--r); background:var(--c-sel); }
+.account-upgrade-arrow { flex:none; margin-inline-start:auto; }
 .account-upgrade-banner:focus-visible, .profile-tier-badge:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
 .account-upgrade-dialog {
   position:fixed;
