@@ -27,8 +27,12 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
    assert.equal((await guide.textContent()).trim(), 'راهنمای فرآیند');
    await p.locator('[data-user-menu]').click();
    await guide.click();
-   await p.locator('[data-tour-ok]').click();
-   await p.locator('[data-tour-ok]').click();
+   const counter = p.locator('.tour-step');
+   const total = (await counter.innerText()).split('/')[1].trim();
+   for (let i = 0; i < 5; i++) {
+    await p.locator('[data-tour-ok]').click();
+    assert.equal((await counter.innerText()).split('/')[1].trim(), total, 'workflow tour total stays fixed');
+   }
    const practice = p.locator('[data-wf-role-settings]');
    assert.equal(await practice.isVisible(), false, 'spotlight waits for the real create button');
    await p.locator('[data-wf-add-status]').click();
@@ -37,9 +41,14 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
    assert(await practice.locator('[data-tour-ok]').isDisabled(), 'empty title keeps the same onboarding step');
    await practice.locator('[name=label]').fill('تمرین');
    await practice.locator('[data-tour-ok]').click();
-   await practice.locator('[data-wf-tour-target] [name=color]').waitFor();
-   await practice.locator('[data-tour-exit]').click();
+   await practice.locator('[data-wf-tour-target] [name=enabled]').waitFor();
+   await practice.locator('[data-tour-ok]').click();
+   await practice.locator('[value=save][data-wf-tour-target]').click();
    await practice.waitFor({state:'hidden'});
+   await p.locator('[data-wf-node-edit="practice_status"][data-wf-tour-target]').waitFor();
+   assert.equal(await p.locator('[data-status="practice_status"]').count(), 1);
+   await p.locator('[data-tour-exit]').click();
+   await p.locator('[data-status="practice_status"]').waitFor({state:'detached'});
   }
  }
  // Another browser/session must read the same account history from the database.

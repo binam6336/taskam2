@@ -15,7 +15,10 @@
   const valid = step => step?.valid ? step.valid() : !step?.required || !!TK.qs('#f-task')?.elements[step.required]?.value.trim();
   const steps = (pages[page]?.steps || []).map((s,i) => ({...s,text:T['page_'+page+'_'+i] || s.text}));
   if (workflowPractice) steps.push(
-    {target:'#workflow [data-wf-role-diagram]',text:'هر کارت یک وضعیت است و هر پیکان یک مسیر جابه‌جایی. برای تغییر مسیر، بعد از ساخت کارت باید یک انتقال از آن وضعیت بسازید.'},
+    {target:'#workflow .wf-designer-actions',text:'«جزئیات» فهرست وضعیت‌ها و انتقال‌ها را باز و بسته می‌کند. «تمام‌صفحه» فضای بوم را بزرگ‌تر می‌کند. «ذخیره فرآیند» پیش‌نویس واقعی را بررسی و منتشر می‌کند.'},
+    {target:'#workflow [data-wf-role-tools]',text:'«واگرد» و «ازنو» ویرایش قبلی را برمی‌گردانند یا دوباره اجرا می‌کنند. «فرآیندهای پیشنهادی» الگوی آماده می‌آورد. «دسترسی‌های عملیاتی» مجوز نقش‌ها را تنظیم می‌کند. «مرتب‌سازی بوم» فقط جای کارت‌ها را مرتب می‌کند.'},
+    {target:'#workflow .wf-diagram-options',text:'منفی و مثبت اندازهٔ بوم را عوض می‌کنند و «نمای کلی» کل مسیر را جا می‌دهد. گزینهٔ کنار بوم، پیکان‌های بازگشت و لغو را هم نشان می‌دهد.'},
+    {target:'#workflow .wf-edge-legend',text:'کارت‌ها وضعیت تسک را نشان می‌دهند. پیکان‌ها جهت جابه‌جایی را مشخص می‌کنند. مسیر مرحله‌ای به ایستگاه بعد می‌رود و مسیر تکمیل مستقیم می‌تواند به پایان برسد.'},
     {target:'#workflow [data-wf-add-status]',action:'practice',text:'تمرین را از همین‌جا شروع کنید. روی «ایجاد وضعیت» بزنید تا ساخت اولین کارت را با هم انجام دهیم.'},
   );
   // اعداد قدیمی مرحله‌های فرم حفظ شده‌اند؛ دیگر وضعیت حساب را با این اعداد بازنویسی نمی‌کنیم.
@@ -30,6 +33,7 @@
       prepare:()=>{if(matchMedia('(max-width: 960px)').matches&&!TK.qs('.sidebar')?.classList.contains('open'))TK.qs('.menu-btn')?.click();const b=TK.qs('[data-user-menu]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}});
   }
   const STEPS = steps;
+  let stepTotal = STEPS.length;
   const currentStep = () => workflowStep || STEPS[cur];
   const save = async action => {
     const r = await TK.post('/tour',{action,page});
@@ -92,7 +96,7 @@
         designer.startPractice({
           present: step => {
             workflowStep = step;
-            show(step, STEPS.length + step.index, STEPS.length + step.total);
+            show(step, STEPS.length + step.index, stepTotal);
           },
           record: async action => boot.restart || Boolean(await save(action)),
           finish,
@@ -104,6 +108,11 @@
   };
   const onClick = e => {
     const step=currentStep();if(!step||!e.target.closest?.(sel(step)))return;
+    if (act(step) === 'practice-open') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      step.open();
+      return;
+    }
     if (act(step) === 'practice') {
       e.preventDefault(); e.stopImmediatePropagation();
       advance();
@@ -119,6 +128,10 @@
   const onSaved = e => {if(e.target.matches('#f-task')&&act(STEPS[cur])==='submit'&&TK.ok(e.detail))advance();};
   const onKey = e => {
     if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return;}
+    const step = currentStep();
+    if (act(step) === 'practice-open' && (e.key === 'Enter' || e.key === ' ') && e.target.closest?.(sel(step))) {
+      e.preventDefault(); e.stopImmediatePropagation(); step.open(); return;
+    }
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!currentStep()?.form&&act(currentStep())!=='submit'){e.preventDefault();e.stopImmediatePropagation();}
     if(e.key==='Tab'){
       const area=find(sel(currentStep()));const controls=[...ui.querySelectorAll('button:not(:disabled)')];
@@ -131,10 +144,7 @@
       if(visibleControls.length){e.preventDefault();visibleControls[(i+(e.shiftKey?-1:1)+visibleControls.length)%visibleControls.length].focus({preventScroll:true});}
     }
   };
-  const run = id => {
-    const practiceSteps = workflowPractice ? Number(TK.qs('[data-wf-role-designer]')?.dataset.wfPracticeSteps || 0) : 0;
-    show(STEPS[id], id, STEPS.length + practiceSteps);
-  };
+  const run = id => show(STEPS[id], id, stepTotal);
   const show = (step, id, total) => {
     stopPositioning();if(!ui)build();cur=id;
     const mount = step.dialog || document.body;
@@ -241,6 +251,21 @@
   };
   document.addEventListener('tk:ready', async () => {
     if(!pages[page])return;
+    if (workflowPractice) {
+      const designer = TK.qs('[data-wf-role-designer]');
+      const start = () => {
+        stepTotal = STEPS.length + Number(designer.dataset.wfPracticeSteps);
+        run(0);
+      };
+      if (boot.restart) {
+        const url = new URL(location.href);
+        url.searchParams.delete('tour');
+        history.replaceState(history.state, '', url);
+      }
+      if (designer?.startPractice) start();
+      else designer?.addEventListener('wf:practice-ready', start, {once:true});
+      return;
+    }
     if (boot.restart) {
       const url = new URL(location.href);
       url.searchParams.delete('tour');
@@ -248,7 +273,6 @@
       run(0);
       return;
     }
-    if (workflowPractice) { run(0); return; }
     const currentBoot = document.getElementById('boot');
     const response = await save('show');
     if (response?.shown && currentBoot === document.getElementById('boot')) run(0);
