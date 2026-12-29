@@ -17,6 +17,7 @@ document.addEventListener('tk:ready', () => {
   const settings = designer.querySelector('[data-wf-role-settings]');
   const settingsForm = settings.querySelector('form');
   const fields = settings.querySelector('[data-wf-role-settings-fields]');
+  const practiceGuide = settings.querySelector('[data-wf-practice-guide]');
   const practiceHint = settings.querySelector('[data-wf-practice-hint]');
   const release = designer.querySelector('[data-wf-role-release]');
   const templateDialog = designer.querySelector('[data-wf-template-dialog]');
@@ -1344,12 +1345,25 @@ document.addEventListener('tk:ready', () => {
     const saveButton = settingsForm.querySelector('[value="save"]');
     const cancelButton = settingsForm.querySelector('[value="cancel"]');
     const removeButton = settingsForm.querySelector('[value="remove"]');
-    let statusId = 'practice_status', destination = '', step = 0, recording = false;
+    const nextButton = settingsForm.querySelector('[data-wf-practice-next]');
+    const backButton = settingsForm.querySelector('[data-wf-practice-back]');
+    const progress = practiceGuide.querySelector('[data-wf-practice-progress]');
+    const title = practiceGuide.querySelector('[data-wf-practice-title]');
+    let statusId = 'practice_status', destination = '', step = 0, part = 0, recording = false;
     while (editedDraft.statuses.some(status => status.id === statusId)) statusId += '_';
     practicing = true;
     editedDraft = structuredClone(before.draft);
     cancelButton.textContent = 'رد کردن آموزش';
-    practiceHint.hidden = false;
+    practiceGuide.hidden = false;
+    const clearHighlight = () => {
+      for (const control of settings.querySelectorAll('.wf-practice-muted, .wf-practice-focus')) {
+        control.inert = false;
+        control.classList.remove('wf-practice-muted', 'wf-practice-focus');
+      }
+      for (const control of fields.querySelectorAll('[aria-describedby="wf-practice-hint"]')) {
+        control.removeAttribute('aria-describedby');
+      }
+    };
 
     const leave = async (action, button) => {
       if (recording) return;
@@ -1363,7 +1377,9 @@ document.addEventListener('tk:ready', () => {
         if (!designer.isConnected) return;
         clearTimeout(zoomTimer);
         settings.close();
-        practiceHint.hidden = true;
+        practiceGuide.hidden = true;
+        clearHighlight();
+        nextButton.hidden = backButton.hidden = true;
         practicing = false;
         restore(before);
         result.textContent = action === 'show' ? 'تمرین فرآیند تمام شد. پیش‌نویس اصلی بازیابی شد.' : previousResult;
@@ -1378,20 +1394,49 @@ document.addEventListener('tk:ready', () => {
       }
     };
     const instructions = [
-      ['status', 'save', 'در نوار بوم، «ایجاد وضعیت» یک مرحلهٔ تازه می‌سازد. عنوانی برای مرحله بنویسید و اعمال کنید. رنگ به شناخت کارت کمک می‌کند. در تمرین، وضعیت فعال باشد و گزینه‌های شروع و مستقل خاموش بمانند.'],
-      ['status', 'save', 'برای ویرایش، روی کارت وضعیت یا نام آن در «جزئیات» کلیک کنید. عنوان یا رنگ همین وضعیت را تغییر دهید و اعمال کنید. وضعیت شروع، جای تسک تازه را تعیین می‌کند. وضعیت مستقل اتصال ورودی ندارد.'],
-      ['edge', 'save', 'با کشیدن از نقطهٔ خروج یک وضعیت به وضعیت دیگر، یا با «ایجاد انتقال» در منوی کارت، مسیر می‌سازید. مبدأ را روی وضعیت تمرینی نگه دارید، یک مقصد متفاوت و دست‌کم یک نقش انتخاب کنید و اعمال کنید.'],
-      ['edge', 'save', 'برای ویرایش، خط انتقال یا ردیف آن در «جزئیات» را باز کنید. نقطه‌های اتصال فقط شکل خط را تغییر می‌دهند. نقش‌ها و شرط‌ها تعیین می‌کنند چه کسی بتواند تسک را جابه‌جا کند. «دلیل الزامی» را فعال کنید و اعمال کنید.'],
-      ['edge', 'remove', '«حذف انتقال» فقط این مسیر جابه‌جایی را برمی‌دارد. دو وضعیت باقی می‌مانند. انتقال تمرینی را حذف کنید.'],
-      ['delete-status', 'remove', 'از منوی کارت، «حذف وضعیت» را بزنید. حذف وضعیت اتصال‌های باقی‌ماندهٔ آن را هم برمی‌دارد. هنگام ذخیرهٔ فرآیند واقعی، برای تسک‌های موجود در وضعیت حذف‌شده مقصد تعیین می‌کنید. وضعیت تمرینی را حذف کنید.'],
+      ['status', 'save', [
+        ['نام وضعیت', 'نام این مرحله روی کارت و ستون بورد دیده می‌شود. یک عنوان مثل «بازبینی» وارد کنید.', ['label']],
+        ['رنگ کارت', 'رنگ به تشخیص وضعیت روی بوم کمک می‌کند. می‌توانید رنگ پیشنهادی را نگه دارید.', ['color']],
+        ['وضعیت فعال', 'وضعیت فعال در مسیر کار قابل استفاده است. برای اتصال تمرینی، این گزینه روشن بماند.', ['enabled']],
+        ['وضعیت شروع', 'تسک‌های تازه از وضعیت شروع وارد فرآیند می‌شوند. شروع فعلی را در این تمرین تغییر ندهید.', ['start']],
+        ['وضعیت مستقل', 'وضعیت مستقل اتصال ورودی ندارد. این گزینه را خاموش بگذارید تا وضعیت در مسیر تمرین قابل استفاده باشد.', ['independent']],
+        ['ساخت وضعیت', '«اعمال در پیش‌نویس» را بزنید تا کارت تمرینی روی بوم ساخته شود.'],
+      ]],
+      ['status', 'save', [
+        ['ویرایش کارت', 'در بوم روی کارت یا در «جزئیات» روی نام وضعیت بزنید تا این فرم باز شود. برای تمرین، عنوان یا رنگ کارت را تغییر دهید.', ['label', 'color']],
+        ['اعمال ویرایش وضعیت', 'عنوان یا رنگ تازه را با «اعمال در پیش‌نویس» روی کارت ببینید.'],
+      ]],
+      ['edge', 'save', [
+        ['مبدأ انتقال', 'برای ساخت انتقال، از نقطهٔ خروج کارت بکشید یا در منوی کارت «ایجاد انتقال» را بزنید. مبدأ همین وضعیت تمرینی است.', ['from']],
+        ['مقصد انتقال', 'تسک پس از عبور از مسیر به مقصد می‌رسد. یک وضعیت متفاوت انتخاب کنید.', ['to']],
+        ['نقطه‌های اتصال', 'محل شروع و پایان پیکان روی کارت‌ها فقط شکل خط را عوض می‌کند. می‌توانید حالت خودکار را نگه دارید.', ['source_port', 'target_port']],
+        ['نقش‌های مجاز', 'فقط نقش‌های انتخاب‌شده اجازهٔ استفاده از این مسیر را دارند. دست‌کم یک نقش را انتخاب کنید.', ['role']],
+        ['ساخت انتقال', '«اعمال در پیش‌نویس» را بزنید تا پیکان بین دو وضعیت اضافه شود.'],
+      ]],
+      ['edge', 'save', [
+        ['شرط‌های انتقال', 'برای ویرایش، خط یا ردیف انتقال در «جزئیات» را باز کنید. می‌توانید استفاده از مسیر را به مسئول یا درخواست‌دهندهٔ تسک محدود کنید.', ['assignee_only', 'requester_only']],
+        ['دلیل الزامی', 'این گزینه را فعال کنید تا برای عبور از مسیر، کاربر دلیل جابه‌جایی را ثبت کند.', ['reason_required']],
+        ['اعمال ویرایش انتقال', '«اعمال در پیش‌نویس» را بزنید تا شرط جدید روی مسیر ثبت شود.'],
+      ]],
+      ['edge', 'remove', [
+        ['حذف انتقال', '«حذف انتقال» را بزنید. پیکان و مجوز جابه‌جایی از آن مسیر برداشته می‌شوند و دو وضعیت باقی می‌مانند.'],
+      ]],
+      ['delete-status', 'remove', [
+        ['حذف وضعیت', 'از منوی کارت می‌توانید وضعیت را حذف کنید. اتصال‌های باقی‌مانده هم حذف می‌شوند. در فرآیند واقعی، هنگام ذخیره برای تسک‌های موجود مقصد تعیین می‌کنید. حالا وضعیت تمرینی را حذف کنید.'],
+      ]],
     ];
     const next = () => {
       if (step === instructions.length) {
+        clearHighlight();
         settings.querySelector('h3').textContent = 'پایان تمرین فرآیند';
         settings.querySelector('[data-wf-settings-description]').hidden = true;
         practiceHint.textContent = 'یک وضعیت و یک انتقال را ساختید، ویرایش کردید و حذف کردید. در ویرایش واقعی، «اعمال در پیش‌نویس» تغییر را روی بوم می‌آورد و «ذخیره فرآیند» آن را برای پروژه ثبت می‌کند.';
         fields.replaceChildren();
+        progress.textContent = '۶ تمرین کامل شد';
+        title.textContent = 'ذخیرهٔ فرآیند در کار واقعی';
+        backButton.hidden = nextButton.hidden = true;
         saveButton.hidden = false;
+        saveButton.classList.add('wf-practice-focus');
         saveButton.textContent = 'پایان آموزش';
         removeButton.hidden = true;
         settingsForm.onsubmit = event => {
@@ -1401,16 +1446,59 @@ document.addEventListener('tk:ready', () => {
         openDialog(settings);
         return;
       }
-      const [kind, expected, message] = instructions[step];
+      const [kind, expected, tips] = instructions[step];
       const status = editedDraft.statuses.find(item => item.id === statusId);
       const edge = editedDraft.transitions.find(item => item.from === statusId && item.to === destination);
-      const hint = text => { practiceHint.textContent = TK.fa(step + 1) + ' از ' + TK.fa(instructions.length) + ' · ' + text; };
-      hint(message);
+      part = 0;
+      const showTip = () => {
+        const [heading, text, names = []] = tips[part];
+        const action = names.length ? null : expected === 'save' ? saveButton : removeButton;
+        clearHighlight();
+        progress.textContent = 'تمرین ' + TK.fa(step + 1) + ' از ' + TK.fa(instructions.length) + ' · بخش ' + TK.fa(part + 1) + ' از ' + TK.fa(tips.length);
+        title.textContent = heading;
+        practiceHint.textContent = text;
+        saveButton.hidden = action !== saveButton;
+        removeButton.hidden = action !== removeButton;
+        nextButton.hidden = Boolean(action);
+        backButton.hidden = part === 0;
+        const targets = [...fields.querySelectorAll('input, select')].filter(input => names.includes(input.name));
+        for (const target of targets) {
+          target.closest('details')?.setAttribute('open', '');
+          target.setAttribute('aria-describedby', 'wf-practice-hint');
+        }
+        for (const control of fields.querySelectorAll('label, summary')) {
+          const current = targets.some(target => control.contains(target));
+          control.inert = !current;
+          control.classList.add(current ? 'wf-practice-focus' : 'wf-practice-muted');
+        }
+        action?.classList.add('wf-practice-focus');
+        const focus = targets[0] || action;
+        focus?.scrollIntoView({ block: 'nearest' });
+        focus?.focus({ preventScroll: true });
+      };
+      nextButton.onclick = () => {
+        const data = new FormData(settingsForm);
+        const names = tips[part][2];
+        let error = '';
+        if (names.includes('label') && !data.get('label').trim()) error = 'یک نام برای وضعیت وارد کنید.';
+        else if (names.includes('label') && status && data.get('label').trim() === status.label && data.get('color') === status.color) error = 'عنوان یا رنگ را تغییر دهید.';
+        else if (names.includes('enabled') && !data.has('enabled')) error = 'وضعیت را فعال کنید.';
+        else if (names.includes('start') && data.has('start')) error = 'گزینهٔ وضعیت شروع را خاموش کنید.';
+        else if (names.includes('independent') && data.has('independent')) error = 'گزینهٔ وضعیت مستقل را خاموش کنید.';
+        else if (names.includes('from') && data.get('from') !== statusId) error = 'وضعیت تمرینی را به‌عنوان مبدأ انتخاب کنید.';
+        else if (names.includes('to') && (!data.get('to') || data.get('to') === statusId)) error = 'یک مقصد متفاوت انتخاب کنید.';
+        else if (names.includes('role') && !data.getAll('role').length) error = 'دست‌کم یک نقش را انتخاب کنید.';
+        else if (names.includes('reason_required') && !data.has('reason_required')) error = 'گزینهٔ «دلیل الزامی» را فعال کنید.';
+        if (error) { practiceHint.textContent = error; return; }
+        part++;
+        showTip();
+      };
+      backButton.onclick = () => { part--; showTip(); };
       editDraft(kind, kind === 'edge' ? edge : status, { from: statusId }, {
         statusId,
         skip: button => leave('skip', button),
         accepts: (action, data) => {
-          if (action !== expected) return false;
+          if (action !== expected || part !== tips.length - 1) return false;
           let error = '';
           if (expected === 'save' && kind === 'status') {
             const label = data.get('label').trim();
@@ -1422,7 +1510,7 @@ document.addEventListener('tk:ready', () => {
             if (data.get('from') !== statusId || !to || to === statusId || !data.getAll('role').length) error = 'مبدأ را وضعیت تمرینی بگذارید و مقصد متفاوت و دست‌کم یک نقش انتخاب کنید.';
             else if (edge && (to !== destination || !data.has('reason_required'))) error = 'مسیر تمرینی را حفظ کنید و «دلیل الزامی» را فعال کنید.';
           }
-          if (error) hint(error + ' ' + message);
+          if (error) practiceHint.textContent = error;
           return !error;
         },
         saved: data => {
@@ -1432,10 +1520,8 @@ document.addEventListener('tk:ready', () => {
         },
       });
       saveButton.textContent = 'اعمال در پیش‌نویس';
-      saveButton.hidden = expected === 'remove';
-      removeButton.hidden = expected !== 'remove';
       if (step === 2) settingsForm.elements.namedItem('to').value = '';
-      (expected === 'remove' ? removeButton : fields.querySelector('input, select'))?.focus();
+      showTip();
     };
     next();
   };

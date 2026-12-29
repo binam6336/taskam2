@@ -23,7 +23,24 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
   const guideUrl = new URL(await guide.getAttribute('href'), p.url());
   assert.equal(guideUrl.pathname, expectedGuide.pathname);
   assert.equal(guideUrl.search, expectedGuide.search);
-  if (route.endsWith('/workflow')) assert.equal((await guide.textContent()).trim(), 'راهنمای فرآیند');
+  if (route.endsWith('/workflow')) {
+   assert.equal((await guide.textContent()).trim(), 'راهنمای فرآیند');
+   await p.locator('[data-user-menu]').click();
+   await guide.click();
+   await p.locator('[data-tour-ok]').click();
+   await p.locator('[data-tour-ok]').click();
+   const practice = p.locator('[data-wf-role-settings]');
+   assert.equal(await practice.isVisible(), false, 'spotlight waits for the real create button');
+   await p.locator('[data-wf-add-status]').click();
+   await practice.locator('.wf-practice-focus [name=label]').waitFor();
+   await practice.locator('[data-wf-practice-next]').click();
+   assert(await practice.locator('.wf-practice-focus [name=label]').isVisible(), 'empty title keeps the same onboarding step');
+   await practice.locator('[name=label]').fill('تمرین');
+   await practice.locator('[data-wf-practice-next]').click();
+   await practice.locator('.wf-practice-focus [name=color]').waitFor();
+   await practice.locator('[value=cancel]').click();
+   await practice.waitFor({state:'hidden'});
+  }
  }
  // Another browser/session must read the same account history from the database.
  const c=await b.newContext({serviceWorkers:'block'}),other=await c.newPage();await other.goto(base+'/login',{waitUntil:'domcontentloaded'});await other.locator('#form-login [name=mobile]').fill(mobile);await other.locator('#form-login [name=password]').fill(password);await other.locator('#form-login [type=submit]').click({noWaitAfter:true});await other.waitForURL(u=>u.pathname.endsWith('/dashboard'));assert.equal(await other.locator('.tour').count(),0,'history shared across sessions');await c.close();

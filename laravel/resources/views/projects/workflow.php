@@ -72,13 +72,19 @@ $this->boot['workflowTemplates'] = \KarlixLaravel\Shared\Domain\Workflows\Servic
                 <header class="wf-edit-heading">
                     <h3 id="wf-role-settings-title"></h3>
                     <p data-wf-settings-description hidden dir="auto"></p>
-                    <p data-wf-practice-hint role="status" hidden></p>
+                    <aside class="wf-practice-guide" data-wf-practice-guide aria-live="polite" hidden>
+                        <small data-wf-practice-progress></small>
+                        <h4 data-wf-practice-title></h4>
+                        <p id="wf-practice-hint" data-wf-practice-hint></p>
+                    </aside>
                 </header>
                 <div data-wf-role-settings-fields></div>
                 <div class="wf-role-footer wf-settings-footer">
                     <button class="btn btn-primary" type="submit" value="save">اعمال در پیش‌نویس</button>
-                    <button class="btn btn-ghost" type="submit" value="cancel" formnovalidate>انصراف</button>
                     <button class="btn btn-ghost" type="submit" value="remove" formnovalidate hidden>حذف انتقال</button>
+                    <button class="btn btn-primary" type="button" data-wf-practice-next hidden>ادامه</button>
+                    <button class="btn btn-ghost" type="button" data-wf-practice-back hidden>قبلی</button>
+                    <button class="btn btn-ghost" type="submit" value="cancel" formnovalidate>انصراف</button>
                 </div>
             </form>
         </dialog>

@@ -148,6 +148,12 @@
 .wf-edit-dialog > form { display: flex; flex-direction: column; min-height: 0; max-height: 85dvh; gap: 0; }
 .wf-edit-dialog .wf-edit-heading { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
 .wf-edit-heading p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.wf-practice-guide { margin-block-start: 12px; padding: 10px 12px; border-inline-start: 3px solid var(--focus-ring); border-radius: 10px; background: var(--c-sel); }
+.wf-practice-guide small { color: var(--main-ink); font-size: 11px; }
+.wf-practice-guide h4 { margin: 4px 0 0; font-size: 14px; }
+.wf-practice-guide p { color: var(--text); }
+.wf-practice-muted { opacity: .46; }
+.wf-practice-focus { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 7px; }
 .wf-edit-dialog [data-wf-role-settings-fields] { overflow: auto; overscroll-behavior: contain; padding: 14px 18px; min-height: 0; }
 .wf-edit-section { padding: 10px 12px; border-radius: 13px; background: var(--c-subtle); border: 1px solid var(--border); min-width: 0; }
 .wf-edit-section > :is(h4,summary) { margin: 0; color: var(--text); font-weight: 700; font-size: 13px; }

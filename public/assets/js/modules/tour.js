@@ -14,6 +14,10 @@
   const POPUPS = '.rselect.open .rselect-menu, .picker-pop:not([hidden])';
   const valid = step => !step?.required || !!TK.qs('#f-task')?.elements[step.required]?.value.trim();
   const steps = (pages[page]?.steps || []).map((s,i) => ({...s,text:T['page_'+page+'_'+i] || s.text}));
+  if (workflowPractice) steps.push(
+    {target:'#workflow [data-wf-role-diagram]',text:'هر کارت یک وضعیت است و هر پیکان یک مسیر جابه‌جایی. برای تغییر مسیر، بعد از ساخت کارت باید یک انتقال از آن وضعیت بسازید.'},
+    {target:'#workflow [data-wf-add-status]',action:'practice',text:'تمرین را از همین‌جا شروع کنید. روی «ایجاد وضعیت» بزنید تا ساخت اولین کارت را با هم انجام دهیم.'},
+  );
   // اعداد قدیمی مرحله‌های فرم حفظ شده‌اند؛ دیگر وضعیت حساب را با این اعداد بازنویسی نمی‌کنیم.
   const field = (id,name,extra={}) => ({id,target:`#f-task [data-tour="${name}"]`,text:T['step_'+id],back:steps.findIndex(s=>s.form),...extra});
   if (page === 'tasks' && TK.qs('#btn-new-task')) steps.push(
@@ -87,7 +91,13 @@
     run(cur+1);
   };
   const onClick = e => {
-    const step=STEPS[cur];if(!step||!e.target.closest?.(sel(step))||act(step)!=='click')return;
+    const step=STEPS[cur];if(!step||!e.target.closest?.(sel(step)))return;
+    if (act(step) === 'practice') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      advance();
+      return;
+    }
+    if (act(step) !== 'click') return;
     const id=cur;setTimeout(()=>{if(ui&&cur===id)advance();},250);
   };
   const onSubmit = e => {
