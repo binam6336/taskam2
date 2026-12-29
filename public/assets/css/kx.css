@@ -1321,7 +1321,6 @@ html.bulk-on #kb-board .kb-card[data-id] { padding-inline-start: 38px; }
 @media (max-width: 700px) {
   .ai-panel { inset: 0; width: 100%; border-radius: 0; border: 0; }
   html.ai-open, html.ai-open body { overflow: hidden; }
-  .kb-ai-btn span { display: none; }
   .ai-ci-row { grid-template-columns: 1fr; }
 }
 

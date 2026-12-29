@@ -31,10 +31,16 @@ $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ?
     </form>
     <span class="kb-bar-gap"></span>
     <div class="kb-bar-acts">
-<details class="ux-board-tools"><summary>ابزارهای بورد</summary><div><button type="button" class="btn btn-sm" data-ux-board-density aria-pressed="false">جزئیات کارت‌ها</button>        <button type="button" class="kb-ib" data-bulk-toggle aria-pressed="false" aria-label="تغییر گروهی" title="انتخاب چند کارت و تغییر هم‌زمان (وضعیت، اولویت، مسئول، …)"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-        <button type="button" class="btn btn-sm kb-ai-btn" id="kb-ai" data-project="<?= e($ppid) ?>" aria-haspopup="dialog" aria-controls="ai-panel" title="دستیار هوش مصنوعی بورد: تحلیل، گزارش و تغییر گروهی با تأیید شما"><i class="fa-solid fa-brain" aria-hidden="true"></i> <span>هوش مصنوعی</span></button>
-        <?php if ($canManage): ?><a class="kb-ib" id="kb-settings" href="<?= e(url('/projects/' . $ppid . '/workflow')) ?>" aria-label="تنظیمات بورد" title="مدیریت فرآیند"><i class="fa-solid fa-gear" aria-hidden="true"></i></a><?php endif; ?>
-</div></details>        <button type="button" class="btn btn-primary btn-sm" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> <span>تسک جدید</span></button>
+        <details class="ux-board-tools">
+            <summary>ابزارهای بورد</summary>
+            <div>
+                <button type="button" class="btn btn-sm" data-ux-board-density aria-pressed="false">جزئیات کارت‌ها</button>
+                <button type="button" class="kb-ib" data-bulk-toggle aria-pressed="false" aria-label="تغییر گروهی" title="انتخاب چند کارت و تغییر هم‌زمان (وضعیت، اولویت، مسئول، …)"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
+                <?php if ($canManage): ?><a class="kb-ib" id="kb-settings" href="<?= e(url('/projects/' . $ppid . '/workflow')) ?>" aria-label="تنظیمات بورد" title="مدیریت فرآیند"><i class="fa-solid fa-gear" aria-hidden="true"></i></a><?php endif; ?>
+            </div>
+        </details>
+        <button type="button" class="btn btn-sm kb-ai-btn" id="kb-ai" data-project="<?= e($ppid) ?>" aria-haspopup="dialog" aria-controls="ai-panel" aria-expanded="false" title="دستیار هوش مصنوعی بورد: تحلیل، گزارش و تغییر گروهی با تأیید شما"><i class="fa-solid fa-brain" aria-hidden="true"></i> <span>هوش مصنوعی</span></button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-new-task" data-create-default><i class="fa-solid fa-plus" aria-hidden="true"></i> <span>تسک جدید</span></button>
     </div>
 </div>
 <?php if ($filters['q'] !== ''): ?><p class="kb-search-note small muted"><i class="fa-solid fa-circle-info"></i> جستجو در همه‌ی تسک‌های این پروژه (هر مسئول و سازنده‌ای؛ جز تسک‌های محرمانه‌ای که به شما مربوط نیست).</p><?php endif; ?>
