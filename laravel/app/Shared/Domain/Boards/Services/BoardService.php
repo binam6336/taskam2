@@ -5,7 +5,6 @@ namespace KarlixLaravel\Shared\Domain\Boards\Services;
 use KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig;
 use KarlixLaravel\Shared\Domain\Workflows\Services\BoardTransitions;
 use KarlixLaravel\Shared\Domain\Workflows\Services\ProjectWorkflow;
-use KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence;
 use KarlixLaravel\Shared\Domain\Notifications\Services\Notifier;
 use KarlixLaravel\Shared\Domain\Workflows\Services\RoleWorkflowRelease;
 use KarlixLaravel\Shared\Domain\Access;
@@ -714,9 +713,6 @@ final class BoardService
             TaskHistory::required($id,$actor,'board',$event);
             \KarlixLaravel\Shared\Core\Log::info('audit.workflow_transition',['project_id'=>$project,'task_id'=>$id,'from'=>$from,'to'=>$status,'workflow_override'=>$override]);
         } else TaskHistory::log($id,$actor,'board',$event);
-        if ($done && !empty($t['recurrence_id'])) {
-            TaskRecurrence::generate($id);
-        }
         if ($review) $t = TaskModel::raw($id);
         if ($review && $from !== 'done') {
             Notifier::taskInReview($t, $actor, self::reviewers($t, $actor));

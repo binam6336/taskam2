@@ -70,8 +70,9 @@ try {
     $series = DB::insert('task_recurrences',['current_task_id'=>$recurring,'enabled'=>1,'kind'=>'daily','anchor_day'=>(int)date('d')]);
     DB::update('tasks',['recurrence_id'=>$series],'id=?',[$recurring]);
     wfCheck(T::toggle($u['member'],$recurring)['ok'] && TaskModel::raw($recurring)['is_completed']==1,'تکمیل مستقیم نوبت تکراری با همان قفل سری کار می‌کند');
-    $child=DB::one('SELECT * FROM tasks WHERE recurrence_previous_id=?',[$recurring]);
-    wfCheck($child && !$child['is_completed'] && !$child['workflow_state'],'نوبت بعدی تکرار وضعیت یا مسیر در جریان نوبت قبلی را به ارث نمی‌برد');
+    $reopened=\KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::reopenDue($recurring,date('Y-m-d',strtotime('+1 day')));
+    $next=TaskModel::raw($recurring);
+    wfCheck($reopened && !$next['is_completed'] && !$next['workflow_state'] && (int)DB::value('SELECT COUNT(*) FROM tasks WHERE recurrence_id=?',[$series])===1,'نوبت بعدی روی همان تسک و با مسیر تازه شروع می‌شود');
     W::save($p,$u['creator'],$full,W::config($p)['revision']);
     $secret=$new(); DB::run('UPDATE tasks SET is_confidential=1 WHERE id=?',[$secret]);
     wfCheck(!T::toggle($u['member'],$secret)['ok'] && TaskModel::raw($secret)['board_status']==='todo' && TaskModel::raw($secret)['workflow_state']===null,'محرمانگی مانع ورود به صندوق بدون بررسی‌کننده مجاز است و اقدام ناقص باقی نمی‌ماند');

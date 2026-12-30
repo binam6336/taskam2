@@ -14,9 +14,9 @@ if (($argv[1] ?? '') === '--worker') {
     if (($argv[3] ?? '') === 'approve') {
         $owner = (int) DB::value('SELECT user_id FROM tasks WHERE id = ?', [$id]);
         $r = BoardService::move($owner, $id, 'done', '', true);
-        if (!$r['ok']) throw new RuntimeException($r['message']);
+        if (!$r['ok'] && $r['code'] !== 'STATUS_CHANGED') throw new RuntimeException($r['message']);
     } else {
-        TaskRecurrence::generate($id);
+        TaskRecurrence::reopenDue($id, '2032-02-29');
     }
     exit;
 }
@@ -29,13 +29,9 @@ try {
         $r = TaskService::create($uid, ['project_id' => $project, 'title' => 'Concurrent recurring task', 'due_date' => '2032-01-31', 'repeat_enabled' => 1, 'repeat_kind' => 'monthly']);
         if (!$r['ok']) throw new RuntimeException($r['message']);
         $id = (int) $r['data']['id'];
-        $series[] = (int) $r['data']['recurrence_id'];
+        $series[] = (int) DB::value('SELECT recurrence_id FROM tasks WHERE id = ?', [$id]);
         DB::update('tasks', ['board_status' => $mode === 'approve' ? 'review' : 'done', 'is_completed' => $mode === 'approve' ? 0 : 1, 'completed_at' => $mode === 'approve' ? null : date('Y-m-d H:i:s')], 'id = ?', [$id]);
-        $command = [PHP_BINARY, '-n', '-d', 'extension_dir=' . ini_get('extension_dir')];
-        foreach (['mbstring', 'pdo', 'mysqlnd', 'pdo_mysql', 'fileinfo', 'ctype', 'tokenizer'] as $ext) {
-            if (is_file(ini_get('extension_dir') . '/' . $ext . '.so')) array_push($command, '-d', 'extension=' . $ext);
-        }
-        array_push($command, __FILE__, '--worker', (string) $id, $mode);
+        $command = [PHP_BINARY, __FILE__, '--worker', (string) $id, $mode];
         $workers = [];
         for ($i = 0; $i < 12; ++$i) {
             $pipes = [];
@@ -51,9 +47,17 @@ try {
             if (proc_close($proc) !== 0) $errors[] = $out;
         }
         if ($errors) throw new RuntimeException('Workers failed: ' . implode(' | ', $errors));
-        if ((int) DB::value('SELECT COUNT(*) FROM tasks WHERE recurrence_previous_id = ?', [$id]) !== 1) throw new RuntimeException('Expected exactly one successor');
-        if (DB::value('SELECT due_date FROM tasks WHERE recurrence_previous_id = ?', [$id]) !== '2032-02-29') throw new RuntimeException('Incorrect successor date');
-        echo "PASS 12 concurrent $mode workers created exactly one occurrence\n";
+        $sid = (int) DB::value('SELECT recurrence_id FROM tasks WHERE id = ?', [$id]);
+        if ((int) DB::value('SELECT COUNT(*) FROM tasks WHERE recurrence_id = ?', [$sid]) !== 1) throw new RuntimeException('Expected exactly one task in the recurrence');
+        $events = (int) DB::value("SELECT COUNT(*) FROM task_events WHERE task_id = ? AND type = 'recurrence_reopened'", [$id]);
+        $task = DB::one('SELECT is_completed, due_date FROM tasks WHERE id = ?', [$id]);
+        if ($mode === 'recover') {
+            if ($events !== 1 || $task['due_date'] !== '2032-02-29' || $task['is_completed']) throw new RuntimeException('Expected exactly one reopening of the original task');
+        } elseif ($events !== 0 || !$task['is_completed']) {
+            throw new RuntimeException('Concurrent approval should complete the original task without reopening it early');
+        }
+        echo "PASS 12 concurrent $mode workers kept a single recurring task
+";
     }
 } finally {
     foreach ($series as $sid) DB::run('DELETE FROM task_recurrences WHERE id = ?', [$sid]);

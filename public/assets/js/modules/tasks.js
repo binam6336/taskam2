@@ -815,6 +815,7 @@ document.addEventListener('tk:ready', () => {
     recurrence: ['fa-rotate', 'info', (i) => `${who(i.actor)} تکرار خودکار را ${i.data.enabled ? 'روی ' + q(({daily:'روزانه',weekly:'هفتگی',monthly:'ماهانه',custom:'هر ' + F(i.data.days) + ' روز'})[i.data.kind] || 'فعال') + ' تنظیم کرد' : 'غیرفعال کرد'}.`],
     recurrence_next: ['fa-rotate', 'info', (i) => `نوبت بعدی تسک با سررسید ${q(i.data.due_fa || i.data.due)} ساخته شد.`],
     recurrence_created: ['fa-rotate', 'info', () => 'این تسک به‌عنوان نوبت بعدی تکرار خودکار ساخته شد.'],
+    recurrence_reopened: ['fa-rotate', 'info', (i) => `تسک برای نوبت بعد با سررسید ${q(i.data.due_fa || i.data.due)} دوباره باز شد.`],
     confidential_on: ['fa-user-secret', 'warn', (i) => `${who(i.actor)} تسک را محرمانه کرد.`],
     confidential_off: ['fa-lock-open', 'info', (i) => `${who(i.actor)} محرمانگی تسک را برداشت.`],
     file_deleted: ['fa-file-circle-xmark', 'danger', (i) => `${who(i.actor)} فایل ${q(i.data.name)} را از ${i.data.note ? 'یک یادداشت' : 'پیوست‌های تسک'} حذف کرد.`],

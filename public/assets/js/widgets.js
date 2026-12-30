@@ -219,7 +219,7 @@
     const repeatHtml = () => !recurrence ? '' : `<section class="dp-repeat"><label class="dp-repeat-toggle"><input type="checkbox" data-repeat-toggle ${repeat.enabled ? 'checked' : ''}> تکرار خودکار</label>`
       + (repeat.enabled ? `<div class="dp-repeat-fields"><label>بازه تکرار<select class="input" data-repeat-kind aria-label="بازه تکرار">${[['daily','روزانه'],['weekly','هفتگی'],['monthly','ماهانه'],['custom','شخصی‌سازی']].map(([key,label]) => `<option value="${key}" ${repeat.kind === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
         + (repeat.kind === 'custom' ? `<label>هر چند روز؟<input class="input ltr" type="number" min="1" step="1" data-repeat-days aria-label="فاصله تکرار به روز" value="${E(repeat.days)}"></label>` : '')
-        + '<p class="xs faint">هر نوبت مستقل است؛ حتی اگر نوبت قبلی انجام نشده باشد. تنظیمات برای کل سری است. تکرار ماهانه بر اساس ماه میلادی است.</p></div>' : '') + '</section>';
+        + '<p class="xs faint">پس از تکمیل، همین تسک در موعد بعد دوباره باز می‌شود. تکرار ماهانه بر اساس ماه میلادی است.</p></div>' : '') + '</section>';
     syncRepeat();
     const isoOf = (offset) => { const n = J.now(); n.setDate(n.getDate() + offset); return J.iso(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
     const DAYS = [['today', 0, 'امروز', 'fa-sun'], ['tomorrow', 1, 'فردا', 'fa-cloud-sun'], ['after', 2, 'پس‌فردا', 'fa-calendar-day']];

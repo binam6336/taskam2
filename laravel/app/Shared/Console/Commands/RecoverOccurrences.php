@@ -3,10 +3,10 @@ namespace KarlixLaravel\Shared\Console\Commands;
 final class RecoverOccurrences extends \Illuminate\Console\Command
 {
     protected $signature = 'karlix:recurring';
-    protected $description = 'صدور نوبت‌های مستقل تسک‌های تکرارشونده';
+    protected $description = 'باز کردن تسک‌های تکرارشونده در موعد نوبت بعد';
     public function handle(): int
     {
-        $this->line('Created ' . \KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::recover() . ' recurring task occurrence(s).');
+        $this->line('تعداد تسک‌های تکرارشونده که دوباره باز شدند: ' . \KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::recover());
         return self::SUCCESS;
     }
 }

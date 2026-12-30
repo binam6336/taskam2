@@ -63,8 +63,9 @@ try {
  $queue->setValue(null,[]);
  $seriesTask=$create(['due_date'=>'2026-01-01','reminder_every'=>'7','reminder_unit'=>'hour']);$seriesId=(int)$seriesTask['data']['id'];
  $series=DB::insert('task_recurrences',['current_task_id'=>$seriesId,'enabled'=>1,'kind'=>'daily','anchor_day'=>1]);DB::update('tasks',['recurrence_id'=>$series],'id=?',[$seriesId]);
- $nextSeries=\KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::generate($seriesId);
- $nextRow=TaskModel::raw($nextSeries);
- reminderCheck((int)$nextRow['reminder_every']===7 && $nextRow['reminder_unit']==='hour' && $nextRow['notified_at']===null,'نوبت تازه تسک تکرارشونده فاصله را با وضعیت اعلان مستقل کپی می‌کند');
+ DB::update('tasks',['is_completed'=>1,'board_status'=>'done','completed_at'=>'2026-01-01 09:00:00','notified_at'=>'2026-01-01 08:00:00'],'id=?',[$seriesId]);
+ $reopened=\KarlixLaravel\Shared\Domain\Tasks\Services\TaskRecurrence::reopenDue($seriesId,'2026-01-02');
+ $nextRow=TaskModel::raw($seriesId);
+ reminderCheck($reopened && (int)$nextRow['reminder_every']===7 && $nextRow['reminder_unit']==='hour' && $nextRow['notified_at']===null,'باز شدن همان تسک فاصلهٔ یادآوری را حفظ و وضعیت اعلان را بازنشانی می‌کند');
  reminderCheck(DB::value('SELECT COUNT(*) FROM task_events WHERE task_id=? AND type="reminder"',[$id])>0,'تغییرات فاصله در تاریخچه ثبت می‌شود');
 } finally { (new ReflectionProperty(\KarlixLaravel\Shared\Domain\Notifications\Services\Push::class,'queue'))->setValue(null,[]); DB::pdo()->exec('SET timestamp=0'); DB::pdo()->rollBack(); }

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // اجرای مستقل روی دیتابیس توسعه؛ همه‌ی داده‌های این آزمون rollback می‌شوند.
-require dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
+require_once dirname(__DIR__, 2) . '/laravel/bootstrap/app.php';
 
 use KarlixLaravel\Shared\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Database\DB;
@@ -56,7 +56,7 @@ try {
     $finish = static function (int $id) use ($uid, $member, $check): void {
         $r = BoardService::deliver($member, $id);
         $check($r['ok'] && !TaskModel::raw($id)['is_completed'], 'delivery is not final completion');
-        $check(DB::value('SELECT id FROM tasks WHERE recurrence_previous_id = ?', [$id]) === null, 'no successor before final approval');
+        $check(!TaskRecurrence::reopenDue($id, '2033-01-01'), 'awaiting review never reopens');
         $r = BoardService::move($uid, $id, 'done', '', true);
         $check($r['ok'], 'final approval succeeds');
     };
@@ -65,17 +65,20 @@ try {
         $check($r['ok'], $kind . ' creation succeeds');
         $id = (int) $r['data']['id'];
         $check($r['data']['due_date'] === '2032-01-31', 'first occurrence keeps chosen date');
-        $check(TaskRecurrence::generate($id) === null, 'open task never creates another occurrence');
+        $check(!TaskRecurrence::reopenDue($id, $date), 'open task does not advance across the next date');
+        $original = TaskModel::raw($id);
         $finish($id);
-        $child = DB::one('SELECT * FROM tasks WHERE recurrence_previous_id = ?', [$id]);
-        $check($child !== null && $child['due_date'] === $date && $child['due_time'] === '09:45:00', $kind . ' successor has correct date and time');
-        $check(!$child['is_completed'] && empty($child['completed_at']) && $child['description'] === 'Preserve template', 'successor starts fresh and keeps task information');
-        $check(TaskModel::raw($id)['is_completed'] == 1 && (int) DB::value('SELECT COUNT(*) FROM task_events WHERE task_id = ?', [$id]) > 0, 'previous occurrence and history preserved');
-        $check(TaskRecurrence::generate($id) === null, 'repeated generation is idempotent');
+        $check(DB::value('SELECT COUNT(*) FROM tasks WHERE recurrence_id = ?', [$original['recurrence_id']]) == 1, 'completion inserts no second task');
+        $check(!TaskRecurrence::reopenDue($id, '2032-01-31'), 'completed task stays closed before the next date');
+        $check(TaskRecurrence::reopenDue($id, $date), $kind . ' reopens when due');
+        $task = TaskModel::raw($id);
+        $check($task['pid'] === $original['pid'] && $task['due_date'] === $date && $task['due_time'] === '09:45:00', 'same public identity with the calculated due date and original time');
+        $check(!$task['is_completed'] && !$task['completed_at'] && !$task['delivered_at'] && $task['description'] === 'Preserve template', 'new cycle clears completion and delivery while preserving task content');
+        $check(DB::value("SELECT COUNT(*) FROM task_events WHERE task_id = ? AND type = 'recurrence_reopened'", [$id]) == 1, 'reopen adds history on the same task');
+        $check(!TaskRecurrence::reopenDue($id, $date), 'repeated recovery is idempotent');
         if ($kind === 'monthly') {
-            $check(TaskService::update($uid, $id, ['repeat_enabled' => 0])['ok'] && TaskService::update($uid, $id, ['repeat_enabled' => 1])['ok'], 'monthly series can pause and resume without losing anchor');
-            $finish((int) $child['id']);
-            $check(DB::value('SELECT due_date FROM tasks WHERE recurrence_previous_id = ?', [(int) $child['id']]) === '2032-03-31', 'monthly anchor survives leap February');
+            $finish($id);
+            $check(TaskRecurrence::reopenDue($id, '2032-03-31') && TaskModel::raw($id)['due_date'] === '2032-03-31', 'monthly anchor survives leap February');
         }
     }
     $id = (int) $create()['data']['id'];
@@ -84,40 +87,34 @@ try {
     $check(!TaskService::update($uid, $id, ['due_date' => ''])['ok'], 'cannot silently remove date of enabled series');
     $check(!TaskService::update($uid, $id, ['due_date' => '2032-02-30'])['ok'], 'invalid date rejected');
     $finish($id);
-    $child = DB::one('SELECT * FROM tasks WHERE recurrence_previous_id = ?', [$id]);
-    $check($child['due_date'] === '2032-02-05', 'edited interval used for next occurrence');
-    $check(TaskService::update($uid, $id, ['repeat_enabled' => 0])['ok'], 'old occurrence can disable the whole series');
-    $finish((int) $child['id']);
-    $check(DB::value('SELECT id FROM tasks WHERE recurrence_previous_id = ?', [(int) $child['id']]) === null, 'disabled series creates no successor');
-    $check(TaskService::update($uid, $id, ['repeat_enabled' => 1, 'repeat_kind' => 'weekly'])['ok'], 'completed paused series can be re-enabled');
-    $check(DB::value('SELECT due_date FROM tasks WHERE recurrence_previous_id = ?', [(int) $child['id']]) === '2032-02-12', 're-enable continues latest occurrence without changing history');
+    $check(!TaskRecurrence::reopenDue($id, '2032-02-04'), 'edited interval controls the reopening date');
+    $check(TaskService::update($uid, $id, ['repeat_enabled' => 0])['ok'] && !TaskRecurrence::reopenDue($id, '2032-02-05'), 'disabled recurrence leaves task closed');
+    $check(TaskService::update($uid, $id, ['repeat_enabled' => 1])['ok'] && TaskRecurrence::reopenDue($id, '2032-02-05'), 're-enabled recurrence resumes on the same task');
     $id = (int) $create(['due_date' => '2020-01-01'])['data']['id'];
-    $check(TaskRecurrence::generate($id) === null, 'overdue but incomplete task creates nothing');
     $finish($id);
-    $check(DB::value('SELECT due_date FROM tasks WHERE recurrence_previous_id = ?', [$id]) > date('Y-m-d'), 'late completion skips missed dates and creates a single future occurrence');
+    $tomorrow = date('Y-m-d', strtotime('+1 day'));
+    $check(!TaskRecurrence::reopenDue($id, date('Y-m-d')), 'late completion skips missed dates');
+    $check(TaskRecurrence::reopenDue($id, $tomorrow) && TaskModel::raw($id)['due_date'] === $tomorrow, 'late completion resumes on the next scheduled date');
     $id = (int) $create(['repeat_enabled' => 0, 'due_date' => ''])['data']['id'];
     $finish($id);
-    $check(empty(TaskModel::raw($id)['recurrence_id']) && TaskRecurrence::generate($id) === null, 'ordinary task completion creates no recurrence');
-    $editor = DB::insert('users', ['mobile' => '09' . random_int(100000000, 999999999), 'first_name' => 'Editor', 'last_name' => '', 'password_hash' => Auth::hash(bin2hex(random_bytes(12))), 'status' => 'active']);
-    DB::insert('project_members', ['project_id' => $project, 'user_id' => $editor, 'task_permissions' => '["edit_due"]']);
-    $root = (int) $create(['assignee_id' => $editor])['data']['id'];
-    $check(BoardService::deliver($uid, $root)['ok'], 'approver may complete directly through the existing flow');
-    $child = (int) DB::value('SELECT id FROM tasks WHERE recurrence_previous_id = ?', [$root]);
-    $project2 = DB::insert('projects', ['user_id' => $uid, 'title' => 'Other project']);
-    $check(TaskService::update($uid, $child, ['project_id' => $project2, 'assignee_id' => $uid])['ok'], 'current occurrence can move through normal permission checks');
-    $check(TaskService::update($editor, $root, ['repeat_enabled' => 0])['code'] === 'RECURRENCE_FORBIDDEN' && TaskRecurrence::present(TaskModel::raw($root))['enabled'], 'permission on historical task does not grant control of inaccessible current occurrence');
+    $check(!TaskRecurrence::reopenDue($id, '2032-02-01'), 'ordinary completed task stays closed');
     $paused = (int) $create()['data']['id'];
-    DB::update('tasks', ['is_completed' => 1, 'board_status' => 'done', 'completed_at' => date('Y-m-d H:i:s')], 'id = ?', [$paused]);
+    $finish($paused);
     DB::update('projects', ['blocked_at' => date('Y-m-d H:i:s')], 'id = ?', [$project]);
-    $check(TaskRecurrence::generate($paused) === null, 'blocked project pauses generation');
+    $check(!TaskRecurrence::reopenDue($paused, '2032-02-01'), 'blocked project pauses reopening');
     DB::update('projects', ['blocked_at' => null], 'id = ?', [$project]);
     DB::update('users', ['status' => 'deactivated'], 'id = ?', [$uid]);
-    $check(TaskRecurrence::generate($paused) === null, 'inactive owner pauses generation');
+    $check(!TaskRecurrence::reopenDue($paused, '2032-02-01'), 'inactive owner pauses reopening');
     DB::update('users', ['status' => 'active'], 'id = ?', [$uid]);
-    $check(TaskRecurrence::generate($paused) !== null, 'generation resumes after temporary restrictions clear');
-    $legacy = TaskModel::create(['user_id' => $uid, 'assignee_id' => $uid, 'title' => 'Legacy personal recurring task', 'due_date' => '2032-01-31']);
-    $check(TaskService::update($uid, $legacy, ['repeat_enabled' => 1])['ok'] && TaskService::toggle($uid, $legacy)['ok'], 'legacy personal task supports recurrence without changing its completion flow');
-    $check(DB::value('SELECT due_date FROM tasks WHERE recurrence_previous_id = ?', [$legacy]) === '2032-02-01', 'legacy personal completion creates its next occurrence');
+    $check(TaskRecurrence::reopenDue($paused, '2032-02-01'), 'reopening resumes after temporary restrictions clear');
+    $legacy = TaskModel::create(['user_id' => $uid, 'assignee_id' => $uid, 'title' => 'Personal recurring task', 'due_date' => '2032-01-31']);
+    $check(TaskService::update($uid, $legacy, ['repeat_enabled' => 1])['ok'] && TaskService::toggle($uid, $legacy)['ok'], 'personal task supports normal completion');
+    $check(TaskRecurrence::reopenDue($legacy, '2032-02-01') && TaskModel::raw($legacy)['due_date'] === '2032-02-01', 'personal task reopens on the same row');
+
+    $scheduled = (int) $create(['due_date' => date('Y-m-d', strtotime('-2 days'))])['data']['id'];
+    $check(TaskRecurrence::recover() === 0, 'worker ignores unfinished series even after their due date');
+    DB::update('tasks', ['is_completed' => 1, 'completed_at' => date('Y-m-d H:i:s', strtotime('-1 day')), 'board_status' => 'done'], 'id = ?', [$scheduled]);
+    $check(TaskRecurrence::recover() === 1 && TaskModel::raw($scheduled)['due_date'] === date('Y-m-d'), 'worker reopens the scheduled task on the current date');
     Throttle::clear('create_task', (string) $uid);
 } finally {
     $pdo->rollBack();

@@ -418,12 +418,6 @@ final class TaskService
             }
             TaskHistory::changes($t, $set, $actor, $source);
         }
-        if ($repeatChanged && $repeat['enabled']) {
-            $series = TaskRecurrence::settings(TaskModel::raw($id));
-            if ($series !== null) {
-                TaskRecurrence::generate((int) $series['current_task_id']);
-            }
-        }
         $fresh = TaskModel::raw($id);
         if ($reassigned) {
             $fresh['share_token'] = TaskModel::ensureShareToken($id);
@@ -603,9 +597,6 @@ final class TaskService
         }
         $r = TaskModel::toggle($id);
         TaskHistory::log($id, $actor, $r['is_completed'] ? 'completed' : 'reopened');
-        if ($r['is_completed']) {
-            TaskRecurrence::generate($id);
-        }
         return self::res(true, $r['is_completed'] ? 'تسک انجام شد.' : 'تسک به حالت انجام‌نشده برگشت.', '', 200, $r + ['completed_at' => DB::value('SELECT completed_at FROM tasks WHERE id = ?', [$id])]);
     }
 

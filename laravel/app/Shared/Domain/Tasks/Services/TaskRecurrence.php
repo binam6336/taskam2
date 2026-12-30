@@ -2,16 +2,17 @@
 declare(strict_types=1);
 
 namespace KarlixLaravel\Shared\Domain\Tasks\Services;
-use KarlixLaravel\Shared\Domain\Limits;
 use KarlixLaravel\Shared\Domain\Notifications\Services\Notifier;
 use KarlixLaravel\Shared\Domain\BlockService;
 use KarlixLaravel\Shared\Domain\Access;
+use KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota;
+use KarlixLaravel\Shared\Domain\Workflows\Services\BoardConfig;
 
 use KarlixLaravel\Shared\Database\DB;
 use KarlixLaravel\Shared\Core\Validate;
 use KarlixLaravel\Shared\Persistence\Repositories\TaskModel;
 
-/** تنظیمات مشترک سری + صدور حداکثر یک جانشین برای هر نوبت، مستقل از وضعیت نوبت قبلی. */
+/** برنامهٔ تکرار روی همان تسک اعمال می‌شود. */
 final class TaskRecurrence
 {
     public const KINDS = ['daily' => 'روزانه', 'weekly' => 'هفتگی', 'monthly' => 'ماهانه', 'custom' => 'شخصی‌سازی'];
@@ -142,51 +143,60 @@ final class TaskRecurrence
         return (int) $next->format('Y') <= 9999 ? $next->format('Y-m-d') : null;
     }
 
-    /** اتمی و قابل تکرار؛ هم از پایان تکمیل سرور و هم از worker بازیابی فراخوانی می‌شود. */
-    public static function generate(int $taskId, ?string $horizon = null): ?int
+    /** در موعد بعد، همان تسک را پس از تکمیل نهایی دوباره باز می‌کند. */
+    public static function reopenDue(int $taskId, string $today): bool
     {
         $hint = TaskModel::raw($taskId);
         if ($hint === null || empty($hint['recurrence_id'])) {
-            return null;
+            return false;
         }
-        return DB::transaction(static function () use ($taskId, $hint, $horizon): ?int {
+        return DB::transaction(static function () use ($taskId, $hint, $today): bool {
+            $project = (int) $hint['project_id'];
+            if ($project > 0) {
+                DB::one('SELECT id FROM projects WHERE id = ? FOR UPDATE', [$project]);
+            }
             $r = DB::one('SELECT * FROM task_recurrences WHERE id = ? FOR UPDATE', [(int) $hint['recurrence_id']]);
             if ($r === null || !(bool) $r['enabled'] || (int) $r['current_task_id'] !== $taskId) {
-                return null;
+                return false;
             }
             $t = DB::one('SELECT * FROM tasks WHERE id = ? FOR UPDATE', [$taskId]);
-            if ($t === null || !empty($t['blocked_at']) || empty($t['due_date'])
-                || DB::value('SELECT id FROM tasks WHERE recurrence_previous_id = ?', [$taskId])) {
-                return null;
+            if ($t === null || (int) $t['project_id'] !== $project || (int) $t['recurrence_id'] !== (int) $r['id']
+                || empty($t['is_completed']) || empty($t['completed_at']) || empty($t['due_date'])
+                || !empty($t['blocked_at']) || !empty($t['archived_at'])) {
+                return false;
             }
+            $due = (string) $t['due_date'];
+            $completedOn = substr((string) $t['completed_at'], 0, 10);
+            $next = self::nextDate($due, (string) $r['kind'], (int) $r['interval_days'], (int) $r['anchor_day'], $completedOn);
+            if ($next === null || $next > $today) {
+                return false;
+            }
+
             $owner = (int) $t['user_id'];
             $assignee = (int) ($t['assignee_id'] ?: $owner);
-            $project = (int) $t['project_id'];
             if (($project > 0 && (BlockService::isBlocked('project', $project) || !Access::isProjectMember($project, $owner)
                 || !Access::isProjectMember($project, $assignee) || ($owner !== $assignee && !Access::canAssignOnCreate($project, $owner))))
                 || ($project <= 0 && !Access::canAssignTo($owner, $assignee, null)) || Access::isBlockedBetween($owner, $assignee)
                 || (int) DB::value("SELECT COUNT(*) FROM users WHERE id IN (?, ?) AND status = 'active' AND is_bot = 0", [$owner, $assignee]) !== ($owner === $assignee ? 1 : 2)) {
-                return null;
+                return false;
             }
-            $next = self::nextDate((string) $t['due_date'], (string) $r['kind'], (int) $r['interval_days'], (int) $r['anchor_day'], (string) $t['due_date']);
-            if ($next === null || ($horizon !== null && $next > $horizon) || Limits::create('task', $owner) !== null) {
-                return null;
+            if (OpenTaskQuota::error(DB::pdo(), OpenTaskQuota::owner(DB::pdo(), $owner, $project)) !== null) {
+                return false;
             }
-            $copy = array_intersect_key($t, array_flip(['user_id', 'assignee_id', 'project_id', 'subject_id', 'title', 'description', 'priority', 'priority_percent', 'due_time', 'reminder_every', 'reminder_unit', 'is_confidential']));
-            if (\KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::error(DB::pdo(), \KarlixLaravel\Shared\Domain\Users\Services\OpenTaskQuota::owner(DB::pdo(), $owner, $project)) !== null) return null;
-            $nextId = TaskModel::create($copy + ['due_date' => $next, 'recurrence_id' => (int) $r['id'], 'recurrence_previous_id' => $taskId]);
-            if (!empty($t['is_confidential'])) {
-                foreach (DB::column('SELECT user_id FROM task_viewers WHERE task_id = ?', [$taskId]) as $viewer) {
-                    DB::insert('task_viewers', ['task_id' => $nextId, 'user_id' => (int) $viewer]);
-                }
-            }
-            DB::update('task_recurrences', ['current_task_id' => $nextId], 'id = ?', [(int) $r['id']]);
-            TaskHistory::log($taskId, null, 'recurrence_next', ['due' => $next, 'due_fa' => jdate($next . ' 00:00:00', false)]);
-            TaskHistory::log($nextId, null, 'recurrence_created', ['due' => $next, 'due_fa' => jdate($next . ' 00:00:00', false)]);
-            $fresh = TaskModel::raw($nextId);
-            Notifier::taskAssigned($fresh, $owner, (string) DB::value('SELECT title FROM projects WHERE id = ?', [$project]));
-            return $nextId;
-        });
+            DB::update('tasks', [
+                'due_date' => $next, 'is_completed' => 0, 'completed_at' => null,
+                'board_status' => BoardConfig::start($project), 'board_moved_at' => date('Y-m-d H:i:s'),
+                'delivered_at' => null, 'delivered_by' => null, 'approved_by' => null,
+                'first_delivered_at' => null, 'workflow_state' => null, 'blocked_reason' => null,
+                'rework_count' => 0, 'rework_category' => null, 'notified_at' => null,
+            ], 'id = ?', [$taskId]);
+            TaskHistory::log($taskId, null, 'recurrence_reopened', [
+                'previous_due' => $due, 'completed_at' => $t['completed_at'],
+                'due' => $next, 'due_fa' => jdate($next . ' 00:00:00', false),
+            ]);
+            Notifier::taskAssigned(TaskModel::raw($taskId), $owner, $project > 0 ? (string) DB::value('SELECT title FROM projects WHERE id = ?', [$project]) : null);
+            return true;
+        }, 2);
     }
 
     /** پیش از خواندن پنل/API؛ حداکثر یک اجرا در دقیقه برای همه کاربران این نصب. */
@@ -209,19 +219,21 @@ final class TaskRecurrence
     {
         $count = 0;
         $limit = max(1, min(1000, $limit));
-        $horizon = date('Y-m-d', strtotime('+31 days'));
+        $today = date('Y-m-d');
+        $cursor = 0;
         $end = microtime(true) + 8;
         do {
-            $progress = 0;
-            $ids = DB::column('SELECT t.id FROM task_recurrences r INNER JOIN tasks t ON t.id = r.current_task_id WHERE r.enabled = 1 AND t.blocked_at IS NULL AND t.due_date < ? ORDER BY r.updated_at, r.id LIMIT ' . min(100, $limit - $count), [$horizon]);
+            $ids = DB::column('SELECT t.id FROM task_recurrences r INNER JOIN tasks t ON t.id = r.current_task_id
+                WHERE r.enabled = 1 AND t.id > ? AND t.is_completed = 1 AND t.blocked_at IS NULL AND t.archived_at IS NULL
+                  AND t.due_date < ? AND t.completed_at < ? ORDER BY t.id LIMIT 100', [$cursor, $today, $today]);
             foreach ($ids as $id) {
+                $cursor = (int) $id;
                 try {
-                    if (self::generate((int) $id, $horizon) !== null) { ++$count; ++$progress; }
-                    else { DB::run('UPDATE task_recurrences SET updated_at = NOW() WHERE current_task_id = ?', [(int) $id]); }
+                    if (self::reopenDue($cursor, $today)) { ++$count; }
                 } catch (\Throwable $e) { \KarlixLaravel\Shared\Core\Log::error($e, 'tasks', ['step' => 'recurrence', 'task' => (int) $id]); }
                 if ($count >= $limit || microtime(true) >= $end) { break; }
             }
-        } while ($progress > 0 && $count < $limit && microtime(true) < $end);
+        } while (count($ids) === 100 && $count < $limit && microtime(true) < $end);
         return $count;
     }
 }
