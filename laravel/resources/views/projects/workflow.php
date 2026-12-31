@@ -5,7 +5,7 @@ $this->scripts[] = 'role_workflow_designer';
 $this->boot['roleWorkflow'] = $designer;
 $this->boot['workflowTemplates'] = \KarlixLaravel\Shared\Domain\Workflows\Services\WorkflowTemplates::all();
 ?>
-<section class="wf wf-designer" id="workflow" data-endpoint="<?= e(url('/projects/' . $project['id'] . '/workflow')) ?>" aria-labelledby="wf-title">
+<section class="kx-view-projects-workflow wf wf-designer" id="workflow" data-endpoint="<?= e(url('/projects/' . $project['id'] . '/workflow')) ?>" aria-labelledby="wf-title">
     <nav class="wf-crumb" aria-label="مسیر صفحه">
         <a href="<?= e(url('/projects')) ?>">پروژه‌ها</a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
         <span><?= e($project['title']) ?></span><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span>فرآیند</span>

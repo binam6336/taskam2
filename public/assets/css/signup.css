@@ -1,0 +1,13 @@
+#form-register [hidden] { display: none !important; }
+.signup-progress { display: grid; gap: 6px; margin-block: 0 16px; }
+.signup-progress span { font-size: .82rem; color: var(--muted); font-weight: 650; }
+.signup-progress progress { display: block; inline-size: 100%; block-size: 5px; accent-color: var(--btn-bg); }
+.signup-stage { min-inline-size: 0; }
+.signup-stage h2 { margin: 0 0 12px; font-size: 1.05rem; line-height: 1.5; }
+.signup-stage h2:focus { outline: none; }
+.signup-stage .field { margin-block-end: 12px; }
+.signup-stage .avatar-options { margin-inline: 0; }
+.signup-actions { display: grid; gap: 8px; margin-block-start: 14px; }
+.signup-actions .btn { margin: 0; min-block-size: 42px; }
+.signup-approval, .signup-filename { margin-block: 8px 0; overflow-wrap: anywhere; }
+.signup-error { margin-block: 8px 0; color: var(--danger-ink); font-size: .84rem; }

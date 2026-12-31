@@ -7,7 +7,8 @@ document.addEventListener('tk:ready', () => {
     TK.qs('#form-login')?.classList.toggle('hidden', reg);
     TK.qs('#form-register')?.classList.toggle('hidden', !reg);
     TK.qsa('[data-auth-tab]').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
-    TK.qs((reg ? '#form-register' : '#form-login') + ' input:not([type=hidden])')?.focus();
+    const selector = reg ? '#form-register [data-register-step]:not([hidden]) input:not([type=hidden])' : '#form-login input:not([type=hidden])';
+    TK.qs(selector)?.focus();
   }));
   const tabs = TK.qsa('[data-auth-tab]');
   tabs.forEach(b => {

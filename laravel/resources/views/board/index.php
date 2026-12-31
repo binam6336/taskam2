@@ -21,6 +21,7 @@ $order = [...array_keys($boardColumns), 'archived'];
 $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ? $startCol : array_key_first($boardColumns));
 ?>
 <?php // v7.18: نوار ابزار مثل صفحه‌ی کانبان دمو — پروژه، جستجو، «فقط مسئولیت من»، ابزارها و تسک جدید در یک ردیف ?>
+<section class="kx-board-command" aria-label="ابزار بورد">
 <header class="kx-board-heading"><div><h2><?= e($project['title']) ?></h2><p>فضای کار پروژه؛ جابه‌جایی تسک‌ها میان مراحل</p></div><a class="btn btn-sm" href="<?= e(url('/projects')) ?>"><i class="fa-solid fa-folder" aria-hidden="true"></i> پروژه‌ها</a></header>
 <div class="kb-bar">
     <?php $this->partial('board_project_picker', ['project' => $project, 'projects' => $projects, 'projectPid' => $ppid]); ?>
@@ -45,6 +46,7 @@ $startCol = $statuses[$startCol]['column'] ?? (isset($boardColumns[$startCol]) ?
 </div>
 <?php if ($filters['q'] !== ''): ?><p class="kb-search-note small muted"><i class="fa-solid fa-circle-info"></i> جستجو در همه‌ی تسک‌های این پروژه (هر مسئول و سازنده‌ای؛ جز تسک‌های محرمانه‌ای که به شما مربوط نیست).</p><?php endif; ?>
 
+</section>
 <div data-live="board-body">
 <?php if ($total === 0 && !$archive['total']): ?>
 <div class="card empty kb-empty-board"><i class="fa-solid fa-table-columns"></i><p><?= $filters['q'] !== '' ? 'تسکی با این جستجو در این پروژه پیدا نشد.' : 'هنوز تسکی در بورد این پروژه نیست.' ?></p></div>

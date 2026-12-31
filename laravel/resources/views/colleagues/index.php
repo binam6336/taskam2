@@ -9,7 +9,7 @@ $this->boot['colleagues'] = ['projects' => $addProjects, 'per' => \KarlixLaravel
 $tabUrl = static fn(string $t) => url('/colleagues') . '?tab=' . $t;
 ?>
 <?php /* v7.16 (دموی UI): سربرگ + یک کارت با تب‌های زیرخط‌دار، نوار ابزار، فهرست و صفحه‌بندی */ ?>
-<div class="page-head">
+<div class="kx-view-colleagues-index page-head">
     <div class="ph-text"><h2>همکاران</h2><p class="ph-desc">همکاران تأییدشده را می‌توانید به پروژه‌ها اضافه کنید، به آن‌ها تسک بسپارید و با آن‌ها گفتگو کنید.</p></div>
     <div class="ph-actions"><button class="btn btn-primary" data-modal="m-add-col"><i class="fa-solid fa-user-plus"></i> افزودن همکار</button></div>
 </div>

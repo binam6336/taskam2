@@ -75,8 +75,9 @@ $badges['notifs'] = $tbNotifs;
 <!DOCTYPE html>
 <html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
 <head><?php require __DIR__ . '/head.php'; ?>
+<link rel="stylesheet" href="<?= e(asset('css/product.css')) ?>">
 </head>
-<body class="<?= e($this->bodyClass) ?>" data-layout="app" data-experience="<?= e($experience) ?>">
+<body class="<?= e($this->bodyClass) ?>" data-layout="app" data-product-view="<?= e($active) ?>"<?= Auth::isReadOnly($u) ? ' data-product-readonly' : '' ?> data-experience="<?= e($experience) ?>">
 <div class="app">
     <?php $sb = [
         'home' => url('/dashboard'), 'title' => 'کارلیکس', 'sub' => 'مدیریت وظایف و تیم', 'user' => $u, 'user_sub' => fa_num((string) $u['mobile']), 'user_sub_ltr' => true,
@@ -86,7 +87,7 @@ $badges['notifs'] = $tbNotifs;
     $tbSearch = true;
     require __DIR__ . '/../partials/sidebar.php'; ?>
     <div class="overlay"></div>
-    <div class="main">
+    <div class="main kx-user-main">
         <?php if ($impCtx = \KarlixLaravel\Shared\Core\Impersonation::current()): ?>
         <div class="impersonate" role="status">
     <span><i class="fa-solid fa-user-secret"></i> پنل «<?= e($name) ?>» با نقش مدیر «<?= e(full_name($impCtx['admin'])) ?>»</span>
@@ -97,18 +98,12 @@ $badges['notifs'] = $tbNotifs;
         <?php if (\KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u)): // v7.8: حساب غیرفعال = فقط مشاهده ?>
         <div class="ro-bar" role="status"><i class="fa-solid fa-eye" aria-hidden="true"></i> <span>حساب شما <b>غیرفعال</b> است: همه‌چیز را می‌بینید ولی ثبت، ارسال پیام یا تغییر وضعیت ممکن نیست. برای فعال‌سازی با مدیر تماس بگیرید.</span></div>
         <?php endif; ?>
-        <?php if ($upgradePlans): ?>
-            <button type="button" class="account-upgrade-banner" data-account-upgrade aria-haspopup="dialog" aria-controls="account-upgrade">
-                <i class="fa-solid fa-crown account-upgrade-icon" aria-hidden="true"></i>
-                <span>حساب شما <strong><?= e(AccountCategory::TIERS[$currentPlan]) ?></strong> است، به <strong><?= e(implode(' یا ', $upgradeLabels)) ?> ارتقا پیدا کنید</strong></span>
-                <i class="fa-solid fa-arrow-left account-upgrade-arrow" aria-hidden="true"></i>
-            </button>
-        <?php endif; ?>
         <header class="topbar">
             <button type="button" class="tb-ib menu-btn" data-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="باز کردن منو"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
-            <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><i class="fa-solid <?= $tourPage === 'workflow' ? 'fa-code-branch' : 'fa-layer-group' ?>"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>
+            <a class="kx-top-home" href="<?= e(url('/dashboard')) ?>" aria-label="کارلیکس، پیشخوان"><?= brand_lockup_svg('fa') ?></a>
             <?php require __DIR__ . '/../partials/topbar_search.php'; ?>
             <div class="tb-acts">
+                <?php if ($tourAllowed): ?><a class="tb-ib kx-context-help" href="<?= e($tourHelpHref) ?>" data-page-guide aria-label="<?= e($tourHelpLabel) ?>" title="<?= e($tourHelpLabel) ?>"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></a><?php endif; ?>
                 <button type="button" class="tb-ib tb-hide-sm" data-theme-toggle aria-pressed="<?= $tbDark ? 'true' : 'false' ?>" aria-label="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>" title="<?= $tbDark ? 'حالت روشن' : 'حالت تیره' ?>"><i class="fa-solid <?= $tbDark ? 'fa-sun' : 'fa-moon' ?>" aria-hidden="true"></i></button>
                 <button type="button" class="tb-ib" id="nt-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="nt-panel" aria-label="تنظیمات اطلاع‌رسانی" title="تنظیمات اطلاع‌رسانی"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
                 <a class="tb-ib tb-chat" href="<?= e(url('/chat')) ?>" aria-label="ورود به گفتگو" title="گفتگو"><i class="fa-solid fa-comments" aria-hidden="true"></i></a>
@@ -126,8 +121,25 @@ $badges['notifs'] = $tbNotifs;
                 </div>
             </div>
         </header>
-        <?php require __DIR__ . '/../partials/experience_navigation.php'; ?>
-        <?php if (!in_array($active, ['chat', 'support'], true)) { require __DIR__ . '/../partials/workspace_nav.php'; } ?><main class="content" id="main-content" tabindex="-1"><?= $content ?></main>
+        <section class="kx-context">
+            <div class="tb-title"><span class="kx-workspace-mark" aria-hidden="true"><?php
+                $contextIcon = $tourPage === 'workflow' ? 'fa-code-branch' : ([
+                    'dashboard'=>'fa-house', 'tasks'=>'fa-list-check', 'board'=>'fa-table-columns',
+                    'projects'=>'fa-folder', 'calendar'=>'fa-calendar-days', 'texts'=>'fa-note-sticky',
+                    'chat'=>'fa-comments', 'support'=>'fa-life-ring', 'colleagues'=>'fa-users',
+                    'profile'=>'fa-user', 'tokens'=>'fa-key',
+                ][$active] ?? 'fa-layer-group');
+                ?><i class="fa-solid <?= e($contextIcon) ?>"></i></span><?php if (!empty($this->crumbs)): ?><div class="tb-crumbs"><?php foreach ($this->crumbs as [$cl, $ch]): ?><?php if ($ch): ?><a href="<?= e(url($ch)) ?>"><?= e($cl) ?></a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><?php else: ?><span><?= e($cl) ?></span><?php endif; ?><?php endforeach; ?></div><?php endif; ?><h1 class="tb-h"><?= e($this->title) ?></h1></div>
+            <?php require __DIR__ . '/../partials/experience_navigation.php'; ?>
+        </section>
+        <?php if ($upgradePlans): ?>
+            <button type="button" class="account-upgrade-banner" data-account-upgrade aria-haspopup="dialog" aria-controls="account-upgrade">
+                <i class="fa-solid fa-crown account-upgrade-icon" aria-hidden="true"></i>
+                <span>حساب شما <strong><?= e(AccountCategory::TIERS[$currentPlan]) ?></strong> است، به <strong><?= e(implode(' یا ', $upgradeLabels)) ?> ارتقا پیدا کنید</strong></span>
+                <i class="fa-solid fa-arrow-left account-upgrade-arrow" aria-hidden="true"></i>
+            </button>
+        <?php endif; ?>
+        <?php if (!in_array($active, ['chat', 'support'], true)) { require __DIR__ . '/../partials/workspace_nav.php'; } ?><main class="content kx-product-main" id="main-content" tabindex="-1"><?= $content ?></main>
     </div>
 </div>
 <?php $noticePreferences = \KarlixLaravel\Shared\Domain\Notifications\Services\NotificationPreferences::get((int)$u['id']); ?>

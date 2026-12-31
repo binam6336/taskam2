@@ -344,6 +344,22 @@ final class Uploader
 
     public static function saveImage(array $file, string $type, string $prefix, int $maxBytes = 2097152, ?int $uid = null, ?int $projectId = null): array
     {
+        $image = self::writeImage($file, $type, $prefix, $maxBytes);
+        if (!$image['ok']) {
+            return $image;
+        }
+        $error = self::account($uid ?? (int) (Auth::user()['id'] ?? 0), $type, $image['name'], $projectId);
+        return $error === null ? $image : ['ok' => false, 'error' => $error];
+    }
+
+    /** ثبت مالک تصویر آماده‌شده در تراکنش ساخت حساب انجام می‌شود. */
+    public static function prepareSignupAvatar(array $file): array
+    {
+        return self::writeImage($file, 'avatars', 'signup', 2097152);
+    }
+
+    private static function writeImage(array $file, string $type, string $prefix, int $maxBytes): array
+    {
         if ((int) $file['error'] !== UPLOAD_ERR_OK) {
             return ['ok' => false, 'error' => ErrorText::apply('خطا در آپلود تصویر.')];
         }
@@ -402,9 +418,6 @@ final class Uploader
             return ['ok' => false, 'error' => ErrorText::apply('خطا در ذخیره‌ی تصویر.')];
         }
         @chmod($dest, 0640);
-        if (($error = self::account($uid ?? (int) (Auth::user()['id'] ?? 0), $type, $name, $projectId)) !== null) {
-            return ['ok' => false, 'error' => $error];
-        }
         return ['ok' => true, 'name' => $name];
     }
 

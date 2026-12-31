@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace KarlixLaravel\Modules\Users\Http\Controllers;
 
 use KarlixLaravel\Shared\Core\Audit;
+use KarlixLaravel\Shared\Domain\Users\Services\AvatarPreset;
 use KarlixLaravel\Shared\Auth\Authentication as Auth;
 use KarlixLaravel\Shared\Http\Controllers\Controller;
 use KarlixLaravel\Shared\Database\DB;
@@ -132,27 +133,49 @@ final class ProfileController extends Controller
     public function avatar()
     {
         if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
-        $u = $this->user();
-        $f = $this->request->file('avatar');
-        if ($f === null) {
+        $preset = $this->request->str('avatar_preset', 24);
+        if ($preset !== '') {
+            if (!AvatarPreset::valid($preset)) {
+                $this->respond(false, 'یکی از آواتارهای پیشنهادی را انتخاب کنید.', '/profile');
+            }
+            $this->replaceAvatar($preset);
+            $this->respond(true, 'تصویر پروفایل به‌روزرسانی شد.', '/profile', ['avatar_url' => avatar_url($preset)]);
+        }
+        $file = $this->request->file('avatar');
+        if ($file === null) {
             $this->respond(false, 'تصویری انتخاب نشده است.', '/profile');
         }
-        $r = Uploader::saveImage($f, 'avatars', 'av' . $u['id']);
-        if (!$r['ok']) {
-            $this->respond(false, $r['error'], '/profile');
+        $upload = Uploader::saveImage($file, 'avatars', 'av' . $this->uid());
+        if (!$upload['ok']) {
+            $this->respond(false, $upload['error'], '/profile');
         }
-        Uploader::delete('avatars', $u['avatar']);
-        DB::update('users', ['avatar' => $r['name']], 'id = ?', [(int) $u['id']]);
-        $this->respond(true, 'تصویر پروفایل به‌روزرسانی شد.', '/profile', ['avatar_url' => avatar_url($r['name'])]);
+        try {
+            $this->replaceAvatar($upload['name']);
+        } catch (\Throwable $e) {
+            Uploader::delete('avatars', $upload['name']);
+            throw $e;
+        }
+        $this->respond(true, 'تصویر پروفایل به‌روزرسانی شد.', '/profile', ['avatar_url' => avatar_url($upload['name'])]);
     }
 
     public function removeAvatar()
     {
         if(\KarlixLaravel\Shared\Core\Creator::protectedId($this->uid()))$this->respond(false,\KarlixLaravel\Shared\Core\Creator::ENV_MESSAGE,'/profile');
-        $u = $this->user();
-        Uploader::delete('avatars', $u['avatar']);
-        DB::update('users', ['avatar' => null], 'id = ?', [(int) $u['id']]);
+        $this->replaceAvatar(null);
         $this->respond(true, 'تصویر پروفایل حذف شد.', '/profile');
+    }
+
+    private function replaceAvatar(?string $avatar): void
+    {
+        $uid = $this->uid();
+        $previous = DB::transaction(static function () use ($uid, $avatar): ?string {
+            $current = DB::value('SELECT avatar FROM users WHERE id = ? FOR UPDATE', [$uid]);
+            DB::update('users', ['avatar' => $avatar], 'id = ?', [$uid]);
+            return $current;
+        });
+        if ($previous !== $avatar && !AvatarPreset::valid($previous)) {
+            Uploader::delete('avatars', $previous);
+        }
     }
 
     public function privacy()

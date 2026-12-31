@@ -12,7 +12,8 @@
   const sel = step => step?.target || '#main-content';
   const act = step => step?.action || 'ok';
   const POPUPS = '.rselect.open .rselect-menu, .picker-pop:not([hidden])';
-  const valid = step => step?.valid ? step.valid() : !step?.required || !!TK.qs('#f-task')?.elements[step.required]?.value.trim();
+  const practiceForm = step => TK.qs(step?.formSelector || '#f-task');
+  const valid = step => step?.valid ? step.valid() : !step?.required || Boolean(practiceForm(step)?.elements[step.required]?.value.trim());
   const steps = (pages[page]?.steps || []).map((s,i) => ({...s,text:T['page_'+page+'_'+i] || s.text}));
   if (workflowPractice) steps.push(
     {target:'#workflow .wf-designer-actions',text:'«جزئیات» فهرست وضعیت‌ها و انتقال‌ها را باز و بسته می‌کند. «تمام‌صفحه» فضای بوم را بزرگ‌تر می‌کند. «ذخیره فرآیند» پیش‌نویس واقعی را بررسی و منتشر می‌کند.'},
@@ -23,11 +24,28 @@
   );
   // اعداد قدیمی مرحله‌های فرم حفظ شده‌اند؛ دیگر وضعیت حساب را با این اعداد بازنویسی نمی‌کنیم.
   const field = (id,name,extra={}) => ({id,target:`#f-task [data-tour="${name}"]`,text:T['step_'+id],back:steps.findIndex(s=>s.form),...extra});
-  if (page === 'tasks' && TK.qs('#btn-new-task')) steps.push(
+  const canWrite = !document.body.hasAttribute('data-product-readonly');
+  if (page === 'tasks' && !canWrite) {
+    const creation = steps.findIndex(step => step.form);
+    if (creation >= 0) steps.splice(creation);
+  }
+  if (page === 'tasks' && canWrite && TK.qs('#btn-new-task')) steps.push(
     field(5,'title',{required:'title'}),field(6,'desc'),field(7,'project',{required:'project_id'}),field(8,'assignee'),
     field(17,'more',{action:'click',prepare:()=>{const b=TK.qs('#f-task [data-more-toggle]');if(b?.getAttribute('aria-expanded')==='true')b.click();}}),
     field(9,'priority'),field(10,'label'),field(12,'due'),field(14,'files'),field(15,'save',{action:'submit'})
   );
+  if (page === 'projects' && canWrite && TK.qs('#btn-new-project')) {
+    steps.push(
+      { target:'#btn-new-project', action:'click', text:'حالا ساخت یک پروژه را تمرین کنید. «پروژهٔ جدید» را باز کنید و برای کاری که تیم باید انجام دهد یک نام مشخص انتخاب کنید.' },
+      { target:'#project-title-input', formSelector:'#f-project', back:steps.length, required:'project_title', action:'ok', interactive:true, text:'نام پروژه را وارد کنید. نام را طوری انتخاب کنید که همکارانتان بتوانند آن را در بین پروژه‌ها پیدا کنند.' },
+      { target:'#f-project [data-ux-project-next]', action:'click', text:'روی «انتخاب همکاران» بزنید تا اعضای پروژه را مرور کنید.' },
+      { target:'#f-project [data-ux-project-stage="people"]', interactive:true, text:'اگر همکار دارید، کسانی را انتخاب کنید که باید روی این پروژه کار کنند. می‌توانید این بخش را خالی بگذارید و بعداً همکار اضافه کنید.' },
+      { target:'#f-project button[type="submit"]', formSelector:'#f-project', back:steps.length, action:'submit', text:'اگر می‌خواهید این پروژه ساخته شود، فرم را ثبت کنید. اگر فقط تمرین می‌کنید، آموزش را رد کنید و فرم را ببندید.' }
+    );
+  }
+  if (page === 'board' && TK.qs('.kb-search input')) {
+    steps.push({ target:'.kb-search input', interactive:true, text:'بخشی از نام یک تسک را در جست‌وجو بنویسید. با این کار می‌توانید همان تسک را بین ستون‌ها پیدا کنید. اگر نتیجه‌ای نبود، عبارت را کوتاه‌تر کنید.' });
+  }
   if (page === 'dashboard') {
     steps.push({target:'#sb-user-menu [data-page-guide]',text:T.help_location,help:true,
       prepare:()=>{if(matchMedia('(max-width: 960px)').matches&&!TK.qs('.sidebar')?.classList.contains('open'))TK.qs('.menu-btn')?.click();const b=TK.qs('[data-user-menu]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}});
@@ -49,7 +67,7 @@
     return !step?.help && !!(step?.interactive || step?.required || act(step)!=='ok' || area?.closest('#f-task')) && !!area?.contains(target);
   };
   const block = e => {
-    if (e.type==='submit' && (e.target === workflowStep?.form || (e.target.matches('#f-task') && act(currentStep())==='submit'))) return;
+    if (e.type==='submit' && (e.target === workflowStep?.form || (e.target === practiceForm(currentStep()) && act(currentStep())==='submit'))) return;
     if (!allowed(e.target)) {e.preventDefault();e.stopImmediatePropagation();}
   };
   const onFocus = e => { if (!allowed(e.target)) ui.querySelector('[data-tour-ok]:not(:disabled),[data-tour-exit]')?.focus({preventScroll:true}); };
@@ -125,9 +143,13 @@
     if(!e.target.matches('#f-task'))return;
     if(act(STEPS[cur])!=='submit'||!valid(STEPS[cur])||!e.target.elements.title.value.trim()||!e.target.elements.project_id.value){e.preventDefault();e.stopImmediatePropagation();}
   };
-  const onSaved = e => {if(e.target.matches('#f-task')&&act(STEPS[cur])==='submit'&&TK.ok(e.detail))advance();};
+  const onSaved = e => {if(e.target === practiceForm(currentStep()) && act(currentStep()) === 'submit' && TK.ok(e.detail)) advance();};
   const onKey = e => {
-    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();return;}
+    if (e.key === 'Escape') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (!workflowStep) ui.querySelector('[data-tour-exit]')?.focus({preventScroll:true});
+      return;
+    }
     const step = currentStep();
     if (act(step) === 'practice-open' && (e.key === 'Enter' || e.key === ' ') && e.target.closest?.(sel(step))) {
       e.preventDefault(); e.stopImmediatePropagation(); step.open(); return;
@@ -151,10 +173,11 @@
     if (ui.parentNode !== mount) mount.append(ui);
     preparing=true;step.prepare?.();preparing=false;
     const pop=ui.querySelector('.tour-pop');
-    ui.querySelector('.tour-body').innerHTML=`<div class="tour-step">${TK.fa(id+1)} / ${TK.fa(total)}</div><p>${TK.esc(step.text||'')}</p><div class="tour-foot">${act(step)==='ok'?'<button type="button" class="btn btn-primary btn-sm" data-tour-ok>ادامه</button>':'<span class="tour-hint">'+(act(step)==='submit'?'فرم را بررسی کنید و «ثبت تسک» را بزنید.':'روی بخش مشخص‌شده کلیک کنید.')+'</span>'}<button type="button" class="tour-exit" data-tour-exit>رد کردن آموزش</button></div>`;
+    const topic = ({ tasks:'ثبت و پیگیری وظیفه', projects:'راه‌اندازی پروژه', board:'پیدا کردن کار در بورد', workflow:'تمرین طراحی فرآیند', dashboard:'برنامه‌ریزی کارهای امروز' })[page] || 'راهنمای این صفحه';
+    ui.querySelector('.tour-body').innerHTML=`<div class="kx-tour-heading"><strong>${topic}</strong><span class="tour-step">${TK.fa(id+1)} / ${TK.fa(total)}</span></div><progress class="kx-tour-progress" max="${total}" value="${id+1}" aria-label="پیشرفت آموزش"></progress><p>${TK.esc(step.text||'')}</p><div class="tour-foot">${act(step)==='ok'?'<button type="button" class="btn btn-primary btn-sm" data-tour-ok>ادامه</button>':'<span class="tour-hint">'+(act(step)==='submit'?'فرم را بررسی کنید و دکمهٔ ثبت را بزنید.':'روی بخش مشخص‌شده کلیک کنید.')+'</span>'}<button type="button" class="tour-exit" data-tour-exit>رد کردن آموزش</button></div>`;
     const button=ui.querySelector('[data-tour-ok]');if(button)button.disabled=!valid(step);
     const start=performance.now();
-    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.dialog){pop.classList.add('in');track(step.dialog);return;}if(step.required||act(step)==='submit'){run(step.back);return;}advance();return;}waitTimer=setTimeout(wait, 50);return;}
+    const wait=()=>{if(!ui)return;const el=find(sel(step)) || (id===0 && act(step)==='ok' ? find('#main-content') : null);if(!el){if(performance.now()-start>1600){if(step.dialog){pop.classList.add('in');track(step.dialog);return;}if ((step.required || act(step)==='submit') && Number.isInteger(step.back) && step.back >= 0) {run(step.back);return;}advance();return;}waitTimer=setTimeout(wait, 50);return;}
       el.scrollIntoView({block:'nearest'});pop.classList.add('in');step.focus?.();track(el);
     };wait();
   };

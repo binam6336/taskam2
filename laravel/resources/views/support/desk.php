@@ -28,7 +28,7 @@ $badgeHtml = static function (array $t) use ($admin): string {
     return $h;
 };
 ?>
-<div class="desk <?= $ticket ? 'in-conv' : '' ?>" id="desk">
+<div class="kx-view-support-desk desk <?= $ticket ? 'in-conv' : '' ?>" id="desk">
     <!-- ───── فهرست تیکت‌ها ───── -->
     <aside class="desk-side" id="desk-side" aria-label="تاریخچه تیکت‌ها">
         <div class="desk-side-head">

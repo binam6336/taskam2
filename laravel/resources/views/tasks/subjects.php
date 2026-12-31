@@ -14,7 +14,7 @@ foreach ($subjects as $s) {
 }
 $canCreate = !empty($manageable);
 ?>
-<div class="page-head"><div class="ph-text"><h2>لیبل‌ها</h2><p class="ph-desc lbl-intro">لیبل‌ها مال هر پروژه‌اند و همه‌ی اعضای پروژه از آن‌ها استفاده می‌کنند. <?= $canCreate ? 'شما در ' . e(fa_num(count($manageable))) . ' پروژه اجازه‌ی ساخت لیبل دارید.' : 'ساخت لیبل جدید «دسترسی ایجاد لیبل» در پروژه می‌خواهد.' ?></p></div>
+<div class="kx-view-tasks-subjects page-head"><div class="ph-text"><h2>لیبل‌ها</h2><p class="ph-desc lbl-intro">لیبل‌ها مال هر پروژه‌اند و همه‌ی اعضای پروژه از آن‌ها استفاده می‌کنند. <?= $canCreate ? 'شما در ' . e(fa_num(count($manageable))) . ' پروژه اجازه‌ی ساخت لیبل دارید.' : 'ساخت لیبل جدید «دسترسی ایجاد لیبل» در پروژه می‌خواهد.' ?></p></div>
     <div class="ph-actions">
     <?php if ($canCreate): ?><button class="btn btn-primary" data-modal="m-subject" id="btn-new-subject"><i class="fa-solid fa-plus"></i> لیبل جدید</button><?php endif; ?></div></div>
 <div data-live="subjects">

@@ -39,7 +39,7 @@ foreach ($boot as $bp) {
 $projData = ['limitDefs' => $limitDefs, 'list' => $boot, 'colleagues' => $colleagues, 'permDefs' => $permDefs, 'taskPermDefs' => $taskPermDefs, 'boardPermDefs' => $boardPermDefs, 'roles' => $roleDefs, 'me' => (int) $currentUser['id']];
 $this->scripts[] = 'projects';
 ?>
-<div class="page-head"><div class="ph-text"><h2>پروژه‌ها</h2></div>
+<div class="page-head kx-portfolio-actions"><h2 class="sr-only">پروژه‌ها</h2>
     <div class="ph-actions"><?php $this->partial('blocked_button', ['kind' => 'projects', 'count' => $blockedCount ?? 0, 'label' => 'پروژه‌های مسدودشده', 'text' => 'موارد مسدود']); ?>
     <button class="btn btn-primary" id="btn-new-project" data-create-default><i class="fa-solid fa-plus"></i> پروژه‌ی جدید</button></div></div>
 <details class="project-onboarding" <?= $projects ? '' : 'open' ?>>
@@ -47,11 +47,13 @@ $this->scripts[] = 'projects';
     <div class="ux-start-steps"><a href="<?= e(url('/projects?new=1')) ?>"><b>۱</b> ساخت پروژه</a><a href="<?= e(url('/colleagues')) ?>"><b>۲</b> دعوت همکار</a><span><b>۳</b> اعضا با نقش پیش‌فرض</span><a href="<?= e(url('/tasks?new=1')) ?>"><b>۴</b> اولین وظیفه</a></div>
 </details>
 
-<div data-live="proj-body"><section class="kx-portfolio" aria-label="خلاصهٔ پروژه‌های این فهرست">
+<div class="kx-portfolio-layout" data-live="proj-body"><aside class="kx-portfolio-rail"><section class="kx-portfolio" aria-label="خلاصهٔ پروژه‌های این فهرست">
     <div><span>پروژه‌های من</span><b><?= e(fa_num(count($projects))) ?></b></div>
     <div><span>سازندهٔ پروژه</span><b><?= e(fa_num(count(array_filter($projects, static fn($p) => !empty($p['is_creator']))))) ?></b></div>
     <div><span>پروژه‌های تیمی</span><b><?= e(fa_num(count(array_filter($projects, static fn($p) => (int) $p['members_count'] > 1)))) ?></b></div>
 </section>
+</aside>
+<div class="kx-portfolio-content">
 <script type="application/json" id="proj-data"><?= json_html($projData) ?></script>
 <?php if ($requests): ?>
 <div class="dc-acca12 card mb-2"><div class="card-head"><h3><i class="dc-f95e73 fa-solid fa-envelope-open-text"></i> دعوت‌های عضویت</h3></div>
@@ -129,6 +131,7 @@ $this->scripts[] = 'projects';
     <button class="btn btn-sm btn-danger" data-post="<?= e(url('/projects/history/clear')) ?>" data-confirm="تاریخچه پاک شود؟">پاک‌کردن</button></div>
     <div class="flex wrap gap-1"><?php foreach ($history as $h): ?><span class="chip"><?= e($h['project_title'] ?: 'پروژه‌ی حذف‌شده') ?> <span class="faint xs"><?= e(time_ago($h['left_at'])) ?></span></span><?php endforeach; ?></div></div>
 <?php endif; ?>
+</div>
 </div>
 
 <!-- ایجاد / ویرایش -->

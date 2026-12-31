@@ -6,7 +6,7 @@
 $ppid = pid('projects', $project);
 $this->scripts[] = 'workload';
 ?>
-<section class="wl" id="wl" data-endpoint="<?= e(url('/projects/' . $ppid . '/workload')) ?>" data-csrf="<?= e(csrf_token()) ?>" aria-labelledby="wl-title">
+<section class="kx-view-projects-workload wl" id="wl" data-endpoint="<?= e(url('/projects/' . $ppid . '/workload')) ?>" data-csrf="<?= e(csrf_token()) ?>" aria-labelledby="wl-title">
   <header class="wl-head">
     <nav class="wl-crumb" aria-label="مسیر">
       <a href="<?= e(url('/projects')) ?>">پروژه‌ها</a><i class="fa-solid fa-chevron-left" aria-hidden="true"></i>

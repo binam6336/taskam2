@@ -27,6 +27,7 @@ $keep = array_filter(['scope' => $scope, 'status' => $status, 'q' => $q, 'sort' 
         <button type="button" class="btn btn-primary" id="btn-new-task" data-create-default aria-label="تسک جدید"><i class="fa-solid fa-plus" aria-hidden="true"></i> <span class="btn-t">تسک جدید</span></button>
     </div>
 </div>
+<div class="kx-task-workbench">
 <section class="card is-flush t-ctrl kx-task-controls" aria-label="ابزار تسک‌ها">
 <div class="search t-search-row"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="input" name="q" form="t-toolbar" value="<?= e($q) ?>" placeholder="<?= e(ph('tasks_search')) ?>" aria-label="جستجو در عنوان و توضیحات تسک‌ها" data-page-search><kbd aria-hidden="true">/</kbd></div>
 <div class="t-ctrl-top">
@@ -101,7 +102,7 @@ $chips = [
 </section>
 
 
-<div data-live="t-list">
+<section class="kx-task-results" data-live="t-list" aria-label="فهرست وظایف">
 <?php if (!$tasks): ?>
     <div class="card empty"><i class="fa-regular fa-clipboard"></i><p><?= $q !== '' || $fCount ? 'تسکی با این جستجو/فیلتر پیدا نشد.' : 'هنوز تسکی در این بخش وجود ندارد.' ?></p></div>
 <?php else: ?>
@@ -173,6 +174,7 @@ $chips = [
 </div>
 <?php $this->partial('pagination', ['pg' => $page, 'pages' => $pages, 'query' => $keep]); ?>
 <?php endif; ?>
+</section>
 </div>
 
 <?php $this->partial('task_modals', ['subjects' => $subjects, 'projects' => $projects, 'assignees' => $assignees, 'shared' => $shared]); ?>

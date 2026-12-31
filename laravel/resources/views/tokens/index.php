@@ -2,7 +2,7 @@
 /** @var array $tokens @var ?string $newToken @var int $max */
 $base = rtrim(full_url('api/v1'), '/');
 ?>
-<div class="page-head"><h2><i class="dc-961bcb fa-solid fa-key"></i> توکن‌های API</h2><div class="flex gap-1 wrap"><a class="btn" href="<?= e(url('/docs/authentication')) ?>"><i class="fa-solid fa-key"></i> نحوه ارسال توکن</a><a class="btn btn-primary" href="<?= e(url('/docs')) ?>"><i class="fa-solid fa-book"></i> مستندات API</a></div></div>
+<div class="kx-view-tokens-index page-head"><h2><i class="dc-961bcb fa-solid fa-key"></i> توکن‌های API</h2><div class="flex gap-1 wrap"><a class="btn" href="<?= e(url('/docs/authentication')) ?>"><i class="fa-solid fa-key"></i> نحوه ارسال توکن</a><a class="btn btn-primary" href="<?= e(url('/docs')) ?>"><i class="fa-solid fa-book"></i> مستندات API</a></div></div>
 
 <?php if ($newToken): ?>
 <div class="dc-21c7e0 alert success">

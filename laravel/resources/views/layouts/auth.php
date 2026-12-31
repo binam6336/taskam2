@@ -6,7 +6,7 @@ $authDark = (themes()[user_theme($currentUser ?? null)]['mode'] ?? 'light') === 
 ?>
 <!DOCTYPE html>
 <html data-experience="<?= e(require BASE_PATH . '/config/experience.php') ?>" lang="fa" dir="rtl" <?= theme_attrs($currentUser ?? null) ?>>
-<head><?php require __DIR__ . '/head.php'; ?></head>
+<head><?php require __DIR__ . '/head.php'; ?><link rel="stylesheet" href="<?= e(asset('css/avatar-picker.css')) ?>"><link rel="stylesheet" href="<?= e(asset('css/signup.css')) ?>"></head>
 <body class="auth-body">
 <?php /* v7.16 (دموی UI): دوستونه — پنل برند تیره (فقط دسکتاپ) + فرم */ ?>
 <main class="auth" id="main-content">

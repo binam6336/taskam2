@@ -18,7 +18,8 @@ $tabs = [
 ];
 $this->boot['aiUsage'] = $ai;
 ?>
-<header class="page-head kx-profile-heading"><div class="ph-text"><h2>حساب کاربری</h2><p><?= e($name) ?>؛ اطلاعات، ظاهر و امنیت حساب در یک فضای مشخص</p></div><a class="btn" href="<?= e(url('/dashboard')) ?>"><i class="fa-solid fa-house" aria-hidden="true"></i> فضای کار</a></header>
+<link rel="stylesheet" href="<?= e(asset('css/avatar-picker.css')) ?>">
+<header class="kx-view-profile-index page-head kx-profile-heading"><div class="ph-text"><h2>حساب کاربری</h2><p><?= e($name) ?>؛ اطلاعات، ظاهر و امنیت حساب در یک فضای مشخص</p></div><a class="btn" href="<?= e(url('/dashboard')) ?>"><i class="fa-solid fa-house" aria-hidden="true"></i> فضای کار</a></header>
 <div class="pf-layout">
     <nav class="pf-nav" aria-label="بخش‌های پروفایل">
         <?php foreach ($tabs as $k => [$ic, $t, $d]): ?>
@@ -31,16 +32,34 @@ $this->boot['aiUsage'] = $ai;
             <h2 class="pf-h" id="pf-h-profile"><i class="fa-solid fa-user"></i> پروفایل</h2>
 <div class="card mb-2"><div class="profile-head">
     <div class="profile-tier-avatar" data-account-tier="<?= e($accountTier) ?>">
-        <label class="avatar lg av-pick" id="av-preview" for="av-file" title="انتخاب تصویر پروفایل"><?php if ($u['avatar']): ?><img loading="lazy" decoding="async" src="<?= e(avatar_url($u['avatar'])) ?>" alt=""><?php else: ?><?= e(initial($name)) ?><?php endif; ?></label>
+        <button type="button" class="avatar lg av-pick" id="av-preview" data-modal="m-profile-avatar" aria-haspopup="dialog" aria-controls="m-profile-avatar" aria-label="تغییر تصویر پروفایل" <?= $creatorEnv || \KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u) ? 'disabled' : '' ?>><?php if ($u['avatar']): ?><img loading="lazy" decoding="async" src="<?= e(avatar_url($u['avatar'])) ?>" alt=""><?php else: ?><?= e(initial($name)) ?><?php endif; ?></button>
         <span class="profile-tier-crown" role="img" aria-label="<?= e('حساب '.$accountLabel) ?>" title="<?= e('حساب '.$accountLabel) ?>"><i class="fa-solid fa-crown" aria-hidden="true"></i></span>
     </div>
     <div class="grow"><h2 class="dc-1386d5"><?= e($name) ?></h2><div class="dc-f6e3d7 muted ltr"><?= e(fa_num((string) $u['mobile'])) ?></div>
         <div class="flex gap-1 mt-1 wrap"><button type="button" class="badge profile-tier-badge" data-account-tier="<?= e($accountTier) ?>" data-account-upgrade aria-haspopup="dialog" aria-controls="account-upgrade" aria-label="<?= e('حساب ' . $accountLabel . '، مقایسهٔ طرح‌ها') ?>"><?= e($accountLabel) ?></button><span class="chip"><i class="fa-solid fa-list-check"></i> <?= e(fa_num($stats['tasks'])) ?> تسک</span><span class="chip"><i class="fa-solid fa-users"></i> <?= e(fa_num($stats['colleagues'])) ?> همکار</span><span class="chip"><i class="fa-solid fa-diagram-project"></i> <?= e(fa_num($stats['projects'])) ?> پروژه</span></div></div>
-    <?php // انتخاب تصویر با آیکون (یا کلیک روی خود آواتار)؛ بعد از انتخاب، خودکار بارگذاری می‌شود ?>
-    <form method="post" action="<?= e(url('/profile/avatar')) ?>" enctype="multipart/form-data" data-ajax class="flex gap-1 wrap items-center" id="f-avatar"><?= csrf_field() ?><fieldset class="creator-env-fields" <?= $creatorEnv ? 'disabled' : '' ?>>
-        <label class="btn btn-sm file-pick av-pick-btn" title="انتخاب تصویر پروفایل" aria-label="انتخاب تصویر پروفایل"><i class="fa-solid fa-camera"></i> تصویر پروفایل<input type="file" name="avatar" accept="image/*" id="av-file" hidden></label>
-        <?php if ($u['avatar']): ?><button type="button" class="btn btn-sm btn-danger" data-post="<?= e(url('/profile/avatar/delete')) ?>" data-confirm="تصویر حذف شود؟">حذف</button><?php endif; ?></fieldset></form>
+    <?php if (!$creatorEnv && !\KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u)): ?>
+    <button type="button" class="btn btn-sm" data-modal="m-profile-avatar" aria-haspopup="dialog" aria-controls="m-profile-avatar"><i class="fa-solid fa-camera" aria-hidden="true"></i> تغییر تصویر پروفایل</button>
+    <?php endif; ?>
 </div></div>
+<?php if (!$creatorEnv && !\KarlixLaravel\Shared\Auth\Authentication::isReadOnly($u)): ?>
+<div class="modal" id="m-profile-avatar" aria-labelledby="profile-avatar-title">
+    <div class="modal-box avatar-modal">
+        <div class="modal-head"><h3 id="profile-avatar-title">تصویر پروفایل</h3><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="بستن"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+        <div class="modal-body">
+            <form method="post" action="<?= e(url('/profile/avatar')) ?>" data-ajax><?= csrf_field() ?>
+                <?php $this->partial('avatar_picker', ['selectedAvatar' => $u['avatar']]); ?>
+                <button type="submit" class="btn btn-primary">ذخیره آواتار</button>
+            </form>
+            <div class="avatar-upload-actions">
+                <form method="post" action="<?= e(url('/profile/avatar')) ?>" enctype="multipart/form-data" data-ajax id="f-avatar"><?= csrf_field() ?>
+                    <label class="btn file-pick avatar-upload-button"><i class="fa-solid fa-camera" aria-hidden="true"></i> آپلود تصویر<input type="file" name="avatar" accept="image/*" id="av-file" class="sr-only"></label>
+                </form>
+                <?php if ($u['avatar']): ?><button type="button" class="btn btn-danger" data-post="<?= e(url('/profile/avatar/delete')) ?>" data-confirm="تصویر حذف شود؟">حذف تصویر</button><?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
         </section>
         <section class="pf-pane" id="pf-personal" data-pf-pane="personal" aria-labelledby="pf-h-personal" hidden>
             <h2 class="pf-h" id="pf-h-personal"><i class="fa-solid fa-id-card"></i> اطلاعات شخصی</h2>

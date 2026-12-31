@@ -574,6 +574,7 @@ final class Authentication
             'last_name'     => $d['last_name'],
             'email'         => $d['email'] !== '' ? $d['email'] : null,
             'password_hash' => self::hash($d['password']),
+            'avatar'        => $d['avatar'] ?? null,
             'tour'          => \KarlixLaravel\Shared\Domain\Users\Services\TourProgress::NEW_ACCOUNT,
             'status'        => $d['status'] ?? 'pending',
             'role'          => $d['role'] ?? 'user',

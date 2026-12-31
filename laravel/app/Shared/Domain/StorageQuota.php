@@ -156,7 +156,16 @@ final class StorageQuota
     /** اتصال مستقل باعث می‌شود snapshot یا rollback فرم، حساب فایل روی دیسک را از بین نبرد. */
     public static function register(int $uid, string $type, string $name, ?int $projectId = null, ?int $taskId = null): ?string
     {
-        $pdo = self::connection();
+        return self::registerFile(self::connection(), $uid, $type, $name, $projectId, $taskId);
+    }
+
+    public static function registerSignupAvatar(int $uid, string $name): ?string
+    {
+        return self::registerFile(DB::pdo(), $uid, 'avatars', $name, null, null);
+    }
+
+    private static function registerFile(\PDO $pdo, int $uid, string $type, string $name, ?int $projectId, ?int $taskId): ?string
+    {
         $taskLock = $taskId ? self::lockName('task', $taskId) : null;
         $projectLock = null;
         $heldTask = false;

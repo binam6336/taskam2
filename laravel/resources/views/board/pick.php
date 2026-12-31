@@ -1,6 +1,6 @@
 <?php $this->boot['tourPage'] = 'board-picker'; ?>
 <?php /** انتخاب پروژه برای بورد (v6.1: هر پروژه بورد خودش را دارد). @var array $projects */ ?>
-<div class="page-head"><h2><i class="dc-961bcb fa-solid fa-table-columns"></i> بورد پروژه</h2></div>
+<div class="kx-view-board-pick page-head"><h2><i class="dc-961bcb fa-solid fa-table-columns"></i> بورد پروژه</h2></div>
 <p class="muted small mb-2">هر پروژه بورد خودش را دارد. پروژه را انتخاب کنید؛ داخل بورد هم می‌توانید بین پروژه‌ها جابه‌جا شوید.</p>
 <?php if (!$projects): ?>
 <div class="card empty"><i class="fa-solid fa-diagram-project"></i><p>هنوز عضو هیچ پروژه‌ای نیستید.</p><a class="btn btn-primary" href="<?= e(url('/projects')) ?>">ساخت پروژه</a></div>

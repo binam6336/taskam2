@@ -2,7 +2,7 @@
 $this->scripts[] = 'meeting';
 ?>
 <script type="application/json" id="meeting-data"><?= json_html($meeting) ?></script>
-<section class="meeting-room <?= $meeting['mode'] === 'audio' ? 'meeting-audio' : 'meeting-video' ?>" id="meeting-room" aria-label="جلسهٔ پروژه">
+<section class="kx-view-meetings-show meeting-room <?= $meeting['mode'] === 'audio' ? 'meeting-audio' : 'meeting-video' ?>" id="meeting-room" aria-label="جلسهٔ پروژه">
     <header class="meeting-header"><div><a href="<?= e(url('/projects')) ?>" data-no-nav class="small muted">پروژه‌ها</a><h2><?= e($meeting['project_title']) ?></h2><span class="badge"><?= $meeting['mode'] === 'audio' ? 'جلسهٔ صوتی' : 'جلسهٔ تصویری' ?></span></div>
         <div class="meeting-connection" role="status" id="meeting-connection">پیش از ورود</div>
         <button type="button" class="btn btn-sm" id="meeting-layout">تغییر چیدمان</button></header>

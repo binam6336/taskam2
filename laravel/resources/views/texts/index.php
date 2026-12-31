@@ -6,7 +6,7 @@ $this->boot['texts'] = $texts;
 $this->boot['noteColors'] = $colors;
 $this->boot['noteFocus'] = $focus ?? '';
 $this->scripts[] = 'texts'; ?>
-<div class="page-head">
+<div class="kx-view-texts-index page-head">
     <div class="ph-text"><h2>یادداشت‌ها</h2><p class="ph-desc">یادداشت‌های شخصی و متن‌های آماده؛ فقط برای خودتان. برای مرتب‌سازی کارت‌ها را بکشید؛ برای ویرایش روی متن بزنید.</p></div>
     <div class="ph-actions"><?php if (!empty($focus)): ?><a class="btn" href="<?= e(url('/notes')) ?>"><i class="fa-solid fa-arrow-right"></i> همه‌ی یادداشت‌ها</a><?php endif; ?><button class="btn btn-primary" id="btn-new-text" data-create-default><i class="fa-solid fa-plus"></i> یادداشت جدید</button></div>
 </div>

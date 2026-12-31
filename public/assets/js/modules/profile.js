@@ -71,11 +71,9 @@ document.addEventListener('tk:ready', () => {
     TK.qs('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(html).getPropertyValue('--bg').trim());
     // لوگو، فاوآیکن و آیکن نصب مستقل از تم باقی می‌مانند.
   });
-  // تصویر پروفایل: پیش‌نمایش و بارگذاری خودکار بعد از انتخاب (بدون دکمه‌ی جدا)
-  TK.qs('#av-file')?.addEventListener('change', (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    const url = URL.createObjectURL(f); TK.qs('#av-preview').innerHTML = `<img loading="lazy" decoding="async" src="${url}" alt="">`;
-    TK.qs('#f-avatar').requestSubmit();
+  // تصویر آپلودشده پس از ذخیرهٔ موفق در پروفایل نمایش داده می‌شود.
+  TK.qs('#av-file')?.addEventListener('change', (event) => {
+    if (event.target.files.length) event.target.form.requestSubmit();
   });
 
   // گزینه‌های انتخابی (حریم خصوصی، امنیت تسک‌ها): ذخیره‌ی خودکار با هر تغییر

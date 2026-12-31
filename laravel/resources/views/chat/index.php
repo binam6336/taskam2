@@ -1,5 +1,5 @@
 <?php /** @var int $me */ $this->boot['chat'] = ['me' => $me, 'open' => \KarlixLaravel\Shared\Core\Pid::id('users', (string) ($_GET['user'] ?? '')) ? strtolower((string) $_GET['user']) : '', 'now' => time()]; $this->scripts[] = 'chat'; ?>
-<div class="chat" id="chat">
+<div class="kx-view-chat-index chat" id="chat">
     <aside class="chat-side">
         <div class="chat-side-head">
             <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="chat-search" placeholder="<?= e(ph('chat_search')) ?>" autocomplete="off"></div>

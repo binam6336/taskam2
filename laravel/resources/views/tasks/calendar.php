@@ -3,7 +3,7 @@ $this->bodyClass = trim($this->bodyClass . ' kx-calendar');
 /** تقویم تسک‌ها. @var array $subjects @var array $projects @var array $assignees */
 $this->scripts[] = 'calendar';
 ?>
-<div class="page-head"><div class="ph-text"><h2>تقویم تسک‌ها</h2><p class="ph-desc">سررسید کارها در نمای ماهانه. برای تغییر سررسید، تسک را به روز دیگری بکشید.</p></div>
+<div class="kx-view-tasks-calendar page-head"><div class="ph-text"><h2>تقویم تسک‌ها</h2><p class="ph-desc">سررسید کارها در نمای ماهانه. برای تغییر سررسید، تسک را به روز دیگری بکشید.</p></div>
     <div class="ph-actions">
         <a class="btn" href="<?= e(url('/tasks')) ?>"><i class="fa-solid fa-list"></i> فهرست تسک‌ها</a>
         <button type="button" class="btn btn-primary" data-cal-new><i class="fa-solid fa-plus"></i> تسک جدید</button>

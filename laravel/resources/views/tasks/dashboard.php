@@ -55,8 +55,19 @@ $tabs = [['today', 'امروز', $nToday, $focus['today'], 'برای امروز 
         <a class="btn" href="<?= e(url('/projects')) ?>">پروژه‌ها</a>
     </div>
 </header>
-<?php if (!$projects): ?><section class="ux-start card"><div><span class="ux-eyebrow">شروع آسان</span><h3>اولین پروژهٔ تیم‌تان را بسازید</h3><p>یک نام کافی است. سپس همکاران را دعوت کنید و اولین وظیفه را بسازید؛ فرآیند پیش‌فرض آمادهٔ کار است.</p></div><a class="btn btn-primary" href="<?= e(url('/projects?new=1')) ?>">ساخت پروژه</a></section><?php endif; ?>
-<?php require __DIR__.'/../partials/experience_home_'.$experience.'.php'; ?>
+<?php if (!$projects): ?><section class="ux-start card"><div><h3>اولین پروژهٔ تیم‌تان را بسازید</h3><p>یک نام کافی است. سپس همکاران را دعوت کنید و اولین وظیفه را بسازید؛ فرآیند پیش‌فرض آمادهٔ کار است.</p></div><a class="btn btn-primary" href="<?= e(url('/projects?new=1')) ?>">ساخت پروژه</a></section><?php endif; ?>
+<div class="kx-dashboard-workspace">
+    <div class="kx-dashboard-primary">
+        <?php require __DIR__ . '/../partials/experience_work.php'; ?>
+        <?php require __DIR__ . '/../partials/experience_trend.php'; ?>
+        <?php require __DIR__ . '/../partials/experience_reports.php'; ?>
+    </div>
+    <aside class="kx-dashboard-queue" aria-label="خلاصه و اقدام‌های تیم">
+        <?php require __DIR__ . '/../partials/experience_wait.php'; ?>
+        <?php require __DIR__ . '/../partials/experience_meetings.php'; ?>
+        <?php require __DIR__ . '/../partials/experience_metrics.php'; ?>
+    </aside>
+</div>
 </div>
 <?php $this->partial('task_modals', ['subjects'=>$subjects,'projects'=>$projects,'assignees'=>$assignees,'shared'=>null,'context'=>'dashboard']); ?>
 <?php if ($w['review'] || $w['reviewer']) $this->partial('review_inbox'); ?>

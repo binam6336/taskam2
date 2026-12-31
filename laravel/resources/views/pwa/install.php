@@ -1,5 +1,5 @@
 <?php /** @var array|null $apk @var bool $pushReady @var int $devices @var bool $https @var array $checks */ $this->scripts[] = 'install'; $this->boot['install'] = ['pushReady' => $pushReady, 'devices' => $devices, 'https' => $https]; ?>
-<div class="pwa-hero card mb-2">
+<div class="kx-view-pwa-install pwa-hero card mb-2">
     <div class="pwa-logo"><?= logo_svg() ?></div>
     <div class="grow">
         <h2>نصب نرم‌افزار کارلیکس</h2>

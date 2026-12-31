@@ -4,7 +4,15 @@ const base=process.env.LARAVEL_TEST_URL||'http://127.0.0.1:8094',php=process.env
 const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/redesign/driver.php'),JSON.stringify({action,mobile})],{encoding:'utf8'}));
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});let f;try{
  const p=await b.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[],shown=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(r.url().endsWith('/tour')&&r.method()==='POST')shown.push(r.postData());});
- await p.goto(base+'/login?tab=register',{waitUntil:'domcontentloaded'});for(const [name,value]of Object.entries({first_name:'آموزش تست جدید',mobile,password,password_confirm:password}))await p.locator('#form-register [name='+name+']').fill(value);
+ await p.goto(base+'/login?tab=register',{waitUntil:'domcontentloaded'});
+ const signup=p.locator('#form-register'), continueSignup=()=>signup.locator('[data-register-next]').click();
+ await signup.locator('[name=first_name]').fill('آموزش تست جدید');await continueSignup();
+ assert(await signup.locator('#r-last').isVisible(), 'last name is required before proceeding');
+ await signup.locator('[name=last_name]').fill('آزمایشی');await continueSignup();
+ await signup.locator('[name=mobile]').fill(mobile);await continueSignup();
+ await signup.locator('[data-register-skip-email]').click();
+ await signup.locator('[name=password]').fill(password);await signup.locator('[name=password_confirm]').fill(password);await continueSignup();
+ await signup.locator('.avatar-choice').first().click();
  await p.locator('#form-register [type=submit]').click({noWaitAfter:true});await p.waitForURL(u=>u.pathname.endsWith('/login')&&!u.searchParams.has('tab'));
  f=driver('activate');assert.equal(f.tour,'p3:0','registration sets fresh per-page progress');assert(f.project,'sample project exists');
  await p.locator('#form-login [name=mobile]').fill(mobile);await p.locator('#form-login [name=password]').fill(password);await p.locator('#form-login [type=submit]').click({noWaitAfter:true});await p.waitForURL(u=>u.pathname.endsWith('/dashboard'));
@@ -13,11 +21,11 @@ const driver=action=>JSON.parse(execFileSync(php,[path.join(__dirname,'../tests/
  // The first projects visit uses actual soft navigation; other direct routes exercise non-click entry.
  await p.evaluate(()=>TK.visit(TK.url('/projects')));await p.locator('.tour-pop.in').waitFor();
  assert.deepEqual(await p.evaluate(()=>Object.keys(TK.boot().tour.pages)),['projects']);
- assert.equal((await p.locator('.tour-step').innerText()).trim(),'۱ / ۳');
+ assert.equal((await p.locator('.tour-step').innerText()).trim(),'۱ / ۸');
  await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});assert.equal(driver('inspect').tour,'p3:3');
  for(const route of ['/tasks','/board?project='+f.project,'/calendar','/notes','/projects/'+f.project+'/workflow','/projects/'+f.project+'/analytics']){
   await p.goto(base+route);await p.locator('.tour-pop.in').waitFor();await p.locator('[data-tour-exit]').click();await p.locator('.tour').waitFor({state:'detached'});await p.reload();assert.equal(await p.locator('.tour').count(),0,'does not repeat '+route);
-  const guide = p.locator('[data-page-guide]');
+  const guide = p.locator('#sb-user-menu [data-page-guide]');
   const expectedGuide = new URL(p.url());
   expectedGuide.searchParams.set('tour', 'start');
   const guideUrl = new URL(await guide.getAttribute('href'), p.url());

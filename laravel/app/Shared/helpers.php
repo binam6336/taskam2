@@ -164,6 +164,9 @@ function json_html($data): string
 
 function avatar_url(?string $file): ?string
 {
+    if (\KarlixLaravel\Shared\Domain\Users\Services\AvatarPreset::valid($file)) {
+        return \KarlixLaravel\Shared\Domain\Users\Services\AvatarPreset::url($file);
+    }
     if ($file === null || $file === '' || !preg_match('/^[A-Za-z0-9_.\-]+$/', basename($file))) {
         return null;
     }

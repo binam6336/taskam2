@@ -16,7 +16,7 @@ $toneBar = ['green' => '', 'blue' => 'blue', 'yellow' => 'yellow', 'red' => 'red
 // کارت‌ها و اعضا لینک به صفحه‌ی تسک‌ها با فیلتر همین پروژه
 $tl = static fn(array $q) => url('/tasks') . '?' . http_build_query(['scope' => 'project', 'project' => pid('projects', $project)] + $q);
 ?>
-<div class="page-head an-project-head"><div><a class="small muted an-back" href="<?= e(url('/projects')) ?>"><i class="fa-solid fa-arrow-right"></i> پروژه‌ها</a><h2 class="mt-1">تحلیل «<?= e($project['title']) ?>»</h2></div>
+<div class="kx-view-projects-analytics page-head an-project-head"><div><a class="small muted an-back" href="<?= e(url('/projects')) ?>"><i class="fa-solid fa-arrow-right"></i> پروژه‌ها</a><h2 class="mt-1">تحلیل «<?= e($project['title']) ?>»</h2></div>
     <div id="an-reports" class="an-reports" data-export="<?= e(url('/projects/' . pid('projects', $project) . '/analytics/export')) ?>" data-project="<?= e(pid('projects', $project)) ?>" data-excel-script="<?= e(asset('vendor/reports/exceljs.min.js')) ?>" data-pdf-script="<?= e(asset('vendor/reports/html2pdf.bundle.min.js')) ?>">
         <details><summary class="btn btn-sm"><i class="fa-solid fa-download" aria-hidden="true"></i> دریافت گزارش</summary>
             <div class="an-report-options">
